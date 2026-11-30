@@ -128,14 +128,16 @@ func envKeyPass(id, title, rootDir string, prefixes ...string) (CheckResult, boo
 			best, where = status, file
 		}
 	}
+	level := "configured_locally"
 	msg := title + " key found in " + where
 	switch best {
 	case envKeyMissing:
 		return CheckResult{}, false
 	case envKeyDocumented:
+		level = "documented"
 		msg = title + " key documented in " + where + " (no value set locally, so it is not verified)"
 	}
-	return CheckResult{ID: id, Title: title, Severity: SeverityInfo, Passed: true, Message: msg}, true
+	return CheckResult{ID: id, Title: title, Severity: SeverityInfo, Passed: true, Message: msg, EvidenceLevel: level}, true
 }
 
 // envRefConfigFiles are non-.env config and deploy manifests that commonly

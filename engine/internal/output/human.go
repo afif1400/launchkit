@@ -58,7 +58,8 @@ func fancyTerminal(f *os.File) bool {
 }
 
 type HumanOutputter struct {
-	Verbose bool
+	CoreCoverage []CoreCoverage
+	Verbose      bool
 }
 
 func (h HumanOutputter) Output(w io.Writer, projectName string, results []checks.CheckResult) error {
@@ -189,6 +190,20 @@ func (h HumanOutputter) Output(w io.Writer, projectName string, results []checks
 		fmt.Fprintf(w, "  %s%s✓ Ready for launch!%s\n", colorBold, colorGreen, colorReset)
 	}
 	fmt.Fprintln(w)
+	if len(h.CoreCoverage) > 0 {
+		completed := 0
+		for _, entry := range h.CoreCoverage {
+			if entry.Status == "ran" {
+				completed++
+			}
+		}
+		fmt.Fprintf(w, "Core coverage: %d of %d checks produced a verdict.\n", completed, len(h.CoreCoverage))
+		if h.Verbose {
+			for _, entry := range h.CoreCoverage {
+				fmt.Fprintf(w, "  %s: %s %s\n", entry.ID, entry.Status, Sanitize(entry.Reason))
+			}
+		}
+	}
 	return ew.err
 }
 
