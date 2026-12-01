@@ -105,6 +105,7 @@ const (
 	indexNowServed
 	// indexNowNotServed: a configured host answered, and not with the key.
 	indexNowNotServed
+	indexNowChallenged
 )
 
 // probeIndexNowKeyOverHTTP fetches /{key}.txt from the configured staging and
@@ -134,6 +135,7 @@ func probeIndexNowKeyOverHTTP(ctx Context, key string) (string, indexNowProbe) {
 	bases := append(configured, parentBaseURLs(ctx.Config.URLs.Production)...)
 
 	miss := ""
+	challenged := ""
 	seen := make(map[string]bool)
 	for _, base := range bases {
 		base = strings.TrimSuffix(base, "/")
@@ -151,6 +153,12 @@ func probeIndexNowKeyOverHTTP(ctx Context, key string) (string, indexNowProbe) {
 		if readErr != nil {
 			continue
 		}
+		if resp.StatusCode == http.StatusOK && isChallengePage(resp.Header, body) {
+			if authoritative[base] {
+				challenged = actualURL
+			}
+			continue
+		}
 		if resp.StatusCode == http.StatusOK && strings.TrimSpace(trimBOM(body)) == key {
 			return actualURL, indexNowServed
 		}
@@ -160,6 +168,9 @@ func probeIndexNowKeyOverHTTP(ctx Context, key string) (string, indexNowProbe) {
 	}
 	if miss != "" {
 		return miss, indexNowNotServed
+	}
+	if challenged != "" {
+		return challenged, indexNowChallenged
 	}
 	return "", indexNowUnknown
 }
@@ -1025,6 +1036,8 @@ func (c IndexNowCheck) Run(ctx Context) (result CheckResult, err error) {
 		}
 	}()
 	switch probe {
+	case indexNowChallenged:
+		return CheckResult{ID: c.ID(), Title: c.Title(), Severity: SeverityWarn, Inconclusive: true, Message: "A bot challenge prevented verification of the IndexNow key at " + servedAt}, nil
 	case indexNowServed:
 		return CheckResult{
 			ID:       c.ID(),

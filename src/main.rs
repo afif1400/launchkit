@@ -167,6 +167,9 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
                 Some("documented") => "<p>Evidence: key name documented</p>".to_owned(),
                 Some("configured_locally") => "<p>Evidence: value set locally</p>".to_owned(),
                 Some("source") => "<p>Evidence: found in project files</p>".into(),
+                Some("live") if c.live_probe.as_deref() == Some("key_not_served") => {
+                    "<p>Evidence: live response</p>".into()
+                }
                 Some("live") => "<p>Evidence: observed on the live site</p>".into(),
                 Some(other) => format!("<p>Evidence: {}</p>", escape(other)),
                 None => String::new(),

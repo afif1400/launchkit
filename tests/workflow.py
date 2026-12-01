@@ -1,4 +1,6 @@
 """Exercise both shipped executables on a disposable application."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
 import json
 import os
 from pathlib import Path
@@ -72,3 +74,37 @@ with TemporaryDirectory() as temporary:
         (root / ".env").write_text("RESEND_API_KEY=local-test-value\n")
 
     print("Verified installation, initialization, detection, repair, comparison and history.")
+
+    class Site(BaseHTTPRequestHandler):
+        key_status = 404
+
+        def do_GET(self):
+            key_request = self.path.endswith(".txt")
+            self.send_response(self.key_status if key_request else 200)
+            if key_request and self.key_status == 200:
+                self.send_header("Cf-Mitigated", "challenge")
+            self.end_headers()
+            self.wfile.write(b"<html><title>Fixture</title></html>")
+
+        def log_message(self, *args):
+            pass
+
+    with HTTPServer(("127.0.0.1", 0), Site) as site:
+        worker = Thread(target=site.serve_forever, daemon=True)
+        worker.start()
+        try:
+            (root / "preflight.yml").write_text(
+                f"projectName: sample\nstack: static\nurls:\n  production: http://127.0.0.1:{site.server_port}\n"
+                "services:\n  cookiebot:\n    declared: true\nchecks:\n  indexNow:\n    enabled: true\n    key: fixture123\n")
+            (root / ".env.example").write_text("COOKIEBOT_CBID=\n")
+            for status, probe in [(404, "key_not_served"), (200, "unavailable")]:
+                Site.key_status = status
+                report = Path(invoke("review", ".", "--only", "index_now,cookiebot", "--history-dir", history, expected={1}))
+                checks = {c["id"]: c for c in json.loads(report.with_name("scan.json").read_text())["checks"]}
+                assert checks["index_now"]["live_probe"] == probe
+                assert checks["cookiebot"]["evidence_level"] == "documented"
+                assert "key documented in .env.example" in checks["cookiebot"]["message"]
+                assert ("Evidence: live response" if status == 404 else "bot challenge") in report.read_text()
+        finally:
+            site.shutdown()
+            worker.join()

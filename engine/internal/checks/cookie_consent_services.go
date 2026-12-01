@@ -61,7 +61,7 @@ func (c consentPlatformCheck) run(ctx Context) (result CheckResult, err error) {
 
 	if r, ok := serviceEnvPass(ctx, c.id, c.name, c.envPrefix); ok {
 		if liveURL != "" {
-			warning := serviceWarned(c.id, c.name, c.name+" env var found but not detected on live site", c.envMissingSuggestions...)
+			warning := serviceWarned(c.id, c.name, r.Message+"; script not detected on live site", c.envMissingSuggestions...)
 			warning.EvidenceLevel = r.EvidenceLevel
 			return warning, nil
 		}
