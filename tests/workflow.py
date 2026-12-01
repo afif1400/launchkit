@@ -1,4 +1,6 @@
 """Exercise both shipped executables on a disposable application."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
 import json
 import os
 from pathlib import Path
@@ -29,11 +31,21 @@ with TemporaryDirectory() as temporary:
     options = ["review", ".", "--only", "env_parity", "--history-dir", history]
     first = Path(invoke(*options, expected={1, 2}))
     original = first.with_name("scan.json")
-    check, = json.loads(original.read_text())["checks"]
+    scan = json.loads(original.read_text())
+    check, = scan["checks"]
+    coverage = {entry["id"]: entry for entry in scan["core_coverage"]}
+    assert len(coverage) == len(scan["core_coverage"]) == 26
+    assert coverage["env_parity"]["status"] == "ran"
+    assert all(entry["reason"] == "Outside --only selection" for key, entry in coverage.items()
+               if key != "env_parity")
+    assert "1 of 26 core checks produced a verdict" in first.read_text()
+    legacy = root / "legacy.json"
+    del scan["core_coverage"]
+    legacy.write_text(json.dumps(scan))
     assert not check["passed"] and "STORE_REGION" in check["message"], check
 
     (root / ".env").write_text("STORE_REGION=test\n")
-    second = Path(invoke(*options, "--baseline", original, expected={0}))
+    second = Path(invoke(*options, "--baseline", legacy, expected={0}))
     assert "previously " in second.read_text() and "Selected checks passed" in second.read_text()
     assert invoke("runs", history, expected={0}).splitlines() == [str(second), str(first)]
     assert json.loads(second.with_name("scan.json").read_text())["checks"][0]["passed"]
@@ -44,4 +56,55 @@ with TemporaryDirectory() as temporary:
     assert all(Path(report).exists() for report in (unchanged, regression, existing))
     invoke("review", ".", "--only", "unknown-rule", "--history-dir", history, expected={64})
     assert len(list(history.iterdir())) == 5
+    default = json.loads(invoke("scan", "--ci", "--format", "json", expected={0, 1, 2}))
+    scope = {entry["id"]: entry for entry in default["core_coverage"]}
+    assert scope["ssl"]["reason"] == "No production URL configured"
+    assert scope["seo_meta"]["reason"] == "No supported layout or site URL detected"
+    assert scope["email_auth"]["reason"] == "Optional check disabled in preflight.yml"
+
+    # Initialize a separate app so service detection sees an example-only key.
+    root = Path(temporary) / "mailer"
+    root.mkdir()
+    (root / ".env.example").write_text("RESEND_API_KEY=\n")
+    invoke("init", "--yes", expected={0})
+    for level, label in [("documented", "key name documented"), ("configured_locally", "value set locally")]:
+        report = Path(invoke("review", ".", "--only", "resend", "--history-dir", history, expected={0}))
+        service, = json.loads(report.with_name("scan.json").read_text())["checks"]
+        assert service["evidence_level"] == level and label in report.read_text()
+        (root / ".env").write_text("RESEND_API_KEY=local-test-value\n")
+
     print("Verified installation, initialization, detection, repair, comparison and history.")
+
+    class Site(BaseHTTPRequestHandler):
+        key_status = 404
+
+        def do_GET(self):
+            key_request = self.path.endswith(".txt")
+            self.send_response(self.key_status if key_request else 200)
+            if key_request and self.key_status == 200:
+                self.send_header("Cf-Mitigated", "challenge")
+            self.end_headers()
+            self.wfile.write(b"<html><title>Fixture</title></html>")
+
+        def log_message(self, *args):
+            pass
+
+    with HTTPServer(("127.0.0.1", 0), Site) as site:
+        worker = Thread(target=site.serve_forever, daemon=True)
+        worker.start()
+        try:
+            (root / "preflight.yml").write_text(
+                f"projectName: sample\nstack: static\nurls:\n  production: http://127.0.0.1:{site.server_port}\n"
+                "services:\n  cookiebot:\n    declared: true\nchecks:\n  indexNow:\n    enabled: true\n    key: fixture123\n")
+            (root / ".env.example").write_text("COOKIEBOT_CBID=\n")
+            for status, probe in [(404, "key_not_served"), (200, "unavailable")]:
+                Site.key_status = status
+                report = Path(invoke("review", ".", "--only", "index_now,cookiebot", "--history-dir", history, expected={1}))
+                checks = {c["id"]: c for c in json.loads(report.with_name("scan.json").read_text())["checks"]}
+                assert checks["index_now"]["live_probe"] == probe
+                assert checks["cookiebot"]["evidence_level"] == "documented"
+                assert "key documented in .env.example" in checks["cookiebot"]["message"]
+                assert ("Evidence: live response" if status == 404 else "bot challenge") in report.read_text()
+        finally:
+            site.shutdown()
+            worker.join()

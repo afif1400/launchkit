@@ -105,6 +105,7 @@ const (
 	indexNowServed
 	// indexNowNotServed: a configured host answered, and not with the key.
 	indexNowNotServed
+	indexNowChallenged
 )
 
 // probeIndexNowKeyOverHTTP fetches /{key}.txt from the configured staging and
@@ -134,6 +135,7 @@ func probeIndexNowKeyOverHTTP(ctx Context, key string) (string, indexNowProbe) {
 	bases := append(configured, parentBaseURLs(ctx.Config.URLs.Production)...)
 
 	miss := ""
+	challenged := ""
 	seen := make(map[string]bool)
 	for _, base := range bases {
 		base = strings.TrimSuffix(base, "/")
@@ -151,6 +153,12 @@ func probeIndexNowKeyOverHTTP(ctx Context, key string) (string, indexNowProbe) {
 		if readErr != nil {
 			continue
 		}
+		if resp.StatusCode == http.StatusOK && isChallengePage(resp.Header, body) {
+			if authoritative[base] {
+				challenged = actualURL
+			}
+			continue
+		}
 		if resp.StatusCode == http.StatusOK && strings.TrimSpace(trimBOM(body)) == key {
 			return actualURL, indexNowServed
 		}
@@ -160,6 +168,9 @@ func probeIndexNowKeyOverHTTP(ctx Context, key string) (string, indexNowProbe) {
 	}
 	if miss != "" {
 		return miss, indexNowNotServed
+	}
+	if challenged != "" {
+		return challenged, indexNowChallenged
 	}
 	return "", indexNowUnknown
 }
@@ -982,7 +993,7 @@ func (c IndexNowCheck) Title() string {
 	return "IndexNow key file"
 }
 
-func (c IndexNowCheck) Run(ctx Context) (CheckResult, error) {
+func (c IndexNowCheck) Run(ctx Context) (result CheckResult, err error) {
 	// Check if IndexNow check is enabled in config
 	if ctx.Config.Checks.IndexNow == nil || !ctx.Config.Checks.IndexNow.Enabled {
 		return CheckResult{
@@ -1001,7 +1012,32 @@ func (c IndexNowCheck) Run(ctx Context) (CheckResult, error) {
 	// nothing about whether search engines can verify the key. The source
 	// heuristics below only run for offline scans and hosts that gave no
 	// conclusive answer.
-	switch servedAt, probe := probeIndexNowKeyOverHTTP(ctx, key); probe {
+	servedAt, probe := probeIndexNowKeyOverHTTP(ctx, key)
+	defer func() {
+		switch probe {
+		case indexNowServed:
+			result.LiveProbe = "observed"
+			result.EvidenceLevel = "live"
+		case indexNowNotServed:
+			result.LiveProbe = "key_not_served"
+			result.EvidenceLevel = "live"
+		default:
+			switch {
+			case ctx.Config.URLs.Production == "" && ctx.Config.URLs.Staging == "":
+				result.LiveProbe = "no_url"
+			case key == "":
+				result.LiveProbe = "no_key"
+			default:
+				result.LiveProbe = "unavailable"
+			}
+			if result.Passed && result.EvidenceLevel == "" {
+				result.EvidenceLevel = "source"
+			}
+		}
+	}()
+	switch probe {
+	case indexNowChallenged:
+		return CheckResult{ID: c.ID(), Title: c.Title(), Severity: SeverityWarn, Inconclusive: true, Message: "A bot challenge prevented verification of the IndexNow key at " + servedAt}, nil
 	case indexNowServed:
 		return CheckResult{
 			ID:       c.ID(),

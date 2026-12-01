@@ -23,10 +23,10 @@ func (c transactionalEmailCheck) run(ctx Context) (CheckResult, error) {
 		return r, nil
 	}
 	if ctx.serviceCodeMatch(c.id) != nil {
-		return servicePassed(c.id, c.name, c.name+" SDK initialization found"), nil
+		return sourcePassed(c.id, c.name, c.name+" SDK initialization found"), nil
 	}
 	if where, ok := hasEnvVarReference(ctx.RootDir, c.envPrefixes...); ok {
-		return servicePassed(c.id, c.name, c.name+" configured via env reference in "+where+" (secret resolved from the deploy environment)"), nil
+		return sourcePassed(c.id, c.name, c.name+" configured via env reference in "+where+" (secret resolved from the deploy environment)"), nil
 	}
 	return serviceWarned(c.id, c.name, c.name+" is declared but configuration not found", c.suggestions...), nil
 }
@@ -128,14 +128,16 @@ func envKeyPass(id, title, rootDir string, prefixes ...string) (CheckResult, boo
 			best, where = status, file
 		}
 	}
+	level := "configured_locally"
 	msg := title + " key found in " + where
 	switch best {
 	case envKeyMissing:
 		return CheckResult{}, false
 	case envKeyDocumented:
+		level = "documented"
 		msg = title + " key documented in " + where + " (no value set locally, so it is not verified)"
 	}
-	return CheckResult{ID: id, Title: title, Severity: SeverityInfo, Passed: true, Message: msg}, true
+	return CheckResult{ID: id, Title: title, Severity: SeverityInfo, Passed: true, Message: msg, EvidenceLevel: level}, true
 }
 
 // envRefConfigFiles are non-.env config and deploy manifests that commonly

@@ -47,12 +47,12 @@ func TestServiceEnvMessagesNameTheSource(t *testing.T) {
 
 			r := run(map[string]string{".env.example": tc.key + "=\n"})
 			want := title + " key documented in .env.example (no value set locally, so it is not verified)"
-			if !r.Passed || r.Message != want {
+			if r.EvidenceLevel != "documented" || !r.Passed || r.Message != want {
 				t.Errorf("example only: passed=%v msg=%q, want %q", r.Passed, r.Message, want)
 			}
 
 			r = run(map[string]string{".env.example": tc.key + "=\n", ".env": tc.key + "=live-value-123\n"})
-			if want := title + " key found in .env"; !r.Passed || r.Message != want {
+			if want := title + " key found in .env"; r.EvidenceLevel != "configured_locally" || !r.Passed || r.Message != want {
 				t.Errorf("real value: passed=%v msg=%q, want %q", r.Passed, r.Message, want)
 			}
 		})

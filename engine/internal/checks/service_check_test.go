@@ -93,14 +93,14 @@ func TestServiceCheckPriority(t *testing.T) {
 			declared: true, prodURL: srv.URL, client: srv.Client(),
 			codeFile: "acme-sdk",
 		})
-		if !res.Passed || res.Message != "live-found" {
+		if !res.Passed || res.Message != "live-found" || res.EvidenceLevel != "live" || res.LiveProbe != "observed" {
 			t.Errorf("got passed=%v msg=%q, want live-found", res.Passed, res.Message)
 		}
 	})
 
 	t.Run("code match with no URL configured passes", func(t *testing.T) {
 		res := runServiceCheck(t, svcOpts{declared: true, codeFile: "acme-sdk"})
-		if !res.Passed || res.Message != "code-found" {
+		if !res.Passed || res.Message != "code-found" || res.EvidenceLevel != "source" || res.LiveProbe != "no_url" {
 			t.Errorf("got passed=%v msg=%q, want code-found", res.Passed, res.Message)
 		}
 	})
@@ -114,7 +114,7 @@ func TestServiceCheckPriority(t *testing.T) {
 			declared: true, prodURL: srv.URL, client: srv.Client(),
 			codeFile: "acme-sdk",
 		})
-		if res.Passed || res.Message != "live-missing" {
+		if res.Passed || res.Message != "live-missing" || res.EvidenceLevel != "source" || res.LiveProbe != "absent_on_page" {
 			t.Errorf("got passed=%v msg=%q, want live-missing", res.Passed, res.Message)
 		}
 	})
@@ -132,7 +132,7 @@ func TestServiceCheckPriority(t *testing.T) {
 		}))
 		defer srv.Close()
 		res := runServiceCheck(t, svcOpts{declared: true, prodURL: srv.URL, client: srv.Client()})
-		if !res.Passed || res.Message != "live-found" {
+		if !res.Passed || res.Message != "live-found" || res.EvidenceLevel != "live" || res.LiveProbe != "observed" {
 			t.Errorf("got passed=%v msg=%q, want live-found", res.Passed, res.Message)
 		}
 	})
@@ -154,7 +154,7 @@ func TestServiceCheckUnreachableLiveSite(t *testing.T) {
 		codeFile: "acme-sdk",
 	})
 
-	if !res.Passed || res.Message != "code-found" {
+	if !res.Passed || res.Message != "code-found" || res.EvidenceLevel != "source" || res.LiveProbe != "unavailable" {
 		t.Errorf("unreachable prod + code present: got passed=%v msg=%q, want code-found. "+
 			"An unreachable page is not evidence the integration is missing from it.",
 			res.Passed, res.Message)

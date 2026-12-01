@@ -114,6 +114,57 @@ func filterChecksByFlags(enabled []checks.Check, only, skip []string) ([]checks.
 	return filtered, nil
 }
 
+// coreCoverage describes scan scope separately from findings and their severity.
+func coreCoverage(cfg *config.PreflightConfig, opts scanOptions, results []checks.CheckResult) []output.CoreCoverage {
+	byID := make(map[string]checks.CheckResult, len(results))
+	for _, result := range results {
+		byID[catalog.Canonical(result.ID)] = result
+	}
+	contains := func(ids []string, target string) bool {
+		for _, id := range ids {
+			if catalog.Canonical(id) == target {
+				return true
+			}
+		}
+		return false
+	}
+	entries := make([]output.CoreCoverage, 0, len(catalog.Checks))
+	for _, check := range catalog.Checks {
+		entry := output.CoreCoverage{ID: check.ID, Status: "omitted"}
+		if r, ok := byID[check.ID]; ok {
+			switch {
+			case r.Skipped:
+				entry.Status, entry.Reason = "skipped", r.Message
+			case r.Inconclusive:
+				entry.Status, entry.Reason = "inconclusive", r.Message
+			default:
+				entry.Status = "ran"
+			}
+		} else {
+			switch {
+			case contains(opts.Skip, check.ID):
+				entry.Reason = "Excluded by --skip"
+			case len(opts.Only) > 0 && !contains(opts.Only, check.ID):
+				entry.Reason = "Outside --only selection"
+			case contains(cfg.Ignore, check.ID):
+				entry.Reason = "Ignored in preflight.yml"
+			case check.OptIn:
+				entry.Reason = "Optional check disabled in preflight.yml"
+			case check.ID == "ssl" || check.ID == "www_redirect":
+				entry.Reason = "No production URL configured"
+			case check.ID == "health_endpoint" && cfg.Checks.HealthEndpoint.Resolve(true):
+				entry.Reason = "No production or staging URL configured"
+			case (check.ID == "seo_meta" || check.ID == "canonical" || check.ID == "og_twitter" || check.ID == "viewport" || check.ID == "lang") && cfg.Checks.SEOMeta.Resolve(true):
+				entry.Reason = "No supported layout or site URL detected"
+			default:
+				entry.Reason = "Disabled by scan configuration"
+			}
+		}
+		entries = append(entries, entry)
+	}
+	return entries
+}
+
 // trimIDs strips the whitespace around each ID and drops empty ones, so
 // --only "sitemap, robots_txt" (a space after the comma) selects both
 // instead of failing on an ID named " robots_txt".
@@ -343,11 +394,12 @@ func executeScan(ctx context.Context, opts scanOptions, stdout, stderr io.Writer
 		return ExitCanceled, &ExitError{Code: ExitCanceled}
 	}
 
+	coverage := coreCoverage(cfg, opts, results)
 	var outputter output.Outputter
 	if opts.Format == "json" {
-		outputter = output.JSONOutputter{CLIVersion: version}
+		outputter = output.JSONOutputter{CLIVersion: version, CoreCoverage: coverage}
 	} else {
-		outputter = output.HumanOutputter{Verbose: opts.Verbose}
+		outputter = output.HumanOutputter{Verbose: opts.Verbose, CoreCoverage: coverage}
 	}
 	if err := outputter.Output(stdout, cfg.ProjectName, results); err != nil {
 		return ExitFail, &ExitError{Code: ExitFail, Err: fmt.Errorf("write scan report: %w", err)}

@@ -31,7 +31,7 @@ func TestServiceLiveCheckIgnoresBlockedPage(t *testing.T) {
 				},
 			}
 			res, _ := CookieConsentJSCheck.Run(ctx)
-			if !res.Passed {
+			if !res.Passed || res.LiveProbe != "unavailable" || res.EvidenceLevel != "source" {
 				t.Fatalf("HTTP %d page treated as the live site: %q", status, res.Message)
 			}
 		})

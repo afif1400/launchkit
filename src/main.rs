@@ -41,6 +41,15 @@ struct Scan {
     schema_version: u32,
     project: String,
     checks: Vec<Check>,
+    #[serde(default)]
+    core_coverage: Vec<CoreCoverage>,
+}
+#[derive(Deserialize)]
+struct CoreCoverage {
+    id: String,
+    status: String,
+    #[serde(default)]
+    reason: String,
 }
 #[derive(Deserialize)]
 struct Check {
@@ -56,6 +65,10 @@ struct Check {
     message: String,
     #[serde(default)]
     suggestions: Vec<String>,
+    #[serde(default)]
+    evidence_level: Option<String>,
+    #[serde(default)]
+    live_probe: Option<String>,
 }
 impl Check {
     fn status(&self) -> &'static str {
@@ -150,7 +163,30 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
                 .iter()
                 .map(|s| format!("<li>{}</li>", escape(s)))
                 .collect::<String>();
-            body.push_str(&format!("<details><summary>{} <small>{}</small></summary><code>{}</code><p>{}</p><ul>{items}</ul></details>",escape(&c.title),change,escape(&c.id),escape(&c.message)));
+            let evidence = match c.evidence_level.as_deref() {
+                Some("documented") => "<p>Evidence: key name documented</p>".to_owned(),
+                Some("configured_locally") => "<p>Evidence: value set locally</p>".to_owned(),
+                Some("source") => "<p>Evidence: found in project files</p>".into(),
+                Some("live") if c.live_probe.as_deref() == Some("key_not_served") => {
+                    "<p>Evidence: live response</p>".into()
+                }
+                Some("live") => "<p>Evidence: observed on the live site</p>".into(),
+                Some(other) => format!("<p>Evidence: {}</p>", escape(other)),
+                None => String::new(),
+            };
+            let probe = match c.live_probe.as_deref() {
+                Some("unavailable") => "<p>Live page unavailable for inspection.</p>",
+                Some("no_url") => "<p>No site URL configured.</p>",
+                Some("no_key") => {
+                    "<p>Live probe skipped because no IndexNow key was configured.</p>"
+                }
+                Some("key_not_served") => "<p>The live site did not serve the expected key.</p>",
+                Some("endpoint_reachable") => "<p>The webhook endpoint responded.</p>",
+                Some("endpoint_missing") => "<p>The webhook endpoint returned HTTP 404.</p>",
+                Some("absent_on_page") => "<p>Integration absent from the inspected page.</p>",
+                _ => "",
+            };
+            body.push_str(&format!("<details><summary>{} <small>{}</small></summary><code>{}</code><p>{}</p>{evidence}{probe}<ul>{items}</ul></details>",escape(&c.title),change,escape(&c.id),escape(&c.message)));
         }
         body.push_str("</section>");
     }
@@ -160,6 +196,27 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
             body.push_str(&format!("<p>{}</p>", escape(id)))
         }
         body.push_str("</section>");
+    }
+    if !scan.core_coverage.is_empty() {
+        let completed = scan
+            .core_coverage
+            .iter()
+            .filter(|entry| entry.status == "ran")
+            .count();
+        body.push_str(&format!("<section><h2>Core check coverage</h2><details><summary>{completed} of {} core checks produced a verdict</summary><ul>", scan.core_coverage.len()));
+        for entry in &scan.core_coverage {
+            let reason = if entry.reason.is_empty() {
+                String::new()
+            } else {
+                format!(" · {}", escape(&entry.reason))
+            };
+            body.push_str(&format!(
+                "<li><code>{}</code> {}{reason}</li>",
+                escape(&entry.id),
+                escape(&entry.status)
+            ));
+        }
+        body.push_str("</ul></details></section>");
     }
     let verdict = match code {
         0 => "Selected checks passed",

@@ -68,11 +68,11 @@ func (c SentryCheck) Run(ctx Context) (CheckResult, error) {
 
 	if found {
 		return CheckResult{
-			ID:       c.ID(),
-			Title:    c.Title(),
-			Severity: SeverityInfo,
-			Passed:   true,
-			Message:  "Sentry initialization found",
+			ID:            c.ID(),
+			Title:         c.Title(),
+			Severity:      SeverityInfo,
+			Passed:        true,
+			EvidenceLevel: "source", Message: "Sentry initialization found",
 		}, nil
 	}
 

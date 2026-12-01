@@ -48,29 +48,34 @@ type consentPlatformCheck struct {
 	notFoundSuggestions   []string
 }
 
-func (c consentPlatformCheck) run(ctx Context) (CheckResult, error) {
+func (c consentPlatformCheck) run(ctx Context) (result CheckResult, err error) {
 	if !serviceDeclared(ctx, c.id) {
 		return serviceSkipped(c.id, c.name, c.name), nil
 	}
 
 	foundOnLive, liveURL := checkLiveSiteForPatterns(ctx, c.livePatterns)
+	defer func() { result.LiveProbe = liveProbeStatus(ctx, foundOnLive, liveURL) }()
 	if foundOnLive {
-		return servicePassed(c.id, c.name, c.name+" script found on live site"), nil
+		return CheckResult{ID: c.id, Title: c.name, Passed: true, Severity: SeverityInfo, EvidenceLevel: "live", Message: c.name + " script found on live site"}, nil
 	}
 
 	if r, ok := serviceEnvPass(ctx, c.id, c.name, c.envPrefix); ok {
 		if liveURL != "" {
-			return serviceWarned(c.id, c.name, c.name+" env var found but not detected on live site", c.envMissingSuggestions...), nil
+			warning := serviceWarned(c.id, c.name, r.Message+"; script not detected on live site", c.envMissingSuggestions...)
+			warning.EvidenceLevel = r.EvidenceLevel
+			return warning, nil
 		}
 		return r, nil
 	}
 
 	if ctx.serviceCodeMatch(c.id) != nil {
 		if liveURL != "" {
-			return serviceWarned(c.id, c.name, c.name+" code found but not detected on live site",
-				"Ensure the "+c.name+" script is loading in production"), nil
+			warning := serviceWarned(c.id, c.name, c.name+" code found but not detected on live site",
+				"Ensure the "+c.name+" script is loading in production")
+			warning.EvidenceLevel = "source"
+			return warning, nil
 		}
-		return servicePassed(c.id, c.name, c.name+" script found"), nil
+		return sourcePassed(c.id, c.name, c.name+" script found"), nil
 	}
 
 	return serviceWarned(c.id, c.name, c.name+" is declared but script not found", c.notFoundSuggestions...), nil

@@ -58,7 +58,8 @@ func fancyTerminal(f *os.File) bool {
 }
 
 type HumanOutputter struct {
-	Verbose bool
+	CoreCoverage []CoreCoverage
+	Verbose      bool
 }
 
 func (h HumanOutputter) Output(w io.Writer, projectName string, results []checks.CheckResult) error {
@@ -103,6 +104,12 @@ func (h HumanOutputter) Output(w io.Writer, projectName string, results []checks
 
 		fmt.Fprintf(w, "  %s %s%-45s%s %s\n", categoryLabel, colorReset, Sanitize(r.Title), colorReset, status)
 
+		if r.EvidenceLevel != "" {
+			fmt.Fprintf(w, "    Evidence: %s\n", strings.ReplaceAll(r.EvidenceLevel, "_", " "))
+		}
+		if r.LiveProbe != "" {
+			fmt.Fprintf(w, "    Live page: %s\n", strings.ReplaceAll(r.LiveProbe, "_", " "))
+		}
 		// Show message for failed checks, or for passed checks with useful info
 		if r.Message != "" {
 			if !r.Passed || hasUsefulPassedMessage(r.Message) {
@@ -189,6 +196,20 @@ func (h HumanOutputter) Output(w io.Writer, projectName string, results []checks
 		fmt.Fprintf(w, "  %s%s✓ Ready for launch!%s\n", colorBold, colorGreen, colorReset)
 	}
 	fmt.Fprintln(w)
+	if len(h.CoreCoverage) > 0 {
+		completed := 0
+		for _, entry := range h.CoreCoverage {
+			if entry.Status == "ran" {
+				completed++
+			}
+		}
+		fmt.Fprintf(w, "Core coverage: %d of %d checks produced a verdict.\n", completed, len(h.CoreCoverage))
+		if h.Verbose {
+			for _, entry := range h.CoreCoverage {
+				fmt.Fprintf(w, "  %s: %s %s\n", entry.ID, entry.Status, Sanitize(entry.Reason))
+			}
+		}
+	}
 	return ew.err
 }
 
