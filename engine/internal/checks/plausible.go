@@ -20,7 +20,7 @@ func (c PlausibleCheck) Run(ctx Context) (CheckResult, error) {
 		return serviceSkipped(c.ID(), c.Title(), "Plausible"), nil
 	}
 	if ctx.serviceCodeMatch(c.ID()) != nil {
-		return servicePassed(c.ID(), c.Title(), "Plausible analytics script found"), nil
+		return sourcePassed(c.ID(), c.Title(), "Plausible analytics script found"), nil
 	}
 	if r, ok := serviceEnvPass(ctx, c.ID(), c.Title()); ok {
 		return r, nil

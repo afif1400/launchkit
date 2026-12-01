@@ -55,16 +55,17 @@ func (c ServiceCheck) ID() string    { return c.CheckID }
 func (c ServiceCheck) Title() string { return c.CheckTitle }
 
 func (c ServiceCheck) Run(ctx Context) (CheckResult, error) {
-	pass := func(msg string) (CheckResult, error) {
+	probe := ""
+	pass := func(msg, evidence string) (CheckResult, error) {
 		return CheckResult{
 			ID: c.CheckID, Title: c.CheckTitle,
-			Severity: SeverityInfo, Passed: true, Message: msg,
+			Severity: SeverityInfo, Passed: true, EvidenceLevel: evidence, LiveProbe: probe, Message: msg,
 		}, nil
 	}
 	warn := func(msg string, suggestions []string) (CheckResult, error) {
 		return CheckResult{
 			ID: c.CheckID, Title: c.CheckTitle,
-			Severity: SeverityWarn, Passed: false, Message: msg, Suggestions: suggestions,
+			Severity: SeverityWarn, Passed: false, LiveProbe: probe, Message: msg, Suggestions: suggestions,
 		}, nil
 	}
 
@@ -83,17 +84,20 @@ func (c ServiceCheck) Run(ctx Context) (CheckResult, error) {
 	liveURL := ""
 	if len(c.LivePatterns) > 0 {
 		found, url := checkLiveSiteForPatterns(ctx, c.LivePatterns)
+		probe = liveProbeStatus(ctx, found, url)
 		if found {
-			return pass(c.LiveFoundMsg)
+			return pass(c.LiveFoundMsg, "live")
 		}
 		liveURL = url
 	}
 
 	if c.codeFound(ctx) {
 		if liveURL != "" {
-			return warn(c.LiveMissingMsg, c.LiveMissingSuggestions)
+			r, err := warn(c.LiveMissingMsg, c.LiveMissingSuggestions)
+			r.EvidenceLevel = "source"
+			return r, err
 		}
-		return pass(c.CodeFoundMsg)
+		return pass(c.CodeFoundMsg, "source")
 	}
 
 	// The env names `preflight init` declares the service from, beyond the
@@ -101,6 +105,7 @@ func (c ServiceCheck) Run(ctx Context) (CheckResult, error) {
 	// there is still what gets reported.
 	if liveURL == "" {
 		if r, ok := serviceEnvPass(ctx, c.CheckID, c.CheckTitle); ok {
+			r.LiveProbe = probe
 			return r, nil
 		}
 	}
@@ -177,4 +182,17 @@ func checkLiveSiteForPatterns(ctx Context, patterns []*regexp.Regexp) (bool, str
 		}
 	}
 	return false, url
+}
+
+func liveProbeStatus(ctx Context, found bool, inspectedURL string) string {
+	switch {
+	case found:
+		return "observed"
+	case inspectedURL != "":
+		return "absent_on_page"
+	case ctx.Config.URLs.Production != "" || ctx.Config.URLs.Staging != "":
+		return "unavailable"
+	default:
+		return "no_url"
+	}
 }

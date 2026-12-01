@@ -23,10 +23,10 @@ func (c transactionalEmailCheck) run(ctx Context) (CheckResult, error) {
 		return r, nil
 	}
 	if ctx.serviceCodeMatch(c.id) != nil {
-		return servicePassed(c.id, c.name, c.name+" SDK initialization found"), nil
+		return sourcePassed(c.id, c.name, c.name+" SDK initialization found"), nil
 	}
 	if where, ok := hasEnvVarReference(ctx.RootDir, c.envPrefixes...); ok {
-		return servicePassed(c.id, c.name, c.name+" configured via env reference in "+where+" (secret resolved from the deploy environment)"), nil
+		return sourcePassed(c.id, c.name, c.name+" configured via env reference in "+where+" (secret resolved from the deploy environment)"), nil
 	}
 	return serviceWarned(c.id, c.name, c.name+" is declared but configuration not found", c.suggestions...), nil
 }

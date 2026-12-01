@@ -67,6 +67,8 @@ struct Check {
     suggestions: Vec<String>,
     #[serde(default)]
     evidence_level: Option<String>,
+    #[serde(default)]
+    live_probe: Option<String>,
 }
 impl Check {
     fn status(&self) -> &'static str {
@@ -164,10 +166,24 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
             let evidence = match c.evidence_level.as_deref() {
                 Some("documented") => "<p>Evidence: key name documented</p>".to_owned(),
                 Some("configured_locally") => "<p>Evidence: value set locally</p>".to_owned(),
+                Some("source") => "<p>Evidence: found in project files</p>".into(),
+                Some("live") => "<p>Evidence: observed on the live site</p>".into(),
                 Some(other) => format!("<p>Evidence: {}</p>", escape(other)),
                 None => String::new(),
             };
-            body.push_str(&format!("<details><summary>{} <small>{}</small></summary><code>{}</code><p>{}</p>{evidence}<ul>{items}</ul></details>",escape(&c.title),change,escape(&c.id),escape(&c.message)));
+            let probe = match c.live_probe.as_deref() {
+                Some("unavailable") => "<p>Live page unavailable for inspection.</p>",
+                Some("no_url") => "<p>No site URL configured.</p>",
+                Some("no_key") => {
+                    "<p>Live probe skipped because no IndexNow key was configured.</p>"
+                }
+                Some("key_not_served") => "<p>The live site did not serve the expected key.</p>",
+                Some("endpoint_reachable") => "<p>The webhook endpoint responded.</p>",
+                Some("endpoint_missing") => "<p>The webhook endpoint returned HTTP 404.</p>",
+                Some("absent_on_page") => "<p>Integration absent from the inspected page.</p>",
+                _ => "",
+            };
+            body.push_str(&format!("<details><summary>{} <small>{}</small></summary><code>{}</code><p>{}</p>{evidence}{probe}<ul>{items}</ul></details>",escape(&c.title),change,escape(&c.id),escape(&c.message)));
         }
         body.push_str("</section>");
     }

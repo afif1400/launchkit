@@ -48,6 +48,7 @@ type JSONCheckResult struct {
 	Inconclusive  bool     `json:"inconclusive,omitempty"`
 	Severity      string   `json:"severity"`
 	Message       string   `json:"message,omitempty"`
+	LiveProbe     string   `json:"live_probe,omitempty"`
 	EvidenceLevel string   `json:"evidence_level,omitempty"`
 	Suggestions   []string `json:"suggestions,omitempty"`
 }
@@ -80,7 +81,7 @@ func BuildJSONOutput(projectName string, results []checks.CheckResult) JSONOutpu
 			Skipped: r.Skipped, Inconclusive: r.Inconclusive,
 			Severity:    string(r.Severity),
 			Message:     r.Message,
-			Suggestions: r.Suggestions, EvidenceLevel: r.EvidenceLevel,
+			Suggestions: r.Suggestions, LiveProbe: r.LiveProbe, EvidenceLevel: r.EvidenceLevel,
 		}
 	}
 

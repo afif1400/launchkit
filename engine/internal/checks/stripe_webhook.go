@@ -71,20 +71,37 @@ func (c StripeWebhookCheck) Run(ctx Context) (CheckResult, error) {
 
 	// Webhook endpoint reachability. README documents stripeWebhook.url
 	// and publish redacts it, but until now nothing read it.
+	probeStatus := "no_url"
 	webhookNote := ""
 	if cfg := ctx.Config.Checks.StripeWebhook; cfg != nil && cfg.URL != "" {
 		switch probeWebhookEndpoint(ctx, cfg.URL) {
+		case webhookSkipped:
+			probeStatus = "unavailable"
 		case webhookReachable:
+			probeStatus = "endpoint_reachable"
 			webhookNote = ", webhook endpoint reachable"
 		case webhookMissing:
+			probeStatus = "endpoint_missing"
 			issues = append(issues, "webhook URL returns 404")
 			suggestions = append(suggestions, "Check the route for "+cfg.URL+" is deployed")
 		case webhookUnreachable:
+			probeStatus = "unavailable"
 			issues = append(issues, "webhook URL unreachable")
 			suggestions = append(suggestions, "Check that "+cfg.URL+" resolves and accepts connections")
 		}
 	}
 
+	level := ""
+	switch secretStatus {
+	case envKeySet:
+		level = "configured_locally"
+	case envKeyDocumented:
+		level = "documented"
+	default:
+		if initFound {
+			level = "source"
+		}
+	}
 	// Build result
 	if len(issues) == 0 {
 		message := "Stripe integration found with nonempty local key values (authentication not verified)"
@@ -102,16 +119,16 @@ func (c StripeWebhookCheck) Run(ctx Context) (CheckResult, error) {
 			Title:    c.Title(),
 			Severity: SeverityInfo,
 			Passed:   true,
-			Message:  message,
+			Message:  message, LiveProbe: probeStatus, EvidenceLevel: level,
 		}, nil
 	}
 
 	return CheckResult{
-		ID:          c.ID(),
-		Title:       c.Title(),
-		Severity:    SeverityWarn,
-		Passed:      false,
-		Message:     strings.Join(issues, "; "),
+		ID:       c.ID(),
+		Title:    c.Title(),
+		Severity: SeverityWarn,
+		Passed:   false,
+		Message:  strings.Join(issues, "; "), LiveProbe: probeStatus, EvidenceLevel: level,
 		Suggestions: suggestions,
 	}, nil
 }

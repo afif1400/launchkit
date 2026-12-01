@@ -104,6 +104,12 @@ func (h HumanOutputter) Output(w io.Writer, projectName string, results []checks
 
 		fmt.Fprintf(w, "  %s %s%-45s%s %s\n", categoryLabel, colorReset, Sanitize(r.Title), colorReset, status)
 
+		if r.EvidenceLevel != "" {
+			fmt.Fprintf(w, "    Evidence: %s\n", strings.ReplaceAll(r.EvidenceLevel, "_", " "))
+		}
+		if r.LiveProbe != "" {
+			fmt.Fprintf(w, "    Live page: %s\n", strings.ReplaceAll(r.LiveProbe, "_", " "))
+		}
 		// Show message for failed checks, or for passed checks with useful info
 		if r.Message != "" {
 			if !r.Passed || hasUsefulPassedMessage(r.Message) {

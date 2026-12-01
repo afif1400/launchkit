@@ -982,7 +982,7 @@ func (c IndexNowCheck) Title() string {
 	return "IndexNow key file"
 }
 
-func (c IndexNowCheck) Run(ctx Context) (CheckResult, error) {
+func (c IndexNowCheck) Run(ctx Context) (result CheckResult, err error) {
 	// Check if IndexNow check is enabled in config
 	if ctx.Config.Checks.IndexNow == nil || !ctx.Config.Checks.IndexNow.Enabled {
 		return CheckResult{
@@ -1001,7 +1001,30 @@ func (c IndexNowCheck) Run(ctx Context) (CheckResult, error) {
 	// nothing about whether search engines can verify the key. The source
 	// heuristics below only run for offline scans and hosts that gave no
 	// conclusive answer.
-	switch servedAt, probe := probeIndexNowKeyOverHTTP(ctx, key); probe {
+	servedAt, probe := probeIndexNowKeyOverHTTP(ctx, key)
+	defer func() {
+		switch probe {
+		case indexNowServed:
+			result.LiveProbe = "observed"
+			result.EvidenceLevel = "live"
+		case indexNowNotServed:
+			result.LiveProbe = "key_not_served"
+			result.EvidenceLevel = "live"
+		default:
+			switch {
+			case ctx.Config.URLs.Production == "" && ctx.Config.URLs.Staging == "":
+				result.LiveProbe = "no_url"
+			case key == "":
+				result.LiveProbe = "no_key"
+			default:
+				result.LiveProbe = "unavailable"
+			}
+			if result.Passed && result.EvidenceLevel == "" {
+				result.EvidenceLevel = "source"
+			}
+		}
+	}()
+	switch probe {
 	case indexNowServed:
 		return CheckResult{
 			ID:       c.ID(),

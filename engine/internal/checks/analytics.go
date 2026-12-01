@@ -15,8 +15,8 @@ func serviceSkipped(id, title, name string) CheckResult {
 	return CheckResult{ID: id, Title: title, Severity: SeverityInfo, Skipped: true, Message: name + " not declared, skipping"}
 }
 
-func servicePassed(id, title, msg string) CheckResult {
-	return CheckResult{ID: id, Title: title, Severity: SeverityInfo, Passed: true, Message: msg}
+func sourcePassed(id, title, msg string) CheckResult {
+	return CheckResult{ID: id, Title: title, Severity: SeverityInfo, Passed: true, EvidenceLevel: "source", Message: msg}
 }
 
 func serviceWarned(id, title, msg string, suggestions ...string) CheckResult {
@@ -45,7 +45,7 @@ func (c FathomCheck) Run(ctx Context) (CheckResult, error) {
 		return serviceSkipped(c.ID(), c.Title(), "Fathom"), nil
 	}
 	if ctx.serviceCodeMatch(c.ID()) != nil {
-		return servicePassed(c.ID(), c.Title(), "Fathom Analytics script found"), nil
+		return sourcePassed(c.ID(), c.Title(), "Fathom Analytics script found"), nil
 	}
 	if r, ok := serviceEnvPass(ctx, c.ID(), c.Title()); ok {
 		return r, nil
@@ -72,7 +72,7 @@ func (c GoogleAnalyticsCheck) Run(ctx Context) (CheckResult, error) {
 		return serviceSkipped(c.ID(), c.Title(), "Google Analytics"), nil
 	}
 	if ctx.serviceCodeMatch(c.ID()) != nil {
-		return servicePassed(c.ID(), c.Title(), "Google Analytics configuration found"), nil
+		return sourcePassed(c.ID(), c.Title(), "Google Analytics configuration found"), nil
 	}
 	if r, ok := serviceEnvPass(ctx, c.ID(), c.Title()); ok {
 		return r, nil
@@ -101,7 +101,7 @@ func (c RedisCheck) Run(ctx Context) (CheckResult, error) {
 
 	// A client, a connection URL, or framework config anywhere in the code.
 	if ctx.serviceCodeMatch(c.ID()) != nil {
-		return servicePassed(c.ID(), c.Title(), "Redis configuration found"), nil
+		return sourcePassed(c.ID(), c.Title(), "Redis configuration found"), nil
 	}
 
 	// Config files of traditional setups.
@@ -113,7 +113,7 @@ func (c RedisCheck) Run(ctx Context) (CheckResult, error) {
 		"config/initializers/sidekiq.rb",
 	} {
 		if _, err := os.Stat(filepath.Join(ctx.RootDir, file)); err == nil {
-			return servicePassed(c.ID(), c.Title(), "Redis configuration found"), nil
+			return sourcePassed(c.ID(), c.Title(), "Redis configuration found"), nil
 		}
 	}
 
@@ -148,14 +148,14 @@ func (c SidekiqCheck) Run(ctx Context) (CheckResult, error) {
 
 	for _, file := range []string{"config/sidekiq.yml", "config/initializers/sidekiq.rb"} {
 		if _, err := os.Stat(filepath.Join(ctx.RootDir, file)); err == nil {
-			return servicePassed(c.ID(), c.Title(), "Sidekiq configuration found"), nil
+			return sourcePassed(c.ID(), c.Title(), "Sidekiq configuration found"), nil
 		}
 	}
 
 	// Sidekiq runs on its defaults without either file: the gem and a job
 	// class, or the queue adapter setting, are a working setup.
 	if ctx.serviceCodeMatch(c.ID()) != nil {
-		return servicePassed(c.ID(), c.Title(), "Sidekiq found (running on its default configuration)"), nil
+		return sourcePassed(c.ID(), c.Title(), "Sidekiq found (running on its default configuration)"), nil
 	}
 	if r, ok := serviceEnvPass(ctx, c.ID(), c.Title()); ok {
 		return r, nil

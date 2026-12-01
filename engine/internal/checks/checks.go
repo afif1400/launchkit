@@ -44,6 +44,7 @@ type CheckResult struct {
 	Skipped       bool     `json:"skipped,omitempty"`
 	Inconclusive  bool     `json:"inconclusive,omitempty"`
 	Message       string   `json:"message"`
+	LiveProbe     string   `json:"live_probe,omitempty"`
 	EvidenceLevel string   `json:"evidence_level,omitempty"`
 	Suggestions   []string `json:"suggestions,omitempty"`
 	Details       []string `json:"details,omitempty"` // Verbose output details
