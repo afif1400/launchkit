@@ -21,40 +21,40 @@ func (c DebugStatementsCheck) Title() string {
 	return "Debug statements"
 }
 
+const maxDebugFileBytes = 500 * 1024
+
+type debugScan struct {
+	findings []string
+	coverage FileCoverage
+}
+
 func (c DebugStatementsCheck) Run(ctx Context) (CheckResult, error) {
-	findings := scanForDebugStatementsCtx(ctx.reqContext(), ctx.RootDir, ctx.Config.Ignore)
-
-	if len(findings) == 0 {
-		return CheckResult{
-			ID:       c.ID(),
-			Title:    c.Title(),
-			Severity: SeverityInfo,
-			Passed:   true,
-			Message:  "No debug statements found",
-		}, nil
-	}
-
-	// Limit findings shown
-	maxFindings := 5
-	message := fmt.Sprintf("Found %d debug statement(s)", len(findings))
-
-	var suggestions []string
-	for i, finding := range findings {
-		if i >= maxFindings {
-			suggestions = append(suggestions, fmt.Sprintf("... and %d more", len(findings)-maxFindings))
-			break
+	scan := scanForDebugStatementsCtx(ctx.reqContext(), ctx.RootDir, ctx.Config.Ignore)
+	coverage := &scan.coverage
+	result := CheckResult{ID: c.ID(), Title: c.Title(), Severity: SeverityInfo, Passed: true, Message: "No debug statements found", FileCoverage: coverage}
+	if count := len(scan.findings); count > 0 {
+		result.Passed = false
+		result.Severity = SeverityWarn
+		result.Message = fmt.Sprintf("Found %d debug statement(s)", count)
+		result.Suggestions = append(result.Suggestions, scan.findings[:min(5, count)]...)
+		if count > 5 {
+			result.Suggestions = append(result.Suggestions, fmt.Sprintf("... and %d more", count-5))
 		}
-		suggestions = append(suggestions, finding)
 	}
-
-	return CheckResult{
-		ID:          c.ID(),
-		Title:       c.Title(),
-		Severity:    SeverityWarn,
-		Passed:      false,
-		Message:     message,
-		Suggestions: suggestions,
-	}, nil
+	if coverage.Oversized+coverage.Unreadable > 0 {
+		if result.Passed {
+			result.Passed = false
+			result.Inconclusive = true
+			result.Severity = SeverityWarn
+			result.Message = "Debug scan incomplete"
+		}
+		result.Message += fmt.Sprintf(". Partial coverage: %d file(s) over %d KiB, %d unreadable path(s)", coverage.Oversized, coverage.SizeLimit/1024, coverage.Unreadable)
+	}
+	result.Message += fmt.Sprintf(". Scanned %d source file(s)", coverage.Scanned)
+	if coverage.Bundled > 0 {
+		result.Message += fmt.Sprintf(", excluded %d generated bundle(s)", coverage.Bundled)
+	}
+	return result, nil
 }
 
 type debugPattern struct {
@@ -384,13 +384,13 @@ func hashCommentStart(masked string) int {
 }
 
 func scanForDebugStatements(rootDir string, ignore []string) []string {
-	return scanForDebugStatementsCtx(context.Background(), rootDir, ignore)
+	return scanForDebugStatementsCtx(context.Background(), rootDir, ignore).findings
 }
 
 // scanForDebugStatementsCtx walks the project's shipped source for debug
 // statements. It stops, returning what it has, once ctx is cancelled.
-func scanForDebugStatementsCtx(ctx context.Context, rootDir string, ignore []string) []string {
-	var findings []string
+func scanForDebugStatementsCtx(ctx context.Context, rootDir string, ignore []string) debugScan {
+	scan := debugScan{coverage: FileCoverage{SizeLimit: maxDebugFileBytes}}
 	policy := walkPolicy{root: rootDir, tracked: loadTrackedFiles(ctx, rootDir), shipped: true}
 
 	_ = filepath.WalkDir(rootDir, func(path string, d os.DirEntry, err error) error {
@@ -398,6 +398,8 @@ func scanForDebugStatementsCtx(ctx context.Context, rootDir string, ignore []str
 			return filepath.SkipAll
 		}
 		if err != nil {
+			scan.coverage.Unreadable++
+			scan.coverage.example(policy.rel(path), "unreadable path")
 			if d != nil && d.IsDir() {
 				return filepath.SkipDir
 			}
@@ -434,25 +436,36 @@ func scanForDebugStatementsCtx(ctx context.Context, rootDir string, ignore []str
 			}
 		}
 
-		// Skip files larger than 500KB
+		// Count otherwise eligible files above the debug scan budget.
 		info, err := d.Info()
-		if err != nil || info.Size() > 500*1024 {
+		if err != nil {
+			scan.coverage.Unreadable++
+			scan.coverage.example(rel, "unreadable metadata")
+			return nil
+		}
+		if info.Size() > maxDebugFileBytes {
+			scan.coverage.Oversized++
+			scan.coverage.example(rel, "over file size limit")
 			return nil
 		}
 
 		content, err := readSourceFile(path)
 		if err != nil {
+			scan.coverage.Unreadable++
+			scan.coverage.example(rel, "read failed")
 			return nil
 		}
 		if bundleExts[ext] && looksBundled(content) {
+			scan.coverage.Bundled++
 			return nil
 		}
 
-		findings = append(findings, debugFindingsInFile(rel, ext, string(content), patterns)...)
+		scan.coverage.Scanned++
+		scan.findings = append(scan.findings, debugFindingsInFile(rel, ext, string(content), patterns)...)
 		return nil
 	})
 
-	return findings
+	return scan
 }
 
 // debugFindingsInFile returns the unguarded debug statements in one file.

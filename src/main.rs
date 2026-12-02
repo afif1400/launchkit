@@ -51,8 +51,16 @@ struct CoreCoverage {
     #[serde(default)]
     reason: String,
 }
+#[derive(Default, Deserialize)]
+struct FileCoverage {
+    #[serde(default)]
+    examples: Vec<String>,
+}
+
 #[derive(Deserialize)]
 struct Check {
+    #[serde(default)]
+    file_coverage: FileCoverage,
     id: String,
     title: String,
     passed: bool,
@@ -161,6 +169,7 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
             let items = c
                 .suggestions
                 .iter()
+                .chain(&c.file_coverage.examples)
                 .map(|s| format!("<li>{}</li>", escape(s)))
                 .collect::<String>();
             let evidence = match c.evidence_level.as_deref() {

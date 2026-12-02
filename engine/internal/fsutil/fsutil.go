@@ -161,6 +161,8 @@ func ReadFileIn(root, rel string, maxBytes int64) ([]byte, error) {
 	return data, nil
 }
 
+var ErrFileTooLarge = errors.New("file exceeds read limit")
+
 // ReadFile reads an entire regular file within maxBytes. Oversized files are
 // errors rather than successful, truncated input.
 func ReadFile(path string, maxBytes int64) ([]byte, error) {
@@ -177,7 +179,7 @@ func ReadFile(path string, maxBytes int64) ([]byte, error) {
 		return nil, err
 	}
 	if int64(len(data)) > maxBytes {
-		return nil, fmt.Errorf("%s: exceeds %d byte read limit", path, maxBytes)
+		return nil, fmt.Errorf("%s: %w (%d bytes)", path, ErrFileTooLarge, maxBytes)
 	}
 	return data, nil
 }

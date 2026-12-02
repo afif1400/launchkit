@@ -40,7 +40,7 @@ func TestDebugScanHonorsCancellation(t *testing.T) {
 	writeFixture(t, root, "src/a.js", "console.log(1)\n")
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if got := scanForDebugStatementsCtx(ctx, root, nil); len(got) != 0 {
+	if got := scanForDebugStatementsCtx(ctx, root, nil).findings; len(got) != 0 {
 		t.Fatalf("findings after cancel = %v, want none", got)
 	}
 }
