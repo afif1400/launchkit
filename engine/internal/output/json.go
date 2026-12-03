@@ -3,6 +3,7 @@ package output
 import (
 	"encoding/json"
 	"io"
+	"runtime/debug"
 
 	"github.com/preflightsh/preflight/internal/checks"
 )
@@ -32,12 +33,13 @@ type CoreCoverage struct {
 }
 
 type JSONOutput struct {
-	CoreCoverage  []CoreCoverage    `json:"core_coverage,omitempty"`
-	SchemaVersion int               `json:"schema_version"`
-	CLIVersion    string            `json:"cli_version,omitempty"`
-	Project       string            `json:"project"`
-	Summary       Summary           `json:"summary"`
-	Checks        []JSONCheckResult `json:"checks"`
+	EngineRevision string            `json:"engine_revision,omitempty"`
+	CoreCoverage   []CoreCoverage    `json:"core_coverage,omitempty"`
+	SchemaVersion  int               `json:"schema_version"`
+	CLIVersion     string            `json:"cli_version,omitempty"`
+	Project        string            `json:"project"`
+	Summary        Summary           `json:"summary"`
+	Checks         []JSONCheckResult `json:"checks"`
 }
 
 type JSONCheckResult struct {
@@ -49,6 +51,7 @@ type JSONCheckResult struct {
 	Severity      string   `json:"severity"`
 	Message       string   `json:"message,omitempty"`
 	LiveProbe     string   `json:"live_probe,omitempty"`
+	FindingIDs    []string `json:"finding_ids,omitempty"`
 	EvidenceLevel string   `json:"evidence_level,omitempty"`
 	Suggestions   []string `json:"suggestions,omitempty"`
 }
@@ -56,6 +59,20 @@ type JSONCheckResult struct {
 func (j JSONOutputter) Output(w io.Writer, projectName string, results []checks.CheckResult) error {
 	output := BuildJSONOutput(projectName, results)
 	output.CLIVersion = j.CLIVersion
+	if info, ok := debug.ReadBuildInfo(); ok {
+		dirty := false
+		for _, setting := range info.Settings {
+			switch setting.Key {
+			case "vcs.revision":
+				output.EngineRevision = setting.Value
+			case "vcs.modified":
+				dirty = setting.Value == "true"
+			}
+		}
+		if dirty && output.EngineRevision != "" {
+			output.EngineRevision += "-dirty"
+		}
+	}
 	output.CoreCoverage = j.CoreCoverage
 
 	encoder := json.NewEncoder(w)
@@ -79,9 +96,9 @@ func BuildJSONOutput(projectName string, results []checks.CheckResult) JSONOutpu
 			Title:   r.Title,
 			Passed:  r.Passed,
 			Skipped: r.Skipped, Inconclusive: r.Inconclusive,
-			Severity:    string(r.Severity),
-			Message:     r.Message,
-			Suggestions: r.Suggestions, LiveProbe: r.LiveProbe, EvidenceLevel: r.EvidenceLevel,
+			Severity:   string(r.Severity),
+			Message:    r.Message,
+			FindingIDs: r.FindingIDs, Suggestions: r.Suggestions, LiveProbe: r.LiveProbe, EvidenceLevel: r.EvidenceLevel,
 		}
 	}
 

@@ -101,15 +101,22 @@ func (c EnvParityCheck) Run(ctx Context) (CheckResult, error) {
 		}, nil
 	}
 
+	var findingIDs []string
 	var messages []string
 	var suggestions []string
 
 	if len(missingInExample) > 0 {
+		for _, key := range missingInExample {
+			findingIDs = append(findingIDs, "undocumented:"+key)
+		}
 		messages = append(messages, "Missing in "+cfg.ExampleFile+": "+strings.Join(missingInExample, ", "))
 		suggestions = append(suggestions, "Add "+strings.Join(missingInExample, ", ")+" to "+cfg.ExampleFile)
 	}
 
 	if len(missingInEnv) > 0 {
+		for _, key := range missingInEnv {
+			findingIDs = append(findingIDs, "missing_value:"+key)
+		}
 		messages = append(messages, "Missing in "+cfg.EnvFile+": "+strings.Join(missingInEnv, ", "))
 		suggestions = append(suggestions, "Add "+strings.Join(missingInEnv, ", ")+" to "+cfg.EnvFile)
 	}
@@ -120,7 +127,7 @@ func (c EnvParityCheck) Run(ctx Context) (CheckResult, error) {
 		Severity:    SeverityWarn,
 		Passed:      false,
 		Message:     strings.Join(messages, "; "),
-		Suggestions: suggestions,
+		Suggestions: suggestions, FindingIDs: findingIDs,
 	}, nil
 }
 

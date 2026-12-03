@@ -3,7 +3,7 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     env,
     error::Error,
     fs, io,
@@ -66,11 +66,20 @@ struct Check {
     #[serde(default)]
     suggestions: Vec<String>,
     #[serde(default)]
+    finding_ids: BTreeSet<String>,
+    #[serde(default)]
     evidence_level: Option<String>,
     #[serde(default)]
     live_probe: Option<String>,
 }
 impl Check {
+    fn added_findings<'a>(&'a self, old: &'a Check) -> impl Iterator<Item = &'a String> {
+        // A legacy warning carries no identities. Keep the check-level gate for it.
+        let comparable = old.passed || !old.finding_ids.is_empty();
+        self.finding_ids
+            .difference(&old.finding_ids)
+            .filter(move |_| comparable)
+    }
     fn status(&self) -> &'static str {
         if self.skipped {
             "Skipped"
@@ -113,7 +122,9 @@ fn regression_code(scan: &Scan, baseline: &Scan, scan_code: i32) -> i32 {
                 1
             }
         };
-        if level(check) > old.map(level).unwrap_or(0) {
+        if level(check) > old.map(level).unwrap_or(0)
+            || old.is_some_and(|c| check.added_findings(c).next().is_some())
+        {
             code = code.max(level(check));
         }
         if old.is_some_and(|c| !c.skipped && !c.inconclusive)
@@ -136,7 +147,7 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
     let mut previous: BTreeMap<_, _> = baseline
         .into_iter()
         .flat_map(|s| &s.checks)
-        .map(|c| (c.id.as_str(), c.status()))
+        .map(|c| (c.id.as_str(), c))
         .collect();
     let mut body = String::new();
     for status in ["Failed", "Warning", "Unverified", "Skipped", "Passed"] {
@@ -153,8 +164,9 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
             rows.len()
         ));
         for c in rows {
-            let change = match previous.remove(c.id.as_str()) {
-                Some(old) if old != status => format!(" · previously {old}"),
+            let old = previous.remove(c.id.as_str());
+            let change = match old {
+                Some(old) if old.status() != status => format!(" · previously {}", old.status()),
                 None if baseline.is_some() => " · newly checked".into(),
                 _ => String::new(),
             };
@@ -162,6 +174,11 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
                 .suggestions
                 .iter()
                 .map(|s| format!("<li>{}</li>", escape(s)))
+                .collect::<String>();
+            let additions = old
+                .into_iter()
+                .flat_map(|prior| c.added_findings(prior))
+                .map(|id| format!("<li>New finding: <code>{}</code></li>", escape(id)))
                 .collect::<String>();
             let evidence = match c.evidence_level.as_deref() {
                 Some("documented") => "<p>Evidence: key name documented</p>".to_owned(),
@@ -186,7 +203,7 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
                 Some("absent_on_page") => "<p>Integration absent from the inspected page.</p>",
                 _ => "",
             };
-            body.push_str(&format!("<details><summary>{} <small>{}</small></summary><code>{}</code><p>{}</p>{evidence}{probe}<ul>{items}</ul></details>",escape(&c.title),change,escape(&c.id),escape(&c.message)));
+            body.push_str(&format!("<details><summary>{} <small>{}</small></summary><code>{}</code><p>{}</p>{evidence}{probe}<ul>{additions}{items}</ul></details>",escape(&c.title),change,escape(&c.id),escape(&c.message)));
         }
         body.push_str("</section>");
     }

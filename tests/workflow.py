@@ -42,6 +42,7 @@ with TemporaryDirectory() as temporary:
     legacy = root / "legacy.json"
     del scan["core_coverage"]
     legacy.write_text(json.dumps(scan))
+    assert check["finding_ids"] == ["undocumented:OTHER", "missing_value:STORE_REGION"]
     assert not check["passed"] and "STORE_REGION" in check["message"], check
 
     (root / ".env").write_text("STORE_REGION=test\n")
@@ -61,6 +62,28 @@ with TemporaryDirectory() as temporary:
     assert scope["ssl"]["reason"] == "No production URL configured"
     assert scope["seo_meta"]["reason"] == "No supported layout or site URL detected"
     assert scope["email_auth"]["reason"] == "Optional check disabled in preflight.yml"
+
+    # Same check and severity, but a different variable now needs repair.
+    (root / ".env.example").write_text("KEY_A=\nKEY_B=\n")
+    (root / ".env").write_text("KEY_B=one\n")
+    before_swap = Path(invoke(*options, expected={1})).with_name("scan.json")
+    (root / ".env").write_text("KEY_A=two\n")
+    after_swap = Path(invoke(*options, "--baseline", before_swap, "--gate-changes", expected={1}))
+    assert "New finding" in after_swap.read_text() and "missing_value:KEY_B" in after_swap.read_text()
+    after_json = after_swap.with_name("scan.json")
+    result, = json.loads(after_json.read_text())["checks"]
+    assert result["finding_ids"] == ["missing_value:KEY_B"]
+    (root / ".env").write_text("KEY_A=changed\n")
+    invoke(*options, "--baseline", after_json, "--gate-changes", expected={0})
+    (root / ".env").write_text("KEY_B=present\nKEY_A=changed\n")
+    invoke(*options, "--baseline", after_json, "--gate-changes", expected={0})
+
+    # A legacy warning lacks the identities needed to classify a replacement.
+    legacy_scan = json.loads(before_swap.read_text())
+    legacy_scan["checks"][0].pop("finding_ids")
+    legacy.write_text(json.dumps(legacy_scan))
+    (root / ".env").write_text("KEY_A=two\n")
+    invoke(*options, "--baseline", legacy, "--gate-changes", expected={0})
 
     # Initialize a separate app so service detection sees an example-only key.
     root = Path(temporary) / "mailer"
