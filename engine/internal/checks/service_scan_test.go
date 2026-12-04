@@ -156,7 +156,7 @@ func TestScanSourceHonorsCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	groups := map[string]codeGroup{"x": {patterns: []*regexp.Regexp{regexp.MustCompile(`new Resend`)}}}
-	if got := scanSource(ctx, root, "", groups); len(got) != 0 {
+	if got := scanSource(ctx, root, "", groups, nil); len(got) != 0 {
 		t.Fatalf("matches after cancel = %v, want none", got)
 	}
 }
