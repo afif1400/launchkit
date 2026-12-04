@@ -78,6 +78,17 @@ with TemporaryDirectory() as temporary:
     (root / ".env").write_text("KEY_B=present\nKEY_A=changed\n")
     invoke(*options, "--baseline", after_json, "--gate-changes", expected={0})
 
+    # An unreadable baseline has no confirmed findings to grandfather in.
+    env = root / ".env"
+    env.unlink()
+    env.mkdir()
+    unreadable = Path(invoke(*options, expected={1})).with_name("scan.json")
+    assert json.loads(unreadable.read_text())["checks"][0]["inconclusive"]
+    env.rmdir()
+    env.write_text("OTHER=value\n")
+    confirmed = Path(invoke(*options, "--baseline", unreadable, "--gate-changes", expected={1}))
+    assert "missing_value:KEY_B" in confirmed.read_text()
+
     # A legacy warning lacks the identities needed to classify a replacement.
     legacy_scan = json.loads(before_swap.read_text())
     legacy_scan["checks"][0].pop("finding_ids")

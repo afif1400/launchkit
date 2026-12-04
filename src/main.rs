@@ -75,7 +75,7 @@ struct Check {
 impl Check {
     fn added_findings<'a>(&'a self, old: &'a Check) -> impl Iterator<Item = &'a String> {
         // A legacy warning carries no identities. Keep the check-level gate for it.
-        let comparable = old.passed || !old.finding_ids.is_empty();
+        let comparable = old.passed || old.inconclusive || !old.finding_ids.is_empty();
         self.finding_ids
             .difference(&old.finding_ids)
             .filter(move |_| comparable)
