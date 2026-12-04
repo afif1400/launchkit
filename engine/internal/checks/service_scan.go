@@ -3,6 +3,7 @@ package checks
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -12,6 +13,8 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+
+	"github.com/preflightsh/preflight/internal/fsutil"
 )
 
 // SearchMatch contains details about a pattern match
@@ -202,11 +205,37 @@ func firstMatch(patterns []*regexp.Regexp, text string) (string, bool) {
 	return "", false
 }
 
+// Source-only groups search the walk. Other groups also probe known manifests
+// and layouts, including build output the walk intentionally skips.
+type sourceCoverage struct {
+	all, walk FileCoverage
+}
+
+func (c *sourceCoverage) forGroup(g codeGroup) *FileCoverage {
+	if g.sourceOnly {
+		return &c.walk
+	}
+	return &c.all
+}
+
+func (c *FileCoverage) recordSourceRead(root, path string, err error) {
+	switch {
+	case err == nil:
+		c.Scanned++
+	case errors.Is(err, fsutil.ErrFileTooLarge):
+		c.Oversized++
+		c.example(relPath(root, path), "over file size limit")
+	default:
+		c.Unreadable++
+		c.example(relPath(root, path), "read failed")
+	}
+}
+
 // scanSource runs every group over the project in one pass and returns the
 // first match for each group that has one. One pass matters: each declared
 // service used to walk the whole tree on its own, and a project declaring
 // twenty of them read every file twenty times.
-func scanSource(ctx context.Context, rootDir, stack string, groups map[string]codeGroup) map[string]*SearchMatch {
+func scanSource(ctx context.Context, rootDir, stack string, groups map[string]codeGroup, coverage *sourceCoverage) map[string]*SearchMatch {
 	found := map[string]*SearchMatch{}
 	if len(groups) == 0 {
 		return found
@@ -217,10 +246,33 @@ func scanSource(ctx context.Context, rootDir, stack string, groups map[string]co
 	}
 	sort.Strings(ids)
 
+	// Manifests and layouts may also appear in the walk. Count each path
+	// once, and ignore absent optional files during the preliminary probes.
+	if coverage != nil {
+		coverage.walk.SizeLimit = maxSourceFileSize
+		coverage.all.SizeLimit = maxSourceFileSize
+	}
+	probed := make(map[string]bool)
+	read := func(path string, optional bool) ([]byte, error) {
+		content, err := readSourceFile(path)
+		if coverage != nil && !(optional && errors.Is(err, os.ErrNotExist)) {
+			if !optional {
+				coverage.walk.recordSourceRead(rootDir, path, err)
+			}
+			if !probed[path] {
+				coverage.all.recordSourceRead(rootDir, path, err)
+			}
+			if optional {
+				probed[path] = true
+			}
+		}
+		return content, err
+	}
+
 	// A declared dependency in a package manifest counts as the integration
 	// being present, since credentials are often managed outside the repo.
 	for _, name := range dependencyManifests {
-		content, err := readSourceFile(filepath.Join(rootDir, name))
+		content, err := read(filepath.Join(rootDir, name), true)
 		if err != nil {
 			continue
 		}
@@ -269,13 +321,13 @@ func scanSource(ctx context.Context, rootDir, stack string, groups map[string]co
 			return found
 		}
 		path := filepath.Join(rootDir, file)
-		if content, err := readSourceFile(path); err == nil {
+		if content, err := read(path, true); err == nil {
 			match(path, content, true)
 		}
 	}
 
 	policy := walkPolicy{root: rootDir, tracked: loadTrackedFiles(ctx, rootDir)}
-	walkSource(ctx, policy, func(path string, content []byte) bool {
+	walkSource(ctx, policy, coverage, func(path string) ([]byte, error) { return read(path, false) }, func(path string, content []byte) bool {
 		match(path, content, false)
 		return len(found) == len(groups)
 	})
@@ -288,7 +340,7 @@ var sourceWalks atomic.Int64
 
 // walkSource calls visit with the content of every source file the policy
 // allows, until visit returns true or ctx is cancelled.
-func walkSource(ctx context.Context, policy walkPolicy, visit func(path string, content []byte) bool) bool {
+func walkSource(ctx context.Context, policy walkPolicy, coverage *sourceCoverage, read func(string) ([]byte, error), visit func(path string, content []byte) bool) bool {
 	sourceWalks.Add(1)
 	done := false
 	_ = filepath.WalkDir(policy.root, func(path string, d os.DirEntry, err error) error {
@@ -296,6 +348,13 @@ func walkSource(ctx context.Context, policy walkPolicy, visit func(path string, 
 			return filepath.SkipAll
 		}
 		if err != nil {
+			if coverage != nil {
+				rel := policy.rel(path)
+				for _, c := range []*FileCoverage{&coverage.walk, &coverage.all} {
+					c.Unreadable++
+					c.example(rel, "unreadable path")
+				}
+			}
 			return nil
 		}
 		// Never skip the root itself (a project can live in a directory
@@ -309,7 +368,7 @@ func walkSource(ctx context.Context, policy walkPolicy, visit func(path string, 
 		if !sourceExtensions[filepath.Ext(path)] || policy.skipFile(path) {
 			return nil
 		}
-		content, err := readSourceFile(path)
+		content, err := read(path)
 		if err != nil {
 			return nil
 		}
@@ -327,13 +386,13 @@ func walkSource(ctx context.Context, policy walkPolicy, visit func(path string, 
 // true. It reports whether visit did.
 func walkSourceFiles(rootDir string, visit func(path string, content []byte) bool) bool {
 	ctx := context.Background()
-	return walkSource(ctx, walkPolicy{root: rootDir, tracked: loadTrackedFiles(ctx, rootDir)}, visit)
+	return walkSource(ctx, walkPolicy{root: rootDir, tracked: loadTrackedFiles(ctx, rootDir)}, nil, readSourceFile, visit)
 }
 
 // searchForPatternsWithDetails searches the project for patterns and returns
 // details about the first match, or nil.
 func searchForPatternsWithDetails(rootDir, stack string, patterns []*regexp.Regexp) *SearchMatch {
-	return scanSource(context.Background(), rootDir, stack, map[string]codeGroup{"": {patterns: patterns}})[""]
+	return scanSource(context.Background(), rootDir, stack, map[string]codeGroup{"": {patterns: patterns}}, nil)[""]
 }
 
 func searchForPatterns(rootDir, stack string, patterns []*regexp.Regexp) bool {
@@ -405,8 +464,9 @@ func manifestDependencies(name string, content []byte) string {
 // sourceScan is one scan's shared search: every declared service's group,
 // run once.
 type sourceScan struct {
-	once    sync.Once
-	results map[string]*SearchMatch
+	coverage sourceCoverage
+	once     sync.Once
+	results  map[string]*SearchMatch
 }
 
 type sourceScanKey struct {
@@ -433,8 +493,16 @@ func (c Context) serviceCodeMatch(id string) *SearchMatch {
 	if c.Config != nil {
 		stack = c.Config.Stack
 	}
+	single := func() *SearchMatch {
+		var coverage sourceCoverage
+		m := scanSource(c.reqContext(), c.RootDir, stack, map[string]codeGroup{id: group}, &coverage)[id]
+		if m == nil && c.missingSourceCoverage != nil {
+			*c.missingSourceCoverage = coverage.forGroup(group)
+		}
+		return m
+	}
 	if c.Ctx == nil || c.Ctx.Done() == nil || c.Config == nil || !reflect.TypeOf(c.Ctx).Comparable() {
-		return scanSource(c.reqContext(), c.RootDir, stack, map[string]codeGroup{id: group})[id]
+		return single()
 	}
 
 	key := sourceScanKey{ctx: c.Ctx, root: c.RootDir}
@@ -450,12 +518,15 @@ func (c Context) serviceCodeMatch(id string) *SearchMatch {
 				declared[sid] = g
 			}
 		}
-		scan.results = scanSource(c.Ctx, c.RootDir, stack, declared)
+		scan.results = scanSource(c.Ctx, c.RootDir, stack, declared, &scan.coverage)
 	})
 	if m, ok := scan.results[id]; ok || c.Config.Services[id].Declared {
+		if m == nil && c.missingSourceCoverage != nil {
+			*c.missingSourceCoverage = scan.coverage.forGroup(group)
+		}
 		return m
 	}
 	// The shared pass covers the declared services. One that is not
 	// declared (no check asks about those in a scan) is searched on its own.
-	return scanSource(c.Ctx, c.RootDir, stack, map[string]codeGroup{id: group})[id]
+	return single()
 }

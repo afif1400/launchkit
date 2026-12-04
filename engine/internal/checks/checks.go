@@ -37,21 +37,23 @@ const (
 )
 
 type CheckResult struct {
-	ID            string   `json:"id"`
-	Title         string   `json:"title"`
-	Severity      Severity `json:"severity"`
-	Passed        bool     `json:"passed"`
-	Skipped       bool     `json:"skipped,omitempty"`
-	Inconclusive  bool     `json:"inconclusive,omitempty"`
-	Message       string   `json:"message"`
-	LiveProbe     string   `json:"live_probe,omitempty"`
-	FindingIDs    []string `json:"finding_ids,omitempty"`
-	EvidenceLevel string   `json:"evidence_level,omitempty"`
-	Suggestions   []string `json:"suggestions,omitempty"`
-	Details       []string `json:"details,omitempty"` // Verbose output details
+	ID            string        `json:"id"`
+	Title         string        `json:"title"`
+	Severity      Severity      `json:"severity"`
+	Passed        bool          `json:"passed"`
+	Skipped       bool          `json:"skipped,omitempty"`
+	Inconclusive  bool          `json:"inconclusive,omitempty"`
+	Message       string        `json:"message"`
+	LiveProbe     string        `json:"live_probe,omitempty"`
+	FileCoverage  *FileCoverage `json:"file_coverage,omitempty"`
+	FindingIDs    []string      `json:"finding_ids,omitempty"`
+	EvidenceLevel string        `json:"evidence_level,omitempty"`
+	Suggestions   []string      `json:"suggestions,omitempty"`
+	Details       []string      `json:"details,omitempty"` // Verbose output details
 }
 
 type Context struct {
+	missingSourceCoverage **FileCoverage
 	// Ctx is the scan-wide cancellation context. Checks that make
 	// network requests must thread this into http.NewRequestWithContext
 	// so the scan can be aborted by signal (SIGINT, SIGTERM) without

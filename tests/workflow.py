@@ -107,7 +107,6 @@ with TemporaryDirectory() as temporary:
         assert service["evidence_level"] == level and label in report.read_text()
         (root / ".env").write_text("RESEND_API_KEY=local-test-value\n")
 
-    print("Verified installation, initialization, detection, repair, comparison and history.")
 
     class Site(BaseHTTPRequestHandler):
         key_status = 404
@@ -142,3 +141,81 @@ with TemporaryDirectory() as temporary:
         finally:
             site.shutdown()
             worker.join()
+
+    # A scoped app can pass even when a sibling made the monorepo scan incomplete.
+    root = Path(temporary) / "nested"
+    shop = root / "apps/shop"
+    api = root / "apps/api"
+    for app in (shop, api):
+        app.mkdir(parents=True)
+    config = "projectName: fixture\nstack: static\nignore: [apps/shop/ignored.js]\n"
+    for project in (root, api):
+        (project / "preflight.yml").write_text(config)
+    limit = 500 * 1024
+    statement = b"\nconsole.log(1);\n"
+    def source(size):
+        return (b"// pad\n" * (size // 7 + 1))[:size - len(statement)] + statement
+    (shop / "large.js").write_bytes(source(limit + 1))
+    (shop / "ignored.js").write_bytes(source(limit + 1))
+    edge = shop / "edge.js"
+    edge.write_bytes(source(limit))
+    (api / "entry.js").write_text("export default 42;\n")
+
+    def debug_result(expected):
+        report = Path(invoke("review", ".", "--only", "debug_statements", "--history-dir", history, expected={expected}))
+        check, = json.loads(report.with_name("scan.json").read_text())["checks"]
+        return check, report.read_text()
+
+    check, html = debug_result(1)
+    coverage = check["file_coverage"]
+    assert (coverage["scanned"], coverage["oversized"], coverage["unreadable_paths"], coverage["size_limit_bytes"]) == (2, 1, 0, limit)
+    assert not check["passed"] and not check.get("inconclusive")
+    assert "apps/shop/edge.js" in html and "apps/shop/large.js" in html
+    edge.unlink()
+    check, html = debug_result(1)
+    assert check["inconclusive"] and "Debug scan incomplete" in html
+    assert check["file_coverage"]["scanned"] == 1
+    root = api
+    check, _ = debug_result(0)
+    assert check["passed"] and check["file_coverage"]["oversized"] == 0
+
+    (api / "entry.js").write_text("const label = '" + "x"*2200 + "';\nconsole.log(label);\n")
+    check, html = debug_result(1)
+    assert check["inconclusive"] and check["file_coverage"]["bundled"] == 1
+    assert "suspected bundle" in html and "entry.js" in html
+
+    # The static layout is probed for PostHog. Sentry only searches source.
+    root = Path(temporary) / "layout-only"
+    (root / "dist").mkdir(parents=True)
+    (root / "dist/index.html").write_bytes(b"x" * ((2 << 20) + 1))
+    (root / "preflight.yml").write_text(
+        "projectName: layout\nstack: static\nservices:\n  sentry:\n    declared: true\n  posthog:\n    declared: true\n")
+    report = Path(invoke("review", ".", "--only", "sentry,posthog", "--history-dir", history, expected={1}))
+    results = {c["id"]: c for c in json.loads(report.with_name("scan.json").read_text())["checks"]}
+    assert results["posthog"]["file_coverage"]["oversized"] == 1
+    assert results["posthog"]["inconclusive"] and not results["sentry"].get("inconclusive")
+
+    # Neither source walking nor the secret scanner should hide an excluded file.
+    root = shop
+    (root / "preflight.yml").write_text(
+        "projectName: shop\nstack: static\nchecks:\n  secrets:\n    enabled: true\n"
+        "services:\n  posthog:\n    declared: true\n  mixpanel:\n    declared: true\n")
+    (root / "large.js").write_bytes(source((2 << 20) + 1))
+    (root / "yarn.lock").write_text("fixture dependency\n")
+    # A directory in place of an optional manifest deterministically fails a
+    # regular-file read, even on CI machines that run as root.
+    (root / "package.json").mkdir()
+    run(["git", "init", "-q"], cwd=root, check=True)
+    run(["git", "add", "large.js", "yarn.lock"], cwd=root, check=True)
+    report = Path(invoke("review", ".", "--only", "posthog,mixpanel,secrets", "--history-dir", history, expected={1}))
+    checks = {c["id"]: c for c in json.loads(report.with_name("scan.json").read_text())["checks"]}
+    for service in ("posthog", "mixpanel"):
+        coverage = checks[service]["file_coverage"]
+        assert checks[service]["inconclusive"]
+        assert coverage["oversized"] == coverage["unreadable_paths"] == 1
+        assert any("large.js" in note for note in coverage["examples"])
+        assert any("package.json" in note for note in coverage["examples"])
+    assert checks["secrets"]["inconclusive"]
+    assert checks["secrets"]["file_coverage"]["excluded_lockfiles"] == 1
+    assert "yarn.lock" in report.read_text()
+    print("Verified CLI installation, review, history, evidence and file coverage.")

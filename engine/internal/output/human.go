@@ -112,8 +112,14 @@ func (h HumanOutputter) Output(w io.Writer, projectName string, results []checks
 		}
 		// Show message for failed checks, or for passed checks with useful info
 		if r.Message != "" {
-			if !r.Passed || hasUsefulPassedMessage(r.Message) {
+			if r.FileCoverage != nil || !r.Passed || hasUsefulPassedMessage(r.Message) {
 				fmt.Fprintf(w, "  %s                  └─ %s%s\n", colorGray, Sanitize(r.Message), colorReset)
+			}
+		}
+
+		if r.FileCoverage != nil {
+			for _, example := range r.FileCoverage.Examples {
+				fmt.Fprintf(w, "    %s\n", Sanitize(example))
 			}
 		}
 

@@ -43,17 +43,18 @@ type JSONOutput struct {
 }
 
 type JSONCheckResult struct {
-	ID            string   `json:"id"`
-	Title         string   `json:"title"`
-	Passed        bool     `json:"passed"`
-	Skipped       bool     `json:"skipped,omitempty"`
-	Inconclusive  bool     `json:"inconclusive,omitempty"`
-	Severity      string   `json:"severity"`
-	Message       string   `json:"message,omitempty"`
-	LiveProbe     string   `json:"live_probe,omitempty"`
-	FindingIDs    []string `json:"finding_ids,omitempty"`
-	EvidenceLevel string   `json:"evidence_level,omitempty"`
-	Suggestions   []string `json:"suggestions,omitempty"`
+	ID            string               `json:"id"`
+	Title         string               `json:"title"`
+	Passed        bool                 `json:"passed"`
+	Skipped       bool                 `json:"skipped,omitempty"`
+	Inconclusive  bool                 `json:"inconclusive,omitempty"`
+	Severity      string               `json:"severity"`
+	Message       string               `json:"message,omitempty"`
+	LiveProbe     string               `json:"live_probe,omitempty"`
+	FileCoverage  *checks.FileCoverage `json:"file_coverage,omitempty"`
+	FindingIDs    []string             `json:"finding_ids,omitempty"`
+	EvidenceLevel string               `json:"evidence_level,omitempty"`
+	Suggestions   []string             `json:"suggestions,omitempty"`
 }
 
 func (j JSONOutputter) Output(w io.Writer, projectName string, results []checks.CheckResult) error {
@@ -96,9 +97,10 @@ func BuildJSONOutput(projectName string, results []checks.CheckResult) JSONOutpu
 			Title:   r.Title,
 			Passed:  r.Passed,
 			Skipped: r.Skipped, Inconclusive: r.Inconclusive,
-			Severity:   string(r.Severity),
-			Message:    r.Message,
-			FindingIDs: r.FindingIDs, Suggestions: r.Suggestions, LiveProbe: r.LiveProbe, EvidenceLevel: r.EvidenceLevel,
+			Severity:     string(r.Severity),
+			Message:      r.Message,
+			FindingIDs:   r.FindingIDs,
+			FileCoverage: r.FileCoverage, Suggestions: r.Suggestions, LiveProbe: r.LiveProbe, EvidenceLevel: r.EvidenceLevel,
 		}
 	}
 

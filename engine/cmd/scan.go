@@ -528,7 +528,12 @@ func runOneCheck(cctx checks.Context, check checks.Check) (result checks.CheckRe
 			result = failed(fmt.Sprintf("panic: %v", r))
 		}
 	}()
-	result, err := check.Run(cctx)
+	var err error
+	if _, ok := checks.ServiceChecks[check.ID()]; ok {
+		result, err = checks.RunServiceCheck(check, cctx)
+	} else {
+		result, err = check.Run(cctx)
+	}
 	if err != nil {
 		return failed(err)
 	}

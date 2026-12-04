@@ -238,8 +238,7 @@ func (c SecretScanCheck) Run(ctx Context) (CheckResult, error) {
 	// dump does not fail the check.
 	maxFileSize := int64(maxSecretFileSize)
 	var skippedSource []string
-	filesScanned := 0
-	filesErrored := 0
+	coverage := FileCoverage{SizeLimit: maxSecretFileSize}
 
 	err := filepath.Walk(ctx.RootDir, func(path string, info os.FileInfo, err error) error {
 		rel := filepath.ToSlash(relPath(ctx.RootDir, path))
@@ -248,11 +247,13 @@ func (c SecretScanCheck) Run(ctx Context) (CheckResult, error) {
 				// A directory the scan would have skipped anyway is not
 				// a gap in it.
 				if !secretDirSkipped(path, rel, git, ignoreRules) {
-					filesErrored++
+					coverage.Unreadable++
+					coverage.example(rel, "unreadable path")
 				}
 				return filepath.SkipDir
 			}
-			filesErrored++
+			coverage.Unreadable++
+			coverage.example(rel, "unreadable path")
 			return nil
 		}
 
@@ -273,7 +274,8 @@ func (c SecretScanCheck) Run(ctx Context) (CheckResult, error) {
 		}
 
 		baseName := filepath.Base(path)
-		if !secretFileInScope(baseName) {
+		lockfile := filepath.Ext(baseName) == ".lock"
+		if !secretFileInScope(baseName) && !lockfile {
 			return nil
 		}
 
@@ -305,7 +307,14 @@ func (c SecretScanCheck) Run(ctx Context) (CheckResult, error) {
 			return nil
 		}
 
+		if lockfile {
+			coverage.ExcludedLockfiles++
+			coverage.example(rel, ".lock files are outside the secret scan")
+			return nil
+		}
 		if info.Size() > maxFileSize {
+			coverage.Oversized++
+			coverage.example(rel, "over file size limit")
 			if state == "tracked" && oversizedNeedsScan(baseName) {
 				skippedSource = append(skippedSource, rel)
 			}
@@ -316,13 +325,15 @@ func (c SecretScanCheck) Run(ctx Context) (CheckResult, error) {
 		}
 		fileFindings, scanErr := scanFileForSecrets(path, secretPatterns)
 		if scanErr != nil {
-			filesErrored++
+			coverage.Unreadable++
+			coverage.example(rel, "incomplete read")
+		} else {
+			coverage.Scanned++
 		}
 		for i := range fileFindings {
 			fileFindings[i].gitState = state
 		}
 		findings = append(findings, fileFindings...)
-		filesScanned++
 
 		return nil
 	})
@@ -331,6 +342,7 @@ func (c SecretScanCheck) Run(ctx Context) (CheckResult, error) {
 
 	if err != nil {
 		return CheckResult{
+			FileCoverage: &coverage,
 			ID:           c.ID(),
 			Title:        c.Title(),
 			Severity:     SeverityWarn,
@@ -341,22 +353,28 @@ func (c SecretScanCheck) Run(ctx Context) (CheckResult, error) {
 	}
 
 	// Build scan summary
-	scanSummary := fmt.Sprintf("Scanned %d files", filesScanned)
+	scanSummary := fmt.Sprintf("Scanned %d files", coverage.Scanned)
 	if len(skippedSource) > 0 {
 		scanSummary += fmt.Sprintf(", %d tracked file(s) over %dMB not scanned (%s)", len(skippedSource), maxSecretFileSize>>20, strings.Join(skippedSource[:min(3, len(skippedSource))], ", "))
 	}
-	if filesErrored > 0 {
-		scanSummary += fmt.Sprintf(", %d files could not be read", filesErrored)
+	if coverage.Oversized > len(skippedSource) {
+		scanSummary += fmt.Sprintf(", %d other file(s) over 2 MiB excluded", coverage.Oversized-len(skippedSource))
+	}
+	if coverage.ExcludedLockfiles > 0 {
+		scanSummary += fmt.Sprintf(", %d .lock file(s) excluded", coverage.ExcludedLockfiles)
+	}
+	if coverage.Unreadable > 0 {
+		scanSummary += fmt.Sprintf(", %d files could not be read", coverage.Unreadable)
 	}
 	// A repository git could not read leaves the scan without its
 	// authority on what is committed. Say so instead of guessing.
 	if git.failure != "" {
 		scanSummary += ", " + git.failure + " so committed files could not be told from ignored ones"
 	}
-	incomplete := filesErrored > 0 || len(skippedSource) > 0 || git.failure != ""
+	incomplete := coverage.Unreadable > 0 || len(skippedSource) > 0 || git.failure != ""
 
 	if len(findings) == 0 && incomplete {
-		return CheckResult{ID: c.ID(), Title: c.Title(), Severity: SeverityWarn, Inconclusive: true, Message: "Secret scan incomplete: " + scanSummary}, nil
+		return CheckResult{FileCoverage: &coverage, ID: c.ID(), Title: c.Title(), Severity: SeverityWarn, Inconclusive: true, Message: "Secret scan incomplete: " + scanSummary}, nil
 	}
 	if len(findings) == 0 {
 		message := "No secrets detected in committable files"
@@ -364,11 +382,12 @@ func (c SecretScanCheck) Run(ctx Context) (CheckResult, error) {
 			message = "No secrets detected"
 		}
 		return CheckResult{
-			ID:       c.ID(),
-			Title:    c.Title(),
-			Severity: SeverityInfo,
-			Passed:   true,
-			Message:  message,
+			FileCoverage: &coverage,
+			ID:           c.ID(),
+			Title:        c.Title(),
+			Severity:     SeverityInfo,
+			Passed:       true,
+			Message:      message + ". " + scanSummary,
 		}, nil
 	}
 
@@ -437,11 +456,10 @@ func (c SecretScanCheck) Run(ctx Context) (CheckResult, error) {
 			"If a real key was committed, rotate it",
 		}
 	}
-	if incomplete {
-		message += " (" + scanSummary + ")"
-	}
+	message += " (" + scanSummary + ")"
 
 	return CheckResult{
+		FileCoverage: &coverage,
 		ID:           c.ID(),
 		Title:        c.Title(),
 		Severity:     severity,
