@@ -205,11 +205,37 @@ func firstMatch(patterns []*regexp.Regexp, text string) (string, bool) {
 	return "", false
 }
 
+// Source-only groups search the walk. Other groups also probe known manifests
+// and layouts, including build output the walk intentionally skips.
+type sourceCoverage struct {
+	all, walk FileCoverage
+}
+
+func (c *sourceCoverage) forGroup(g codeGroup) *FileCoverage {
+	if g.sourceOnly {
+		return &c.walk
+	}
+	return &c.all
+}
+
+func (c *FileCoverage) recordSourceRead(root, path string, err error) {
+	switch {
+	case err == nil:
+		c.Scanned++
+	case errors.Is(err, fsutil.ErrFileTooLarge):
+		c.Oversized++
+		c.example(relPath(root, path), "over file size limit")
+	default:
+		c.Unreadable++
+		c.example(relPath(root, path), "read failed")
+	}
+}
+
 // scanSource runs every group over the project in one pass and returns the
 // first match for each group that has one. One pass matters: each declared
 // service used to walk the whole tree on its own, and a project declaring
 // twenty of them read every file twenty times.
-func scanSource(ctx context.Context, rootDir, stack string, groups map[string]codeGroup, coverage *FileCoverage) map[string]*SearchMatch {
+func scanSource(ctx context.Context, rootDir, stack string, groups map[string]codeGroup, coverage *sourceCoverage) map[string]*SearchMatch {
 	found := map[string]*SearchMatch{}
 	if len(groups) == 0 {
 		return found
@@ -222,24 +248,23 @@ func scanSource(ctx context.Context, rootDir, stack string, groups map[string]co
 
 	// Manifests and layouts may also appear in the walk. Count each path
 	// once, and ignore absent optional files during the preliminary probes.
+	if coverage != nil {
+		coverage.walk.SizeLimit = maxSourceFileSize
+		coverage.all.SizeLimit = maxSourceFileSize
+	}
 	probed := make(map[string]bool)
 	read := func(path string, optional bool) ([]byte, error) {
 		content, err := readSourceFile(path)
-		if coverage == nil || probed[path] || (optional && errors.Is(err, os.ErrNotExist)) {
-			return content, err
-		}
-		if optional {
-			probed[path] = true
-		}
-		switch {
-		case err == nil:
-			coverage.Scanned++
-		case errors.Is(err, fsutil.ErrFileTooLarge):
-			coverage.Oversized++
-			coverage.example(relPath(rootDir, path), "over file size limit")
-		default:
-			coverage.Unreadable++
-			coverage.example(relPath(rootDir, path), "read failed")
+		if coverage != nil && !(optional && errors.Is(err, os.ErrNotExist)) {
+			if !optional {
+				coverage.walk.recordSourceRead(rootDir, path, err)
+			}
+			if !probed[path] {
+				coverage.all.recordSourceRead(rootDir, path, err)
+			}
+			if optional {
+				probed[path] = true
+			}
 		}
 		return content, err
 	}
@@ -315,7 +340,7 @@ var sourceWalks atomic.Int64
 
 // walkSource calls visit with the content of every source file the policy
 // allows, until visit returns true or ctx is cancelled.
-func walkSource(ctx context.Context, policy walkPolicy, coverage *FileCoverage, read func(string) ([]byte, error), visit func(path string, content []byte) bool) bool {
+func walkSource(ctx context.Context, policy walkPolicy, coverage *sourceCoverage, read func(string) ([]byte, error), visit func(path string, content []byte) bool) bool {
 	sourceWalks.Add(1)
 	done := false
 	_ = filepath.WalkDir(policy.root, func(path string, d os.DirEntry, err error) error {
@@ -324,8 +349,11 @@ func walkSource(ctx context.Context, policy walkPolicy, coverage *FileCoverage, 
 		}
 		if err != nil {
 			if coverage != nil {
-				coverage.Unreadable++
-				coverage.example(policy.rel(path), "unreadable path")
+				rel := policy.rel(path)
+				for _, c := range []*FileCoverage{&coverage.walk, &coverage.all} {
+					c.Unreadable++
+					c.example(rel, "unreadable path")
+				}
 			}
 			return nil
 		}
@@ -436,7 +464,7 @@ func manifestDependencies(name string, content []byte) string {
 // sourceScan is one scan's shared search: every declared service's group,
 // run once.
 type sourceScan struct {
-	coverage FileCoverage
+	coverage sourceCoverage
 	once     sync.Once
 	results  map[string]*SearchMatch
 }
@@ -466,10 +494,10 @@ func (c Context) serviceCodeMatch(id string) *SearchMatch {
 		stack = c.Config.Stack
 	}
 	single := func() *SearchMatch {
-		coverage := FileCoverage{SizeLimit: maxSourceFileSize}
+		var coverage sourceCoverage
 		m := scanSource(c.reqContext(), c.RootDir, stack, map[string]codeGroup{id: group}, &coverage)[id]
 		if m == nil && c.missingSourceCoverage != nil {
-			*c.missingSourceCoverage = &coverage
+			*c.missingSourceCoverage = coverage.forGroup(group)
 		}
 		return m
 	}
@@ -490,12 +518,11 @@ func (c Context) serviceCodeMatch(id string) *SearchMatch {
 				declared[sid] = g
 			}
 		}
-		scan.coverage.SizeLimit = maxSourceFileSize
 		scan.results = scanSource(c.Ctx, c.RootDir, stack, declared, &scan.coverage)
 	})
 	if m, ok := scan.results[id]; ok || c.Config.Services[id].Declared {
 		if m == nil && c.missingSourceCoverage != nil {
-			*c.missingSourceCoverage = &scan.coverage
+			*c.missingSourceCoverage = scan.coverage.forGroup(group)
 		}
 		return m
 	}

@@ -41,18 +41,20 @@ func (c DebugStatementsCheck) Run(ctx Context) (CheckResult, error) {
 			result.Suggestions = append(result.Suggestions, fmt.Sprintf("... and %d more", count-5))
 		}
 	}
-	if coverage.Oversized+coverage.Unreadable > 0 {
+	if coverage.Oversized+coverage.Unreadable+coverage.Bundled > 0 {
 		if result.Passed {
 			result.Passed = false
 			result.Inconclusive = true
 			result.Severity = SeverityWarn
 			result.Message = "Debug scan incomplete"
 		}
-		result.Message += fmt.Sprintf(". Partial coverage: %d file(s) over %d KiB, %d unreadable path(s)", coverage.Oversized, coverage.SizeLimit/1024, coverage.Unreadable)
+		if coverage.Oversized+coverage.Unreadable > 0 {
+			result.Message += fmt.Sprintf(". Partial coverage: %d file(s) over %d KiB, %d unreadable path(s)", coverage.Oversized, coverage.SizeLimit/1024, coverage.Unreadable)
+		}
 	}
 	result.Message += fmt.Sprintf(". Scanned %d source file(s)", coverage.Scanned)
 	if coverage.Bundled > 0 {
-		result.Message += fmt.Sprintf(", excluded %d generated bundle(s)", coverage.Bundled)
+		result.Message += fmt.Sprintf(", excluded %d suspected bundle(s)", coverage.Bundled)
 	}
 	return result, nil
 }
@@ -457,6 +459,7 @@ func scanForDebugStatementsCtx(ctx context.Context, rootDir string, ignore []str
 		}
 		if bundleExts[ext] && looksBundled(content) {
 			scan.coverage.Bundled++
+			scan.coverage.example(rel, "suspected bundle (long source line)")
 			return nil
 		}
 

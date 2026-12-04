@@ -145,6 +145,22 @@ with TemporaryDirectory() as temporary:
     check, _ = debug_result(0)
     assert check["passed"] and check["file_coverage"]["oversized"] == 0
 
+    (api / "entry.js").write_text("const label = '" + "x"*2200 + "';\nconsole.log(label);\n")
+    check, html = debug_result(1)
+    assert check["inconclusive"] and check["file_coverage"]["bundled"] == 1
+    assert "suspected bundle" in html and "entry.js" in html
+
+    # The static layout is probed for PostHog. Sentry only searches source.
+    root = Path(temporary) / "layout-only"
+    (root / "dist").mkdir(parents=True)
+    (root / "dist/index.html").write_bytes(b"x" * ((2 << 20) + 1))
+    (root / "preflight.yml").write_text(
+        "projectName: layout\nstack: static\nservices:\n  sentry:\n    declared: true\n  posthog:\n    declared: true\n")
+    report = Path(invoke("review", ".", "--only", "sentry,posthog", "--history-dir", history, expected={1}))
+    results = {c["id"]: c for c in json.loads(report.with_name("scan.json").read_text())["checks"]}
+    assert results["posthog"]["file_coverage"]["oversized"] == 1
+    assert results["posthog"]["inconclusive"] and not results["sentry"].get("inconclusive")
+
     # Neither source walking nor the secret scanner should hide an excluded file.
     root = shop
     (root / "preflight.yml").write_text(
