@@ -1,0 +1,1 @@
+checks: !!seq {security: {enabled: true}}

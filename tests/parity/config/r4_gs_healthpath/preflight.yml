@@ -1,0 +1,4 @@
+checks:
+  healthEndpoint:
+    enabled: true
+    path: /api/ÿhealth

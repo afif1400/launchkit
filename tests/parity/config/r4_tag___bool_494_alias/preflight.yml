@@ -1,0 +1,4 @@
+a: &A foo
+checks:
+  security:
+    enabled: !!bool *A

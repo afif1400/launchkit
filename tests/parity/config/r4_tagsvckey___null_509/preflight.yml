@@ -1,0 +1,2 @@
+services:
+  !!null x: {declared: true}

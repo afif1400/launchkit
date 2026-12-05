@@ -1,0 +1,3 @@
+checks:
+  security:
+    enabled: 0o

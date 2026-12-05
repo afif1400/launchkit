@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid leading UTF-8 octet\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid leading UTF-8 octet\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

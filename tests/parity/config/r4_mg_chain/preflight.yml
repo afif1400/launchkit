@@ -1,0 +1,4 @@
+a: &a {stack: x}
+b: &b {<<: *a, projectName: y}
+c: &c {<<: *b}
+<<: *c

@@ -1,0 +1,2 @@
+x: &x {enabled: 5}
+checks: {security: {<<: *x}}

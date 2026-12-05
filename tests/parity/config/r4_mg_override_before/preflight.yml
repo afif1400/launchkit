@@ -1,0 +1,2 @@
+stack: b
+<<: {stack: a}

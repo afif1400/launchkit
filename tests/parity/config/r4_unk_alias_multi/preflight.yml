@@ -1,0 +1,4 @@
+x: &x {checks: {security: {zz: 1}}}
+y: *x
+z: *x
+checks: *x

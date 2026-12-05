@@ -1,0 +1,4 @@
+checks:
+  envParity:
+    enabled: true
+    envFile: .envþ

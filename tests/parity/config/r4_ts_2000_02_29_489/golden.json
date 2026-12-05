@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!timestamp `2000-02-29` into bool\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!timestamp `2000-02-29` into bool\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

@@ -265,7 +265,10 @@ impl<'t> Decoder<'t> {
             let line = d.tree.nodes[key].line as usize;
             if !T::known(&name) {
                 // Go's describeUnknownKeys regex needs a one-line, non-empty
-                // key, so other keys keep yaml.v3's raw message.
+                // key, so other keys keep yaml.v3's raw message. Go writes
+                // the key's raw bytes there and its stderr sanitizer drops
+                // each invalid one; spaces border the key, so dropping them
+                // here gives the same text.
                 d.report(key, T::NAME, || {
                     if name.is_empty() || name.contains(&b'\n') {
                         TypeError::Other(format!(

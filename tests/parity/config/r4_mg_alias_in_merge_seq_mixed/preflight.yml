@@ -1,0 +1,2 @@
+x: &x {stack: a}
+<<: [*x, {projectName: p}, *x]

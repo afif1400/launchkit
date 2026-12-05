@@ -1,0 +1,1 @@
+services: !!seq {x: {declared: true}}

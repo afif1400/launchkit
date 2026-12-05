@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "local": {
+    "exit": 0,
+    "stderr": ""
+  }
+}

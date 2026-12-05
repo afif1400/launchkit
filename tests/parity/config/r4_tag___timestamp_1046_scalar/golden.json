@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `x` as a !!timestamp\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `x` as a !!timestamp\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

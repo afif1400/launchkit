@@ -1,0 +1,4 @@
+checks:
+  security:
+    enabled: !!omap
+    a: b

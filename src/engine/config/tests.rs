@@ -505,6 +505,16 @@ fn settles_every_block_state() {
     );
 }
 
+/// The key is "a\n\xff": Go's raw field message carries the 0xff byte and
+/// its sanitizer drops it before stderr.
+#[test]
+fn drops_invalid_bytes_from_raw_field_errors() {
+    assert_eq!(
+        error("!!binary YQr/: 1\n"),
+        "failed to parse preflight.yml: line 1: field a\n not found in type config.PreflightConfig"
+    );
+}
+
 #[test]
 fn keeps_binary_bytes() {
     let cfg = load_body("projectName: !!binary /w==\nignore: [!!binary wIA=]\n").unwrap();

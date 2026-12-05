@@ -11,7 +11,9 @@
       "r5_alias_type_error_twice",
       "r5_alias_unknown_key_thrice"
     ],
-    "tests": ["output_stays_proportional_to_input"]
+    "tests": [
+      "output_stays_proportional_to_input"
+    ]
   },
   {
     "id": "set-like-list-entry-once",
@@ -23,30 +25,45 @@
       "r2_tag_anchor_order",
       "r5_ignore_repeated"
     ],
-    "tests": ["output_stays_proportional_to_input"]
+    "tests": [
+      "output_stays_proportional_to_input"
+    ]
   },
   {
     "id": "duplicate-key-text-cap",
     "reason": "Go writes one error for every pair of equal keys in a mapping, so n copies of a key cost n² time and text, with no alias: 45 copies of a 186 KB key write 552 MB (w1_dup.yml). Rust keeps the errors until their text passes 1 MiB (MAX_DUPLICATE_KEY_BYTES in src/engine/yaml/decode.rs; the error that crosses it is kept). Below that the text matches Go.",
     "cases": [],
-    "tests": ["caps_duplicate_key_errors", "output_stays_proportional_to_input"]
+    "tests": [
+      "caps_duplicate_key_errors",
+      "output_stays_proportional_to_input"
+    ]
   },
   {
     "id": "unknown-key-text-cap",
     "reason": "Go names each unknown key's place by searching the file for the first key with the same text on the same line, so with no alias a key can borrow the path of a long or deep key written beside it: {x: {? <100 KB key> : {k0..k999}}, checks: {k0..k999}} turns 118 KB into 100 MB of stderr (497 MiB peak), and an alias to a deep mapping does the same once. Rust keeps unknown-key errors until their text passes 1 MiB (MAX_UNKNOWN_KEY_BYTES in src/engine/config.rs; the error that crosses it is kept).",
-    "cases": [],
-    "tests": ["caps_unknown_key_errors_under_a_deep_alias", "output_stays_proportional_to_input"]
+    "cases": [
+      "r4_unk_long_keys",
+      "r4_unk_long_keys_2"
+    ],
+    "tests": [
+      "caps_unknown_key_errors_under_a_deep_alias",
+      "output_stays_proportional_to_input"
+    ]
   },
   {
     "id": "unknown-key-places-in-one-walk",
     "reason": "Go walks the whole node tree once per unknown key, so 8 MiB of unknown top-level keys, or of unknown checks.* keys, runs past 120 s. Rust indexes every key's place in one walk (Tree::key_paths in src/engine/yaml/tree.rs) and fails the same files in about 2.5 s.",
     "cases": [],
-    "tests": ["loads_8_mib_of_unknown_keys_quickly"]
+    "tests": [
+      "loads_8_mib_of_unknown_keys_quickly"
+    ]
   },
   {
     "id": "merge-chain-on-the-heap",
     "reason": "A chain of more than about 300,000 '<<' merges, possible within the 8 MiB cap, overflows Go's goroutine stack: \"fatal error: stack overflow\", a crash. Rust walks merges on a heap stack, so the chain decodes and the loader reports the file's real error. Up to 300,000 links both give the same error.",
     "cases": [],
-    "tests": ["decodes_the_longest_merge_chain_on_a_small_stack"]
+    "tests": [
+      "decodes_the_longest_merge_chain_on_a_small_stack"
+    ]
   }
 ]

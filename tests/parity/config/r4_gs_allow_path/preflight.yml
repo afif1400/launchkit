@@ -1,0 +1,7 @@
+checks:
+  secrets:
+    enabled: true
+    allowlist:
+      - path: "a/ÿ"
+        fingerprint: x
+        reason: r

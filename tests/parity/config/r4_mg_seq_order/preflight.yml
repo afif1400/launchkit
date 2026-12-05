@@ -1,0 +1,3 @@
+x: &x {stack: a}
+y: &y {stack: b}
+<<: [*y, *x]

@@ -1,0 +1,5 @@
+checks:
+  emailAuth:
+    enabled: true
+    domain: "m√
+"

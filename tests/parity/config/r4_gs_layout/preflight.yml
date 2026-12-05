@@ -1,0 +1,4 @@
+checks:
+  seoMeta:
+    enabled: true
+    mainLayout: app/í €.tsx

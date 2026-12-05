@@ -1,0 +1,1 @@
+services: !!str {x: {declared: true}}
