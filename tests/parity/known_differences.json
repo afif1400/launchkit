@@ -52,7 +52,7 @@
   },
   {
     "id": "unknown-key-places-in-one-walk",
-    "reason": "Go walks the whole node tree once per unknown key, so 8 MiB of unknown top-level keys, or of unknown checks.* keys, runs past 120 s. Rust indexes every key's place in one walk (Tree::key_paths in src/engine/yaml/tree.rs) and fails the same files in about 2.5 s.",
+    "reason": "Go walks the whole node tree once per unknown key, so 8 MiB of unknown top-level keys, or of unknown checks.* keys, runs past 120 s. Rust indexes every key's place in one walk (Tree::key_paths in src/engine/yaml/tree.rs) and fails the same files in under 1 s (0.63 s for the top-level file, release build, M-series Mac).",
     "cases": [],
     "tests": [
       "loads_8_mib_of_unknown_keys_quickly"
