@@ -674,7 +674,7 @@ fn is_local(path: &str) -> bool {
 }
 
 pub fn normalize_mail_domain(raw: &str) -> Result<String, &'static str> {
-    let lower = raw.trim().to_lowercase();
+    let lower = super::go_to_lower(raw.trim());
     let domain = lower.strip_suffix('.').unwrap_or(&lower).to_string();
     if domain.is_empty() {
         return Ok(domain);

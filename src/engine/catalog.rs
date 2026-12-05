@@ -194,7 +194,7 @@ pub fn renamed_ids_message(ids: &[RenamedId]) -> String {
 const MAX_SUGGEST_EDITS: usize = 2;
 
 pub fn suggest(id: &str) -> Option<&'static str> {
-    let lower = id.to_lowercase();
+    let lower = super::go_to_lower(id);
     let mut best = None;
     let mut best_distance = MAX_SUGGEST_EDITS + 1;
     for candidate in CHECK_IDS.iter().chain(SERVICE_IDS) {

@@ -1,6 +1,7 @@
 pub mod catalog;
 pub mod config;
 pub mod fsutil;
+mod isprint;
 pub mod yaml;
 
 /// Go's `strconv.Quote`, which the engine's messages use for `%q`.
@@ -11,7 +12,7 @@ pub fn go_quote(s: &str) -> String {
         match c {
             '"' => out.push_str("\\\""),
             '\\' => out.push_str("\\\\"),
-            _ if is_go_printable(c) => out.push(c),
+            _ if isprint::is_print(c) => out.push(c),
             '\x07' => out.push_str("\\a"),
             '\x08' => out.push_str("\\b"),
             '\x0c' => out.push_str("\\f"),
@@ -28,18 +29,17 @@ pub fn go_quote(s: &str) -> String {
     out
 }
 
-// ponytail: Go's unicode.IsPrint also rejects unassigned code points; this
-// approximation knows only controls, spaces, format and private-use ranges.
-fn is_go_printable(c: char) -> bool {
-    if c == ' ' {
-        return true;
-    }
-    let u = c as u32;
-    let format_or_private = matches!(u,
-        0xad | 0x600..=0x605 | 0x61c | 0x6dd | 0x70f | 0x180e | 0x200b..=0x200f
-        | 0x202a..=0x202e | 0x2060..=0x2064 | 0x2066..=0x206f | 0xfeff | 0xfff9..=0xfffb
-        | 0xe000..=0xf8ff | 0xe0001 | 0xe0020..=0xe007f | 0xf0000..);
-    !c.is_control() && !c.is_whitespace() && !format_or_private
+/// Go's `strings.ToLower`, which maps each character on its own: `İ` is
+/// `i`, where Rust's `to_lowercase` gives `i` and a combining dot.
+// ponytail: Rust's case tables are a newer Unicode than Go's 15.0.0, so a
+// character with a case added since then lowers here and not in Go.
+pub fn go_to_lower(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            '\u{130}' => 'i',
+            _ => c.to_lowercase().next().unwrap_or(c),
+        })
+        .collect()
 }
 
 /// Go's `output.Sanitize`: drops terminal control characters, newlines
