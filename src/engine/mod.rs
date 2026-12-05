@@ -68,6 +68,37 @@ impl std::fmt::Debug for GoString {
     }
 }
 
+/// The text each capped list of errors or notes keeps.
+pub const MAX_LIST_TEXT: usize = 1 << 20;
+
+/// A list's text so far, which keeps each message until the kept text
+/// reaches `MAX_LIST_TEXT` (the message that crosses it is kept) and then
+/// counts the rest.
+// PORT: Go writes every message, so an 8 MiB file can ask for hundreds of
+// megabytes of errors or notes.
+#[derive(Default)]
+pub struct TextCap {
+    bytes: usize,
+    pub left_out: u64,
+}
+
+impl TextCap {
+    pub fn is_full(&self) -> bool {
+        self.bytes >= MAX_LIST_TEXT
+    }
+
+    /// The message `build` makes, built only while the list has room.
+    pub fn keep(&mut self, build: impl FnOnce() -> String) -> Option<String> {
+        if self.is_full() {
+            self.left_out += 1;
+            return None;
+        }
+        let msg = build();
+        self.bytes += msg.len();
+        Some(msg)
+    }
+}
+
 /// Go's `strconv.Quote`, which the engine's messages use for `%q`. A byte
 /// that is not part of valid UTF-8 prints as `\xNN`.
 pub fn go_quote(s: impl AsRef<[u8]>) -> String {

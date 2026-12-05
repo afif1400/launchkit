@@ -1,19 +1,12 @@
 use super::catalog::{self, RenamedId};
 use super::fsutil::{self, ReadError};
 use super::yaml::{go_struct, Decode, Decoder, Fields, Kind, Step, Tree, TypeError};
-use super::{go_quote, go_to_lower, go_trim_space, sanitize, sanitize_lines, GoString};
+use super::{go_quote, go_to_lower, go_trim_space, sanitize, sanitize_lines, GoString, TextCap};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 pub const EXIT_USAGE: u8 = 64;
 const MAX_CONFIG_BYTES: u64 = 8 << 20;
-/// Unknown-key error text kept per document.
-// PORT: Go writes every unknown key's path, and a key takes the path of the
-// first key with its text on its line, so with no alias a long or deep key
-// beside many unknown ones repeats in each error: 118 KB asks for 100 MB.
-// Rust keeps the errors until their text passes this many bytes (the error
-// that crosses it is kept) and drops the rest.
-const MAX_UNKNOWN_KEY_BYTES: usize = 1 << 20;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PreflightConfig {
@@ -335,7 +328,8 @@ fn parse(data: &[u8]) -> Result<PreflightConfig, String> {
     let mut raw = RawConfig::default();
     decoder.unmarshal(tree.root(), &mut raw)?;
     if !decoder.terrors.is_empty() {
-        return Err(describe_unknown_keys(&tree, decoder.terrors));
+        let left_out = decoder.left_out();
+        return Err(describe_unknown_keys(&tree, decoder.terrors, left_out));
     }
     Ok(mark_explicit_enabled(raw, &tree))
 }
@@ -443,47 +437,54 @@ go_struct!(EmailAuthConfig, "config.EmailAuthConfig", { "domain" => domain });
 go_struct!(HumansTxtConfig, "config.HumansTxtConfig", {});
 
 /// Go's `describeUnknownKeys`: names an unknown key by its place in the
-/// file rather than by Go type. Other type errors pass through.
-fn describe_unknown_keys(tree: &Tree, errors: Vec<TypeError>) -> String {
+/// file rather than by Go type. Other type errors pass through. A capped
+/// list ends by saying how many errors it left out.
+// PORT: Go writes every unknown key's path, and a key takes the path of the
+// first key with its text on its line, so with no alias a long or deep key
+// beside many unknown ones repeats in each error: 118 KB asks for 100 MB.
+fn describe_unknown_keys(tree: &Tree, errors: Vec<TypeError>, left_out: u64) -> String {
     let mut unknown = false;
-    let mut unknown_bytes = 0;
+    let mut unknown_text = TextCap::default();
     let mut paths = None;
-    let lines: Vec<String> = errors
+    let mut lines: Vec<String> = errors
         .into_iter()
         .filter_map(|e| match e {
             TypeError::Other(msg) => Some(msg),
-            TypeError::UnknownField { .. } if unknown_bytes >= MAX_UNKNOWN_KEY_BYTES => None,
             TypeError::UnknownField { line, key } => {
                 unknown = true;
-                let quoted = go_quote(&key);
-                let msg = match paths
-                    .get_or_insert_with(|| tree.key_paths())
-                    .get(&key, line)
-                {
-                    None => format!("unknown key {quoted} at line {line}"),
-                    Some(path) if path.is_empty() => {
-                        format!("unknown top-level key {quoted} at line {line}")
-                    }
-                    Some(path) => {
-                        let mut msg = format!(
-                            "unknown key {quoted} under {}: at line {line}",
-                            path.join(".")
-                        );
-                        if let Some(service) = key.as_str().filter(|k| catalog::is_service(k)) {
-                            if path == ["checks"] {
-                                msg.push_str(&format!(
-                                    " ({service} is a service; declare it under services:)"
-                                ));
-                            }
+                unknown_text.keep(|| {
+                    let quoted = go_quote(&key);
+                    match paths
+                        .get_or_insert_with(|| tree.key_paths())
+                        .get(&key, line)
+                    {
+                        None => format!("unknown key {quoted} at line {line}"),
+                        Some(path) if path.is_empty() => {
+                            format!("unknown top-level key {quoted} at line {line}")
                         }
-                        msg
+                        Some(path) => {
+                            let mut msg = format!(
+                                "unknown key {quoted} under {}: at line {line}",
+                                path.join(".")
+                            );
+                            if let Some(service) = key.as_str().filter(|k| catalog::is_service(k)) {
+                                if path == ["checks"] {
+                                    msg.push_str(&format!(
+                                        " ({service} is a service; declare it under services:)"
+                                    ));
+                                }
+                            }
+                            msg
+                        }
                     }
-                };
-                unknown_bytes += msg.len();
-                Some(msg)
+                })
             }
         })
         .collect();
+    let left_out = left_out + unknown_text.left_out;
+    if left_out > 0 {
+        lines.push(format!("{left_out} more errors left out"));
+    }
     let mut msg = lines.join("; ");
     if unknown {
         msg.push_str(
@@ -609,6 +610,7 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
     if !renamed.is_empty() {
         return Err(LoadError::Renamed(renamed));
     }
+    let mut notes = TextCap::default();
     for id in &cfg.ignore {
         let known = id.as_str().is_some_and(|id| {
             let current = catalog::canonical(id);
@@ -626,16 +628,25 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
             }
             continue;
         }
-        let quoted = go_quote(id);
-        let mut note = format!("ignore entry {quoted} is not a check or service ID, so it only skips a file named {quoted} at the project root in source scans");
-        match catalog::suggest(id) {
-            Some(near) => note.push_str(&format!("; did you mean {}?", go_quote(near))),
-            None => note.push_str(&format!(
-                "; use {} to skip a directory",
-                go_quote([id, &b"/**"[..]].concat())
-            )),
-        }
-        cfg.notes.push(note);
+        let note = notes.keep(|| {
+            let quoted = go_quote(id);
+            let mut note = format!("ignore entry {quoted} is not a check or service ID, so it only skips a file named {quoted} at the project root in source scans");
+            match catalog::suggest(id) {
+                Some(near) => note.push_str(&format!("; did you mean {}?", go_quote(near))),
+                None => note.push_str(&format!(
+                    "; use {} to skip a directory",
+                    go_quote([id, &b"/**"[..]].concat())
+                )),
+            }
+            note
+        });
+        cfg.notes.extend(note);
+    }
+    if notes.left_out > 0 {
+        cfg.notes.push(format!(
+            "{} more notes about ignore entries left out",
+            notes.left_out
+        ));
     }
     validate_project_paths(cfg).map_err(LoadError::Failed)?;
     if let Some(c) = cfg.checks.secrets.block() {

@@ -1,5 +1,6 @@
 use super::*;
-use crate::engine::yaml::{DECODED_BYTES, MAX_DUPLICATE_KEY_BYTES};
+use crate::engine::yaml::DECODED_BYTES;
+use crate::engine::MAX_LIST_TEXT;
 use std::time::{Duration, Instant};
 
 /// A `<<` chain as long as 8 MiB allows, padded with plain entries so the
@@ -35,41 +36,77 @@ fn decodes_the_longest_merge_chain_on_a_small_stack() {
     );
 }
 
+/// The lines Go would write, kept while their text stays under the cap
+/// (the line that crosses it is kept too), then a count of the rest.
+fn capped(lines: impl Iterator<Item = String>) -> String {
+    let mut bytes = 0;
+    let mut kept = Vec::new();
+    let mut left_out = 0;
+    for line in lines {
+        if bytes < MAX_LIST_TEXT {
+            bytes += line.len();
+            kept.push(line);
+        } else {
+            left_out += 1;
+        }
+    }
+    if left_out > 0 {
+        kept.push(format!("{left_out} more errors left out"));
+    }
+    kept.join("; ")
+}
+
 #[test]
 fn caps_duplicate_key_errors() {
     let got = load_bytes("a: b\n".repeat(4000).as_bytes())
         .unwrap_err()
         .to_string();
-    let mut want = Vec::new();
-    let mut bytes = 0;
-    'pairs: for first in 1..=4000 {
-        for later in first + 1..=4000 {
-            if bytes >= MAX_DUPLICATE_KEY_BYTES {
-                break 'pairs;
-            }
-            let msg = format!("line {later}: mapping key \"a\" already defined at line {first}");
-            bytes += msg.len();
-            want.push(msg);
-        }
-    }
+    let pairs = (1..=4000).flat_map(|first| {
+        (first + 1..=4000).map(move |later| {
+            format!("line {later}: mapping key \"a\" already defined at line {first}")
+        })
+    });
     assert_eq!(
         got,
-        format!("failed to parse preflight.yml: {}", want.join("; "))
+        format!("failed to parse preflight.yml: {}", capped(pairs))
     );
 }
 
-/// Each line Go would write, kept while the total stays under the cap
-/// (the line that crosses it is kept too).
 fn capped_unknown_keys(lines: impl Iterator<Item = String>) -> String {
-    let mut bytes = 0;
-    let kept: Vec<String> = lines
-        .take_while(|line| {
-            let keep = bytes < MAX_UNKNOWN_KEY_BYTES;
-            bytes += line.len();
-            keep
-        })
-        .collect();
-    format!("failed to parse preflight.yml: {}{NEWER}", kept.join("; "))
+    format!("failed to parse preflight.yml: {}{NEWER}", capped(lines))
+}
+
+/// A type error for each of 100,000 allowlist entries, or a note for each
+/// of 100,000 ignore entries, keeps about 1 MiB of text and counts the rest.
+#[test]
+fn caps_type_error_and_note_text() {
+    const N: usize = 100_000;
+    let allowlist = format!("checks: {{secrets: {{allowlist: [{}]}}}}\n", "1,".repeat(N));
+    let error = "line 1: cannot unmarshal !!int `1` into config.SecretAllowlistEntry";
+    assert_eq!(
+        load_quickly(&allowlist),
+        format!(
+            "failed to parse preflight.yml: {}",
+            capped(std::iter::repeat_n(error.to_string(), N))
+        )
+    );
+
+    let ignore = format!("ignore: [{}]\n", numbered("zq#, ", N));
+    let notes = load_bytes(ignore.as_bytes()).unwrap().notes;
+    let (last, kept) = notes.split_last().unwrap();
+    assert_eq!(
+        kept[0],
+        "ignore entry \"zq0\" is not a check or service ID, so it only skips a file named \"zq0\" at the project root in source scans; use \"zq0/**\" to skip a directory"
+    );
+    let text: usize = kept.iter().map(String::len).sum();
+    assert!(text >= MAX_LIST_TEXT && text - kept[kept.len() - 1].len() < MAX_LIST_TEXT);
+    assert_eq!(
+        *last,
+        format!(
+            "{} more notes about ignore entries left out",
+            N - kept.len()
+        )
+    );
 }
 
 /// Appends `line(0)`, `line(1)`, ... and then `tail`, up to the 8 MiB cap;
@@ -385,15 +422,16 @@ fn costs(input: &[u8]) -> (usize, usize) {
     (stderr, DECODED_BYTES.get() - before)
 }
 
-/// The most stderr text one input byte can ask for, measured over the
-/// shapes below, the fuzz corpus and the audit's worst cases (`ignore:
-/// [{}, {}, ...]` is the worst: 44 bytes of type error per 3 bytes).
-const STDERR_PER_INPUT_BYTE: usize = 16;
+/// The most stderr text one input byte can ask for beyond the capped
+/// lists, measured with the release build: an ignore entry's note quotes it
+/// three times and Go's quoting writes `\x01` or `\u00ad` for each such
+/// character, 9.0 bytes per input byte (1 MB in, 9.0 MB out).
+const STDERR_PER_INPUT_BYTE: usize = 10;
 /// Decoded strings per input byte: each scalar at most once where it is
 /// written, once under an alias, and once more as a merge key.
 const DECODED_PER_INPUT_BYTE: usize = 3;
-/// What the two error caps let through on top, plus fixed text.
-const CAPPED_TEXT: usize = MAX_DUPLICATE_KEY_BYTES + MAX_UNKNOWN_KEY_BYTES + 1024;
+/// What the four capped lists let through on top, plus fixed text.
+const CAPPED_TEXT: usize = 4 * MAX_LIST_TEXT + 1024;
 
 fn assert_proportional(name: &str, input: &[u8]) {
     let (stderr, decoded) = costs(input);
@@ -483,6 +521,25 @@ fn output_stays_proportional_to_input() {
             ),
         ),
         ("4,000 copies of a key", "a: b\n".repeat(4000)),
+        (
+            "a type error every 2 bytes",
+            format!(
+                "checks: {{secrets: {{allowlist: [{}]}}}}\n",
+                "1,".repeat(100_000)
+            ),
+        ),
+        (
+            "a note per unique ignore entry",
+            format!("ignore: [{}]\n", uses("e#, ", 100_000)),
+        ),
+        (
+            "an ignore entry of control bytes",
+            format!("ignore: [!!binary {}]\n", "AQEB".repeat(50_000)),
+        ),
+        (
+            "an ignore entry of soft hyphens",
+            format!("ignore: [{}]\n", big("\u{ad}", 50_000)),
+        ),
         (
             "a type error every 3 bytes",
             format!("ignore: [{}{{}}]\n", big("{}, ", 50_000)),

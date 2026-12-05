@@ -31,7 +31,7 @@
   },
   {
     "id": "duplicate-key-text-cap",
-    "reason": "Go writes one error for every pair of equal keys in a mapping, so n copies of a key cost n² time and text, with no alias: 45 copies of a 186 KB key write 552 MB (w1_dup.yml). Rust keeps the errors until their text passes 1 MiB (MAX_DUPLICATE_KEY_BYTES in src/engine/yaml/decode.rs; the error that crosses it is kept). Below that the text matches Go.",
+    "reason": "Go writes one error for every pair of equal keys in a mapping, so n copies of a key cost n² time and text, with no alias: 45 copies of a 186 KB key write 552 MB (w1_dup.yml). Rust keeps the errors until their text passes 1 MiB (MAX_LIST_TEXT in src/engine/mod.rs; the error that crosses it is kept), then ends the list with \"N more errors left out\". Below that the text matches Go.",
     "cases": [],
     "tests": [
       "caps_duplicate_key_errors",
@@ -40,7 +40,7 @@
   },
   {
     "id": "unknown-key-text-cap",
-    "reason": "Go names each unknown key's place by searching the file for the first key with the same text on the same line, so with no alias a key can borrow the path of a long or deep key written beside it: {x: {? <100 KB key> : {k0..k999}}, checks: {k0..k999}} turns 118 KB into 100 MB of stderr (497 MiB peak), and an alias to a deep mapping does the same once. Rust keeps unknown-key errors until their text passes 1 MiB (MAX_UNKNOWN_KEY_BYTES in src/engine/config.rs; the error that crosses it is kept).",
+    "reason": "Go names each unknown key's place by searching the file for the first key with the same text on the same line, so with no alias a key can borrow the path of a long or deep key written beside it: {x: {? <100 KB key> : {k0..k999}}, checks: {k0..k999}} turns 118 KB into 100 MB of stderr (497 MiB peak), and an alias to a deep mapping does the same once. Rust keeps unknown-key errors until their text passes 1 MiB (MAX_LIST_TEXT in src/engine/mod.rs; the error that crosses it is kept), then ends the list with \"N more errors left out\".",
     "cases": [
       "r4_unk_long_keys",
       "r4_unk_long_keys_2"
@@ -64,6 +64,25 @@
     "cases": [],
     "tests": [
       "decodes_the_longest_merge_chain_on_a_small_stack"
+    ]
+  },
+  {
+    "id": "type-error-text-cap",
+    "reason": "Go writes every type error, so 8 MiB of `allowlist: [1,1,...]` writes 289 MB of errors and takes 28 s and 817 MB in Go (2 GiB peak in round 5's Rust). Rust keeps the other type errors (not unknown or duplicate keys, which have their own caps) until their text passes 1 MiB (MAX_LIST_TEXT in src/engine/mod.rs; the error that crosses it is kept), then ends the list with \"N more errors left out\".",
+    "cases": [],
+    "tests": [
+      "caps_type_error_and_note_text"
+    ]
+  },
+  {
+    "id": "ignore-note-text-cap",
+    "reason": "Go writes a note for every ignore entry that is not a check or service ID and looks each one up in the catalog, so 8 MiB of unique entries writes 275 MB of notes (947 MiB peak) and spends 8.4 s in the lookup. Rust keeps the notes until their text passes 1 MiB (MAX_LIST_TEXT in src/engine/mod.rs; the note that crosses it is kept), skips the lookup after that, and ends with one note \"N more notes about ignore entries left out\".",
+    "cases": [
+      "r4_unk_ignore_many",
+      "r4_unk_ignore_many_unknownchecks"
+    ],
+    "tests": [
+      "caps_type_error_and_note_text"
     ]
   }
 ]

@@ -9,16 +9,9 @@
 
 use super::resolve::{decode_base64, resolve, Resolved};
 use super::tree::{Kind, Node, Tree};
-use crate::engine::{go_quote, valid_text, GoString};
+use crate::engine::{go_quote, valid_text, GoString, TextCap};
 use std::any::TypeId;
 use std::collections::{BTreeMap, HashMap, HashSet};
-
-/// Duplicate-key error text kept per document.
-// PORT: Go lists every pair of equal keys, so a mapping with n copies of a
-// key costs n² time and output: 45 copies of a 186 KB key write 552 MB.
-// Rust keeps the errors until their text passes this many bytes (the error
-// that crosses it is kept) and drops the rest.
-pub const MAX_DUPLICATE_KEY_BYTES: usize = 1 << 20;
 
 #[derive(Debug)]
 pub enum TypeError {
@@ -45,7 +38,11 @@ pub struct Decoder<'t> {
     /// Whether each mapping that repeats a key, or sits under an alias,
     /// repeats a key.
     duplicates: HashMap<usize, bool>,
-    duplicate_bytes: usize,
+    // PORT: Go lists every pair of equal keys, so a mapping with n copies
+    // of a key costs n² time and output: 45 copies of a 186 KB key write
+    // 552 MB. The other type errors have their own cap.
+    duplicate_text: TextCap,
+    type_text: TextCap,
     /// The scalars decoded under an alias, by node.
     scalars: HashMap<usize, Scalar>,
     /// A number for each distinct key text a `<<` merge compared.
@@ -98,13 +95,25 @@ impl<'t> Decoder<'t> {
             reported: HashSet::new(),
             types: Vec::new(),
             duplicates: HashMap::new(),
-            duplicate_bytes: 0,
+            duplicate_text: TextCap::default(),
+            type_text: TextCap::default(),
             scalars: HashMap::new(),
             symbols: HashMap::new(),
             decode_count: 0,
             alias_count: 0,
             alias_depth: 0,
             expanding: HashSet::new(),
+        }
+    }
+
+    /// How many type errors the caps left out of `terrors`.
+    pub fn left_out(&self) -> u64 {
+        self.duplicate_text.left_out + self.type_text.left_out
+    }
+
+    fn type_error(&mut self, build: impl FnOnce() -> String) {
+        if let Some(msg) = self.type_text.keep(build) {
+            self.terrors.push(TypeError::Other(msg));
         }
     }
 
@@ -220,19 +229,21 @@ impl<'t> Decoder<'t> {
             return;
         }
         let node = &self.tree.nodes[id];
-        let value = if node.tag == "!!seq" || node.tag == "!!map" {
-            node.value.to_string()
-        } else if node.value.len() > 10 {
-            format!(" `{}...`", byte_prefix(&node.value, 7))
-        } else {
-            format!(" `{}`", node.value)
-        };
-        self.terrors.push(TypeError::Other(format!(
-            "line {}: cannot unmarshal {}{value} into {}",
-            node.line,
-            node.tag,
-            T::type_name()
-        )));
+        self.type_error(|| {
+            let value = if node.tag == "!!seq" || node.tag == "!!map" {
+                node.value.to_string()
+            } else if node.value.len() > 10 {
+                format!(" `{}...`", byte_prefix(&node.value, 7))
+            } else {
+                format!(" `{}`", node.value)
+            };
+            format!(
+                "line {}: cannot unmarshal {}{value} into {}",
+                node.line,
+                node.tag,
+                T::type_name()
+            )
+        });
     }
 
     fn wrong_kind<T: Decode>(&mut self, id: usize) -> Step {
@@ -280,22 +291,30 @@ impl<'t> Decoder<'t> {
         if groups.len() == keys.len() {
             return false;
         }
+        let pairs: u64 = groups
+            .iter()
+            .map(|g| g.len() as u64 * (g.len() as u64 - 1) / 2)
+            .sum();
+        let mut written = 0;
         let mut seen = vec![0; groups.len()];
         for (first, &group) in keys.iter().zip(&group_of) {
             seen[group] += 1;
             for &later in &groups[group][seen[group]..] {
-                if self.duplicate_bytes >= MAX_DUPLICATE_KEY_BYTES {
+                if self.duplicate_text.is_full() {
+                    self.duplicate_text.left_out += pairs - written;
                     return true;
                 }
                 let later = keys[later];
-                let msg = format!(
-                    "line {}: mapping key {} already defined at line {}",
-                    later.line,
-                    go_quote(later.value.as_bytes()),
-                    first.line
-                );
-                self.duplicate_bytes += msg.len();
-                self.terrors.push(TypeError::Other(msg));
+                let msg = self.duplicate_text.keep(|| {
+                    format!(
+                        "line {}: mapping key {} already defined at line {}",
+                        later.line,
+                        go_quote(later.value.as_bytes()),
+                        first.line
+                    )
+                });
+                self.terrors.extend(msg.map(TypeError::Other));
+                written += 1;
             }
         }
         true
@@ -314,24 +333,28 @@ impl<'t> Decoder<'t> {
                 if !d.first_report::<T>(tree.target(key)) {
                     return Ok(());
                 }
-                d.terrors.push(if name.is_empty() || name.contains(&b'\n') {
-                    TypeError::Other(format!(
-                        "line {line}: field {} not found in type {}",
-                        valid_text(&name),
-                        T::NAME
-                    ))
+                if name.is_empty() || name.contains(&b'\n') {
+                    d.type_error(|| {
+                        format!(
+                            "line {line}: field {} not found in type {}",
+                            valid_text(&name),
+                            T::NAME
+                        )
+                    });
                 } else {
-                    TypeError::UnknownField { line, key: name }
-                });
+                    d.terrors.push(TypeError::UnknownField { line, key: name });
+                }
                 return Ok(());
             }
             if !done.insert(name.clone()) {
                 if d.first_report::<T>(tree.target(key)) {
-                    d.terrors.push(TypeError::Other(format!(
-                        "line {line}: field {} already set in type {}",
-                        valid_text(&name),
-                        T::NAME
-                    )));
+                    d.type_error(|| {
+                        format!(
+                            "line {line}: field {} already set in type {}",
+                            valid_text(&name),
+                            T::NAME
+                        )
+                    });
                 }
                 return Ok(());
             }
