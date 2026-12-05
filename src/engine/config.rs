@@ -18,8 +18,6 @@ pub struct PreflightConfig {
     pub services: BTreeMap<String, ServiceConfig>,
     pub checks: ChecksConfig,
     pub ignore: Vec<String>,
-    /// Messages about how the file was read, for the caller to print on
-    /// stderr. They are never written back to the file.
     pub notes: Vec<String>,
 }
 
@@ -49,8 +47,6 @@ pub struct ChecksConfig {
     pub humans_txt: OptIn<HumansTxtConfig>,
 }
 
-/// A check that runs only when its block asks for it. A block without an
-/// `enabled` key asks: someone who wrote `secrets.allowlist` wants the check.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum OptIn<T> {
     #[default]
@@ -75,8 +71,6 @@ impl<T> OptIn<T> {
     }
 }
 
-/// A check that runs by default under its own conditions. `Unset` is a
-/// block without an `enabled` key, which keeps the default.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum DefaultOn<T> {
     #[default]
@@ -106,7 +100,6 @@ impl DefaultOn<HealthEndpointConfig> {
 }
 
 impl DefaultOn<SeoMetaConfig> {
-    /// A block that names a layout without an `enabled` key runs the checks.
     pub fn runs(&self, by_default: bool) -> bool {
         match self {
             DefaultOn::Absent => by_default,
@@ -174,8 +167,6 @@ pub struct HumansTxtConfig;
 
 #[derive(Debug, PartialEq)]
 pub enum LoadError {
-    /// Pre-1.0 check IDs in `ignore:`. The scan reports them together with
-    /// any in `--only` and `--skip`.
     Renamed(Vec<RenamedId>),
     Failed(String),
 }
@@ -193,15 +184,12 @@ impl std::fmt::Display for LoadError {
     }
 }
 
-/// What the scan prints and exits with when the config does not load.
 #[derive(Debug, PartialEq)]
 pub struct ConfigExit {
     pub code: u8,
     pub stderr: String,
 }
 
-/// The config load at the start of `scan`: the config and the stderr notes
-/// to print, or the stderr text and exit code of a failed load.
 pub fn load_for_scan(
     project_dir: &Path,
     ci: bool,
@@ -631,8 +619,7 @@ enum Resolved {
     Bool(bool),
     /// A string, or a value under a tag yaml.v3 does not resolve.
     Str,
-    /// An int, float or timestamp, none of which this schema accepts as a bool.
-    Number,
+    Other,
 }
 
 fn plain_tag(value: &str) -> &'static str {
@@ -652,7 +639,7 @@ fn resolve(tag: &str, value: &str) -> Result<(String, Resolved), String> {
         return Ok((rtag.to_string(), resolved));
     }
     if tag == "!!float" && rtag == "!!int" {
-        return Ok((tag.to_string(), Resolved::Number));
+        return Ok((tag.to_string(), Resolved::Other));
     }
     Err(format!("yaml: cannot decode {rtag} `{value}` as a {tag}"))
 }
@@ -674,20 +661,20 @@ fn resolve_plain(tag: &str, value: &str) -> (&'static str, Resolved) {
         "false" | "False" | "FALSE" => return ("!!bool", Resolved::Bool(false)),
         "" | "~" | "null" | "Null" | "NULL" => return ("!!null", Resolved::Null),
         ".nan" | ".NaN" | ".NAN" | ".inf" | ".Inf" | ".INF" | "+.inf" | "+.Inf" | "+.INF"
-        | "-.inf" | "-.Inf" | "-.INF" => return ("!!float", Resolved::Number),
+        | "-.inf" | "-.Inf" | "-.INF" => return ("!!float", Resolved::Other),
         _ => {}
     }
     match hint {
-        b'.' if value.parse::<f64>().is_ok_and(f64::is_finite) => ("!!float", Resolved::Number),
+        b'.' if value.parse::<f64>().is_ok_and(f64::is_finite) => ("!!float", Resolved::Other),
         b'D' | b'S' => {
             if (tag.is_empty() || tag == "!!timestamp") && is_timestamp(value) {
-                return ("!!timestamp", Resolved::Number);
+                return ("!!timestamp", Resolved::Other);
             }
             let plain = value.replace('_', "");
             if is_go_int(&plain) {
-                ("!!int", Resolved::Number)
+                ("!!int", Resolved::Other)
             } else if is_yaml_float(&plain) && plain.parse::<f64>().is_ok_and(f64::is_finite) {
-                ("!!float", Resolved::Number)
+                ("!!float", Resolved::Other)
             } else {
                 ("!!str", Resolved::Str)
             }
@@ -842,7 +829,6 @@ struct Decoder<'t> {
 
 trait Decode: Default {
     fn type_name() -> String;
-    /// Decodes a node that is neither an alias nor null.
     fn decode(d: &mut Decoder, id: usize, out: &mut Self) -> Step;
     /// yaml.v3 sets pointers, maps and slices to nil on null and leaves
     /// anything else unchanged, without an error.
@@ -851,7 +837,6 @@ trait Decode: Default {
     }
 }
 
-/// A Go struct: its YAML keys and how to decode each.
 trait Fields: Default {
     const NAME: &'static str;
     fn known(key: &str) -> bool;
@@ -908,8 +893,6 @@ impl<'t> Decoder<'t> {
         T::decode(self, id, out)
     }
 
-    /// The scalar's resolved kind and its text, which for `!!binary` is
-    /// the decoded data.
     fn scalar(&self, id: usize) -> Result<(Resolved, Cow<'t, str>), String> {
         let node = &self.tree.nodes[id];
         let resolved = resolve(&node.tag, &node.value)?.1;
@@ -1195,7 +1178,7 @@ impl Decode for bool {
                 "n" | "N" | "no" | "No" | "NO" | "off" | "Off" | "OFF" => Some(false),
                 _ => None,
             },
-            Resolved::Null | Resolved::Number => None,
+            Resolved::Null | Resolved::Other => None,
         };
         match value {
             Some(b) => {
@@ -1454,8 +1437,6 @@ fn mark_explicit_enabled(raw: RawConfig, tree: &Tree) -> PreflightConfig {
     let health_endpoint = c.health_endpoint.map(|block| {
         let node = tree.node_at(checks, "healthEndpoint");
         let mut explicit = tree.node_at(node, "enabled").is_some();
-        // preflight init wrote exactly this block for CMS and static stacks,
-        // and before 0.24 it did not stop the check when a URL was set.
         let written_by_init = node.is_some_and(|n| tree.nodes[n].children.len() == 4)
             && block.settings.path == "/health";
         if explicit && !block.enabled && written_by_init {
@@ -1501,9 +1482,6 @@ fn default_on<T>(block: RawBlock<T>, explicit: bool) -> DefaultOn<T> {
     }
 }
 
-/// The opt-in checks are off unless their block asks for them. A block
-/// that holds settings but no `enabled` key is asking; an explicit
-/// `enabled: false` still wins.
 fn opt_in_block<T>(
     block: Option<RawBlock<T>>,
     tree: &Tree,
@@ -1544,8 +1522,6 @@ fn apply_defaults(cfg: &mut PreflightConfig) {
     }
 }
 
-/// Adds a scheme to a URL written without one: http:// for localhost and
-/// 127.0.0.1, https:// for everything else.
 pub fn normalize_url(url: &str) -> String {
     let url = url.trim();
     if url.is_empty() || url.contains("://") {
@@ -1578,8 +1554,6 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
             }
             continue;
         }
-        // v0.23 loaded any entry and the source scans read it as a path
-        // pattern, so a bare word still loads, with a note.
         let quoted = go_quote(id);
         let mut note = format!("ignore entry {quoted} is not a check or service ID, so it only skips a file named {quoted} at the project root in source scans");
         match catalog::suggest(id) {
@@ -1603,15 +1577,11 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
         }
     }
     if let OptIn::Enabled(c) = &mut cfg.checks.email_auth {
-        let (domain, checked) = normalize_mail_domain(&c.domain);
-        c.domain = domain;
-        checked.map_err(|e| LoadError::Failed(e.into()))?;
+        c.domain = normalize_mail_domain(&c.domain).map_err(|e| LoadError::Failed(e.into()))?;
     }
     Ok(())
 }
 
-/// An ignore entry is a file pattern rather than a check ID when it has a
-/// path separator, a glob metacharacter or an extension.
 pub fn looks_like_glob(s: &str) -> bool {
     s.contains(['/', '*', '?', '[', '.'])
 }
@@ -1661,8 +1631,6 @@ fn valid_glob(s: &str) -> bool {
     alt_depth == 0
 }
 
-/// Rejects configured file paths that leave the project: the checks read
-/// these files and put what they find in messages that can be published.
 fn validate_project_paths(cfg: &PreflightConfig) -> Result<(), String> {
     let mut paths = Vec::new();
     if let Some(c) = cfg.checks.env_parity.block() {
@@ -1705,45 +1673,34 @@ fn is_local(path: &str) -> bool {
     true
 }
 
-/// Lowercases and trims an email sending domain and rejects one that is not
-/// a plain ASCII DNS name. An empty domain is valid. The normalized domain
-/// comes back either way, as Go's does.
-pub fn normalize_mail_domain(raw: &str) -> (String, Result<(), &'static str>) {
+pub fn normalize_mail_domain(raw: &str) -> Result<String, &'static str> {
     let lower = raw.trim().to_lowercase();
     let domain = lower.strip_suffix('.').unwrap_or(&lower).to_string();
     if domain.is_empty() {
-        return (domain, Ok(()));
+        return Ok(domain);
     }
     if domain.contains(['/', ':', '@', ' ', '?', '#']) || !domain.contains('.') {
-        return (
-            domain,
-            Err("emailAuth.domain must name the email sending domain, e.g. mail.example.com"),
-        );
+        return Err("emailAuth.domain must name the email sending domain, e.g. mail.example.com");
     }
     for label in domain.split('.') {
         if label.is_empty() || label.len() > 63 || label.starts_with('-') || label.ends_with('-') {
-            return (domain, Err("invalid emailAuth.domain"));
+            return Err("invalid emailAuth.domain");
         }
         if !label
             .chars()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
         {
-            return (domain, Err("emailAuth.domain must be an ASCII DNS name"));
+            return Err("emailAuth.domain must be an ASCII DNS name");
         }
     }
-    (domain, Ok(()))
+    Ok(domain)
 }
 
-/// Service IDs are map keys, not schema keys: init writes every service it
-/// knows with `declared: false`, so a config from a newer Preflight lists
-/// services this one has never heard of. Only a declared unknown service,
-/// most likely a typo, fails.
 fn validate_services(cfg: &mut PreflightConfig) -> Result<(), String> {
     let ids: Vec<String> = cfg.services.keys().cloned().collect();
     let mut unknown = Vec::new();
     for id in ids {
         let svc = cfg.services.get(&id).copied().unwrap_or_default();
-        // init v0.2.1 through v0.3.0 wrote the xAI service as groq.
         if id == "groq" {
             cfg.services.entry("grok".into()).or_default().declared |= svc.declared;
             cfg.services.remove(&id);
@@ -2086,8 +2043,6 @@ mod tests {
         assert_eq!(cfg.checks.license, OptIn::Enabled(LicenseConfig));
     }
 
-    /// Every case under tests/parity/config must print what the Go engine
-    /// printed when capture_config.py ran it.
     #[test]
     fn matches_the_go_engine_on_parity_cases() {
         let cases = Path::new("tests/parity/config");

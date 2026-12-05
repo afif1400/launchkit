@@ -124,8 +124,6 @@ pub fn is_service(id: &str) -> bool {
     SERVICE_IDS.contains(&id)
 }
 
-/// The check that `id` selects: the IndexNow service is verified by the
-/// `index_now` check. Every other ID comes back unchanged.
 pub fn canonical(id: &str) -> &str {
     if id == "indexnow" {
         "index_now"
@@ -141,8 +139,6 @@ pub fn renamed(id: &str) -> Option<&'static str> {
         .map(|(_, current)| *current)
 }
 
-/// A pre-1.0 check ID found in the config or on the command line. `place`
-/// is "ignore", "--only" or "--skip" and picks the fix to offer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RenamedId {
     pub old: String,
@@ -195,12 +191,12 @@ pub fn renamed_ids_message(ids: &[RenamedId]) -> String {
     )
 }
 
-/// The check or service ID closest to `id` within two edits, for "did you
-/// mean" hints.
+const MAX_SUGGEST_EDITS: usize = 2;
+
 pub fn suggest(id: &str) -> Option<&'static str> {
     let lower = id.to_lowercase();
     let mut best = None;
-    let mut best_distance = 3;
+    let mut best_distance = MAX_SUGGEST_EDITS + 1;
     for candidate in CHECK_IDS.iter().chain(SERVICE_IDS) {
         let distance = edit_distance(lower.as_bytes(), candidate.as_bytes());
         if distance < best_distance {

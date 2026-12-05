@@ -2,7 +2,6 @@ use std::fs::File;
 use std::io::{self, Read};
 use std::path::Path;
 
-/// Why a bounded read failed, worded like the Go engine's error text.
 #[derive(Debug)]
 pub enum ReadError {
     NotFound,
