@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0o1777777777777777777777` as a !!float\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0o1777777777777777777777` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

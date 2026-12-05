@@ -8,38 +8,59 @@
 //! and time parsing follows Go 1.26.11, under LICENSE-go. `// PORT:` marks
 //! each deliberate departure from Go.
 
+/// What yaml.v3 resolves a scalar to, as far as the config can tell.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Resolved {
     Null,
     Bool(bool),
     /// A string, or a value under a tag yaml.v3 does not resolve.
     Str,
-    Other,
+    /// An integer that fits an int64.
+    Int,
+    /// An integer that fits only a uint64.
+    Uint,
+    Float,
+    Timestamp,
+}
+
+impl Resolved {
+    fn tag(self) -> &'static str {
+        match self {
+            Resolved::Null => "!!null",
+            Resolved::Bool(_) => "!!bool",
+            Resolved::Str => "!!str",
+            Resolved::Int | Resolved::Uint => "!!int",
+            Resolved::Float => "!!float",
+            Resolved::Timestamp => "!!timestamp",
+        }
+    }
 }
 
 pub fn plain_tag(value: &str) -> &'static str {
-    resolve_plain("", value).0
+    resolve_plain("", value).tag()
 }
 
-/// yaml.v3's `resolve`. An explicit tag the value does not fit is fatal.
-pub fn resolve(tag: &str, value: &str) -> Result<(String, Resolved), String> {
+/// yaml.v3's `resolve`. An explicit tag the value does not fit is fatal;
+/// `!!float` takes an integer only when it fits an int64.
+pub fn resolve(tag: &str, value: &str) -> Result<Resolved, String> {
     if !matches!(
         tag,
         "" | "!!str" | "!!bool" | "!!int" | "!!float" | "!!null" | "!!timestamp"
     ) {
-        return Ok((tag.to_string(), Resolved::Str));
+        return Ok(Resolved::Str);
     }
-    let (rtag, resolved) = resolve_plain(tag, value);
+    let resolved = resolve_plain(tag, value);
+    let rtag = resolved.tag();
     if tag.is_empty() || tag == rtag || tag == "!!str" {
-        return Ok((rtag.to_string(), resolved));
+        return Ok(resolved);
     }
-    if tag == "!!float" && rtag == "!!int" {
-        return Ok((tag.to_string(), Resolved::Other));
+    if tag == "!!float" && resolved == Resolved::Int {
+        return Ok(Resolved::Float);
     }
     Err(format!("yaml: cannot decode {rtag} `{value}` as a {tag}"))
 }
 
-fn resolve_plain(tag: &str, value: &str) -> (&'static str, Resolved) {
+fn resolve_plain(tag: &str, value: &str) -> Resolved {
     let hint = match value.as_bytes().first() {
         None => b'N',
         Some(b'+' | b'-') => b'S',
@@ -49,52 +70,57 @@ fn resolve_plain(tag: &str, value: &str) -> (&'static str, Resolved) {
         Some(_) => 0,
     };
     if hint == 0 || tag == "!!str" {
-        return ("!!str", Resolved::Str);
+        return Resolved::Str;
     }
     match value {
-        "true" | "True" | "TRUE" => return ("!!bool", Resolved::Bool(true)),
-        "false" | "False" | "FALSE" => return ("!!bool", Resolved::Bool(false)),
-        "" | "~" | "null" | "Null" | "NULL" => return ("!!null", Resolved::Null),
+        "true" | "True" | "TRUE" => return Resolved::Bool(true),
+        "false" | "False" | "FALSE" => return Resolved::Bool(false),
+        "" | "~" | "null" | "Null" | "NULL" => return Resolved::Null,
         ".nan" | ".NaN" | ".NAN" | ".inf" | ".Inf" | ".INF" | "+.inf" | "+.Inf" | "+.INF"
-        | "-.inf" | "-.Inf" | "-.INF" => return ("!!float", Resolved::Other),
+        | "-.inf" | "-.Inf" | "-.INF" => return Resolved::Float,
         _ => {}
     }
-    let int = ("!!int", Resolved::Other);
-    let float = ("!!float", Resolved::Other);
+    let int = |s: &str, base: u32| {
+        if parse_int(s, base) {
+            Some(Resolved::Int)
+        } else {
+            parse_uint(s, base).map(|_| Resolved::Uint)
+        }
+    };
     match hint {
-        b'.' if parse_float(value) => float,
+        b'.' if parse_float(value) => Resolved::Float,
         b'D' | b'S' => {
             if (tag.is_empty() || tag == "!!timestamp") && is_timestamp(value) {
-                return ("!!timestamp", Resolved::Other);
+                return Resolved::Timestamp;
             }
             let plain = value.replace('_', "");
-            if parse_int(&plain, 0) || parse_uint(&plain, 0).is_some() {
-                return int;
+            if let Some(resolved) = int(&plain, 0) {
+                return resolved;
             }
             if is_yaml_float(&plain) && parse_float(&plain) {
-                return float;
+                return Resolved::Float;
             }
             if let Some(digits) = plain.strip_prefix("0b") {
-                if parse_int(digits, 2) || parse_uint(digits, 2).is_some() {
-                    return int;
+                if let Some(resolved) = int(digits, 2) {
+                    return resolved;
                 }
             } else if let Some(digits) = plain.strip_prefix("-0b") {
                 if parse_int(&format!("-{digits}"), 2) {
-                    return int;
+                    return Resolved::Int;
                 }
             }
             if let Some(digits) = plain.strip_prefix("0o") {
-                if parse_int(digits, 8) || parse_uint(digits, 8).is_some() {
-                    return int;
+                if let Some(resolved) = int(digits, 8) {
+                    return resolved;
                 }
             } else if let Some(digits) = plain.strip_prefix("-0o") {
                 if parse_int(&format!("-{digits}"), 8) {
-                    return int;
+                    return Resolved::Int;
                 }
             }
-            ("!!str", Resolved::Str)
+            Resolved::Str
         }
-        _ => ("!!str", Resolved::Str),
+        _ => Resolved::Str,
     }
 }
 

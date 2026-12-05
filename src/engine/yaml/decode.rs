@@ -147,7 +147,7 @@ impl<'t> Decoder<'t> {
 
     fn scalar(&self, id: usize) -> Result<(Resolved, Cow<'t, [u8]>), String> {
         let node = &self.tree.nodes[id];
-        let resolved = resolve(&node.tag, &node.value)?.1;
+        let resolved = resolve(&node.tag, &node.value)?;
         if node.tag != "!!binary" {
             return Ok((resolved, Cow::Borrowed(node.value.as_bytes())));
         }
@@ -486,7 +486,7 @@ impl Decode for bool {
                 b"n" | b"N" | b"no" | b"No" | b"NO" | b"off" | b"Off" | b"OFF" => Some(false),
                 _ => None,
             },
-            Resolved::Null | Resolved::Other => None,
+            _ => None,
         };
         match value {
             Some(b) => {
