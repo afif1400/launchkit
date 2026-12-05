@@ -48,8 +48,6 @@ pub struct Decoder<'t> {
     expanding: HashSet<usize>,
 }
 
-/// A node can be a wrong-type value and an unknown or repeated key for the
-/// same type, and each is its own problem to report.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Problem {
     WrongType,

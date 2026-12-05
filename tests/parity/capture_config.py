@@ -9,9 +9,8 @@ loader's test reads these files.
 
 A large case holds recipe.json instead of preflight.yml, a list of parts: a
 string is itself, {"repeat": n, "of": parts} is its parts n times, and
-{"index": k} is the enclosing repeat's count so far plus k. Every n, k and
-index sum is an integer from 0 to 2**32 - 1. The Rust parity test expands
-recipes the same way. Stderr over 16 KiB is stored as its
+{"index": k} is the enclosing repeat's count so far plus k. The Rust parity
+test expands recipes the same way. Stderr over 16 KiB is stored as its
 length and SHA-256.
 """
 import hashlib

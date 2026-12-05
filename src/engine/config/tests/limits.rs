@@ -1,5 +1,5 @@
 use super::*;
-use crate::engine::yaml::DECODED_BYTES;
+use crate::engine::yaml::{DECODED_BYTES, MAX_TAG_PREFIX_BYTES};
 use crate::engine::MAX_LIST_TEXT;
 use std::time::{Duration, Instant};
 
@@ -103,9 +103,6 @@ fn service_and_ignore_entry(binary: &str) -> String {
     format!("projectName: &a !!binary {binary}\nservices: {{*a : {{declared: false}}}}\nignore: [*a, e]\n")
 }
 
-/// The undeclared-service note and the ignore notes share one budget, so an
-/// aliased ID that fills it in the first is not quoted again in the second,
-/// and one that half fills it leaves room only for the note that crosses.
 #[test]
 fn notes_share_one_budget() {
     let notes = |n: usize| {
@@ -122,15 +119,17 @@ fn notes_share_one_budget() {
         let e = "\\x01".repeat(3 * n);
         format!("ignore entry \"{e}\" is not a check or service ID, so it only skips a file named \"{e}\" at the project root in source scans; use \"{e}/**\" to skip a directory")
     };
+    let fills = MAX_LIST_TEXT / 12 + 1;
     assert_eq!(
-        notes(87_382),
-        [service(87_382), "2 more notes left out".to_string()]
+        notes(fills),
+        [service(fills), "2 more notes left out".to_string()]
     );
+    let partly = MAX_LIST_TEXT / 40;
     assert_eq!(
-        notes(23_334),
+        notes(partly),
         [
-            service(23_334),
-            ignore(23_334),
+            service(partly),
+            ignore(partly),
             "1 more notes left out".to_string()
         ]
     );
@@ -210,8 +209,6 @@ fn caps_unknown_key_errors_under_a_deep_alias() {
     );
 }
 
-/// How long loading `yaml` took, and its stderr text, rendered after the
-/// clock stops.
 fn timed_load(yaml: &str) -> (Duration, String) {
     let start = Instant::now();
     let got = load_bytes(yaml.as_bytes());
@@ -230,7 +227,6 @@ fn numbered(line: &str, uses: usize) -> String {
 }
 
 type Shape = fn(usize, usize) -> String;
-/// The stderr text of a shape, given the size of its aliased value.
 type Outcome = fn(usize) -> String;
 
 const ALIAS_SHAPES: [(&str, Shape, Outcome); 5] = [
@@ -631,16 +627,16 @@ fn tag_prefix_shape(prefix: usize, tag: impl Fn(usize) -> String) -> String {
     yaml
 }
 
-/// 671,088 unique tags, each copying a 100-byte prefix: 64 bytes under
-/// the 64 MiB the parser allows.
 fn prefixes_up_to_the_limit() -> String {
-    tag_prefix_shape(100, |i| match i {
-        ..671_088 => format!("!a!{i}"),
-        _ => "y".into(),
+    tag_prefix_shape(100, |i| {
+        if i < MAX_TAG_PREFIX_BYTES / 100 {
+            format!("!a!{i}")
+        } else {
+            "y".into()
+        }
     })
 }
 
-/// Go copies the prefix into every tag and passes 2 GiB within a second.
 #[test]
 fn stops_copying_tag_prefixes_past_64_mib() {
     let notes = load_bytes(prefixes_up_to_the_limit().as_bytes())
