@@ -203,10 +203,17 @@ fn caps_unknown_key_errors_under_a_deep_alias() {
     );
 }
 
-fn load_time(yaml: &str) -> Duration {
+/// How long loading `yaml` took, and its stderr text, rendered after the
+/// clock stops.
+fn timed_load(yaml: &str) -> (Duration, String) {
     let start = Instant::now();
-    let _ = load_bytes(yaml.as_bytes());
-    start.elapsed()
+    let got = load_bytes(yaml.as_bytes());
+    let took = start.elapsed();
+    let stderr = match got {
+        Ok(cfg) => render_notes(&cfg.notes),
+        Err(e) => e.to_string(),
+    };
+    (took, stderr)
 }
 
 fn numbered(line: &str, uses: usize) -> String {
@@ -216,60 +223,93 @@ fn numbered(line: &str, uses: usize) -> String {
 }
 
 type Shape = fn(usize, usize) -> String;
+/// The stderr text of a shape, given the size of its aliased value.
+type Outcome = fn(usize) -> String;
 
-const ALIAS_SHAPES: [(&str, Shape); 5] = [
-    ("type error", |size, uses| {
-        format!(
-            "projectName: &a !!map {}\nservices: {{{}}}\n",
-            "x".repeat(size),
-            numbered("s#: *a, ", uses)
-        )
-    }),
-    ("ignore entries", |size, uses| {
-        format!(
-            "urls: {{staging: &a {}}}\nignore: [{}a]\n",
-            "k".repeat(size),
-            "*a, ".repeat(uses)
-        )
-    }),
-    ("merge key", |size, uses| {
-        format!(
-            "x: &a\n  ? {}\n  : 1\nservices: {{<<: [{}*a]}}\n",
-            "k".repeat(size),
-            "*a, ".repeat(uses)
-        )
-    }),
-    ("binary bool", |size, uses| {
-        format!(
-            "projectName: &a !!binary {}\nservices: {{{}}}\n",
-            "QUJD".repeat(size / 4),
-            numbered("s#: {declared: *a}, ", uses)
-        )
-    }),
-    ("allowlist path", |size, uses| {
-        format!(
-            "checks:\n  secrets:\n    allowlist:\n    - &e {{path: '{}', reason: r}}\n{}",
-            "p".repeat(size),
-            numbered("    - {<<: *e, reason: r#}\n", uses)
-        )
-    }),
+const ALIAS_SHAPES: [(&str, Shape, Outcome); 5] = [
+    (
+        "type error",
+        |size, uses| {
+            format!(
+                "projectName: &a !!map {}\nservices: {{{}}}\n",
+                "x".repeat(size),
+                numbered("s#: *a, ", uses)
+            )
+        },
+        |size| {
+            format!(
+                "failed to parse preflight.yml: line 1: cannot unmarshal !!map{} into config.ServiceConfig",
+                "x".repeat(size)
+            )
+        },
+    ),
+    (
+        "ignore entries",
+        |size, uses| {
+            format!(
+                "urls: {{staging: &a {}}}\nignore: [{}*a]\n",
+                "k".repeat(size),
+                "*a, ".repeat(uses)
+            )
+        },
+        |size| {
+            let e = "k".repeat(size);
+            format!("Note: ignore entry \"{e}\" is not a check or service ID, so it only skips a file named \"{e}\" at the project root in source scans; use \"{e}/**\" to skip a directory\n")
+        },
+    ),
+    (
+        "merge key",
+        |size, uses| {
+            format!(
+                "x: &a\n  ? {}\n  : 1\nservices: {{<<: [{}*a]}}\n",
+                "k".repeat(size),
+                "*a, ".repeat(uses)
+            )
+        },
+        |_| {
+            format!("failed to parse preflight.yml: unknown top-level key \"x\" at line 1; line 3: cannot unmarshal !!int `1` into config.ServiceConfig{NEWER}")
+        },
+    ),
+    (
+        "binary bool",
+        |size, uses| {
+            format!(
+                "projectName: &a !!binary {}\nservices: {{{}}}\n",
+                "QUJD".repeat(size / 4),
+                numbered("s#: {declared: *a}, ", uses)
+            )
+        },
+        |_| {
+            "failed to parse preflight.yml: line 1: cannot unmarshal !!binary `QUJDQUJ...` into bool".into()
+        },
+    ),
+    (
+        "allowlist path",
+        |size, uses| {
+            format!(
+                "checks:\n  secrets:\n    allowlist:\n    - &e {{path: '{}', reason: r}}\n{}",
+                "p".repeat(size),
+                numbered("    - {<<: *e, reason: r#}\n", uses)
+            )
+        },
+        |_| String::new(),
+    ),
 ];
 
 #[test]
+#[cfg_attr(debug_assertions, ignore = "times a release build")]
 fn alias_uses_cost_the_same_whatever_the_value_size() {
-    let (small, large, uses) = if cfg!(debug_assertions) {
-        (64, 4 << 10, 500)
-    } else {
-        (512, 512 << 10, 20_000)
-    };
+    let (small, large, uses) = (512, 512 << 10, 20_000);
     let slack = Duration::from_millis(100);
-    for (name, shape) in ALIAS_SHAPES {
-        let base = load_time(&shape(small, uses));
-        let once = load_time(&shape(large, uses));
-        let twice = load_time(&shape(large, 2 * uses));
-        if cfg!(debug_assertions) {
-            continue;
-        }
+    for (name, shape, outcome) in ALIAS_SHAPES {
+        let time = |size, uses| {
+            let (took, stderr) = timed_load(&shape(size, uses));
+            assert!(stderr == outcome(size), "{name} gave {stderr:.300}");
+            took
+        };
+        let base = time(small, uses);
+        let once = time(large, uses);
+        let twice = time(large, 2 * uses);
         assert!(
             once < base * 4 + slack,
             "{name}: {uses} uses of a {small}-byte value took {base:?}, of a {large}-byte value {once:?}"
