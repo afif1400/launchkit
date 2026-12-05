@@ -135,13 +135,13 @@ fn notes_share_one_budget() {
     );
 }
 
-/// Appends `line(0)`, `line(1)`, ... and then `tail`, up to the 8 MiB cap;
+/// Appends `line(0)`, `line(1)`, ... and then `tail`, up to `size` bytes;
 /// returns the line count.
-fn fill_to_cap(yaml: &mut String, tail: &str, line: impl Fn(usize) -> String) -> usize {
+fn fill_to(yaml: &mut String, size: usize, tail: &str, line: impl Fn(usize) -> String) -> usize {
     let mut i = 0;
     loop {
         let next = line(i);
-        if yaml.len() + next.len() + tail.len() > MAX_CONFIG_BYTES as usize {
+        if yaml.len() + next.len() + tail.len() > size {
             yaml.push_str(tail);
             return i;
         }
@@ -149,6 +149,8 @@ fn fill_to_cap(yaml: &mut String, tail: &str, line: impl Fn(usize) -> String) ->
         i += 1;
     }
 }
+
+const CAP: usize = MAX_CONFIG_BYTES as usize;
 
 /// Loads `yaml`, which must fail, and in a release build checks it took
 /// under 30 s: hostile input must finish in 5 s, with room for a busy CI
@@ -168,7 +170,7 @@ fn load_quickly(yaml: &str) -> String {
 #[test]
 fn loads_8_mib_of_unknown_keys_quickly() {
     let mut top = String::new();
-    let n = fill_to_cap(&mut top, "", |i| format!("k{i}: 1\n"));
+    let n = fill_to(&mut top, CAP, "", |i| format!("k{i}: 1\n"));
     assert_eq!(
         load_quickly(&top),
         capped_unknown_keys(
@@ -177,7 +179,7 @@ fn loads_8_mib_of_unknown_keys_quickly() {
     );
 
     let mut checks = String::from("checks:\n");
-    let n = fill_to_cap(&mut checks, "", |i| format!("  k{i}: 1\n"));
+    let n = fill_to(&mut checks, CAP, "", |i| format!("  k{i}: 1\n"));
     assert_eq!(
         load_quickly(&checks),
         capped_unknown_keys(
@@ -198,7 +200,7 @@ fn caps_unknown_key_errors_under_a_deep_alias() {
         yaml.push_str(&format!("k{i}: 1, "));
     }
     yaml.push_str(&format!("}}{}\nignore: [", "}".repeat(DEPTH)));
-    fill_to_cap(&mut yaml, "a]\nchecks: *m\n", |_| "a, ".into());
+    fill_to(&mut yaml, CAP, "a]\nchecks: *m\n", |_| "a, ".into());
     let path = vec!["a"; DEPTH].join(".");
     let lines = (0..KEYS).map(|i| format!("unknown key \"k{i}\" under x.{path}: at line 1"));
     assert_eq!(
@@ -619,16 +621,19 @@ fn output_stays_proportional_to_input() {
     }
 }
 
-type Input = fn() -> String;
+/// A hostile input of at most the given size in bytes, with every
+/// dimension that drives the work proportional to the size, so the
+/// scaling check sees a quadratic loop as quadratic.
+type Input = fn(usize) -> String;
 
-fn tag_prefix_shape(prefix: usize, tag: impl Fn(usize) -> String) -> String {
+fn tag_prefix_shape(size: usize, prefix: usize, tag: impl Fn(usize) -> String) -> String {
     let mut yaml = format!("%TAG !a! {}\n---\nignore: [", "p".repeat(prefix));
-    fill_to_cap(&mut yaml, "]\n", |i| format!("{} z,", tag(i)));
+    fill_to(&mut yaml, size, "]\n", |i| format!("{} z,", tag(i)));
     yaml
 }
 
-fn prefixes_up_to_the_limit() -> String {
-    tag_prefix_shape(100, |i| {
+fn prefixes_up_to_the_limit(size: usize) -> String {
+    tag_prefix_shape(size, 100, |i| {
         if i < MAX_TAG_PREFIX_BYTES / 100 {
             format!("!a!{i}")
         } else {
@@ -639,7 +644,7 @@ fn prefixes_up_to_the_limit() -> String {
 
 #[test]
 fn stops_copying_tag_prefixes_past_64_mib() {
-    let notes = load_bytes(prefixes_up_to_the_limit().as_bytes())
+    let notes = load_bytes(prefixes_up_to_the_limit(CAP).as_bytes())
         .unwrap()
         .notes;
     let note = |e: &str| {
@@ -647,104 +652,112 @@ fn stops_copying_tag_prefixes_past_64_mib() {
     };
     assert_eq!(notes, [note("z"), note("y z")]);
     assert_eq!(
-        load_quickly(&tag_prefix_shape(1 << 20, |_| "!a!y".into())),
+        load_quickly(&tag_prefix_shape(CAP, 1 << 20, |_| "!a!y".into())),
         "failed to parse preflight.yml: yaml: line 2: exceeded max tag prefix bytes of 67108864"
     );
 }
 
-const HOSTILE: [(&str, Input); 24] = [
-    ("type error under an alias", || {
-        (ALIAS_SHAPES[0].1)(3_900_000, 340_000)
+/// Block sequences nested one level per 840 bytes, 9,986 at 8 MiB, then
+/// `unit` repeated, then a token at column 0 that closes every level.
+fn comments_after_deep_nesting(size: usize, unit: &str) -> String {
+    let mut yaml = "- ".repeat(size / 840) + "a\n";
+    fill_to(&mut yaml, size, "b\n", |_| unit.into());
+    yaml
+}
+
+const HOSTILE: [(&str, Input); 31] = [
+    ("type error under an alias", |size| {
+        (ALIAS_SHAPES[0].1)(size * 15 / 32, size / 25)
     }),
-    ("ignore entries from an alias", || {
-        (ALIAS_SHAPES[1].1)(1 << 20, 100_000)
+    ("ignore entries from an alias", |size| {
+        (ALIAS_SHAPES[1].1)(size / 8, size / 84)
     }),
-    ("merge key from an alias", || {
-        (ALIAS_SHAPES[2].1)(1 << 20, 100_000)
+    ("merge key from an alias", |size| {
+        (ALIAS_SHAPES[2].1)(size / 8, size / 84)
     }),
-    ("binary bool from an alias", || {
-        (ALIAS_SHAPES[3].1)(256 << 10, 100_000)
+    ("binary bool from an alias", |size| {
+        (ALIAS_SHAPES[3].1)(size / 32, size / 84)
     }),
-    ("allowlist path from an alias", || {
-        (ALIAS_SHAPES[4].1)(1 << 20, 100_000)
+    ("allowlist path from an alias", |size| {
+        (ALIAS_SHAPES[4].1)(size / 8, size / 84)
     }),
-    ("duplicate keys in a merged alias", || {
+    ("duplicate keys in a merged alias", |size| {
         let mut yaml = format!(
             "services:\n  s: &a {{x, x, {}}}\n  t: {{<<: [",
-            numbered("k#, ", 20_000)
+            numbered("k#, ", size / 420)
         );
-        fill_to_cap(&mut yaml, "*a]}\n", |_| "*a, ".into());
+        fill_to(&mut yaml, size, "*a]}\n", |_| "*a, ".into());
         yaml
     }),
-    ("a type error every 2 bytes", || {
+    ("a type error every 2 bytes", |size| {
         let mut yaml = String::from("checks: {secrets: {allowlist: [");
-        fill_to_cap(&mut yaml, "]}}\n", |_| "1,".into());
+        fill_to(&mut yaml, size, "]}}\n", |_| "1,".into());
         yaml
     }),
-    ("a note per unique ignore entry", || {
+    ("a note per unique ignore entry", |size| {
         let mut yaml = String::from("ignore: [");
-        fill_to_cap(&mut yaml, "]\n", |i| format!("e{i},"));
+        fill_to(&mut yaml, size, "]\n", |i| format!("e{i},"));
         yaml
     }),
-    ("an ignore entry of control bytes", || {
+    ("an ignore entry of control bytes", |size| {
         let mut yaml = String::from("ignore: [!!binary ");
-        fill_to_cap(&mut yaml, "]\n", |_| "AQEB".into());
+        fill_to(&mut yaml, size, "]\n", |_| "AQEB".into());
         yaml
     }),
-    ("empty mappings in ignore", || {
+    ("empty mappings in ignore", |size| {
         let mut yaml = String::from("ignore: [");
-        fill_to_cap(&mut yaml, "]\n", |_| "{},".into());
+        fill_to(&mut yaml, size, "]\n", |_| "{},".into());
         yaml
     }),
-    ("a mapping of one-letter keys", || {
+    ("a mapping of one-letter keys", |size| {
         let mut yaml = String::from("x: {");
-        fill_to_cap(&mut yaml, "}\n", |_| "a,".into());
+        fill_to(&mut yaml, size, "}\n", |_| "a,".into());
         yaml
     }),
-    ("a mapping of null keys", || {
+    ("a mapping of null keys", |size| {
         let mut yaml = String::from("x: {");
-        fill_to_cap(&mut yaml, "}\n", |_| "~,".into());
+        fill_to(&mut yaml, size, "}\n", |_| "~,".into());
         yaml
     }),
-    ("undeclared services", || {
+    ("undeclared services", |size| {
         let mut yaml = String::from("services: {");
-        fill_to_cap(&mut yaml, "}\n", |i| format!("s{i},"));
+        fill_to(&mut yaml, size, "}\n", |i| format!("s{i},"));
         yaml
     }),
-    ("unknown top-level keys", || {
+    ("unknown top-level keys", |size| {
         let mut yaml = String::new();
-        fill_to_cap(&mut yaml, "", |i| format!("k{i}: 1\n"));
+        fill_to(&mut yaml, size, "", |i| format!("k{i}: 1\n"));
         yaml
     }),
-    ("copies of one key", || {
+    ("copies of one key", |size| {
         let mut yaml = String::new();
-        fill_to_cap(&mut yaml, "", |_| "a: b\n".into());
+        fill_to(&mut yaml, size, "", |_| "a: b\n".into());
         yaml
     }),
-    ("long duplicate keys", || {
-        format!("? {}\n: 1\n", "\u{ad}".repeat(93_000)).repeat(45)
+    ("long duplicate keys", |size| {
+        format!("? {}\n: 1\n", "\u{ad}".repeat(size / 91)).repeat(45)
     }),
-    ("deep flow nesting", || {
-        let n = (MAX_CONFIG_BYTES as usize - 20) / 2;
+    ("deep flow nesting", |size| {
+        let n = (size - 20) / 2;
         format!("ignore: {}{}\n", "[".repeat(n), "]".repeat(n))
     }),
-    ("a merge chain", || {
+    ("a merge chain", |size| {
         let mut yaml = String::from("x:\n- &a0 {declared: true}\n");
         let mut i = 0;
-        while yaml.len() + 64 < MAX_CONFIG_BYTES as usize {
+        while yaml.len() + 64 < size {
             yaml.push_str(&format!("- &a{} {{<<: *a{i}}}\n", i + 1));
             i += 1;
         }
         yaml + &format!("services:\n  z: *a{i}\n")
     }),
-    ("a service and an ignore entry quoting one alias", || {
-        let n = (MAX_CONFIG_BYTES as usize - service_and_ignore_entry("").len()) / 4;
+    ("a service and an ignore entry quoting one alias", |size| {
+        let n = (size - service_and_ignore_entry("").len()) / 4;
         service_and_ignore_entry(&"AQEB".repeat(n))
     }),
-    ("4-letter unknown urls keys beside an empty merge", || {
+    ("4-letter unknown urls keys beside an empty merge", |size| {
         const LETTERS: &[u8] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         let mut yaml = String::from("urls: {");
-        fill_to_cap(&mut yaml, "<<: {}}\n", |i| {
+        fill_to(&mut yaml, size, "<<: {}}\n", |i| {
             let mut key: String = (0..4)
                 .map(|place| LETTERS[i / 62usize.pow(place) % 62] as char)
                 .collect();
@@ -753,25 +766,56 @@ const HOSTILE: [(&str, Input); 24] = [
         });
         yaml
     }),
-    ("unique %TAG directives", || {
+    ("unique %TAG directives", |size| {
         let mut yaml = String::new();
-        fill_to_cap(&mut yaml, "---\nprojectName: x\n", |i| {
+        fill_to(&mut yaml, size, "---\nprojectName: x\n", |i| {
             format!("%TAG !h{i}! t\n")
         });
         yaml
     }),
-    ("tags naming the last of 2,000 %TAG directives", || {
-        let mut yaml = numbered("%TAG !h#! t\n", 2000) + "---\nignore: [";
-        fill_to_cap(&mut yaml, "]\n", |_| "!h1999!x y,".into());
+    ("tags naming the last of many %TAG directives", |size| {
+        let mut yaml = String::new();
+        let last = fill_to(&mut yaml, size / 64, "", |i| format!("%TAG !h{i}! t\n")) - 1;
+        yaml.push_str("---\nignore: [");
+        fill_to(&mut yaml, size, "]\n", |_| format!("!h{last}!x y,"));
         yaml
     }),
-    ("a 1 MiB %TAG prefix on every tag", || {
-        tag_prefix_shape(1 << 20, |_| "!a!y".into())
+    ("a large %TAG prefix on every tag", |size| {
+        tag_prefix_shape(size, size / 8, |_| "!a!y".into())
     }),
     (
         "unique tags copying 100-byte prefixes up to the limit",
         prefixes_up_to_the_limit,
     ),
+    ("two-column comments after deep nesting", |size| {
+        comments_after_deep_nesting(size, "#\n #\n")
+    }),
+    ("comments two columns apart after deep nesting", |size| {
+        comments_after_deep_nesting(size, "#\n  #\n")
+    }),
+    ("three-column comments after deep nesting", |size| {
+        comments_after_deep_nesting(size, "#\n #\n  #\n")
+    }),
+    ("tab-indented comments after deep nesting", |size| {
+        comments_after_deep_nesting(size, "#\n\t#\n")
+    }),
+    ("a line comment on every key", |size| {
+        let mut yaml = String::new();
+        fill_to(&mut yaml, size, "", |i| format!("k{i}: 1 # c\n"));
+        yaml
+    }),
+    ("foot comments at three columns", |size| {
+        let mut yaml = String::from("a:\n  b:\n    c: 1\n");
+        fill_to(&mut yaml, size, "d: 1\n", |_| {
+            "    # x\n  # y\n# z\n".into()
+        });
+        yaml
+    }),
+    ("a comment after every flow entry", |size| {
+        let mut yaml = String::from("[\n");
+        fill_to(&mut yaml, size, "]\n", |_| "a, # c\n".into());
+        yaml
+    }),
 ];
 
 #[cfg(unix)]
@@ -790,6 +834,42 @@ fn peak_memory() -> u64 {
     }
 }
 
+/// Runs `test` in its own process with `var` set to `value`, killed after
+/// 30 s so a regression fails instead of hanging. Returns the child's
+/// stdout, or why it failed.
+fn run_child(test: &str, var: &str, value: &str) -> Result<String, String> {
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            &format!("engine::config::tests::limits::{test}"),
+            "--exact",
+            "--ignored",
+            "--nocapture",
+        ])
+        .env(var, value)
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let start = Instant::now();
+    while child.try_wait().unwrap().is_none() {
+        if start.elapsed() > Duration::from_secs(30) {
+            child.kill().unwrap();
+            child.wait().unwrap();
+            return Err(format!("{test} killed after 30 s"));
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let out = child.wait_with_output().unwrap();
+    if out.status.success() {
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).into_owned())
+    }
+}
+
+/// Every shape must scale linearly from 1 MiB to 2 MiB and, at 8 MiB,
+/// finish in 5 s, under 1 GiB, with output in proportion; every file the
+/// last two.
 #[test]
 #[ignore]
 fn hostile_inputs_stay_within_limits() {
@@ -823,41 +903,75 @@ fn hostile_inputs_stay_within_limits() {
     }
     let mut failures = Vec::new();
     for (name, var, value) in runs {
-        let out = std::process::Command::new(std::env::current_exe().unwrap())
-            .args([
-                "engine::config::tests::limits::hostile_input",
-                "--exact",
-                "--ignored",
-                "--nocapture",
-            ])
-            .env(var, value)
-            .output()
-            .unwrap();
-        let stdout = String::from_utf8_lossy(&out.stdout);
-        let report = stdout.lines().find(|l| l.starts_with("hostile\t"));
-        eprintln!("{name}\t{}", report.unwrap_or("no report"));
-        let peak = report.and_then(|l| l.rsplit('\t').next()?.parse::<u64>().ok());
-        if !out.status.success() {
-            failures.push(format!("{name}: {}", String::from_utf8_lossy(&out.stderr)));
-        } else if cfg!(unix) && peak.is_none_or(|peak| peak >= 1 << 30) {
-            failures.push(format!("{name}: peak memory {peak:?} bytes"));
+        let scaled = match var {
+            "PREFLIGHT_HOSTILE_SHAPE" => run_child("hostile_shape_scales_linearly", var, &value),
+            _ => Ok(String::new()),
+        };
+        let report = scaled.and_then(|scaled| {
+            let limits = run_child("hostile_input", var, &value)?;
+            let line = |out: &str| {
+                let line = out.lines().find_map(|l| l.strip_prefix("hostile\t"));
+                line.unwrap_or("-").to_string()
+            };
+            Ok(format!("{}\t{}", line(&scaled), line(&limits)))
+        });
+        eprintln!("{name}\t{}", report.as_deref().unwrap_or("failed"));
+        match report {
+            Err(e) => failures.push(format!("{name}: {e}")),
+            Ok(report) => {
+                let peak = report
+                    .rsplit('\t')
+                    .next()
+                    .and_then(|p| p.parse::<u64>().ok());
+                if cfg!(unix) && peak.is_none_or(|peak| peak >= 1 << 30) {
+                    failures.push(format!("{name}: peak memory {peak:?} bytes"));
+                }
+            }
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The fastest of three loads of `input`.
+fn best_of_3(input: &[u8]) -> Duration {
+    (0..3)
+        .map(|_| {
+            let start = Instant::now();
+            let _ = load_bytes(input);
+            start.elapsed()
+        })
+        .min()
+        .unwrap()
+}
+
+/// Doubling a shape's size may at most triple its load time, plus 20 ms for
+/// timer and allocator noise: linear work doubles, quadratic work
+/// quadruples.
+const DOUBLING_BOUND: u32 = 3;
+const DOUBLING_SLACK: Duration = Duration::from_millis(20);
+
+#[test]
+#[ignore]
+fn hostile_shape_scales_linearly() {
+    let name = std::env::var("PREFLIGHT_HOSTILE_SHAPE").unwrap();
+    let shape = HOSTILE.iter().find(|(n, _)| *n == name).unwrap().1;
+    let once = best_of_3(shape(1 << 20).as_bytes());
+    let twice = best_of_3(shape(2 << 20).as_bytes());
+    println!("hostile\t{once:.3?}\t{twice:.3?}");
+    assert!(
+        twice <= once * DOUBLING_BOUND + DOUBLING_SLACK,
+        "1 MiB took {once:?}, 2 MiB took {twice:?}"
+    );
 }
 
 #[test]
 #[ignore]
 fn hostile_input() {
     let input = match std::env::var("PREFLIGHT_HOSTILE_SHAPE") {
-        Ok(name) => (HOSTILE.iter().find(|(n, _)| *n == name).unwrap().1)().into_bytes(),
+        Ok(name) => (HOSTILE.iter().find(|(n, _)| *n == name).unwrap().1)(CAP).into_bytes(),
         Err(_) => fs::read(std::env::var("PREFLIGHT_HOSTILE_FILE").unwrap()).unwrap(),
     };
-    assert!(
-        input.len() <= MAX_CONFIG_BYTES as usize,
-        "{} bytes",
-        input.len()
-    );
+    assert!(input.len() <= CAP, "{} bytes", input.len());
     let start = Instant::now();
     let (stderr, decoded) = costs(&input);
     let took = start.elapsed();
