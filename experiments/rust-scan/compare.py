@@ -314,6 +314,15 @@ def build_generated(root):
     add("gen-ignore-edge", ignore_files, CONFIG + "ignore:\n  - legacy**\n  - src/**.js\n  - \"{src/{a,c},x}/*.ts\"\n"
         "  - \"[!k]*.JS\"\n  - ./keep.js\n")
     add("gen-ignore-flow", ignore_files, CONFIG + "ignore: [legacy/**, \"src/*.debug.js\"]\n")
+    # doublestar reads runes: ? and [!a] take one é. [/] can match a slash.
+    rune_files = {"src/\u00e9.js": "console.log(1)\n", "src/a.js": "console.log(2)\n",
+                  "src/\u00e9\u00e9.js": "console.log(3)\n", "lib/x.js": "console.log(4)\n",
+                  "lib/x's.js": "console.log(5)\n"}
+    add("gen-ignore-rune", rune_files, CONFIG + "ignore:\n  - src/?.js\n")
+    add("gen-ignore-class", rune_files, CONFIG + "ignore:\n  - src/[!a].js\n  - lib[/]x.js\n")
+    # Quoted globs followed by a YAML comment.
+    add("gen-ignore-comment", rune_files, CONFIG + "ignore:\n  - \"src/*.js\" # sources\n"
+        "  - 'lib/x''s.js' # quote\n")
 
     # Coverage: bundles, size limit, symlinks, unreadable paths, FIFOs, suggestion cap.
     c = add("gen-coverage", {"src/many.js": "console.log(1)\n" * 7, "src/bundle.js": "x;" * 1200 + "\n",
@@ -405,6 +414,11 @@ def run(args, cwd):
         return code, out.read().decode(), err.read().decode(), ms, rss
 
 
+# Go's check panics here (PP-28); the port matches it on purpose. Any other
+# panic, or this one going away, stops the harness.
+EXPECTED_PANIC = {"gen-cfg-panic"}
+
+
 def compare(name, path, engine, rust, dump, runs):
     engine_cmd = [str(engine), "scan", "--ci", "--format", "json", "--only", "debug_statements"]
     rust_cmd = [str(rust), "--root", str(path)]
@@ -412,11 +426,24 @@ def compare(name, path, engine, rust, dump, runs):
     rs_code, rs_out, rs_err, _, _ = run(rust_cmd, path)
     try:
         go_check = json.loads(go_out)["checks"][0]
+        rs_check = json.loads(rs_out)
     except (ValueError, IndexError, KeyError):
-        raise RuntimeError(f"{name}: engine exit {go_code}: {go_err}")
-    rs_check = json.loads(rs_out)
-    go_full = json.loads(run([str(dump)], path)[1])
-    rs_full = json.loads(run([str(rust), "--findings", "--root", str(path)], path)[1])
+        raise RuntimeError(f"{name}: unreadable output; engine exit {go_code}: {go_err}; rust exit {rs_code}: {rs_err}")
+    if {go_code, rs_code} - {0, 1, 2}:
+        raise RuntimeError(f"{name}: exit codes go={go_code} rust={rs_code}; engine: {go_err}; rust: {rs_err}")
+    full = {}
+    for tool, cmd in (("go", [str(dump)]), ("rust", [str(rust), "--findings", "--root", str(path)])):
+        code, out, err, _, _ = run(cmd, path)
+        if code != 0:
+            raise RuntimeError(f"{name}: {tool} finding dump exit {code}: {err}")
+        full[tool] = json.loads(out)  # null: the scan panicked
+    go_full, rs_full = full["go"], full["rust"]
+    panicked = go_full is None or rs_full is None
+    if panicked != (name in EXPECTED_PANIC):
+        raise RuntimeError(f"{name}: finding dump panicked go={go_full is None} rust={rs_full is None}, "
+                           f"expected {name in EXPECTED_PANIC}")
+    if panicked and not (go_full is None and rs_full is None and go_code == rs_code == 2):
+        raise RuntimeError(f"{name}: expected both tools to panic with exit 2, got go={go_code} rust={rs_code}")
     fields = ["passed", "severity", "inconclusive", "message", "suggestions", "file_coverage"]
     diff = {f: [go_check.get(f), rs_check.get(f)] for f in fields if go_check.get(f) != rs_check.get(f)}
     if go_check != rs_check and not diff:
@@ -433,7 +460,10 @@ def compare(name, path, engine, rust, dump, runs):
     for i in range(runs):
         order = [("go", engine_cmd), ("rust", rust_cmd)]
         for tool, cmd in (order if i % 2 == 0 else order[::-1]):
-            _, _, _, ms, peak = run(cmd, path)
+            code, _, err, ms, peak = run(cmd, path)
+            if code != (go_code if tool == "go" else rs_code):
+                raise RuntimeError(f"{name}: timed {tool} run exit {code}, checked run exit "
+                                   f"{go_code if tool == 'go' else rs_code}: {err}")
             times[tool].append(ms)
             rss[tool].append(peak)
     cov = go_check.get("file_coverage") or {}
@@ -486,7 +516,10 @@ def main():
     result = {"engine": str(opts.engine), "rust_scan": str(opts.rust), "runs": opts.runs, "self_commit": self_sha,
               "repos": [{"name": n, "url": u, "commit": s} for n, u, s in REPOS], "rows": rows}
     opts.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"identical: {sum(r['identical'] for r in rows)}/{len(rows)}; wrote {opts.out}")
+    same = sum(r["identical"] for r in rows)
+    print(f"identical: {same}/{len(rows)}; wrote {opts.out}")
+    if same != len(rows):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

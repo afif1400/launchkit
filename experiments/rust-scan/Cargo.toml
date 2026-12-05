@@ -9,7 +9,6 @@ description = "PP-17 experiment: Rust port of the engine's debug_statements chec
 [workspace]
 
 [dependencies]
-globset = { version = "0.4", default-features = false }
 regex = "1"
 serde_json = "1"
 

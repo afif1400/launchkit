@@ -5,6 +5,7 @@
 //! would for that one check: 0 pass, 1 warn or inconclusive, 2 error.
 
 mod debug;
+mod glob;
 #[cfg(test)]
 mod tests;
 mod text;
@@ -21,16 +22,25 @@ fn read_ignore(root: &std::path::Path) -> Vec<String> {
     let text = String::from_utf8_lossy(&data);
     let unquote = |s: &str| {
         let s = s.trim();
-        let s = match s.find(" #") {
-            Some(i) if !s.starts_with(['"', '\'']) => &s[..i],
-            _ => s,
-        };
-        let s = s.trim();
-        // YAML's double-quoted escapes are JSON's for everything a glob holds.
         if s.starts_with('"') {
-            return serde_json::from_str(s).unwrap_or_default();
+            // YAML's double-quoted escapes are JSON's for everything a glob
+            // holds. Anything after the closing quote is a comment.
+            return serde_json::Deserializer::from_str(s).into_iter::<String>().next().and_then(Result::ok).unwrap_or_default();
         }
-        s.trim_matches('\'').to_string()
+        if let Some(rest) = s.strip_prefix('\'') {
+            // '' is an escaped quote; the first lone ' closes the string.
+            let mut out = String::new();
+            let mut chars = rest.chars().peekable();
+            while let Some(c) = chars.next() {
+                match c {
+                    '\'' if chars.next_if_eq(&'\'').is_some() => out.push('\''),
+                    '\'' => break,
+                    c => out.push(c),
+                }
+            }
+            return out;
+        }
+        s.find(" #").map_or(s, |i| &s[..i]).trim().to_string()
     };
     let mut lines = text.lines().skip_while(|l| !l.starts_with("ignore:"));
     let Some(head) = lines.next() else { return Vec::new() };

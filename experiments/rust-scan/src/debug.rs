@@ -5,7 +5,6 @@ use crate::text::{
     contains, go_lossy, go_lower, go_re, mask_code_strings, trim_left_blank, trim_space, CommentRes,
 };
 use crate::walk::{looks_bundled, read_source_file, Coverage, Policy};
-use globset::{GlobBuilder, GlobMatcher};
 use regex::bytes::Regex;
 use std::fs;
 use std::os::unix::ffi::OsStrExt;
@@ -204,13 +203,7 @@ pub fn scan(res: &Res, root: &Path, ignore: &[String]) -> Scan {
     let mut w = Walker {
         res,
         policy: Policy { root, tracked: crate::walk::load_tracked(root) },
-        // doublestar.Match errors on a bad pattern, which the walk treats as
-        // no match; globset refuses it at build time instead.
-        globs: ignore
-            .iter()
-            .filter_map(|g| GlobBuilder::new(g).literal_separator(true).backslash_escape(true).build().ok())
-            .map(|g| g.compile_matcher())
-            .collect(),
+        ignore,
         scan: Scan { coverage: Coverage { size_limit: MAX_DEBUG_FILE_BYTES as usize, ..Default::default() }, ..Default::default() },
     };
     match fs::symlink_metadata(root) {
@@ -224,7 +217,7 @@ pub fn scan(res: &Res, root: &Path, ignore: &[String]) -> Scan {
 struct Walker<'a> {
     res: &'a Res,
     policy: Policy<'a>,
-    globs: Vec<GlobMatcher>,
+    ignore: &'a [String],
     scan: Scan,
 }
 
@@ -273,8 +266,7 @@ impl Walker<'_> {
             return;
         }
         let rel_bytes = self.policy.rel(path);
-        let rel_path = Path::new(std::ffi::OsStr::from_bytes(&rel_bytes));
-        if self.globs.iter().any(|g| g.is_match(rel_path)) {
+        if self.ignore.iter().any(|g| crate::glob::matches(g, &rel_bytes)) {
             return;
         }
         let rel = go_lossy(&rel_bytes);

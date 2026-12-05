@@ -6,10 +6,10 @@ PP-17, December 5, 2026. Measurements are in [RESULTS.md](RESULTS.md).
 
 ## What the experiment showed
 
-- **Size.** `debug_statements` with its file walk and helpers is about 1,590 lines of Go. The Rust port is 1,454 lines.
-- **Parity.** On 30 corpora the port produced the same check JSON, the same exit code and the same ordered list of findings as the Go engine. The corpora were 5 benchmark fixtures, 19 generated fixtures, 5 open-source repositories at pinned commits, and this repository. A second run of the 25 corpora that need no clone was also identical.
-- **Speed.** On the real repositories the Rust tool was 2.9 to 3.3 times faster end to end. On Mastodon it took 234 ms against 689 ms (median of 7 runs). On tiny fixtures both took 13 to 20 ms. Both measurements cover a whole process, and the Go time includes engine start-up, config loading and report writing. They compare the two tools, not the scan loops alone.
-- **Memory.** On the real repositories peak memory fell from 24–27 MiB to 7–19 MiB.
+- **Size.** `debug_statements` with its file walk and helpers is about 1,590 lines of Go. The Rust port is 1,456 lines, plus 315 lines that port the doublestar glob matcher, which Go gets from a library.
+- **Parity.** On 33 corpora the port produced the same check JSON, the same exit code and the same ordered list of findings as the Go engine. The corpora were 5 benchmark fixtures, 22 generated fixtures, 5 open-source repositories at pinned commits, and this repository. The harness fails on any difference, and on any crash except the known Go panic (gap 1).
+- **Speed.** On the five real repositories the Rust tool was 1.5 to 3.4 times faster end to end. The smallest, next-commerce with 64 files, gave 1.5 times; the other four gave 3.0 to 3.4 times. On Mastodon it took 216 ms against 639 ms (median of 7 runs). On tiny fixtures both took 12 to 19 ms. Both measurements cover a whole process, and the Go time includes engine start-up, config loading and report writing. They compare the two tools, not the scan loops alone.
+- **Memory.** On the real repositories peak memory was 21.2–26.7 MiB for Go and 6.2–17.8 MiB for Rust.
 - **Effort.** The port took about 4 hours of agent time. This is a rough estimate, not a measurement.
 
 ## What it does not show
@@ -20,11 +20,11 @@ PP-17, December 5, 2026. Measurements are in [RESULTS.md](RESULTS.md).
 
 ## Gaps to close before any check moves
 
-1. **Go panic.** A `.rs` line that is exactly `#[cfg(` makes the Go check panic and exit 2 (`engine/internal/checks/debug_statements.go:640-644`). The port reproduces it on purpose. Fix it in Go first, then port the fix, so that parity holds.
+1. **Go panic.** A `.rs` line that ends in an unclosed `#[cfg(`, followed later in the same file by a debug statement, makes the Go check panic and exit 2 (`engine/internal/checks/debug_statements.go:640-644`). The port reproduces it on purpose. Fix it in Go first, then port the fix, so that parity holds.
 2. **Regex semantics.** Go's `\w`, `\s`, `\b` and `.` behave differently on non-ASCII text. Every check must use the shared translator in `src/text.rs`.
 3. **String helpers.** Go's `TrimSpace` and `ToLower` and its JSON handling of invalid bytes need the shared Rust copies.
 4. **Config.** The port reads only `ignore:` with a small YAML reader. A Rust loader with the same validation and exit code 64 must exist before checks can move.
-5. **Globs.** Invalid patterns must behave as they do in Go's doublestar library.
+5. **Globs.** Every check must match globs through the doublestar port in `src/glob.rs`. A general Rust glob library (`globset`) differed on non-ASCII file names.
 6. **Platforms.** The port is Unix only. Windows support is needed before the Go engine can be removed.
 
 ## Migration order
