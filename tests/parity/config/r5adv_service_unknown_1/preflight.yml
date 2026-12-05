@@ -1,0 +1,3 @@
+services:
+  stripe: &svc {unexpected: true}
+  svc0: *svc

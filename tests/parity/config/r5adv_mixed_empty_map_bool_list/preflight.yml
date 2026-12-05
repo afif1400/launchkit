@@ -1,0 +1,4 @@
+projectName: &v null
+urls: *v
+services: {stripe: {declared: *v}}
+ignore: *v

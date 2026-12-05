@@ -1,5 +1,7 @@
 use super::*;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 const CASES: &str = "tests/parity/config";
@@ -17,11 +19,39 @@ struct KnownDifference {
     tests: Vec<String>,
 }
 
+/// Stderr over this many bytes is stored as its length and SHA-256.
+const DIGEST_ABOVE: usize = 16 << 10;
+
+/// One run's exit code and stderr, as golden.json and rust.json store it.
 #[derive(Deserialize, Serialize, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 struct Output {
     exit: i64,
-    stderr: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    stderr: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    stderr_bytes: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    stderr_sha256: Option<String>,
+}
+
+impl Output {
+    fn new(exit: i64, stderr: String) -> Self {
+        if stderr.len() <= DIGEST_ABOVE {
+            return Output {
+                exit,
+                stderr: Some(stderr),
+                stderr_bytes: None,
+                stderr_sha256: None,
+            };
+        }
+        Output {
+            exit,
+            stderr: None,
+            stderr_bytes: Some(stderr.len()),
+            stderr_sha256: Some(format!("{:x}", Sha256::digest(&stderr))),
+        }
+    }
 }
 
 type Expected = BTreeMap<String, Output>;
@@ -92,7 +122,7 @@ fn rust_output(dir: &Path) -> Expected {
         .into_iter()
         .map(|mode| {
             let (exit, stderr) = run_case(dir, mode == "ci");
-            (mode.to_string(), Output { exit, stderr })
+            (mode.to_string(), Output::new(exit, stderr))
         })
         .collect()
 }
@@ -178,18 +208,16 @@ fn run_case(dir: &Path, ci: bool) -> (i64, String) {
             symlink.display()
         );
     }
-    let oversized = dir.ends_with("oversized").then(|| {
+    let built = fs::read_to_string(dir.join("recipe.json")).ok().map(|recipe| {
         let tmp = tempfile::tempdir().unwrap();
-        let project = tmp.path().join("oversized");
+        let project = tmp.path().join(dir.file_name().unwrap());
         fs::create_dir(&project).unwrap();
-        fs::write(
-            project.join("preflight.yml"),
-            vec![b'#'; MAX_CONFIG_BYTES as usize + 1],
-        )
-        .unwrap();
+        let mut yaml = String::new();
+        expand(&serde_json::from_str(&recipe).unwrap(), 0, &mut yaml);
+        fs::write(project.join("preflight.yml"), yaml).unwrap();
         (tmp, project)
     });
-    let project = oversized.as_ref().map_or(dir, |(_, p)| p.as_path());
+    let project = built.as_ref().map_or(dir, |(_, p)| p.as_path());
     let (code, stderr) = match load_for_scan(project, ci) {
         Ok(cfg) => (0, render_notes(&cfg.notes)),
         Err(exit) => (i64::from(exit.code), exit.stderr),
@@ -201,4 +229,21 @@ fn run_case(dir: &Path, ci: bool) -> (i64, String) {
         stderr
     };
     (code, stderr)
+}
+
+/// A large case's preflight.yml from its recipe.json, a list of parts: a
+/// string is itself, `{"repeat": n, "of": [parts]}` is its parts `n`
+/// times, and `{"index": k}` is the enclosing repeat's count so far plus
+/// `k`. capture_config.py expands recipes the same way.
+fn expand(parts: &Value, index: u64, out: &mut String) {
+    for part in parts.as_array().unwrap() {
+        match part {
+            Value::String(text) => out.push_str(text),
+            Value::Object(o) => match o.get("repeat") {
+                Some(n) => (0..n.as_u64().unwrap()).for_each(|i| expand(&o["of"], i, out)),
+                None => out.push_str(&(index + o["index"].as_u64().unwrap()).to_string()),
+            },
+            other => panic!("not a recipe part: {other}"),
+        }
+    }
 }

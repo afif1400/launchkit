@@ -1,0 +1,1 @@
+urls: {staging: &url "https://example.test", production: *url}

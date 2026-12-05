@@ -1,0 +1,1 @@
+services: {stripe: &external {declared: true}, sentry: *external}

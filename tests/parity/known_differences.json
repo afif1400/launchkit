@@ -9,7 +9,39 @@
       "r5_alias_dup_keys_twice",
       "r5_alias_dup_merge_source_twice",
       "r5_alias_type_error_twice",
-      "r5_alias_unknown_key_thrice"
+      "r5_alias_unknown_key_thrice",
+      "r5adv_merge_duplicate_nested",
+      "r5adv_merge_duplicate_override",
+      "r5adv_merge_duplicate_sequence",
+      "r5adv_merge_duplicate_single",
+      "r5adv_merge_type_nested",
+      "r5adv_merge_type_sequence",
+      "r5adv_merge_type_single",
+      "r5adv_merge_unknown_nested",
+      "r5adv_merge_unknown_override",
+      "r5adv_merge_unknown_sequence",
+      "r5adv_merge_unknown_single",
+      "r5adv_order_duplicate_after",
+      "r5adv_order_duplicate_before",
+      "r5adv_order_duplicate_between",
+      "r5adv_order_type_after",
+      "r5adv_order_type_before",
+      "r5adv_order_type_between",
+      "r5adv_order_unknown_after",
+      "r5adv_order_unknown_before",
+      "r5adv_order_unknown_between",
+      "r5adv_redefine_list",
+      "r5adv_redefine_map",
+      "r5adv_redefine_shape",
+      "r5adv_service_duplicate_1",
+      "r5adv_service_duplicate_3",
+      "r5adv_service_type_1",
+      "r5adv_service_type_3",
+      "r5adv_service_unknown_1",
+      "r5adv_service_unknown_3",
+      "r6_alias_key_multiline_reused",
+      "r6_alias_key_reused",
+      "r6_alias_type_error_value"
     ],
     "tests": [
       "output_stays_proportional_to_input"
@@ -23,7 +55,14 @@
       "r2_buf_anchor_long",
       "r2_esc_dq_astral",
       "r2_tag_anchor_order",
-      "r5_ignore_repeated"
+      "r5_ignore_repeated",
+      "r5adv_ignore_alias",
+      "r5adv_ignore_empty",
+      "r5adv_ignore_escape",
+      "r5adv_ignore_folded",
+      "r5adv_ignore_quotes",
+      "r5adv_ignore_typo",
+      "r5adv_ignore_unknown"
     ],
     "tests": [
       "output_stays_proportional_to_input"
@@ -32,7 +71,9 @@
   {
     "id": "duplicate-key-text-cap",
     "reason": "Go writes one error for every pair of equal keys in a mapping, so n copies of a key cost n² time and text, with no alias: 45 copies of a 186 KB key write 552 MB (w1_dup.yml). Rust keeps the errors until their text passes 1 MiB (MAX_LIST_TEXT in src/engine/mod.rs; the error that crosses it is kept), then ends the list with \"N more errors left out\". Below that the text matches Go.",
-    "cases": [],
+    "cases": [
+      "r6_dup_key_cap"
+    ],
     "tests": [
       "caps_duplicate_key_errors",
       "output_stays_proportional_to_input"
@@ -69,7 +110,9 @@
   {
     "id": "type-error-text-cap",
     "reason": "Go writes every type error, so 8 MiB of `allowlist: [1,1,...]` writes 289 MB of errors and takes 28 s and 817 MB in Go (2 GiB peak in round 5's Rust). Rust keeps the other type errors (not unknown or duplicate keys, which have their own caps) until their text passes 1 MiB (MAX_LIST_TEXT in src/engine/mod.rs; the error that crosses it is kept), then ends the list with \"N more errors left out\".",
-    "cases": [],
+    "cases": [
+      "r6_type_error_cap"
+    ],
     "tests": [
       "caps_type_error_and_note_text"
     ]
@@ -79,7 +122,8 @@
     "reason": "Go writes a note for every ignore entry that is not a check or service ID and looks each one up in the catalog, so 8 MiB of unique entries writes 275 MB of notes (947 MiB peak) and spends 8.4 s in the lookup. Rust keeps the notes until their text passes 1 MiB (MAX_LIST_TEXT in src/engine/mod.rs; the note that crosses it is kept), skips the lookup after that, and ends with one note \"N more notes about ignore entries left out\".",
     "cases": [
       "r4_unk_ignore_many",
-      "r4_unk_ignore_many_unknownchecks"
+      "r4_unk_ignore_many_unknownchecks",
+      "r6_note_cap"
     ],
     "tests": [
       "caps_type_error_and_note_text"

@@ -1,0 +1,6 @@
+checks:
+  secrets:
+    allowlist:
+      - &entry {"path": "src/file", "fingerprint": "ABC"}
+      - {"path": "src/file", "fingerprint": "abc"}
+      - *entry

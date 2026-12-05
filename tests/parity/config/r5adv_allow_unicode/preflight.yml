@@ -1,0 +1,6 @@
+checks:
+  secrets:
+    allowlist:
+      - &entry {"path": "café"}
+      - {"path": "café"}
+      - *entry

@@ -1,0 +1,2 @@
+services: {stripe: &s {unexpected: true}, mail: *s}
+stack: [go]

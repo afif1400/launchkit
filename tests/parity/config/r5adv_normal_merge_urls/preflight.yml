@@ -1,0 +1,1 @@
+urls: {<<: &defaults {staging: "https://stage.example.test"}, production: "https://example.test"}

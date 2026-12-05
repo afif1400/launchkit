@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: field a\nb not found in type config.ServiceConfig\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: field a\nb not found in type config.ServiceConfig\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

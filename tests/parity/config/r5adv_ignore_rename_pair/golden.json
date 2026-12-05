@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n  unknown check ID \"robotsTxt\" in ignore: renamed to \"robots_txt\" in v0.22.0; run 'preflight ignore robots_txt' to update the ignore list\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n  unknown check ID \"robotsTxt\" in ignore: renamed to \"robots_txt\" in v0.22.0; run 'preflight ignore robots_txt' to update the ignore list\n"
+  }
+}

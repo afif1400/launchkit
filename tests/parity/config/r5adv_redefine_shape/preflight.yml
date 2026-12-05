@@ -1,0 +1,3 @@
+projectName: &x [one]
+stack: *x
+urls: {staging: &x {declared: true}, production: *x}

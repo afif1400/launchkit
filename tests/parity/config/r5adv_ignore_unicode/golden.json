@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\nNote: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\n"
+  },
+  "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\nNote: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\n"
+  }
+}

@@ -6,7 +6,12 @@ Each directory under tests/parity/config is a project. The script scans it
 with and without --ci and writes golden.json beside its preflight.yml, then
 records where the goldens came from in tests/parity/GOLDEN_SOURCE. The Rust
 loader's test reads these files.
+
+A large case holds recipe.json instead of preflight.yml; the script builds
+the file in a temporary project of the same name (see expand). Stderr over
+16 KiB is stored as its length and SHA-256.
 """
+import hashlib
 import json
 import os
 import re
@@ -18,32 +23,54 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CASES = Path("tests/parity/config")
 SOURCE = Path("tests/parity/GOLDEN_SOURCE")
-OVERSIZED_BYTES = (8 << 20) + 1
+DIGEST_ABOVE = 16 << 10
 
 
-def scan(engine, project, env):
+def expand(parts, index=0):
+    """A recipe's text: a string is itself, {"repeat": n, "of": parts} is
+    its parts n times, and {"index": k} is the enclosing repeat's count so
+    far plus k. The Rust parity test expands recipes the same way."""
+    out = []
+    for part in parts:
+        if isinstance(part, str):
+            out.append(part)
+        elif "repeat" in part:
+            out.extend(expand(part["of"], i) for i in range(part["repeat"]))
+        else:
+            out.append(str(index + part["index"]))
+    return "".join(out)
+
+
+def output(exit, stderr):
+    if len(stderr) <= DIGEST_ABOVE:
+        return {"exit": exit, "stderr": stderr.decode()}
+    return {"exit": exit, "stderr_bytes": len(stderr),
+            "stderr_sha256": hashlib.sha256(stderr).hexdigest()}
+
+
+def scan(engine, project, env, case):
+    """Both runs of one project, with its path written as the case's."""
     golden = {}
     for mode, flags in (("ci", ["--ci"]), ("local", [])):
         result = subprocess.run(
             [engine, "scan", *flags, "--format", "json", "--only", "debug_statements", project],
             capture_output=True, env=env, check=False)
-        golden[mode] = {"exit": result.returncode, "stderr": result.stderr.decode()}
+        stderr = result.stderr.replace(project.encode(), case.encode())
+        golden[mode] = output(result.returncode, stderr)
     return golden
 
 
 def capture(engine, case, env):
-    if case.name == "oversized":
+    recipe = case / "recipe.json"
+    if recipe.exists():
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / case.name
             project.mkdir()
-            (project / "preflight.yml").write_bytes(b"#" * OVERSIZED_BYTES)
-            golden = scan(engine, project.as_posix(), env)
-            for result in golden.values():
-                result["stderr"] = result["stderr"].replace(project.as_posix(), case.as_posix())
-            return golden
+            (project / "preflight.yml").write_text(expand(json.loads(recipe.read_text())))
+            return scan(engine, project.as_posix(), env, case.as_posix())
     if case.name == "symlinked_file" and os.name != "nt" and not (case / "preflight.yml").is_symlink():
         sys.exit(f"{case}/preflight.yml lost its symlink; restore it with git checkout")
-    return scan(engine, case.as_posix(), env)
+    return scan(engine, case.as_posix(), env, case.as_posix())
 
 
 def main():

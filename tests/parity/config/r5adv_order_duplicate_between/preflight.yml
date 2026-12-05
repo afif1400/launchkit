@@ -1,0 +1,1 @@
+services: {stripe: &s {declared: true, declared: false}, mail: {declared: [x]}, cache: *s}

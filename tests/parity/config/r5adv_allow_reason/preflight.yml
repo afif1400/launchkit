@@ -1,0 +1,6 @@
+checks:
+  secrets:
+    allowlist:
+      - &entry {"path": "src/file", "reason": "ticket"}
+      - {"path": "src/file", "reason": "ticket "}
+      - *entry

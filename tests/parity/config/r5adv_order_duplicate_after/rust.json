@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 2: cannot unmarshal !!seq into string\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 2: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

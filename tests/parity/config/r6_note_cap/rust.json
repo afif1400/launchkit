@@ -1,0 +1,12 @@
+{
+  "ci": {
+    "exit": 0,
+    "stderr_bytes": 1093903,
+    "stderr_sha256": "7aeadbd8f074b4000dc3d44e4d913cc21aace5b2b29e14debbc58b6b60783c18"
+  },
+  "local": {
+    "exit": 0,
+    "stderr_bytes": 1093903,
+    "stderr_sha256": "7aeadbd8f074b4000dc3d44e4d913cc21aace5b2b29e14debbc58b6b60783c18"
+  }
+}
