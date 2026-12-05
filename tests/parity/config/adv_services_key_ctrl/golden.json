@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"a\\x1bb\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"a\\x1bb\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

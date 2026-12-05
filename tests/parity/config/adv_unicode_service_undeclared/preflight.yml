@@ -1,0 +1,5 @@
+services:
+  日本語:
+    declared: false
+  "é\x01":
+    declared: false

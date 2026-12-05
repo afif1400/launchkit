@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid emailAuth.domain\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid emailAuth.domain\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

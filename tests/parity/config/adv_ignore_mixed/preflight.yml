@@ -1,0 +1,1 @@
+ignore: [groq, ssl, 'a.b', 'a[', x, 'sentry', 'foo/', 'b?c', '*', '[z-a]', '{a,b}', 'a{', '**/x']

@@ -233,7 +233,12 @@ pub fn load(root: &Path) -> Result<PreflightConfig, LoadError> {
             return Err(LoadError::Failed(format!("failed to read config: {msg}")));
         }
     };
-    let mut cfg = parse(&data)
+    load_bytes(&data)
+}
+
+/// `load` after the read.
+fn load_bytes(data: &[u8]) -> Result<PreflightConfig, LoadError> {
+    let mut cfg = parse(data)
         .map_err(|e| LoadError::Failed(format!("failed to parse preflight.yml: {e}")))?;
     apply_defaults(&mut cfg);
     validate(&mut cfg).map_err(|e| match e {
@@ -1043,41 +1048,147 @@ mod tests {
         assert_eq!(cfg.checks.license, OptIn::Enabled(LicenseConfig));
     }
 
+    /// Seeded token soup through the loader: no input may panic or
+    /// overflow. Release builds run 200,000 inputs.
+    #[test]
+    fn loader_never_panics_on_token_soup() {
+        const TOKENS: &[&str] = &[
+            "projectName",
+            "ignore",
+            "checks",
+            "services",
+            "emailAuth",
+            "enabled",
+            "declared",
+            "a",
+            "b:c",
+            "http://x",
+            "é",
+            "İ",
+            ":",
+            ": ",
+            " ",
+            "  ",
+            "\t",
+            "\n",
+            "\r\n",
+            "\r",
+            "\u{85}",
+            "\u{2028}",
+            "\u{feff}",
+            "- ",
+            "-",
+            "[",
+            "]",
+            "{",
+            "}",
+            ",",
+            "?",
+            "? ",
+            "!",
+            "!a",
+            "!!str",
+            "!!binary ",
+            "!<x>",
+            "&a ",
+            "*a",
+            "<<: ",
+            "'",
+            "\"",
+            "\\",
+            "\\/",
+            "\\x4",
+            "\\u12",
+            "#",
+            " # c",
+            "|",
+            "|-",
+            ">+2",
+            "---",
+            "...",
+            "%YAML 1.2",
+            "%TAG ! !x",
+            "~",
+            "0x1f",
+            "1e3",
+            "2001-01-01",
+            "\u{0}",
+            "\u{7}",
+            "\u{1b}",
+        ];
+        const SEEDS: &[&str] = &[
+            "ignore: [!a, b]",
+            "ignore: [!a,b]",
+            "x: [!,b]",
+            "x: {!a,b: 1}",
+            "projectName: \"\\",
+            "projectName: \"\\/\"",
+            "ignore: [!a[b]",
+            "services: {a?b: {declared: false}}",
+        ];
+        let count = if cfg!(debug_assertions) {
+            5_000
+        } else {
+            200_000
+        };
+        let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let mut inputs: Vec<Vec<u8>> = SEEDS
+            .iter()
+            .flat_map(|seed| (0..=seed.len()).map(|n| seed.as_bytes()[..n].to_vec()))
+            .collect();
+        while inputs.len() < count {
+            let mut input = Vec::new();
+            if next() % 4 == 0 {
+                input.extend_from_slice(SEEDS[next() as usize % SEEDS.len()].as_bytes());
+            }
+            for _ in 0..next() % 24 {
+                input.extend_from_slice(TOKENS[next() as usize % TOKENS.len()].as_bytes());
+            }
+            if next() % 16 == 0 {
+                input.push(next() as u8);
+            }
+            inputs.push(input);
+        }
+        let panics: Vec<String> = inputs
+            .iter()
+            .filter(|input| std::panic::catch_unwind(|| load_bytes(input)).is_err())
+            .map(|input| String::from_utf8_lossy(input).into_owned())
+            .collect();
+        assert!(
+            panics.is_empty(),
+            "{} inputs panicked: {panics:?}",
+            panics.len()
+        );
+    }
+
     #[test]
     fn matches_the_go_engine_on_parity_cases() {
         let cases = Path::new("tests/parity/config");
-        fs::write(
-            cases.join("oversized/preflight.yml"),
-            vec![b'#'; MAX_CONFIG_BYTES as usize + 1],
-        )
-        .unwrap();
         let mut dirs: Vec<PathBuf> = fs::read_dir(cases)
             .unwrap()
             .map(|entry| entry.unwrap().path())
             .filter(|path| path.is_dir())
             .collect();
         dirs.sort();
-        assert!(dirs.len() >= 50, "found {} cases", dirs.len());
+        let source = fs::read_to_string("tests/parity/GOLDEN_SOURCE").unwrap();
+        let recorded = source
+            .lines()
+            .find_map(|line| line.strip_prefix("cases "))
+            .unwrap();
+        assert_eq!(dirs.len().to_string(), recorded, "case count");
         let mut failures = Vec::new();
         for dir in dirs {
-            let symlink_lost = dir.ends_with("symlinked_file")
-                && !fs::symlink_metadata(dir.join("preflight.yml")).is_ok_and(|m| m.is_symlink());
-            if symlink_lost {
-                continue;
-            }
             let golden: serde_json::Value =
                 serde_json::from_str(&fs::read_to_string(dir.join("golden.json")).unwrap())
                     .unwrap();
             for (mode, ci) in [("ci", true), ("local", false)] {
-                let (code, stderr) = match load_for_scan(&dir, ci) {
-                    Ok(cfg) => (0, render_notes(&cfg.notes)),
-                    Err(exit) => (i64::from(exit.code), exit.stderr),
-                };
-                let stderr = if cfg!(windows) {
-                    stderr.replace('\\', "/")
-                } else {
-                    stderr
-                };
+                let (code, stderr) = run_case(&dir, ci);
                 let want = &golden[mode];
                 if want["exit"] != code || want["stderr"] != stderr.as_str() {
                     failures.push(format!(
@@ -1090,5 +1201,41 @@ mod tests {
             }
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
+    /// The exit code and stderr for one parity case, built as
+    /// capture_config.py builds it for the Go engine.
+    fn run_case(dir: &Path, ci: bool) -> (i64, String) {
+        let symlink = dir.join("preflight.yml");
+        if dir.ends_with("symlinked_file") && !cfg!(windows) {
+            assert!(
+                fs::symlink_metadata(&symlink).is_ok_and(|m| m.is_symlink()),
+                "{} lost its symlink; restore it with git checkout",
+                symlink.display()
+            );
+        }
+        let oversized = dir.ends_with("oversized").then(|| {
+            let tmp = tempfile::tempdir().unwrap();
+            let project = tmp.path().join("oversized");
+            fs::create_dir(&project).unwrap();
+            fs::write(
+                project.join("preflight.yml"),
+                vec![b'#'; MAX_CONFIG_BYTES as usize + 1],
+            )
+            .unwrap();
+            (tmp, project)
+        });
+        let project = oversized.as_ref().map_or(dir, |(_, p)| p.as_path());
+        let (code, stderr) = match load_for_scan(project, ci) {
+            Ok(cfg) => (0, render_notes(&cfg.notes)),
+            Err(exit) => (i64::from(exit.code), exit.stderr),
+        };
+        let stderr = stderr.replace(&project.display().to_string(), &dir.display().to_string());
+        let stderr = if cfg!(windows) {
+            stderr.replace('\\', "/")
+        } else {
+            stderr
+        };
+        (code, stderr)
     }
 }

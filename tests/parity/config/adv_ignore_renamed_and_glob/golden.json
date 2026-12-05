@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid glob \"x[\" in ignore\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid glob \"x[\" in ignore\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

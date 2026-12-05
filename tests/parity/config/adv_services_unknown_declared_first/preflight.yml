@@ -1,0 +1,3 @@
+services:
+  zz: {declared: true}
+  aa: {declared: true}

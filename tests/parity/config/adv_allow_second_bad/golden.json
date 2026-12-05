@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"[x\"\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"[x\"\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

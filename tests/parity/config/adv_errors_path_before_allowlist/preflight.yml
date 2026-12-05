@@ -1,0 +1,6 @@
+checks:
+  envParity:
+    envFile: /x
+  secrets:
+    allowlist:
+      - path: '['

@@ -1,0 +1,5 @@
+checks:
+  security:
+    enabled: On
+  license:
+    enabled: OFF

@@ -1,0 +1,4 @@
+projectName: 'x'
+stack: 'y'
+urls:
+  production: https://x.com

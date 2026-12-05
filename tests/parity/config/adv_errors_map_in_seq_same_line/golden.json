@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!map into string\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!map into string\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

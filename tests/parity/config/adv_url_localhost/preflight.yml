@@ -1,0 +1,3 @@
+urls:
+  staging: localhost:3000
+  production: 127.0.0.1

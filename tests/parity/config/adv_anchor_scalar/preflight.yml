@@ -1,0 +1,2 @@
+projectName: &a foo
+stack: *a

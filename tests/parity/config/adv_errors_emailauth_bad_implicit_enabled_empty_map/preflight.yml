@@ -1,0 +1,2 @@
+checks:
+  emailAuth: {domain: 'a b.com'}

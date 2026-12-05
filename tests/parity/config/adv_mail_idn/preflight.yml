@@ -1,0 +1,4 @@
+checks:
+  emailAuth:
+    enabled: true
+    domain: bücher.de

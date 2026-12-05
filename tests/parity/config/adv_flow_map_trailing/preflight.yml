@@ -1,0 +1,1 @@
+services: {stripe: {declared: true},}

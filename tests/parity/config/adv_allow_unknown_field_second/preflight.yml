@@ -1,0 +1,6 @@
+checks:
+  secrets:
+    allowlist:
+      - path: a
+      - path: b
+        extra: 1

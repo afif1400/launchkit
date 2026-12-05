@@ -1,0 +1,10 @@
+checks:
+  envParity: {}
+  stripeWebhook: {url: x}
+  security: {}
+  secrets: {}
+  adsTxt: {}
+  license: {}
+  indexNow: {}
+  emailAuth: {}
+  humansTxt: {}

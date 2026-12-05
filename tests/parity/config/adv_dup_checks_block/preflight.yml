@@ -1,0 +1,4 @@
+checks:
+  security: {enabled: true}
+checks:
+  license: {enabled: true}

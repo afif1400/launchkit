@@ -1,0 +1,3 @@
+services:
+  'a"b': {declared: true}
+  "c\\d": {declared: false}

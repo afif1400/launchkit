@@ -1,0 +1,5 @@
+a: &a {enabled: false}
+checks:
+  security:
+    <<: *a
+  license: {x: 1}

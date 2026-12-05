@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.envParity.envFile must be a path inside the project, without a leading / or any .. (got \"../x\")\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.envParity.envFile must be a path inside the project, without a leading / or any .. (got \"../x\")\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

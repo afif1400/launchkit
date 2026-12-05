@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid length of a UTF-8 sequence\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid length of a UTF-8 sequence\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

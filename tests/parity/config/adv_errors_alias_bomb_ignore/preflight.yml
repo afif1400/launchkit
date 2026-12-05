@@ -1,0 +1,5 @@
+a: &a [ssl,ssl,ssl,ssl,ssl,ssl,ssl,ssl,ssl,ssl]
+b: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a,*a]
+c: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b,*b]
+d: &d [*c,*c,*c,*c,*c,*c,*c,*c,*c,*c]
+ignore: *d

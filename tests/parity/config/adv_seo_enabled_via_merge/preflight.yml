@@ -1,0 +1,5 @@
+a: &a {enabled: false}
+checks:
+  seoMeta:
+    <<: *a
+    mainLayout: ../x

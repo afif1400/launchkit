@@ -1,0 +1,5 @@
+checks:
+  seoMeta:
+    mainLayout: ../a
+  envParity:
+    envFile: ../b

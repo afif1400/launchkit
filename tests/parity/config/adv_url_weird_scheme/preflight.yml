@@ -1,0 +1,3 @@
+urls:
+  staging: 'foo:/x'
+  production: '://'

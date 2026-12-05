@@ -1,0 +1,6 @@
+ignore: [foo]
+services:
+  groq: {declared: true}
+checks:
+  envParity:
+    envFile: /x

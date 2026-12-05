@@ -1,0 +1,5 @@
+checks:
+  healthEndpoint: {}
+  seoMeta: {}
+  emailAuth: {}
+  secrets: {}

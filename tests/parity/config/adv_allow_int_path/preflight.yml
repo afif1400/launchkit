@@ -1,0 +1,6 @@
+checks:
+  secrets:
+    allowlist:
+      - path: 12
+        fingerprint: 0x10
+        reason: 1e2

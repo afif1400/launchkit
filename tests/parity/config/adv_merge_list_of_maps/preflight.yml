@@ -1,0 +1,5 @@
+a: &a {declared: true}
+b: &b {declared: false}
+services:
+  stripe:
+    <<: [*a, *b]

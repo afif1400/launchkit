@@ -1,0 +1,2 @@
+services:
+  Stripe: {declared: true}

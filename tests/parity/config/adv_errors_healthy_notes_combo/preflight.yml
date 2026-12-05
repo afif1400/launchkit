@@ -1,0 +1,7 @@
+ignore: [foo]
+services:
+  groq: {declared: true}
+  zz: {declared: false}
+checks:
+  healthEndpoint:
+    enabled: false

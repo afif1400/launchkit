@@ -1,0 +1,7 @@
+checks:
+  secrets:
+    allowlist:
+      - path: '['
+  emailAuth:
+    enabled: true
+    domain: bad

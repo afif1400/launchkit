@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!map into string; line 5: cannot unmarshal !!str `maybe` into bool; line 7: cannot unmarshal !!int `3` into bool\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!map into string; line 5: cannot unmarshal !!str `maybe` into bool; line 7: cannot unmarshal !!int `3` into bool\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

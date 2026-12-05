@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into config.ServiceConfig\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into config.ServiceConfig\nRun 'preflight init' to create a configuration file.\n"
+  }
+}
