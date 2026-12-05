@@ -1,0 +1,7 @@
+checks:
+  security:
+    enabled: yes
+  license:
+    enabled: Off
+  adsTxt:
+    enabled: 'on'

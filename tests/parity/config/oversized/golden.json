@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to read config: tests/parity/config/oversized/preflight.yml: file exceeds read limit (8388608 bytes)\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to read config: tests/parity/config/oversized/preflight.yml: file exceeds read limit (8388608 bytes)\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

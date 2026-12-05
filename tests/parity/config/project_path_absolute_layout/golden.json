@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.seoMeta.mainLayout must be a path inside the project, without a leading / or any .. (got \"/tmp/layout.html\")\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.seoMeta.mainLayout must be a path inside the project, without a leading / or any .. (got \"/tmp/layout.html\")\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

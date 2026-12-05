@@ -1,0 +1,3 @@
+services:
+  sentyr:
+    declared: true

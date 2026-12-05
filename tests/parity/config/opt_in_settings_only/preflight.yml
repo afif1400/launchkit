@@ -1,0 +1,8 @@
+checks:
+  secrets:
+    allowlist:
+      - path: 'fixtures/**'
+        reason: test keys
+  emailAuth:
+    domain: mail.example.com
+  security: {}

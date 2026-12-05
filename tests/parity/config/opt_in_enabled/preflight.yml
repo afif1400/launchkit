@@ -1,0 +1,21 @@
+checks:
+  envParity:
+    enabled: true
+  security:
+    enabled: true
+  secrets:
+    enabled: true
+  adsTxt:
+    enabled: true
+  license:
+    enabled: true
+  indexNow:
+    enabled: true
+    key: abc
+  emailAuth:
+    enabled: true
+    domain: MAIL.example.com.
+  humansTxt:
+    enabled: true
+  stripeWebhook:
+    enabled: true

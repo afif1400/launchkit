@@ -1,0 +1,5 @@
+projectName: x
+checks:
+  security:
+    enabled: true
+   bad: [

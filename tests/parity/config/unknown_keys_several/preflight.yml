@@ -1,0 +1,11 @@
+projectName: demo
+checks:
+  secrets:
+    enabled: true
+    allowlist:
+      - pth: x
+  sentry:
+    enabled: true
+services:
+  stripe:
+    declard: true

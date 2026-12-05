@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: preflight.yml is a symlink, which Preflight does not follow; replace it with a real file (copy the target into the project root)\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: preflight.yml is a symlink, which Preflight does not follow; replace it with a real file (copy the target into the project root)\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

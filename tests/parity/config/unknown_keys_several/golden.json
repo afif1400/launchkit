@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"pth\" under checks.secrets.allowlist: at line 6; unknown key \"sentry\" under checks: at line 7 (sentry is a service; declare it under services:); unknown key \"declard\" under services.stripe: at line 11. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"pth\" under checks.secrets.allowlist: at line 6; unknown key \"sentry\" under checks: at line 7 (sentry is a service; declare it under services:); unknown key \"declard\" under services.stripe: at line 11. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

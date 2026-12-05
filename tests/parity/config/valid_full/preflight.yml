@@ -1,0 +1,43 @@
+projectName: shop
+stack: next
+urls:
+  staging: https://staging.example.com
+  production: https://example.com
+services:
+  stripe:
+    declared: true
+  sentry:
+    declared: false
+checks:
+  envParity:
+    enabled: true
+    envFile: .env.local
+    exampleFile: .env.example
+  healthEndpoint:
+    enabled: true
+    path: /api/health
+  stripeWebhook:
+    enabled: true
+    url: https://example.com/api/stripe
+  seoMeta:
+    enabled: true
+    mainLayout: app/layout.tsx
+  security:
+    enabled: true
+  secrets:
+    enabled: true
+    allowlist:
+      - path: 'test/fixtures/**'
+        fingerprint: abc123
+        reason: fake keys
+  indexNow:
+    enabled: true
+    key: 0123456789abcdef
+  emailAuth:
+    enabled: true
+    domain: mail.example.com
+  license:
+    enabled: false
+ignore:
+  - ssl
+  - 'legacy/**'

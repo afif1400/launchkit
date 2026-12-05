@@ -1,0 +1,4 @@
+services:
+  stripe: &a {declared: true}
+  sentry: &a {declard: false}
+  slack: *a

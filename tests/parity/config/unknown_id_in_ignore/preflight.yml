@@ -1,0 +1,1 @@
+ignore: [vendor, security_headerz, indexnow, 'web/**/*.js']

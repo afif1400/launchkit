@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: exceeded max depth of 10000\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: exceeded max depth of 10000\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

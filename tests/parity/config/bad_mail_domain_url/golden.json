@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: emailAuth.domain must name the email sending domain, e.g. mail.example.com\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: emailAuth.domain must name the email sending domain, e.g. mail.example.com\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

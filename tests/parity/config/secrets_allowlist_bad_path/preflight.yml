@@ -1,0 +1,5 @@
+checks:
+  secrets:
+    allowlist:
+      - path: ''
+        reason: test

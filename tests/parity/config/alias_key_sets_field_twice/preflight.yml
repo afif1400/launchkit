@@ -1,0 +1,3 @@
+projectName: &k stack
+stack: a
+*k : b

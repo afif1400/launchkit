@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 1: found incompatible YAML document\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 1: found incompatible YAML document\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

@@ -1,0 +1,12 @@
+services:
+  groq:
+    declared: true
+  newthing:
+    declared: false
+  other_new:
+    declared: false
+checks:
+  healthEndpoint:
+    enabled: false
+    path: /health
+ignore: [vendor]

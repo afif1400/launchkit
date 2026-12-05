@@ -2085,4 +2085,55 @@ mod tests {
         assert_eq!(cfg.checks.security, OptIn::Disabled(SecurityConfig));
         assert_eq!(cfg.checks.license, OptIn::Enabled(LicenseConfig));
     }
+
+    /// Every case under tests/parity/config must print what the Go engine
+    /// printed when capture_config.py ran it.
+    #[test]
+    fn matches_the_go_engine_on_parity_cases() {
+        let cases = Path::new("tests/parity/config");
+        fs::write(
+            cases.join("oversized/preflight.yml"),
+            vec![b'#'; MAX_CONFIG_BYTES as usize + 1],
+        )
+        .unwrap();
+        let mut dirs: Vec<PathBuf> = fs::read_dir(cases)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.is_dir())
+            .collect();
+        dirs.sort();
+        assert!(dirs.len() >= 50, "found {} cases", dirs.len());
+        let mut failures = Vec::new();
+        for dir in dirs {
+            let symlink_lost = dir.ends_with("symlinked_file")
+                && !fs::symlink_metadata(dir.join("preflight.yml")).is_ok_and(|m| m.is_symlink());
+            if symlink_lost {
+                continue;
+            }
+            let golden: serde_json::Value =
+                serde_json::from_str(&fs::read_to_string(dir.join("golden.json")).unwrap())
+                    .unwrap();
+            for (mode, ci) in [("ci", true), ("local", false)] {
+                let (code, stderr) = match load_for_scan(&dir, ci) {
+                    Ok((_, notes)) => (0, notes),
+                    Err(exit) => (i64::from(exit.code), exit.stderr),
+                };
+                let stderr = if cfg!(windows) {
+                    stderr.replace('\\', "/")
+                } else {
+                    stderr
+                };
+                let want = &golden[mode];
+                if want["exit"] != code || want["stderr"] != stderr.as_str() {
+                    failures.push(format!(
+                        "{} ({mode})\n  go:   {} {:?}\n  rust: {code} {stderr:?}",
+                        dir.display(),
+                        want["exit"],
+                        want["stderr"].as_str().unwrap_or_default()
+                    ));
+                }
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
 }

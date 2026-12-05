@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 0,
+    "stderr": "Note: checks.healthEndpoint has enabled: false with the default path, which preflight init used to write for CMS and static sites. health_endpoint still runs when a URL is set, as it did before 0.24; run 'preflight ignore health_endpoint' to turn it off, or delete the block to silence this note.\nNote: service ID \"groq\" is now \"grok\"; rename it under services: in preflight.yml.\nNote: skipping undeclared service IDs this version does not know: \"newthing\", \"other_new\" (a newer Preflight may support them).\nNote: ignore entry \"vendor\" is not a check or service ID, so it only skips a file named \"vendor\" at the project root in source scans; use \"vendor/**\" to skip a directory\n"
+  },
+  "local": {
+    "exit": 0,
+    "stderr": "Note: checks.healthEndpoint has enabled: false with the default path, which preflight init used to write for CMS and static sites. health_endpoint still runs when a URL is set, as it did before 0.24; run 'preflight ignore health_endpoint' to turn it off, or delete the block to silence this note.\nNote: service ID \"groq\" is now \"grok\"; rename it under services: in preflight.yml.\nNote: skipping undeclared service IDs this version does not know: \"newthing\", \"other_new\" (a newer Preflight may support them).\nNote: ignore entry \"vendor\" is not a check or service ID, so it only skips a file named \"vendor\" at the project root in source scans; use \"vendor/**\" to skip a directory\n"
+  }
+}

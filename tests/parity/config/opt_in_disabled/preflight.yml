@@ -1,0 +1,9 @@
+checks:
+  envParity:
+    enabled: false
+  security:
+    enabled: false
+  secrets:
+    enabled: false
+  emailAuth:
+    enabled: false

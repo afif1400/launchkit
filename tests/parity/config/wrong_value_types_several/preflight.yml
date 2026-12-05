@@ -1,0 +1,15 @@
+projectName: [a, b]
+urls: production
+checks:
+  security:
+    enabled: "true"
+  license:
+    enabled: abcdefghijklmnop
+  adsTxt:
+    enabled: 2024-01-31
+  humansTxt:
+    enabled: 1.5
+  secrets: true
+ignore: {a: b}
+services:
+  stripe: yes

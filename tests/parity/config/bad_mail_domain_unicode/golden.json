@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: emailAuth.domain must be an ASCII DNS name\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: emailAuth.domain must be an ASCII DNS name\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

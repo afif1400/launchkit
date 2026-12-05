@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: preflight.yml not found in tests/parity/config/missing_file\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: preflight.yml not found in tests/parity/config/missing_file\nRun 'preflight init' to create a configuration file.\n"
+  }
+}
