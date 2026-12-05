@@ -35,7 +35,20 @@ def number(value):
     return value
 
 
+def unsigned(text):
+    # json reads -0 as 0; serde_json reads it as -0.0, which Rust rejects.
+    if text.startswith("-"):
+        sys.exit(f"recipe number {text} is not an integer from 0 to 2**32 - 1")
+    return int(text)
+
+
+def load_recipe(text):
+    return json.loads(text, parse_int=unsigned)
+
+
 def expand(parts, index=0):
+    if type(parts) is not list:
+        sys.exit(f"recipe parts {parts!r} are not a list")
     out = []
     for part in parts:
         if isinstance(part, str):
@@ -71,7 +84,7 @@ def capture(engine, case, env):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / case.name
             project.mkdir()
-            yaml = expand(json.loads(recipe.read_text(encoding="utf-8")))
+            yaml = expand(load_recipe(recipe.read_text(encoding="utf-8")))
             (project / "preflight.yml").write_bytes(yaml.encode("utf-8"))
             return scan(engine, project.as_posix(), env, case.as_posix())
     if case.name == "symlinked_file" and os.name != "nt" and not (case / "preflight.yml").is_symlink():
@@ -97,4 +110,5 @@ def main():
     SOURCE.write_bytes(f"engine {commit}\ngopkg.in/yaml.v3 {yaml}\ncases {len(cases)}\n".encode())
 
 
-main()
+if __name__ == "__main__":
+    main()

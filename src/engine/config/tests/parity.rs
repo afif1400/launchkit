@@ -200,17 +200,21 @@ fn run_case(dir: &Path, ci: bool) -> (i64, String) {
             symlink.display()
         );
     }
-    let built = fs::read_to_string(dir.join("recipe.json"))
-        .ok()
-        .map(|recipe| {
-            let tmp = tempfile::tempdir().unwrap();
-            let project = tmp.path().join(dir.file_name().unwrap());
-            fs::create_dir(&project).unwrap();
-            let mut yaml = String::new();
-            expand(&serde_json::from_str(&recipe).unwrap(), 0, &mut yaml);
-            fs::write(project.join("preflight.yml"), yaml).unwrap();
-            (tmp, project)
-        });
+    let recipe = dir.join("recipe.json");
+    let recipe = match fs::read_to_string(&recipe) {
+        Ok(text) => Some(text),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => panic!("{}: {e}", recipe.display()),
+    };
+    let built = recipe.map(|recipe| {
+        let tmp = tempfile::tempdir().unwrap();
+        let project = tmp.path().join(dir.file_name().unwrap());
+        fs::create_dir(&project).unwrap();
+        let mut yaml = String::new();
+        expand(&serde_json::from_str(&recipe).unwrap(), 0, &mut yaml);
+        fs::write(project.join("preflight.yml"), yaml).unwrap();
+        (tmp, project)
+    });
     let project = built.as_ref().map_or(dir, |(_, p)| p.as_path());
     let (code, stderr) = match load_for_scan(project, ci) {
         Ok(cfg) => (0, render_notes(&cfg.notes)),
@@ -257,6 +261,10 @@ fn expands_recipes_within_their_number_domain() {
         serde_json::json!([{"repeat": -1, "of": []}]),
         serde_json::json!([{"repeat": 1.5, "of": []}]),
         serde_json::json!([{"repeat": 2, "of": [{"index": 4_294_967_295_u64}]}]),
+        serde_json::from_str(r#"[{"index": -0}]"#).unwrap(),
+        serde_json::from_str(r#"[{"repeat": -0, "of": []}]"#).unwrap(),
+        serde_json::from_str(r#"[{"repeat": 1, "of": "ab"}]"#).unwrap(),
+        serde_json::from_str(r#""ab""#).unwrap(),
     ] {
         let expanded = std::panic::catch_unwind(|| expand(&bad, 0, &mut String::new()));
         assert!(expanded.is_err(), "{bad} expanded");

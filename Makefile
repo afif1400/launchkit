@@ -10,6 +10,7 @@ build:
 
 test: build
 	python3 tests/workflow.py
+	python3 tests/parity/test_capture_config.py
 	cargo test --locked
 	cargo test --release --locked -- --ignored --exact engine::config::tests::limits::hostile_inputs_stay_within_limits
 	cd engine && go test ./...
