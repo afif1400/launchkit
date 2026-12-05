@@ -175,7 +175,12 @@ fn matches_the_go_engine_on_parity_cases() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// Rewrites each listed case's rust.json from the current loader. Ignored so
+/// a normal run cannot rewrite fixtures the parity test is reading; run it
+/// with `BLESS_KNOWN_DIFFERENCES=1 cargo test -- --ignored --exact
+/// engine::config::tests::parity::bless_known_differences`.
 #[test]
+#[ignore]
 fn bless_known_differences() {
     if std::env::var("BLESS_KNOWN_DIFFERENCES").as_deref() != Ok("1") {
         return;
