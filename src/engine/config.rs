@@ -780,8 +780,9 @@ pub fn normalize_mail_domain(raw: &[u8]) -> Result<GoString, &'static str> {
 }
 
 // PORT: Go writes every note, so an 8 MiB file of unique ignore entries
-// writes 275 MB of them. All notes share one text budget, so an aliased ID
-// quoted in the services note is not quoted again in an ignore note.
+// writes 275 MB of them. All notes share one text budget, so once the
+// services note fills it, an aliased ID it quotes is not quoted again in an
+// ignore note.
 #[derive(Default)]
 struct Notes {
     kept: Vec<String>,
