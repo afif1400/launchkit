@@ -4,6 +4,9 @@
 //! port of libyaml, Copyright (c) 2006-2010 Kirill Simonov and Copyright (c)
 //! 2011-2019 Canonical Ltd, under the MIT License in LICENSE-yaml at the
 //! repository root.
+//!
+//! Comments were pruned in the port. `// PORT:` marks each deliberate
+//! departure from Go.
 
 use std::collections::HashMap;
 
@@ -264,7 +267,7 @@ pub struct Parser {
     pub problem_mark: Mark,
     pub context: String,
     pub context_mark: Mark,
-    /// Set where Go would have panicked; `parse` then returns false.
+    // PORT: set where Go would have panicked; `parse` then returns false.
     pub(super) panicked: bool,
 
     pub(super) input: Vec<u8>,
@@ -343,7 +346,8 @@ pub(super) const INPUT_RAW_BUFFER_SIZE: usize = 512;
 // raw buffer.
 pub(super) const INPUT_BUFFER_SIZE: usize = INPUT_RAW_BUFFER_SIZE * 3;
 
-/// The byte at `i`, or NUL past the end where Go would panic.
+/// The byte at `i`.
+// PORT: NUL past the end, where Go would panic.
 #[inline]
 pub(super) fn at(b: &[u8], i: usize) -> u8 {
     b.get(i).copied().unwrap_or(0)

@@ -5,6 +5,9 @@
 //! Copyright (c) 2006-2010 Kirill Simonov and Copyright (c) 2011-2019
 //! Canonical Ltd, under the MIT License in LICENSE-yaml at the repository
 //! root.
+//!
+//! Comments were pruned in the port. `// PORT:` marks each deliberate
+//! departure from Go.
 
 use super::yamlh::{Encoding, ErrorType, Parser, INPUT_BUFFER_SIZE, INPUT_RAW_BUFFER_SIZE};
 
@@ -15,7 +18,7 @@ impl Parser {
     }
 }
 
-/// Where Go panics, record an error instead and make `parse` fail.
+// PORT: where Go panics, record an error instead and make `parse` fail.
 pub(super) fn yaml_parser_set_internal_error(
     parser: &mut Parser,
     typ: ErrorType,

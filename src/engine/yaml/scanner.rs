@@ -5,6 +5,9 @@
 //! Copyright (c) 2006-2010 Kirill Simonov and Copyright (c) 2011-2019
 //! Canonical Ltd, under the MIT License in LICENSE-yaml at the repository
 //! root.
+//!
+//! Comments were pruned in the port. `// PORT:` marks each deliberate
+//! departure from Go.
 
 use super::parser::yaml_insert_token;
 use super::reader::{yaml_parser_set_internal_error, yaml_parser_update_buffer};
@@ -238,7 +241,7 @@ fn yaml_parser_fetch_next_token(parser: &mut Parser) -> bool {
         }
     }
 
-    // Go runs the line comment scan below in a defer, after any of these
+    // PORT: Go runs the line comment scan below in a defer, after any of these
     // fetchers succeeds.
     let ok = 'fetch: {
         if c == b'[' {
