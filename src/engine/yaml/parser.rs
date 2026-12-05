@@ -1225,7 +1225,8 @@ fn yaml_parser_process_empty_scalar(_parser: &mut Parser, event: &mut Event, mar
 
 // PORT: Go copies a %TAG prefix into every tag that names its handle, so a
 // long prefix on every node of an 8 MiB file copies terabytes. Defaults
-// copy at most 18 bytes for each tag, under 40 MiB in 8 MiB.
+// copy at most 18 bytes for each tag, under 40 MiB in 8 MiB. The count
+// covers the whole stream, so more documents do not raise the limit.
 const MAX_TAG_PREFIX_BYTES: usize = 64 << 20;
 
 const DEFAULT_TAG_DIRECTIVES: [(&[u8], &[u8]); 2] = [(b"!", b"!"), (b"!!", b"tag:yaml.org,2002:")];
