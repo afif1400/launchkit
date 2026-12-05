@@ -231,7 +231,6 @@ dependencies = [
  "clap",
  "dirs",
  "libc",
- "libyaml-safer",
  "serde",
  "serde_json",
  "sha2",
@@ -252,12 +251,6 @@ checksum = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"
 dependencies = [
  "libc",
 ]
-
-[[package]]
-name = "libyaml-safer"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d325b93a27b93b93b7cf4a57d681c5b6a4d8f910e695db989c055eb1e4f657df"
 
 [[package]]
 name = "linux-raw-sys"
