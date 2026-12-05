@@ -1,4 +1,5 @@
 pub mod catalog;
+pub mod config;
 pub mod fsutil;
 
 /// Go's `strconv.Quote`, which the engine's messages use for `%q`.
