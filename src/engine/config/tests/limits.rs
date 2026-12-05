@@ -434,16 +434,17 @@ const DECODED_PER_INPUT_BYTE: usize = 3;
 const CAPPED_TEXT: usize = 4 * MAX_LIST_TEXT + 1024;
 
 fn assert_proportional(name: &str, input: &[u8]) {
-    let (stderr, decoded) = costs(input);
+    assert_costs_proportional(name, input.len(), costs(input));
+}
+
+fn assert_costs_proportional(name: &str, input: usize, (stderr, decoded): (usize, usize)) {
     assert!(
-        stderr <= STDERR_PER_INPUT_BYTE * input.len() + CAPPED_TEXT,
-        "{name}: {stderr} bytes of stderr from {} bytes",
-        input.len()
+        stderr <= STDERR_PER_INPUT_BYTE * input + CAPPED_TEXT,
+        "{name}: {stderr} bytes of stderr from {input} bytes"
     );
     assert!(
-        decoded <= DECODED_PER_INPUT_BYTE * input.len() + 64,
-        "{name}: {decoded} decoded bytes from {} bytes",
-        input.len()
+        decoded <= DECODED_PER_INPUT_BYTE * input + 64,
+        "{name}: {decoded} decoded bytes from {input} bytes"
     );
 }
 
@@ -561,42 +562,200 @@ fn output_stays_proportional_to_input() {
     }
 }
 
-/// `assert_proportional` and a 5 s limit over every `.yml` file and
-/// `*/preflight.yml` under the directories in PREFLIGHT_HOSTILE_DIRS
-/// (`:`-separated), with a line per file.
+/// A file built from nothing.
+type Input = fn() -> String;
+
+/// The audit's hostile inputs, each built up to the 8 MiB read cap.
+const HOSTILE: [(&str, Input); 18] = [
+    ("type error under an alias", || {
+        (ALIAS_SHAPES[0].1)(3_900_000, 340_000)
+    }),
+    ("ignore entries from an alias", || {
+        (ALIAS_SHAPES[1].1)(1 << 20, 100_000)
+    }),
+    ("merge key from an alias", || {
+        (ALIAS_SHAPES[2].1)(1 << 20, 100_000)
+    }),
+    ("binary bool from an alias", || {
+        (ALIAS_SHAPES[3].1)(256 << 10, 100_000)
+    }),
+    ("allowlist path from an alias", || {
+        (ALIAS_SHAPES[4].1)(1 << 20, 100_000)
+    }),
+    ("duplicate keys in a merged alias", || {
+        let mut yaml = format!(
+            "services:\n  s: &a {{x, x, {}}}\n  t: {{<<: [",
+            numbered("k#, ", 20_000)
+        );
+        fill_to_cap(&mut yaml, "*a]}\n", |_| "*a, ".into());
+        yaml
+    }),
+    ("a type error every 2 bytes", || {
+        let mut yaml = String::from("checks: {secrets: {allowlist: [");
+        fill_to_cap(&mut yaml, "]}}\n", |_| "1,".into());
+        yaml
+    }),
+    ("a note per unique ignore entry", || {
+        let mut yaml = String::from("ignore: [");
+        fill_to_cap(&mut yaml, "]\n", |i| format!("e{i},"));
+        yaml
+    }),
+    ("an ignore entry of control bytes", || {
+        let mut yaml = String::from("ignore: [!!binary ");
+        fill_to_cap(&mut yaml, "]\n", |_| "AQEB".into());
+        yaml
+    }),
+    ("empty mappings in ignore", || {
+        let mut yaml = String::from("ignore: [");
+        fill_to_cap(&mut yaml, "]\n", |_| "{},".into());
+        yaml
+    }),
+    ("a mapping of one-letter keys", || {
+        let mut yaml = String::from("x: {");
+        fill_to_cap(&mut yaml, "}\n", |_| "a,".into());
+        yaml
+    }),
+    ("a mapping of null keys", || {
+        let mut yaml = String::from("x: {");
+        fill_to_cap(&mut yaml, "}\n", |_| "~,".into());
+        yaml
+    }),
+    ("undeclared services", || {
+        let mut yaml = String::from("services: {");
+        fill_to_cap(&mut yaml, "}\n", |i| format!("s{i},"));
+        yaml
+    }),
+    ("unknown top-level keys", || {
+        let mut yaml = String::new();
+        fill_to_cap(&mut yaml, "", |i| format!("k{i}: 1\n"));
+        yaml
+    }),
+    ("copies of one key", || {
+        let mut yaml = String::new();
+        fill_to_cap(&mut yaml, "", |_| "a: b\n".into());
+        yaml
+    }),
+    ("long duplicate keys", || {
+        format!("? {}\n: 1\n", "\u{ad}".repeat(93_000)).repeat(45)
+    }),
+    ("deep flow nesting", || {
+        let n = (MAX_CONFIG_BYTES as usize - 20) / 2;
+        format!("ignore: {}{}\n", "[".repeat(n), "]".repeat(n))
+    }),
+    ("a merge chain", || {
+        let mut yaml = String::from("x:\n- &a0 {declared: true}\n");
+        let mut i = 0;
+        while yaml.len() + 64 < MAX_CONFIG_BYTES as usize {
+            yaml.push_str(&format!("- &a{} {{<<: *a{i}}}\n", i + 1));
+            i += 1;
+        }
+        yaml + &format!("services:\n  z: *a{i}\n")
+    }),
+];
+
+/// The peak resident memory of this process.
+#[cfg(unix)]
+fn peak_memory() -> u64 {
+    // SAFETY: getrusage only writes the struct it is given.
+    let usage = unsafe {
+        let mut usage: libc::rusage = std::mem::zeroed();
+        assert_eq!(libc::getrusage(libc::RUSAGE_SELF, &mut usage), 0);
+        usage
+    };
+    let max = usage.ru_maxrss as u64;
+    if cfg!(target_os = "macos") {
+        max
+    } else {
+        max * 1024
+    }
+}
+
+/// Every hostile input, and every `.yml` file and `*/preflight.yml` under
+/// the `:`-separated directories in PREFLIGHT_HOSTILE_DIRS, loads in its own
+/// process within 5 s, under 1 GiB on Unix, and with stderr and decoded
+/// strings in proportion to its size. `make test` runs it in release.
 #[test]
 #[ignore]
-fn hostile_files_stay_proportional() {
-    let dirs = std::env::var("PREFLIGHT_HOSTILE_DIRS").expect("set PREFLIGHT_HOSTILE_DIRS");
-    let mut files = Vec::new();
-    for dir in dirs.split(':') {
-        for entry in fs::read_dir(dir).unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().is_some_and(|e| e == "yml") {
-                files.push(path);
-            } else if path.join("preflight.yml").is_file() {
-                files.push(path.join("preflight.yml"));
-            }
+fn hostile_inputs_stay_within_limits() {
+    let mut runs: Vec<(String, &str, String)> = HOSTILE
+        .iter()
+        .map(|(name, _)| {
+            (
+                name.to_string(),
+                "PREFLIGHT_HOSTILE_SHAPE",
+                name.to_string(),
+            )
+        })
+        .collect();
+    if let Ok(dirs) = std::env::var("PREFLIGHT_HOSTILE_DIRS") {
+        for dir in dirs.split(':') {
+            let mut files: Vec<PathBuf> = fs::read_dir(dir)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .filter_map(|path| match path.extension() {
+                    Some(e) if e == "yml" => Some(path),
+                    _ => Some(path.join("preflight.yml")).filter(|p| p.is_file()),
+                })
+                .collect();
+            assert!(!files.is_empty(), "{dir} holds no .yml or */preflight.yml");
+            files.sort();
+            runs.extend(files.into_iter().map(|file| {
+                let file = file.display().to_string();
+                (file.clone(), "PREFLIGHT_HOSTILE_FILE", file)
+            }));
         }
     }
-    files.sort();
-    for file in files {
-        let input = fs::read(&file).unwrap();
-        let start = std::time::Instant::now();
-        let (stderr, decoded) = costs(&input);
-        let took = start.elapsed();
-        eprintln!(
-            "{}\t{}\t{stderr}\t{decoded}\t{:.2}\t{:.3}s",
-            file.display(),
-            input.len(),
-            stderr as f64 / input.len().max(1) as f64,
-            took.as_secs_f64()
-        );
-        assert_proportional(&file.display().to_string(), &input);
-        assert!(
-            took < std::time::Duration::from_secs(5),
-            "{} took {took:?}",
-            file.display()
-        );
+    let mut failures = Vec::new();
+    for (name, var, value) in runs {
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "engine::config::tests::limits::hostile_input",
+                "--exact",
+                "--ignored",
+                "--nocapture",
+            ])
+            .env(var, value)
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        let report = stdout.lines().find(|l| l.starts_with("hostile\t"));
+        eprintln!("{name}\t{}", report.unwrap_or("no report"));
+        let peak = report.and_then(|l| l.rsplit('\t').next()?.parse::<u64>().ok());
+        if !out.status.success() {
+            failures.push(format!("{name}: {}", String::from_utf8_lossy(&out.stderr)));
+        } else if cfg!(unix) && peak.is_none_or(|peak| peak >= 1 << 30) {
+            failures.push(format!("{name}: peak memory {peak:?} bytes"));
+        }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// One hostile input, named by PREFLIGHT_HOSTILE_SHAPE or read from
+/// PREFLIGHT_HOSTILE_FILE; `hostile_inputs_stay_within_limits` runs it.
+#[test]
+#[ignore]
+fn hostile_input() {
+    let input = match std::env::var("PREFLIGHT_HOSTILE_SHAPE") {
+        Ok(name) => (HOSTILE.iter().find(|(n, _)| *n == name).unwrap().1)().into_bytes(),
+        Err(_) => fs::read(std::env::var("PREFLIGHT_HOSTILE_FILE").unwrap()).unwrap(),
+    };
+    assert!(
+        input.len() <= MAX_CONFIG_BYTES as usize,
+        "{} bytes",
+        input.len()
+    );
+    let start = Instant::now();
+    let (stderr, decoded) = costs(&input);
+    let took = start.elapsed();
+    assert_costs_proportional("hostile input", input.len(), (stderr, decoded));
+    #[cfg(unix)]
+    let peak = peak_memory();
+    #[cfg(not(unix))]
+    let peak = 0;
+    println!(
+        "hostile\t{}\t{stderr}\t{decoded}\t{:.3}s\t{peak}",
+        input.len(),
+        took.as_secs_f64()
+    );
+    assert!(took < Duration::from_secs(5), "took {took:?}");
 }

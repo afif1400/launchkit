@@ -28,16 +28,12 @@ type Expected = BTreeMap<String, Output>;
 
 /// The case each listed difference covers, by case name. Fails on a
 /// missing field, a repeated id or case, a case with no directory, or a
-/// test that does not exist.
+/// test this test binary does not have.
 fn known_differences(dirs: &[PathBuf]) -> HashMap<String, String> {
     let entries: Vec<KnownDifference> =
         serde_json::from_str(&fs::read_to_string("tests/parity/known_differences.json").unwrap())
             .unwrap();
-    let sources = [
-        include_str!("../tests.rs"),
-        include_str!("limits.rs"),
-        include_str!("parity.rs"),
-    ];
+    let tests = test_names();
     let mut ids = HashSet::new();
     let mut cases = HashMap::new();
     for entry in entries {
@@ -49,12 +45,7 @@ fn known_differences(dirs: &[PathBuf]) -> HashMap<String, String> {
             entry.id
         );
         for test in &entry.tests {
-            let decl = format!("fn {test}()");
-            assert!(
-                sources.iter().any(|src| src.contains(&decl)),
-                "{}: no test named {test}",
-                entry.id
-            );
+            assert!(tests.contains(test), "{}: no test named {test}", entry.id);
         }
         for case in entry.cases {
             assert!(
@@ -72,18 +63,46 @@ fn known_differences(dirs: &[PathBuf]) -> HashMap<String, String> {
     cases
 }
 
-/// Rust matches Go's golden output on every case, or, for a case a known
-/// difference covers, matches its `rust.json` with Go's exit code and
-/// differs from Go. `BLESS_KNOWN_DIFFERENCES=1` writes each listed case's
-/// `rust.json` from this run.
-#[test]
-fn matches_the_go_engine_on_parity_cases() {
+/// The last path segment of every test in this binary, as `--list` gives.
+fn test_names() -> HashSet<String> {
+    let out = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--list", "--format", "terse"])
+        .output()
+        .unwrap();
+    String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .filter_map(|line| line.strip_suffix(": test"))
+        .map(|path| path.rsplit("::").next().unwrap().to_string())
+        .collect()
+}
+
+fn case_dirs() -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = fs::read_dir(CASES)
         .unwrap()
         .map(|entry| entry.unwrap().path())
         .filter(|path| path.is_dir())
         .collect();
     dirs.sort();
+    dirs
+}
+
+fn rust_output(dir: &Path) -> Expected {
+    ["ci", "local"]
+        .into_iter()
+        .map(|mode| {
+            let (exit, stderr) = run_case(dir, mode == "ci");
+            (mode.to_string(), Output { exit, stderr })
+        })
+        .collect()
+}
+
+/// Rust matches Go's golden output on every case, or, for a case a known
+/// difference covers, matches its `rust.json` with Go's exit code and
+/// differs from Go.
+#[test]
+fn matches_the_go_engine_on_parity_cases() {
+    let dirs = case_dirs();
     let source = fs::read_to_string("tests/parity/GOLDEN_SOURCE").unwrap();
     let recorded = source
         .lines()
@@ -91,19 +110,12 @@ fn matches_the_go_engine_on_parity_cases() {
         .unwrap();
     assert_eq!(dirs.len().to_string(), recorded, "case count");
     let known = known_differences(&dirs);
-    let bless = std::env::var_os("BLESS_KNOWN_DIFFERENCES").is_some();
     let mut failures = Vec::new();
     for dir in dirs {
         let name = dir.file_name().unwrap().to_str().unwrap();
         let golden: Expected =
             serde_json::from_str(&fs::read_to_string(dir.join("golden.json")).unwrap()).unwrap();
-        let rust: Expected = ["ci", "local"]
-            .into_iter()
-            .map(|mode| {
-                let (exit, stderr) = run_case(&dir, mode == "ci");
-                (mode.to_string(), Output { exit, stderr })
-            })
-            .collect();
+        let rust = rust_output(&dir);
         let expected_path = dir.join("rust.json");
         let Some(id) = known.get(name) else {
             if expected_path.exists() {
@@ -116,13 +128,6 @@ fn matches_the_go_engine_on_parity_cases() {
             }
             continue;
         };
-        if bless {
-            fs::write(
-                &expected_path,
-                serde_json::to_string_pretty(&rust).unwrap() + "\n",
-            )
-            .unwrap();
-        }
         let Ok(text) = fs::read_to_string(&expected_path) else {
             failures.push(format!("{name}: {id} lists it but it has no rust.json"));
             continue;
@@ -144,6 +149,22 @@ fn matches_the_go_engine_on_parity_cases() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// With `BLESS_KNOWN_DIFFERENCES=1`, writes each listed case's `rust.json`
+/// from this build; otherwise does nothing. Run it alone, then review the
+/// diff.
+#[test]
+fn bless_known_differences() {
+    if std::env::var("BLESS_KNOWN_DIFFERENCES").as_deref() != Ok("1") {
+        return;
+    }
+    let dirs = case_dirs();
+    for name in known_differences(&dirs).keys() {
+        let dir = Path::new(CASES).join(name);
+        let text = serde_json::to_string_pretty(&rust_output(&dir)).unwrap() + "\n";
+        fs::write(dir.join("rust.json"), text).unwrap();
+    }
 }
 
 /// The exit code and stderr for one parity case, built as

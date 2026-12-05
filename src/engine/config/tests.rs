@@ -528,5 +528,56 @@ fn keeps_binary_bytes() {
     );
 }
 
+/// Each alias use decodes the `!!map`-tagged scalar into a struct again,
+/// and Go reports the type error each time; Rust reports it once, with the
+/// tag and value Go writes.
+#[test]
+fn reports_an_alias_type_error_once() {
+    assert_eq!(
+        error("projectName: &a !!map xyz\nservices: {s0: *a, s1: *a}\n"),
+        "failed to parse preflight.yml: line 1: cannot unmarshal !!mapxyz into config.ServiceConfig"
+    );
+}
+
+/// An alias used as a key in two mappings names one unknown field, written
+/// at its anchor; Go reports it at each use.
+#[test]
+fn reports_an_unknown_alias_key_once() {
+    assert_eq!(
+        error("projectName: &k zz\nservices:\n  s1: {*k: true}\n  s2: {*k: true}\n"),
+        format!("failed to parse preflight.yml: unknown key \"zz\" at line 3{NEWER}")
+    );
+    assert_eq!(
+        error("projectName: &k \"a\\nb\"\nservices:\n  s1: {*k: true}\n  s2: {*k: true}\n"),
+        "failed to parse preflight.yml: line 3: field a\nb not found in type config.ServiceConfig"
+    );
+}
+
+/// `ignore:` and the allowlist keep the first of each set of equal entries,
+/// whether they repeat through an alias or are written twice.
+#[test]
+fn keeps_each_set_entry_once() {
+    let cfg = load_body(concat!(
+        "ignore: [&x foo/**, *x, foo/**, bar/**]\n",
+        "checks:\n  secrets:\n    allowlist:\n",
+        "    - &e {path: a/**, reason: r}\n",
+        "    - *e\n",
+        "    - {path: a/**, reason: r}\n",
+        "    - {<<: *e, reason: s}\n",
+        "    - {<<: *e, fingerprint: f}\n",
+    ))
+    .unwrap();
+    assert_eq!(cfg.ignore, [s("foo/**"), s("bar/**")]);
+    let entry = |fingerprint: &str, reason: &str| SecretAllowlistEntry {
+        path: s("a/**"),
+        fingerprint: s(fingerprint),
+        reason: s(reason),
+    };
+    assert_eq!(
+        cfg.checks.secrets.block().unwrap().allowlist,
+        [entry("", "r"), entry("", "s"), entry("f", "r")]
+    );
+}
+
 mod limits;
 mod parity;

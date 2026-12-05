@@ -11,4 +11,5 @@ build:
 test: build
 	python3 tests/workflow.py
 	cargo test --locked
+	cargo test --release --locked -- --ignored --exact engine::config::tests::limits::hostile_inputs_stay_within_limits
 	cd engine && go test ./...
