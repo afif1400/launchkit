@@ -32,7 +32,7 @@ pub type Step = Result<bool, String>;
 pub struct Decoder<'t> {
     tree: &'t Tree,
     pub terrors: Vec<TypeError>,
-    reported: HashSet<(u32, u16)>,
+    reported: HashSet<(u32, u16, Problem)>,
     types: Vec<TypeId>,
     duplicates: HashMap<usize, bool>,
     // PORT: Go lists every pair of equal keys, so a mapping with n copies
@@ -46,6 +46,15 @@ pub struct Decoder<'t> {
     alias_count: usize,
     alias_depth: usize,
     expanding: HashSet<usize>,
+}
+
+/// A node can be a wrong-type value and an unknown or repeated key for the
+/// same type, and each is its own problem to report.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum Problem {
+    WrongType,
+    UnknownField,
+    AlreadySet,
 }
 
 #[derive(Clone)]
@@ -198,7 +207,7 @@ impl<'t> Decoder<'t> {
         symbol
     }
 
-    fn first_report<T: Decode>(&mut self, id: usize) -> bool {
+    fn first_report<T: Decode>(&mut self, id: usize, problem: Problem) -> bool {
         let ty = TypeId::of::<T>();
         let index = match self.types.iter().position(|&t| t == ty) {
             Some(index) => index,
@@ -207,11 +216,11 @@ impl<'t> Decoder<'t> {
                 self.types.len() - 1
             }
         };
-        self.reported.insert((id as u32, index as u16))
+        self.reported.insert((id as u32, index as u16, problem))
     }
 
     fn terror<T: Decode>(&mut self, id: usize) {
-        if !self.first_report::<T>(id) {
+        if !self.first_report::<T>(id, Problem::WrongType) {
             return;
         }
         let tree = self.tree;
@@ -310,7 +319,7 @@ impl<'t> Decoder<'t> {
                 // the key's raw bytes there and its stderr sanitizer drops
                 // each invalid one; spaces border the key, so dropping them
                 // here gives the same text.
-                if !d.first_report::<T>(tree.target(key)) {
+                if !d.first_report::<T>(tree.target(key), Problem::UnknownField) {
                     return Ok(());
                 }
                 if name.is_empty() || name.contains(&b'\n') {
@@ -327,7 +336,7 @@ impl<'t> Decoder<'t> {
                 return Ok(());
             }
             if !done.insert(name.clone()) {
-                if d.first_report::<T>(tree.target(key)) {
+                if d.first_report::<T>(tree.target(key), Problem::AlreadySet) {
                     d.type_error(|| {
                         format!(
                             "line {line}: field {} already set in type {}",

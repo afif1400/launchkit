@@ -549,6 +549,19 @@ fn reports_an_unknown_alias_key_once() {
 }
 
 #[test]
+fn reports_an_alias_once_as_an_unknown_key_and_once_as_a_wrong_type() {
+    let wrong_type = "line 1: cannot unmarshal !!str `zz` into config.ServiceConfig";
+    assert_eq!(
+        error("projectName: &k zz\nservices:\n  s1: {*k: true}\n  s2: *k\n"),
+        format!("failed to parse preflight.yml: unknown key \"zz\" at line 3; {wrong_type}{NEWER}")
+    );
+    assert_eq!(
+        error("projectName: &k zz\nservices:\n  s1: *k\n  s2: {*k: true}\n"),
+        format!("failed to parse preflight.yml: {wrong_type}; unknown key \"zz\" at line 4{NEWER}")
+    );
+}
+
+#[test]
 fn keeps_each_set_entry_once() {
     let cfg = load_body(concat!(
         "ignore: [&x foo/**, *x, foo/**, bar/**]\n",
