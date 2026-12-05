@@ -11,6 +11,9 @@ use std::{
     process::{Command, ExitCode, Stdio},
 };
 
+#[allow(dead_code)]
+mod engine;
+
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 #[derive(Parser)]
