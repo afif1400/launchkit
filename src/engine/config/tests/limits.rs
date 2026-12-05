@@ -468,12 +468,17 @@ fn loader_never_panics_on_token_soup() {
     );
 }
 
-/// The stderr text and the decoded string bytes of one load.
+/// The longer of the CI and local stderr, and the decoded string bytes, of
+/// one load.
 fn costs(input: &[u8]) -> (usize, usize) {
     let before = DECODED_BYTES.get();
     let stderr = match load_bytes(input) {
         Ok(cfg) => render_notes(&cfg.notes).len(),
-        Err(e) => e.to_string().len(),
+        Err(e) => [true, false]
+            .map(|ci| config_exit(&e, ci).stderr.len())
+            .into_iter()
+            .max()
+            .unwrap(),
     };
     (stderr, DECODED_BYTES.get() - before)
 }
@@ -486,7 +491,7 @@ const STDERR_PER_INPUT_BYTE: usize = 10;
 /// Decoded strings per input byte: each scalar at most once where it is
 /// written, once under an alias, and once more as a merge key.
 const DECODED_PER_INPUT_BYTE: usize = 3;
-const CAPPED_TEXT: usize = 4 * MAX_LIST_TEXT + 1024;
+const CAPPED_TEXT: usize = 4 << 20;
 
 fn assert_proportional(name: &str, input: &[u8]) {
     assert_costs_proportional(name, input.len(), costs(input));
@@ -603,6 +608,15 @@ fn output_stays_proportional_to_input() {
         (
             "a service and an ignore entry quoting one alias",
             service_and_ignore_entry(&big("AQEB", 786_432)),
+        ),
+        (
+            "every error list at its cap",
+            format!(
+                "{}{}checks: {{secrets: {{allowlist: [{}]}}}}\n",
+                "a: b\n".repeat(4000),
+                uses("k#: 1\n", 100_000),
+                "1,".repeat(100_000)
+            ),
         ),
     ];
     for (name, yaml) in shapes {

@@ -192,18 +192,21 @@ pub struct ConfigExit {
 /// Go engine prints when loading fails. The caller prints `cfg.notes` with
 /// `render_notes`.
 pub fn load_for_scan(project_dir: &Path, ci: bool) -> Result<PreflightConfig, ConfigExit> {
-    let text = match load(project_dir) {
-        Ok(cfg) => return Ok(cfg),
-        Err(LoadError::Renamed(ids)) => format!("Error: {}", catalog::renamed_ids_message(&ids)),
-        Err(LoadError::Failed(msg)) if ci => format!("Error: {msg}"),
-        Err(LoadError::Failed(msg)) => {
+    load(project_dir).map_err(|e| config_exit(&e, ci))
+}
+
+fn config_exit(error: &LoadError, ci: bool) -> ConfigExit {
+    let text = match error {
+        LoadError::Renamed(ids) => format!("Error: {}", catalog::renamed_ids_message(ids)),
+        LoadError::Failed(msg) if ci => format!("Error: {msg}"),
+        LoadError::Failed(msg) => {
             format!("Error: {msg}\nRun 'preflight init' to create a configuration file.")
         }
     };
-    Err(ConfigExit {
+    ConfigExit {
         code: EXIT_USAGE,
         stderr: format!("{}\n", sanitize_lines(&text)),
-    })
+    }
 }
 
 /// The stderr lines the Go engine prints for config notes.
