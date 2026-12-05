@@ -339,6 +339,7 @@ def build_generated(root):
 
 
 def build_parity(root):
+    sys.dont_write_bytecode = True  # keep benchmarks/ free of __pycache__
     spec = importlib.util.spec_from_file_location("parity", REPO / "benchmarks" / "parity.py")
     parity = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(parity)
