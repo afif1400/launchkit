@@ -2,7 +2,7 @@ use super::catalog::{self, RenamedId};
 use super::fsutil::{self, ReadError};
 use super::yaml::{go_struct, Decode, Decoder, Fields, Kind, Step, Tree, TypeError};
 use super::{go_quote, go_to_lower, go_trim_space, sanitize, sanitize_lines, GoString};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 pub const EXIT_USAGE: u8 = 64;
@@ -246,10 +246,7 @@ pub fn load(root: &Path) -> Result<PreflightConfig, LoadError> {
 fn load_bytes(data: &[u8]) -> Result<PreflightConfig, LoadError> {
     let mut cfg = parse(data)
         .map_err(|e| LoadError::Failed(format!("failed to parse preflight.yml: {e}")))?;
-    drop_repeats(&mut cfg.ignore);
-    if let Some(c) = cfg.checks.secrets.block_mut() {
-        drop_repeats(&mut c.allowlist);
-    }
+    drop_repeats(&mut cfg);
     apply_defaults(&mut cfg);
     validate(&mut cfg).map_err(|e| match e {
         LoadError::Failed(msg) => LoadError::Failed(format!("invalid preflight.yml: {msg}")),
@@ -258,12 +255,47 @@ fn load_bytes(data: &[u8]) -> Result<PreflightConfig, LoadError> {
     Ok(cfg)
 }
 
-/// Keeps the first of each set of equal entries, in a list that means a set.
+/// Keeps the first of each set of equal entries in the lists that mean
+/// sets, `ignore:` and the secrets allowlist.
 // PORT: Go keeps every entry and validates each, so an `ignore:` list that
 // repeats an alias repeats its note and its renamed-ID line for each use.
-fn drop_repeats<T: Clone + Eq + std::hash::Hash>(items: &mut Vec<T>) {
-    let mut seen = std::collections::HashSet::new();
-    items.retain(|item| seen.insert(item.clone()));
+fn drop_repeats(cfg: &mut PreflightConfig) {
+    let mut symbols = Symbols::default();
+    let mut seen = HashSet::new();
+    cfg.ignore.retain(|id| seen.insert(symbols.of(id)));
+    if let Some(c) = cfg.checks.secrets.block_mut() {
+        let mut seen = HashSet::new();
+        c.allowlist.retain(|e| {
+            seen.insert([
+                symbols.of(&e.path),
+                symbols.of(&e.fingerprint),
+                symbols.of(&e.reason),
+            ])
+        });
+    }
+}
+
+/// A number for each distinct text. Every use of an alias shares one
+/// string, so strings are looked up by address first and only the first
+/// string at each address has its text read.
+#[derive(Default)]
+struct Symbols {
+    /// Holds each string it has seen, so no address is freed and reused.
+    by_address: HashMap<usize, (GoString, u32)>,
+    by_text: HashMap<GoString, u32>,
+}
+
+impl Symbols {
+    fn of(&mut self, s: &GoString) -> u32 {
+        let address = s.as_ptr() as usize;
+        if let Some(&(_, symbol)) = self.by_address.get(&address) {
+            return symbol;
+        }
+        let next = self.by_text.len() as u32;
+        let symbol = *self.by_text.entry(s.clone()).or_insert(next);
+        self.by_address.insert(address, (s.clone(), symbol));
+        symbol
+    }
 }
 
 /// Go's `filepath.Join`, which cleans the path, so the messages name the
@@ -332,7 +364,7 @@ impl<T: Fields> Fields for RawBlock<T> {
     }
 }
 
-impl<T: Fields> Decode for RawBlock<T> {
+impl<T: Fields + 'static> Decode for RawBlock<T> {
     fn type_name() -> String {
         T::NAME.into()
     }
@@ -607,7 +639,11 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
     }
     validate_project_paths(cfg).map_err(LoadError::Failed)?;
     if let Some(c) = cfg.checks.secrets.block() {
+        let mut checked = HashSet::new();
         for entry in &c.allowlist {
+            if !checked.insert(entry.path.as_ptr()) {
+                continue;
+            }
             if entry.path.is_empty() || !valid_glob(&entry.path) {
                 return Err(LoadError::Failed(format!(
                     "invalid secrets allowlist path {}",

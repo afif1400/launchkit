@@ -1,5 +1,6 @@
 use super::*;
 use crate::engine::yaml::{DECODED_BYTES, MAX_DUPLICATE_KEY_BYTES};
+use std::time::{Duration, Instant};
 
 /// A `<<` chain as long as 8 MiB allows, padded with plain entries so the
 /// aliasing limit lets it run, decodes on a 1 MiB stack, the main thread's
@@ -143,6 +144,95 @@ fn caps_unknown_key_errors_under_a_deep_alias() {
             std::iter::once("unknown top-level key \"x\" at line 1".into()).chain(lines)
         )
     );
+}
+
+/// How long loading `yaml` takes.
+fn load_time(yaml: &str) -> Duration {
+    let start = Instant::now();
+    let _ = load_bytes(yaml.as_bytes());
+    start.elapsed()
+}
+
+/// `uses` copies of `line`, with `#` replaced by the copy's index.
+fn numbered(line: &str, uses: usize) -> String {
+    (0..uses)
+        .map(|i| line.replace('#', &i.to_string()))
+        .collect()
+}
+
+/// A file built from a value size and a use count.
+type Shape = fn(usize, usize) -> String;
+
+/// The audit's alias shapes, each a file where `uses` aliases reach one
+/// `size`-byte value: a type error under `!!map`, ignore entries, a `<<`
+/// merge key, `!!binary` decoded as a bool, and an allowlist path.
+const ALIAS_SHAPES: [(&str, Shape); 5] = [
+    ("type error", |size, uses| {
+        format!(
+            "projectName: &a !!map {}\nservices: {{{}}}\n",
+            "x".repeat(size),
+            numbered("s#: *a, ", uses)
+        )
+    }),
+    ("ignore entries", |size, uses| {
+        format!(
+            "urls: {{staging: &a {}}}\nignore: [{}a]\n",
+            "k".repeat(size),
+            "*a, ".repeat(uses)
+        )
+    }),
+    ("merge key", |size, uses| {
+        format!(
+            "x: &a\n  ? {}\n  : 1\nservices: {{<<: [{}*a]}}\n",
+            "k".repeat(size),
+            "*a, ".repeat(uses)
+        )
+    }),
+    ("binary bool", |size, uses| {
+        format!(
+            "projectName: &a !!binary {}\nservices: {{{}}}\n",
+            "QUJD".repeat(size / 4),
+            numbered("s#: {declared: *a}, ", uses)
+        )
+    }),
+    ("allowlist path", |size, uses| {
+        format!(
+            "checks:\n  secrets:\n    allowlist:\n    - &e {{path: '{}', reason: r}}\n{}",
+            "p".repeat(size),
+            numbered("    - {<<: *e, reason: r#}\n", uses)
+        )
+    }),
+];
+
+/// Each further use of an alias costs the same however large its value
+/// is: a 512 KiB value loads about as fast as a 512-byte one, twice the
+/// uses take about twice the time, and each file loads within 5 s.
+#[test]
+fn alias_uses_cost_the_same_whatever_the_value_size() {
+    let (small, large, uses) = if cfg!(debug_assertions) {
+        (64, 4 << 10, 500)
+    } else {
+        (512, 512 << 10, 20_000)
+    };
+    let slack = Duration::from_millis(100);
+    for (name, shape) in ALIAS_SHAPES {
+        let base = load_time(&shape(small, uses));
+        let once = load_time(&shape(large, uses));
+        let twice = load_time(&shape(large, 2 * uses));
+        if cfg!(debug_assertions) {
+            continue;
+        }
+        assert!(
+            once < base * 4 + slack,
+            "{name}: {uses} uses of a {small}-byte value took {base:?}, of a {large}-byte value {once:?}"
+        );
+        assert!(
+            twice < once * 3 + slack,
+            "{name}: {uses} uses took {once:?}, {} took {twice:?}",
+            2 * uses
+        );
+        assert!(twice < Duration::from_secs(5), "{name} took {twice:?}");
+    }
 }
 
 #[test]

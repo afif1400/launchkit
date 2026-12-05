@@ -10,7 +10,7 @@
 use super::resolve::{decode_base64, resolve, Resolved};
 use super::tree::{Kind, Node, Tree};
 use crate::engine::{go_quote, valid_text, GoString};
-use std::borrow::Cow;
+use std::any::TypeId;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// Duplicate-key error text kept per document.
@@ -31,27 +31,40 @@ pub type Step = Result<bool, String>;
 /// yaml.v3's typed decoder with `KnownFields(true)`. Type errors collect in
 /// `terrors` and decoding goes on; anything else is fatal.
 // PORT: Go decodes a node again at each use of an alias that reaches it,
-// copying its strings and repeating its errors. Rust decodes each string
-// under an alias once and shares it, reports each problem once at the node
-// it is written at, and finds each mapping's duplicate keys once, so a small
-// file cannot repeat a large value, key or error thousands of times.
+// copying its strings and repeating its errors. Rust works out what each
+// node under an alias decodes to once and shares it, reports each problem
+// once at the node it is written at, and compares keys by symbol, so a use
+// of an alias costs the same however large its value is.
 pub struct Decoder<'t> {
     tree: &'t Tree,
     pub terrors: Vec<TypeError>,
-    /// The problems reported so far, by node and the type it decoded into.
-    reported: HashSet<(usize, String)>,
-    /// Whether each mapping checked so far repeats a key.
+    /// The problems reported so far, by node and the index in `types` of
+    /// the type it decoded into.
+    reported: HashSet<(u32, u16)>,
+    types: Vec<TypeId>,
+    /// Whether each mapping that repeats a key, or sits under an alias,
+    /// repeats a key.
     duplicates: HashMap<usize, bool>,
     duplicate_bytes: usize,
-    /// The strings decoded under an alias, by node.
-    strings: HashMap<usize, (Resolved, GoString)>,
+    /// The scalars decoded under an alias, by node.
+    scalars: HashMap<usize, Scalar>,
+    /// A number for each distinct key text a `<<` merge compared.
+    symbols: HashMap<GoString, u32>,
     decode_count: usize,
     alias_count: usize,
     alias_depth: usize,
     expanding: HashSet<usize>,
 }
 
-pub trait Decode: Default {
+/// What a scalar node decodes to, worked out once per node.
+#[derive(Clone)]
+struct Scalar {
+    resolved: Resolved,
+    text: GoString,
+    symbol: Option<u32>,
+}
+
+pub trait Decode: Default + 'static {
     fn type_name() -> String;
     fn decode(d: &mut Decoder, id: usize, out: &mut Self) -> Step;
     /// yaml.v3 sets pointers, maps and slices to nil on null and leaves
@@ -83,9 +96,11 @@ impl<'t> Decoder<'t> {
             tree,
             terrors: Vec::new(),
             reported: HashSet::new(),
+            types: Vec::new(),
             duplicates: HashMap::new(),
             duplicate_bytes: 0,
-            strings: HashMap::new(),
+            scalars: HashMap::new(),
+            symbols: HashMap::new(),
             decode_count: 0,
             alias_count: 0,
             alias_depth: 0,
@@ -145,42 +160,66 @@ impl<'t> Decoder<'t> {
         T::decode(self, id, out)
     }
 
-    fn scalar(&self, id: usize) -> Result<(Resolved, Cow<'t, [u8]>), String> {
+    /// A scalar's tag resolution and its text as a Go string. Under an
+    /// alias they are worked out once and shared by every later use.
+    fn scalar(&mut self, id: usize) -> Result<(Resolved, GoString), String> {
+        if let Some(done) = self.scalars.get(&id) {
+            return Ok((done.resolved, done.text.clone()));
+        }
         let node = &self.tree.nodes[id];
         let resolved = resolve(&node.tag, &node.value)?;
-        if node.tag != "!!binary" {
-            return Ok((resolved, Cow::Borrowed(node.value.as_bytes())));
-        }
-        let data = decode_base64(&node.value)
-            .ok_or("yaml: !!binary value contains invalid base64 data")?;
-        Ok((resolved, Cow::Owned(data)))
-    }
-
-    /// A scalar's text as a Go string. Under an alias it is decoded once
-    /// and shared by every later use.
-    fn string(&mut self, id: usize) -> Result<(Resolved, GoString), String> {
-        if let Some(done) = self.strings.get(&id) {
-            return Ok(done.clone());
-        }
-        let (resolved, text) = self.scalar(id)?;
-        let done = (resolved, new_string(text));
+        let text = if node.tag == "!!binary" {
+            decode_base64(&node.value).ok_or("yaml: !!binary value contains invalid base64 data")?
+        } else {
+            node.value.as_bytes().to_vec()
+        };
+        let text = new_string(text);
         if self.alias_depth > 0 {
-            self.strings.insert(id, done.clone());
+            let done = Scalar {
+                resolved,
+                text: text.clone(),
+                symbol: None,
+            };
+            self.scalars.insert(id, done);
         }
-        Ok(done)
+        Ok((resolved, text))
     }
 
-    /// Records the problem `error` builds unless the node at `id` already
-    /// reported it for `type_name`.
-    fn report(&mut self, id: usize, type_name: &str, error: impl FnOnce() -> TypeError) {
-        if self.reported.insert((id, type_name.to_string())) {
-            self.terrors.push(error());
+    /// The symbol for `text`, the key at `key` decoded as a string: equal
+    /// texts get equal symbols. A key under an alias keeps its symbol, so
+    /// only its first use reads the text.
+    fn symbol(&mut self, key: usize, text: &GoString) -> u32 {
+        let target = self.tree.target(key);
+        if let Some(symbol) = self.scalars.get(&target).and_then(|s| s.symbol) {
+            return symbol;
         }
+        let next = self.symbols.len() as u32;
+        let symbol = *self.symbols.entry(text.clone()).or_insert(next);
+        if let Some(scalar) = self.scalars.get_mut(&target) {
+            scalar.symbol = Some(symbol);
+        }
+        symbol
     }
 
-    fn terror(&mut self, id: usize, type_name: &str) {
-        let tree = self.tree;
-        let node = &tree.nodes[id];
+    /// Whether the node at `id` has not yet reported a problem decoding
+    /// into `T`.
+    fn first_report<T: Decode>(&mut self, id: usize) -> bool {
+        let ty = TypeId::of::<T>();
+        let index = match self.types.iter().position(|&t| t == ty) {
+            Some(index) => index,
+            None => {
+                self.types.push(ty);
+                self.types.len() - 1
+            }
+        };
+        self.reported.insert((id as u32, index as u16))
+    }
+
+    fn terror<T: Decode>(&mut self, id: usize) {
+        if !self.first_report::<T>(id) {
+            return;
+        }
+        let node = &self.tree.nodes[id];
         let value = if node.tag == "!!seq" || node.tag == "!!map" {
             node.value.to_string()
         } else if node.value.len() > 10 {
@@ -188,19 +227,19 @@ impl<'t> Decoder<'t> {
         } else {
             format!(" `{}`", node.value)
         };
-        self.report(id, type_name, || {
-            TypeError::Other(format!(
-                "line {}: cannot unmarshal {}{value} into {type_name}",
-                node.line, node.tag
-            ))
-        });
+        self.terrors.push(TypeError::Other(format!(
+            "line {}: cannot unmarshal {}{value} into {}",
+            node.line,
+            node.tag,
+            T::type_name()
+        )));
     }
 
-    fn wrong_kind(&mut self, id: usize, type_name: &str) -> Step {
+    fn wrong_kind<T: Decode>(&mut self, id: usize) -> Step {
         if self.tree.nodes[id].kind == Kind::Scalar {
             self.scalar(id)?;
         }
-        self.terror(id, type_name);
+        self.terror::<T>(id);
         Ok(false)
     }
 
@@ -211,7 +250,9 @@ impl<'t> Decoder<'t> {
             return found;
         }
         let found = self.find_duplicate_keys(id);
-        self.duplicates.insert(id, found);
+        if found || self.alias_depth > 0 {
+            self.duplicates.insert(id, found);
+        }
         found
     }
 
@@ -261,35 +302,37 @@ impl<'t> Decoder<'t> {
     }
 
     pub fn structure<T: Fields + Decode>(&mut self, id: usize, out: &mut T) -> Step {
-        self.mapping(id, T::NAME, out, |d, out, done, name, key, value| {
-            let line = d.tree.nodes[key].line as usize;
+        self.mapping(id, out, |d, out, done, name, key, value| {
+            let tree = d.tree;
+            let line = tree.nodes[key].line as usize;
             if !T::known(&name) {
                 // Go's describeUnknownKeys regex needs a one-line, non-empty
                 // key, so other keys keep yaml.v3's raw message. Go writes
                 // the key's raw bytes there and its stderr sanitizer drops
                 // each invalid one; spaces border the key, so dropping them
                 // here gives the same text.
-                d.report(key, T::NAME, || {
-                    if name.is_empty() || name.contains(&b'\n') {
-                        TypeError::Other(format!(
-                            "line {line}: field {} not found in type {}",
-                            valid_text(&name),
-                            T::NAME
-                        ))
-                    } else {
-                        TypeError::UnknownField { line, key: name }
-                    }
+                if !d.first_report::<T>(tree.target(key)) {
+                    return Ok(());
+                }
+                d.terrors.push(if name.is_empty() || name.contains(&b'\n') {
+                    TypeError::Other(format!(
+                        "line {line}: field {} not found in type {}",
+                        valid_text(&name),
+                        T::NAME
+                    ))
+                } else {
+                    TypeError::UnknownField { line, key: name }
                 });
                 return Ok(());
             }
             if !done.insert(name.clone()) {
-                d.report(key, T::NAME, || {
-                    TypeError::Other(format!(
+                if d.first_report::<T>(tree.target(key)) {
+                    d.terrors.push(TypeError::Other(format!(
                         "line {line}: field {} already set in type {}",
                         valid_text(&name),
                         T::NAME
-                    ))
-                });
+                    )));
+                }
                 return Ok(());
             }
             out.field(d, &name, value)
@@ -298,8 +341,7 @@ impl<'t> Decoder<'t> {
 
     fn map<T: Decode>(&mut self, id: usize, out: &mut BTreeMap<GoString, T>) -> Step {
         let tree = self.tree;
-        let type_name = BTreeMap::<GoString, T>::type_name();
-        self.mapping(id, &type_name, out, |d, out, _, name, _, value| {
+        self.mapping(id, out, |d, out, _, name, _, value| {
             let mut entry = T::default();
             if d.unmarshal(value, &mut entry)?
                 || (tree.short_tag(value) == "!!null" && !out.contains_key(&name))
@@ -317,7 +359,6 @@ impl<'t> Decoder<'t> {
     fn mapping<T: Decode>(
         &mut self,
         id: usize,
-        type_name: &str,
         out: &mut T,
         mut entry: impl FnMut(
             &mut Self,
@@ -330,10 +371,10 @@ impl<'t> Decoder<'t> {
     ) -> Step {
         let tree = self.tree;
         if tree.nodes[id].kind != Kind::Map {
-            return self.wrong_kind(id, type_name);
+            return self.wrong_kind::<T>(id);
         }
         let is_map = |id: usize| tree.nodes[tree.target(id)].kind == Kind::Map;
-        let mut merged: Option<HashSet<GoString>> = None;
+        let mut merged: Option<HashSet<u32>> = None;
         let mut work = vec![Work::Keys(id)];
         while let Some(step) = work.pop() {
             match step {
@@ -350,8 +391,9 @@ impl<'t> Decoder<'t> {
                         if !self.unmarshal(key, &mut name)? {
                             continue;
                         }
-                        if let Some(seen) = merged.as_mut() {
-                            if !seen.insert(name.clone()) {
+                        if merged.is_some() {
+                            let symbol = self.symbol(key, &name);
+                            if merged.as_mut().is_some_and(|seen| !seen.insert(symbol)) {
                                 continue;
                             }
                         }
@@ -398,7 +440,7 @@ impl<'t> Decoder<'t> {
     /// The keys of the mapping that holds the first `<<`, which Go decodes
     /// into `interface{}` to seed its merged set; only string keys can
     /// match a later key, so only they are kept.
-    fn merge_keys(&mut self, parent: usize) -> Result<HashSet<GoString>, String> {
+    fn merge_keys(&mut self, parent: usize) -> Result<HashSet<u32>, String> {
         let tree = self.tree;
         let mut keys = HashSet::new();
         for &key in tree.nodes[parent].children.iter().step_by(2) {
@@ -413,9 +455,9 @@ impl<'t> Decoder<'t> {
             // PORT: a key that is itself a mapping or sequence counts as
             // one decode here; Go decodes its contents too.
             if tree.nodes[target].kind == Kind::Scalar {
-                let (resolved, text) = self.string(target)?;
+                let (resolved, text) = self.scalar(target)?;
                 if resolved == Resolved::Str {
-                    keys.insert(text);
+                    keys.insert(self.symbol(target, &text));
                 }
             }
         }
@@ -435,10 +477,10 @@ fn allowed_alias_ratio(decode_count: usize) -> f64 {
     }
 }
 
-fn new_string(text: Cow<[u8]>) -> GoString {
+fn new_string(text: Vec<u8>) -> GoString {
     #[cfg(test)]
     DECODED_BYTES.set(DECODED_BYTES.get() + text.len());
-    text.into_owned().into()
+    text.into()
 }
 
 #[cfg(test)]
@@ -464,9 +506,9 @@ impl Decode for GoString {
 
     fn decode(d: &mut Decoder, id: usize, out: &mut Self) -> Step {
         if d.tree.nodes[id].kind != Kind::Scalar {
-            return d.wrong_kind(id, "string");
+            return d.wrong_kind::<Self>(id);
         }
-        *out = d.string(id)?.1;
+        *out = d.scalar(id)?.1;
         Ok(true)
     }
 }
@@ -477,9 +519,8 @@ impl Decode for bool {
     }
 
     fn decode(d: &mut Decoder, id: usize, out: &mut Self) -> Step {
-        let node = &d.tree.nodes[id];
-        if node.kind != Kind::Scalar {
-            return d.wrong_kind(id, "bool");
+        if d.tree.nodes[id].kind != Kind::Scalar {
+            return d.wrong_kind::<Self>(id);
         }
         let (resolved, text) = d.scalar(id)?;
         let value = match resolved {
@@ -497,7 +538,7 @@ impl Decode for bool {
                 Ok(true)
             }
             None => {
-                d.terror(id, "bool");
+                d.terror::<Self>(id);
                 Ok(false)
             }
         }
@@ -513,7 +554,7 @@ impl<T: Decode> Decode for Option<T> {
     /// mapping or sequence then cannot decode into it.
     fn decode(d: &mut Decoder, id: usize, out: &mut Self) -> Step {
         if d.tree.nodes[id].tag == "!!null" {
-            d.terror(id, &Self::type_name());
+            d.terror::<Self>(id);
             return Ok(false);
         }
         T::decode(d, id, out.get_or_insert_with(T::default))
@@ -533,7 +574,7 @@ impl<T: Decode> Decode for Vec<T> {
     fn decode(d: &mut Decoder, id: usize, out: &mut Self) -> Step {
         let tree = d.tree;
         if tree.nodes[id].kind != Kind::Seq {
-            return d.wrong_kind(id, &Self::type_name());
+            return d.wrong_kind::<Self>(id);
         }
         let mut items = Vec::new();
         for &child in &tree.nodes[id].children {
