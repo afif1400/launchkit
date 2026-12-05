@@ -504,7 +504,7 @@ fn yaml_parser_decrease_flow_level(parser: &mut Parser) -> bool {
     true
 }
 
-const MAX_INDENTS: usize = 10000;
+pub(crate) const MAX_INDENTS: usize = 10000;
 
 fn yaml_parser_roll_indent(
     parser: &mut Parser,
@@ -563,9 +563,7 @@ fn yaml_parser_unroll_indent(parser: &mut Parser, column: isize, scan_mark: Mark
     let mut block_mark = scan_mark;
     block_mark.index = block_mark.index.saturating_sub(1);
 
-    // PORT: Go searches the recent comments again for each level it closes,
-    // which is levels times comments; the search gives the same comments
-    // every time, so this indexes them by column once.
+    // PORT: comment-columns-indexed-per-unroll in tests/parity/known_differences.json.
     let mut recent: Option<HashMap<isize, Mark>> = None;
     while parser.indent > column {
         // [Go] Reposition the end token before potential following
@@ -574,7 +572,10 @@ fn yaml_parser_unroll_indent(parser: &mut Parser, column: isize, scan_mark: Mark
         //      indent as the block that is ending now.
         let newest_end = parser.comments.last().map(|c| c.end_mark.index);
         if newest_end.is_some_and(|end| end >= block_mark.index) {
-            let recent = recent.get_or_insert_with(|| recent_comments_by_column(&parser.comments));
+            let stop_index = block_mark.index;
+            let recent = recent.get_or_insert_with(|| {
+                oldest_comment_per_column_in_newest_run(&parser.comments, stop_index)
+            });
             if let Some(&mark) = recent.get(&(parser.indent + 1)) {
                 block_mark = mark;
             }
@@ -600,20 +601,16 @@ fn yaml_parser_unroll_indent(parser: &mut Parser, column: isize, scan_mark: Mark
     true
 }
 
-/// The start of the oldest comment at each column in the newest run of
-/// comments with nothing between them. The caller has checked that the
-/// newest comment ends within the current scan.
-fn recent_comments_by_column(comments: &[Comment]) -> HashMap<isize, Mark> {
+fn oldest_comment_per_column_in_newest_run(
+    comments: &[Comment],
+    mut stop_index: usize,
+) -> HashMap<isize, Mark> {
     let mut by_column = HashMap::new();
-    let mut stop_index = 0;
     for comment in comments.iter().rev() {
         if comment.end_mark.index < stop_index {
             break;
         }
         by_column.insert(col(comment.start_mark), comment.start_mark);
-        // [Go] While the end of the former comment matches with
-        //      the start of the following one, we know there's
-        //      nothing in between and scanning is still safe.
         stop_index = comment.scan_mark.index;
     }
     by_column

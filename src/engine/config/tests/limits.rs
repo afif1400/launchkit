@@ -1,5 +1,5 @@
 use super::*;
-use crate::engine::yaml::{DECODED_BYTES, MAX_TAG_PREFIX_BYTES};
+use crate::engine::yaml::{DECODED_BYTES, MAX_INDENTS, MAX_TAG_PREFIX_BYTES};
 use crate::engine::MAX_LIST_TEXT;
 use std::time::{Duration, Instant};
 
@@ -135,8 +135,6 @@ fn notes_share_one_budget() {
     );
 }
 
-/// Appends `line(0)`, `line(1)`, ... and then `tail`, up to `size` bytes;
-/// returns the line count.
 fn fill_to(yaml: &mut String, size: usize, tail: &str, line: impl Fn(usize) -> String) -> usize {
     let mut i = 0;
     loop {
@@ -468,8 +466,6 @@ fn loader_never_panics_on_token_soup() {
     );
 }
 
-/// The longer of the CI and local stderr, and the decoded string bytes, of
-/// one load.
 fn costs(input: &[u8]) -> (usize, usize) {
     let before = DECODED_BYTES.get();
     let stderr = match load_bytes(input) {
@@ -635,12 +631,7 @@ fn output_stays_proportional_to_input() {
     }
 }
 
-/// A hostile input of at most the given size in bytes, with every
-/// dimension that drives the work proportional to the size, so the
-/// scaling check sees a quadratic loop as quadratic. A shape that a limit
-/// cuts short at every size, such as deep flow nesting, is checked only at
-/// 8 MiB.
-type Input = fn(usize) -> String;
+type ProportionalShape = fn(usize) -> String;
 
 fn tag_prefix_shape(size: usize, prefix: usize, tag: impl Fn(usize) -> String) -> String {
     let mut yaml = format!("%TAG !a! {}\n---\nignore: [", "p".repeat(prefix));
@@ -658,8 +649,6 @@ fn prefixes_up_to_the_limit(size: usize) -> String {
     })
 }
 
-/// Tags whose `%TAG` prefixes add up to exactly the 64 MiB limit, then
-/// `extra`.
 fn prefixes_to_the_byte(extra: &str) -> String {
     format!(
         "%TAG !a! {}\n%TAG !b! p\n---\nignore: [{}{extra}z]\n",
@@ -684,16 +673,13 @@ fn stops_copying_tag_prefixes_past_64_mib() {
     );
 }
 
-/// `size / 840` nested block sequences, 9,986 at 8 MiB, just under the
-/// scanner's 10,000, then `unit` repeated, then a token at column 0 that
-/// closes every level.
 fn comments_after_deep_nesting(size: usize, unit: &str) -> String {
-    let mut yaml = "- ".repeat(size / 840) + "a\n";
+    let mut yaml = "- ".repeat((MAX_INDENTS - 1) * (size / 1024) / (CAP / 1024)) + "a\n";
     fill_to(&mut yaml, size, "b\n", |_| unit.into());
     yaml
 }
 
-const HOSTILE: [(&str, Input); 31] = [
+const HOSTILE: [(&str, ProportionalShape); 31] = [
     ("type error under an alias", |size| {
         (ALIAS_SHAPES[0].1)(size * 15 / 32, size / 25)
     }),
@@ -862,9 +848,6 @@ fn peak_memory() -> u64 {
     }
 }
 
-/// Runs `test` in its own process with `var` set to `value`, killed after
-/// 30 s so a regression fails instead of hanging. Returns the child's
-/// stdout, or why it failed.
 fn run_child(test: &str, var: &str, value: &str) -> Result<String, String> {
     let mut out = tempfile::tempfile().unwrap();
     let mut err = tempfile::tempfile().unwrap();
@@ -906,9 +889,6 @@ fn run_child(test: &str, var: &str, value: &str) -> Result<String, String> {
     }
 }
 
-/// Every shape must scale linearly from 1 MiB to 4 MiB and, at 8 MiB,
-/// load in 5 s, under 1 GiB, with output in proportion. Every file gets
-/// the 8 MiB checks.
 #[test]
 #[ignore]
 fn hostile_inputs_stay_within_limits() {
@@ -969,7 +949,7 @@ fn hostile_inputs_stay_within_limits() {
                     .rsplit('\t')
                     .next()
                     .and_then(|p| p.parse::<u64>().ok());
-                if cfg!(unix) && peak.is_none_or(|peak| peak >= 1 << 30) {
+                if cfg!(unix) && peak.is_none_or(|peak| peak >= HOSTILE_MEMORY) {
                     failures.push(format!("{name}: peak memory {peak:?} bytes"));
                 }
             }
@@ -978,8 +958,6 @@ fn hostile_inputs_stay_within_limits() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// The fastest of three loads and renders of `input`, or the first that
-/// takes over 5 s.
 fn fastest_of_3(input: &[u8]) -> Duration {
     let mut fastest = Duration::MAX;
     for _ in 0..3 {
@@ -987,19 +965,17 @@ fn fastest_of_3(input: &[u8]) -> Duration {
         costs(input);
         let took = start.elapsed();
         fastest = fastest.min(took);
-        if took > Duration::from_secs(5) {
+        if took > HOSTILE_TIME {
             break;
         }
     }
     fastest
 }
 
-/// Quadrupling a shape's size may at most multiply its load time by 8,
-/// plus 20 ms for timer and allocator noise: linear work grows 4 times,
-/// quadratic work 16 times, so this fails once a third of the 1 MiB time
-/// is quadratic. Linear shapes measured up to 5.0 on an M-series Mac.
-const QUADRUPLING_BOUND: u32 = 8;
-const SCALING_SLACK: Duration = Duration::from_millis(20);
+const HOSTILE_TIME: Duration = Duration::from_secs(5);
+const HOSTILE_MEMORY: u64 = 1 << 30;
+const MAX_TIME_GROWTH_FROM_1_TO_4_MIB: u32 = 8;
+const TIMER_NOISE: Duration = Duration::from_millis(20);
 
 #[test]
 #[ignore]
@@ -1010,8 +986,8 @@ fn hostile_shape_scales_linearly() {
     let four = fastest_of_3(shape(4 << 20).as_bytes());
     println!("hostile\t{once:.3?}\t{four:.3?}");
     assert!(
-        four <= once * QUADRUPLING_BOUND + SCALING_SLACK,
-        "1 MiB took {once:?}, 4 MiB took {four:?}"
+        four <= once * MAX_TIME_GROWTH_FROM_1_TO_4_MIB + TIMER_NOISE,
+        "1 MiB took {once:?}, 4 MiB took {four:?}; linear work grows 4 times, quadratic 16"
     );
 }
 
@@ -1036,5 +1012,5 @@ fn hostile_input() {
         input.len(),
         took.as_secs_f64()
     );
-    assert!(took < Duration::from_secs(5), "took {took:?}");
+    assert!(took < HOSTILE_TIME, "took {took:?}");
 }

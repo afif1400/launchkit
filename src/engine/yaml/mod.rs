@@ -12,4 +12,6 @@ pub use decode::DECODED_BYTES;
 pub use decode::{Decode, Decoder, Fields, Step, TypeError};
 #[cfg(test)]
 pub(crate) use parser::MAX_TAG_PREFIX_BYTES;
+#[cfg(test)]
+pub(crate) use scanner::MAX_INDENTS;
 pub use tree::{Kind, Tree};
