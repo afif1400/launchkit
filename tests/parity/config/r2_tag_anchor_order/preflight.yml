@@ -1,0 +1,1 @@
+ignore: [&a !!str x, !!str &b y, *a, *b]

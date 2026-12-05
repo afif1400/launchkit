@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: found unexpected non-alphabetical character\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: found unexpected non-alphabetical character\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

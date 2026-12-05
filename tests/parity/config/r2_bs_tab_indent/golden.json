@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: found a tab character where an indentation space is expected\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: found a tab character where an indentation space is expected\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

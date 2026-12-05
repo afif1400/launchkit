@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e` into bool\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e` into bool\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

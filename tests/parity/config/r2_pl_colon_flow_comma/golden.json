@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"a:\" is not a check or service ID, so it only skips a file named \"a:\" at the project root in source scans; use \"a:/**\" to skip a directory\nNote: ignore entry \"b\" is not a check or service ID, so it only skips a file named \"b\" at the project root in source scans; use \"b/**\" to skip a directory\n"
+  },
+  "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"a:\" is not a check or service ID, so it only skips a file named \"a:\" at the project root in source scans; use \"a:/**\" to skip a directory\nNote: ignore entry \"b\" is not a check or service ID, so it only skips a file named \"b\" at the project root in source scans; use \"b/**\" to skip a directory\n"
+  }
+}

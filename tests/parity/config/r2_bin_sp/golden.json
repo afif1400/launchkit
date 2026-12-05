@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: !!binary value contains invalid base64 data\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: !!binary value contains invalid base64 data\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

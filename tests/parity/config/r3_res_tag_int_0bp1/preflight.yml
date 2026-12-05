@@ -1,0 +1,1 @@
+checks: {healthEndpoint: {enabled: !!int 0b+1}}

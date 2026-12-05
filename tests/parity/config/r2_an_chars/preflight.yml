@@ -1,0 +1,1 @@
+ignore: [&a-b_c.d x, *a-b_c.d]

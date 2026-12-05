@@ -1,0 +1,5 @@
+x:
+- &a {declared: true}
+- &b {<<: *a, declared: false}
+- &c {<<: *b}
+services: {grok: *c, groq: {<<: [*c, *a]}}

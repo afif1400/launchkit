@@ -1,0 +1,1 @@
+ignore: [!!float 1e3, !!float .inf, !!float x]

@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\nNote: ignore entry \"y\" is not a check or service ID, so it only skips a file named \"y\" at the project root in source scans; use \"y/**\" to skip a directory\nNote: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\nNote: ignore entry \"y\" is not a check or service ID, so it only skips a file named \"y\" at the project root in source scans; use \"y/**\" to skip a directory\n"
+  },
+  "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\nNote: ignore entry \"y\" is not a check or service ID, so it only skips a file named \"y\" at the project root in source scans; use \"y/**\" to skip a directory\nNote: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\nNote: ignore entry \"y\" is not a check or service ID, so it only skips a file named \"y\" at the project root in source scans; use \"y/**\" to skip a directory\n"
+  }
+}

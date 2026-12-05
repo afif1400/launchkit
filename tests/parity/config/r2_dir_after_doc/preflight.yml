@@ -1,0 +1,5 @@
+ignore: [a]
+...
+%YAML 1.1
+---
+ignore: [b]

@@ -1,0 +1,3 @@
+x: &a [{path: /a}]
+checks:
+  healthEndpoint: {<<: *a}

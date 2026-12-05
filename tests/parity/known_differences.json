@@ -1,0 +1,14 @@
+[
+  {
+    "case": "r3_dup_keys_46_above_cap",
+    "go": "One \"line N: mapping key ... already defined at line M\" error for every pair of equal keys in a mapping: 46 copies of a key give 1,035 errors, and 4,000 copies give about 8 million (467 MB of stderr, 3.6 GB of memory).",
+    "rust": "The same errors in the same order, cut off after the first 1,000 in the document (MAX_DUPLICATE_KEY_ERRORS in src/engine/yaml/decode.rs). The exit code is the same.",
+    "reason": "Go's duplicate-key check is quadratic in time and output, so a small hostile file can exhaust memory. 1,000 errors is far above what a hand-written config produces."
+  },
+  {
+    "case": null,
+    "go": "A chain of more than about 300,000 '<<' merges (possible within the 8 MiB cap) overflows the goroutine stack: \"fatal error: stack overflow\", a crash rather than an error.",
+    "rust": "Merges are walked on a heap stack, so the chain decodes and the loader reports the file's real error (decodes_the_longest_merge_chain_on_a_small_stack).",
+    "reason": "Go's behaviour is a crash. Up to 300,000 links both give the same error."
+  }
+]

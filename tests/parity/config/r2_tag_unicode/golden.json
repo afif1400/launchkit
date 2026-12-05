@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: did not find expected whitespace or line break\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: did not find expected whitespace or line break\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

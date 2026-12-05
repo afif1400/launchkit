@@ -1,0 +1,3 @@
+x: &a {pth: /a}
+checks:
+  healthEndpoint: {<<: [*a, [1]]}

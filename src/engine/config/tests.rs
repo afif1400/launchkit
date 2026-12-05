@@ -1,4 +1,5 @@
 use super::*;
+use crate::engine::yaml::MAX_DUPLICATE_KEY_ERRORS;
 use std::fs;
 
 const NEWER: &str =
@@ -118,12 +119,27 @@ fn validates_values() {
             want,
             "{body}"
         );
-        if let Ok(OptIn::Enabled(c)) = got.map(|cfg| cfg.checks.email_auth) {
-            assert!(
-                c.domain.is_empty() || c.domain == "mail.example.com",
-                "{body}"
-            );
-        }
+    }
+}
+
+#[test]
+fn normalizes_the_email_domain() {
+    let cases = [
+        ("", ""),
+        ("domain: MAIL.example.com.", "mail.example.com"),
+        ("domain: \"  Mail.Example.COM \"", "mail.example.com"),
+        ("domain: \"\\u0130x.com\"", "ix.com"),
+    ];
+    for (domain, want) in cases {
+        let body = format!("checks:\n  emailAuth:\n    enabled: true\n    {domain}\n");
+        let cfg = load_body(&body).unwrap();
+        assert_eq!(
+            cfg.checks.email_auth,
+            OptIn::Enabled(EmailAuthConfig {
+                domain: want.into()
+            }),
+            "{body}"
+        );
     }
 }
 
@@ -132,7 +148,7 @@ fn reads_groq_as_grok() {
     let cfg = load_body("services:\n  groq:\n    declared: true\n").unwrap();
     assert_eq!(
         cfg.services,
-        BTreeMap::from([("grok".to_string(), ServiceConfig { declared: true })])
+        BTreeMap::from([("grok".into(), ServiceConfig { declared: true })])
     );
     assert_eq!(
         cfg.notes,
@@ -143,7 +159,7 @@ fn reads_groq_as_grok() {
         .unwrap();
     assert_eq!(
         cfg.services,
-        BTreeMap::from([("grok".to_string(), ServiceConfig { declared: true })])
+        BTreeMap::from([("grok".into(), ServiceConfig { declared: true })])
     );
 }
 
@@ -291,7 +307,7 @@ fn merges_keys_like_yaml_v3() {
     let declared: Vec<(&str, bool)> = cfg
         .services
         .iter()
-        .map(|(id, svc)| (id.as_str(), svc.declared))
+        .map(|(id, svc)| (id.as_str().unwrap(), svc.declared))
         .collect();
     assert_eq!(
         declared,
@@ -306,8 +322,270 @@ fn merges_keys_like_yaml_v3() {
     assert_eq!(cfg.checks.license, OptIn::Enabled(LicenseConfig));
 }
 
-/// Seeded token soup through the loader: no input may panic or
-/// overflow. Release builds run 200,000 inputs.
+fn s(text: &str) -> GoString {
+    text.into()
+}
+
+/// Go's NormalizeMailDomain lowers the fixture's mail domain.
+#[test]
+fn decodes_valid_full() {
+    let body = fs::read_to_string("tests/parity/config/valid_full/preflight.yml").unwrap();
+    assert_eq!(
+        load_body(&body).unwrap(),
+        PreflightConfig {
+            project_name: s("shop"),
+            stack: s("next"),
+            urls: UrlConfig {
+                staging: s("https://staging.example.com"),
+                production: s("https://example.com"),
+            },
+            services: BTreeMap::from([
+                (s("sentry"), ServiceConfig { declared: false }),
+                (s("stripe"), ServiceConfig { declared: true }),
+            ]),
+            checks: ChecksConfig {
+                env_parity: OptIn::Enabled(EnvParityConfig {
+                    env_file: s(".env.local"),
+                    example_file: s(".env.example"),
+                }),
+                health_endpoint: DefaultOn::Enabled(HealthEndpointConfig {
+                    path: s("/api/health")
+                }),
+                stripe_webhook: OptIn::Enabled(StripeWebhookConfig {
+                    url: s("https://example.com/api/stripe")
+                }),
+                seo_meta: DefaultOn::Enabled(SeoMetaConfig {
+                    main_layout: s("app/layout.tsx")
+                }),
+                security: OptIn::Enabled(SecurityConfig),
+                secrets: OptIn::Enabled(SecretsConfig {
+                    allowlist: vec![SecretAllowlistEntry {
+                        path: s("test/fixtures/**"),
+                        fingerprint: s("abc123"),
+                        reason: s("fake keys"),
+                    }]
+                }),
+                ads_txt: OptIn::Absent,
+                license: OptIn::Disabled(LicenseConfig),
+                index_now: OptIn::Enabled(IndexNowConfig {
+                    key: s("0123456789abcdef")
+                }),
+                email_auth: OptIn::Enabled(EmailAuthConfig {
+                    domain: s("mail.example.com")
+                }),
+                humans_txt: OptIn::Absent,
+            },
+            ignore: vec![s("ssl"), s("legacy/**")],
+            notes: vec![],
+        }
+    );
+}
+
+/// Go's applyDefaults: stack "unknown", http for localhost URLs, default paths.
+#[test]
+fn decodes_defaults_applied() {
+    let body = fs::read_to_string("tests/parity/config/defaults_applied/preflight.yml").unwrap();
+    assert_eq!(
+        load_body(&body).unwrap(),
+        PreflightConfig {
+            project_name: s("demo"),
+            stack: s("unknown"),
+            urls: UrlConfig {
+                staging: s("http://localhost:3000"),
+                production: s("https://example.com"),
+            },
+            checks: ChecksConfig {
+                env_parity: OptIn::Enabled(EnvParityConfig {
+                    env_file: s(".env"),
+                    example_file: s(".env.example"),
+                }),
+                health_endpoint: DefaultOn::Enabled(HealthEndpointConfig { path: s("/health") }),
+                ..ChecksConfig::default()
+            },
+            ..PreflightConfig::default()
+        }
+    );
+}
+
+/// tests/parity/config/adv_optin_merge_enabled with the anchor moved under
+/// checks so it loads: Go's markExplicitEnabled looks for `enabled` in the
+/// block's own node, so a block whose `enabled: false` comes from a `<<`
+/// merge still asks to run.
+#[test]
+fn decodes_adv_optin_merge_enabled() {
+    let cfg = load_body(
+        "checks:\n  adsTxt: &a {enabled: false}\n  security:\n    <<: *a\n  license: {}\n",
+    )
+    .unwrap();
+    assert_eq!(
+        cfg.checks,
+        ChecksConfig {
+            ads_txt: OptIn::Disabled(AdsTxtConfig),
+            security: OptIn::Enabled(SecurityConfig),
+            license: OptIn::Enabled(LicenseConfig),
+            ..ChecksConfig::default()
+        }
+    );
+}
+
+/// tests/parity/config/adv_seo_enabled_via_merge with the anchor moved
+/// under checks: a merged `enabled: false` is not explicit to Go, so seoMeta
+/// keeps its default.
+#[test]
+fn decodes_adv_seo_enabled_via_merge() {
+    let cfg = load_body(
+        "checks:\n  adsTxt: &a {enabled: false}\n  seoMeta:\n    <<: *a\n    mainLayout: app/x.tsx\n",
+    )
+    .unwrap();
+    assert_eq!(
+        cfg.checks,
+        ChecksConfig {
+            ads_txt: OptIn::Disabled(AdsTxtConfig),
+            seo_meta: DefaultOn::Unset(SeoMetaConfig {
+                main_layout: s("app/x.tsx")
+            }),
+            ..ChecksConfig::default()
+        }
+    );
+}
+
+/// tests/parity/config/merge_keys without the envParity block Go rejects.
+#[test]
+fn decodes_merge_keys() {
+    let cfg = load_body(
+        "services:\n  stripe: &on\n    declared: true\n  sentry:\n    <<: *on\nchecks:\n  secrets: &s\n    allowlist:\n      - path: 'a/**'\n",
+    )
+    .unwrap();
+    assert_eq!(
+        cfg,
+        PreflightConfig {
+            stack: s("unknown"),
+            services: BTreeMap::from([
+                (s("sentry"), ServiceConfig { declared: true }),
+                (s("stripe"), ServiceConfig { declared: true }),
+            ]),
+            checks: ChecksConfig {
+                secrets: OptIn::Enabled(SecretsConfig {
+                    allowlist: vec![SecretAllowlistEntry {
+                        path: s("a/**"),
+                        ..Default::default()
+                    }]
+                }),
+                ..ChecksConfig::default()
+            },
+            ..PreflightConfig::default()
+        }
+    );
+}
+
+/// Go's markExplicitEnabled: no `enabled` key runs opt-in blocks and leaves
+/// default-on ones Unset.
+#[test]
+fn settles_every_block_state() {
+    let cfg = load_body(
+        "checks:\n  security: {}\n  license: {enabled: true}\n  adsTxt: {enabled: false}\n  healthEndpoint: {path: /up}\n  seoMeta: {enabled: true}\n",
+    )
+    .unwrap();
+    assert_eq!(
+        cfg.checks,
+        ChecksConfig {
+            security: OptIn::Enabled(SecurityConfig),
+            license: OptIn::Enabled(LicenseConfig),
+            ads_txt: OptIn::Disabled(AdsTxtConfig),
+            health_endpoint: DefaultOn::Unset(HealthEndpointConfig { path: s("/up") }),
+            seo_meta: DefaultOn::Enabled(SeoMetaConfig::default()),
+            ..ChecksConfig::default()
+        }
+    );
+    let cfg = load_body("checks:\n  healthEndpoint: {enabled: false, path: /up}\n").unwrap();
+    assert_eq!(
+        cfg.checks,
+        ChecksConfig {
+            health_endpoint: DefaultOn::Disabled(HealthEndpointConfig { path: s("/up") }),
+            ..ChecksConfig::default()
+        }
+    );
+}
+
+#[test]
+fn keeps_binary_bytes() {
+    let cfg = load_body("projectName: !!binary /w==\nignore: [!!binary wIA=]\n").unwrap();
+    assert_eq!(cfg.project_name, GoString(vec![0xff]));
+    assert_eq!(cfg.ignore, [GoString(vec![0xc0, 0x80])]);
+    assert_eq!(
+        cfg.notes,
+        [
+            r#"ignore entry "\xc0\x80" is not a check or service ID, so it only skips a file named "\xc0\x80" at the project root in source scans; use "\xc0\x80/**" to skip a directory"#
+        ]
+    );
+}
+
+/// A `<<` chain as long as 8 MiB allows, padded with plain entries so the
+/// aliasing limit lets it run, decodes on a 1 MiB stack, the main thread's
+/// size on Windows. Go overflows its 1 GB stack on this file; at 300,000
+/// links it gives the same error.
+#[test]
+fn decodes_the_longest_merge_chain_on_a_small_stack() {
+    const LINKS: usize = 420_000;
+    let mut yaml = String::from("x:\n- &b {}\n");
+    for i in 1..LINKS {
+        yaml.push_str(if i % 2 == 1 {
+            "- &a {<<: *b}\n"
+        } else {
+            "- &b {<<: *a}\n"
+        });
+    }
+    yaml.push_str("services:\n");
+    for i in 0..100_000 {
+        yaml.push_str(&format!("  s{i}: {{}}\n"));
+    }
+    yaml.push_str("  z: *a\n");
+    assert!(yaml.len() <= MAX_CONFIG_BYTES as usize, "{}", yaml.len());
+    let got = std::thread::Builder::new()
+        .stack_size(1 << 20)
+        .spawn(move || load_bytes(yaml.as_bytes()).map_err(|e| e.to_string()))
+        .unwrap()
+        .join()
+        .unwrap();
+    assert_eq!(
+        got.unwrap_err(),
+        format!("failed to parse preflight.yml: unknown top-level key \"x\" at line 1{NEWER}")
+    );
+}
+
+#[test]
+fn caps_duplicate_key_errors() {
+    let got = load_bytes("a: b\n".repeat(4000).as_bytes())
+        .unwrap_err()
+        .to_string();
+    let mut want = Vec::new();
+    'pairs: for first in 1..=4000 {
+        for later in first + 1..=4000 {
+            if want.len() == MAX_DUPLICATE_KEY_ERRORS {
+                break 'pairs;
+            }
+            want.push(format!(
+                "line {later}: mapping key \"a\" already defined at line {first}"
+            ));
+        }
+    }
+    assert_eq!(
+        got,
+        format!("failed to parse preflight.yml: {}", want.join("; "))
+    );
+}
+
+#[test]
+#[ignore]
+fn load_config_dir_from_env() {
+    let dir = std::env::var_os("PREFLIGHT_CONFIG_DIR").expect("set PREFLIGHT_CONFIG_DIR");
+    let stderr = match load_for_scan(Path::new(&dir), true) {
+        Ok(cfg) => render_notes(&cfg.notes),
+        Err(exit) => exit.stderr,
+    };
+    eprint!("{stderr}");
+}
+
 #[test]
 fn loader_never_panics_on_token_soup() {
     const TOKENS: &[&str] = &[
@@ -415,12 +693,18 @@ fn loader_never_panics_on_token_soup() {
     }
     let panics: Vec<String> = inputs
         .iter()
-        .filter(|input| std::panic::catch_unwind(|| load_bytes(input)).is_err())
+        .filter(
+            |input| match std::panic::catch_unwind(|| load_bytes(input)) {
+                Ok(Ok(_)) => false,
+                Ok(Err(e)) => e.to_string().contains("internal error"),
+                Err(_) => true,
+            },
+        )
         .map(|input| String::from_utf8_lossy(input).into_owned())
         .collect();
     assert!(
         panics.is_empty(),
-        "{} inputs panicked: {panics:?}",
+        "{} inputs panicked or hit an internal error: {panics:?}",
         panics.len()
     );
 }
@@ -440,14 +724,25 @@ fn matches_the_go_engine_on_parity_cases() {
         .find_map(|line| line.strip_prefix("cases "))
         .unwrap();
     assert_eq!(dirs.len().to_string(), recorded, "case count");
+    let known: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string("tests/parity/known_differences.json").unwrap())
+            .unwrap();
+    let differs: Vec<&str> = known
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|entry| entry["case"].as_str())
+        .collect();
     let mut failures = Vec::new();
     for dir in dirs {
         let golden: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(dir.join("golden.json")).unwrap()).unwrap();
+        let known_difference = differs.iter().any(|case| dir.ends_with(case));
         for (mode, ci) in [("ci", true), ("local", false)] {
             let (code, stderr) = run_case(&dir, ci);
             let want = &golden[mode];
-            if want["exit"] != code || want["stderr"] != stderr.as_str() {
+            let stderr_matches = want["stderr"] == stderr.as_str();
+            if want["exit"] != code || stderr_matches == known_difference {
                 failures.push(format!(
                     "{} ({mode})\n  go:   {} {:?}\n  rust: {code} {stderr:?}",
                     dir.display(),

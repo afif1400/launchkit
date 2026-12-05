@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool; unknown key \"5\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool; unknown key \"5\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

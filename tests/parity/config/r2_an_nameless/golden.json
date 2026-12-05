@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: did not find expected alphabetic or numeric character\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: did not find expected alphabetic or numeric character\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

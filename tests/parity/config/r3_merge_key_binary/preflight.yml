@@ -1,0 +1,3 @@
+services:
+  !!binary Z3Jvaw==: {declared: false}
+  <<: {grok: {declared: true}}

@@ -1,0 +1,2 @@
+ignore: [!<tag:x
+  y> a]

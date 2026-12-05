@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"\\u200b\" is not a check or service ID, so it only skips a file named \"\\u200b\" at the project root in source scans; use \"\\u200b/**\" to skip a directory\n"
+  },
+  "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"\\u200b\" is not a check or service ID, so it only skips a file named \"\\u200b\" at the project root in source scans; use \"\\u200b/**\" to skip a directory\n"
+  }
+}

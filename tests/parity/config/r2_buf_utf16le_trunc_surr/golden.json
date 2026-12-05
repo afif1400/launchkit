@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: incomplete UTF-16 surrogate pair\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: incomplete UTF-16 surrogate pair\nRun 'preflight init' to create a configuration file.\n"
+  }
+}
