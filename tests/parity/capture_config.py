@@ -9,8 +9,9 @@ loader's test reads these files.
 
 A large case holds recipe.json instead of preflight.yml, a list of parts: a
 string is itself, {"repeat": n, "of": parts} is its parts n times, and
-{"index": k} is the enclosing repeat's count so far plus k. The Rust parity
-test expands recipes the same way. Stderr over 16 KiB is stored as its
+{"index": k} is the enclosing repeat's count so far plus k. Every n, k and
+index sum is an integer from 0 to 2**32 - 1. The Rust parity test expands
+recipes the same way. Stderr over 16 KiB is stored as its
 length and SHA-256.
 """
 import hashlib
@@ -26,6 +27,13 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = Path("tests/parity/config")
 SOURCE = Path("tests/parity/GOLDEN_SOURCE")
 DIGEST_ABOVE = 16 << 10
+RECIPE_NUMBERS = 1 << 32
+
+
+def number(value):
+    if type(value) is not int or not 0 <= value < RECIPE_NUMBERS:
+        sys.exit(f"recipe number {value!r} is not an integer from 0 to 2**32 - 1")
+    return value
 
 
 def expand(parts, index=0):
@@ -34,9 +42,9 @@ def expand(parts, index=0):
         if isinstance(part, str):
             out.append(part)
         elif "repeat" in part:
-            out.extend(expand(part["of"], i) for i in range(part["repeat"]))
+            out.extend(expand(part["of"], i) for i in range(number(part["repeat"])))
         else:
-            out.append(str(index + part["index"]))
+            out.append(str(number(index + number(part["index"]))))
     return "".join(out)
 
 
@@ -64,7 +72,8 @@ def capture(engine, case, env):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / case.name
             project.mkdir()
-            (project / "preflight.yml").write_text(expand(json.loads(recipe.read_text())))
+            yaml = expand(json.loads(recipe.read_text(encoding="utf-8")))
+            (project / "preflight.yml").write_bytes(yaml.encode("utf-8"))
             return scan(engine, project.as_posix(), env, case.as_posix())
     if case.name == "symlinked_file" and os.name != "nt" and not (case / "preflight.yml").is_symlink():
         sys.exit(f"{case}/preflight.yml lost its symlink; restore it with git checkout")
@@ -80,12 +89,13 @@ def main():
     cases = sorted(p for p in CASES.iterdir() if p.is_dir())
     for case in cases:
         golden = capture(engine, case, env)
-        (case / "golden.json").write_text(json.dumps(golden, indent=2, ensure_ascii=False) + "\n")
+        text = json.dumps(golden, indent=2, ensure_ascii=False) + "\n"
+        (case / "golden.json").write_bytes(text.encode("utf-8"))
         print(case.name, golden["ci"]["exit"], golden["local"]["exit"])
     commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "engine"],
                             capture_output=True, text=True, check=True).stdout.strip()
     yaml = re.search(r"gopkg\.in/yaml\.v3 (\S+)", Path("engine/go.mod").read_text()).group(1)
-    SOURCE.write_text(f"engine {commit}\ngopkg.in/yaml.v3 {yaml}\ncases {len(cases)}\n")
+    SOURCE.write_bytes(f"engine {commit}\ngopkg.in/yaml.v3 {yaml}\ncases {len(cases)}\n".encode())
 
 
 main()

@@ -224,15 +224,43 @@ fn run_case(dir: &Path, ci: bool) -> (i64, String) {
     (code, stderr)
 }
 
-fn expand(parts: &Value, index: u64, out: &mut String) {
+/// A recipe's count, index or index sum: an integer from 0 to 2^32 - 1, as
+/// capture_config.py requires.
+fn number(value: &Value) -> u32 {
+    value
+        .as_u64()
+        .and_then(|n| u32::try_from(n).ok())
+        .unwrap_or_else(|| panic!("recipe number {value} is not an integer from 0 to 2^32 - 1"))
+}
+
+fn expand(parts: &Value, index: u32, out: &mut String) {
     for part in parts.as_array().unwrap() {
         match part {
             Value::String(text) => out.push_str(text),
             Value::Object(o) => match o.get("repeat") {
-                Some(n) => (0..n.as_u64().unwrap()).for_each(|i| expand(&o["of"], i, out)),
-                None => out.push_str(&(index + o["index"].as_u64().unwrap()).to_string()),
+                Some(n) => (0..number(n)).for_each(|i| expand(&o["of"], i, out)),
+                None => {
+                    let at = index.checked_add(number(&o["index"]));
+                    out.push_str(&at.expect("recipe index sum passes 2^32 - 1").to_string());
+                }
             },
             other => panic!("not a recipe part: {other}"),
         }
+    }
+}
+
+#[test]
+fn expands_recipes_within_their_number_domain() {
+    let mut out = String::new();
+    let recipe = serde_json::json!(["a", {"repeat": 3, "of": ["k", {"index": 1}, ","]}]);
+    expand(&recipe, 0, &mut out);
+    assert_eq!(out, "ak1,k2,k3,");
+    for bad in [
+        serde_json::json!([{"repeat": -1, "of": []}]),
+        serde_json::json!([{"repeat": 1.5, "of": []}]),
+        serde_json::json!([{"repeat": 2, "of": [{"index": 4_294_967_295_u64}]}]),
+    ] {
+        let expanded = std::panic::catch_unwind(|| expand(&bad, 0, &mut String::new()));
+        assert!(expanded.is_err(), "{bad} expanded");
     }
 }
