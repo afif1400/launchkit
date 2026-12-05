@@ -102,7 +102,7 @@ pub fn go_quote(s: impl AsRef<[u8]>) -> String {
 /// Go's `strings.ToLower`, which maps each character on its own: `İ` is
 /// `i`, where Rust's `to_lowercase` gives `i` and a combining dot. Each
 /// byte that is not valid UTF-8 becomes U+FFFD, as Go's `strings.Map` does.
-// ponytail: Rust's case tables are a newer Unicode than Go's 15.0.0, so a
+// PORT: Rust's case tables are a newer Unicode than Go's 15.0.0, so a
 // character with a case added since then lowers here and not in Go.
 pub fn go_to_lower(s: impl AsRef<[u8]>) -> String {
     let mut out = String::with_capacity(s.as_ref().len());

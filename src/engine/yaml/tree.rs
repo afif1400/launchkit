@@ -26,9 +26,9 @@ pub enum Kind {
 
 /// A yaml.v3 node: `tag` is the short tag yaml.v3 stores (`!!str`,
 /// `!!int`, `!!map`, or an explicit one), `line` is 1-based.
-// PORT: Go's Node is about 200 bytes; this one is 80, so the 8 MiB file
-// with the most nodes, a mapping of 4 million one-letter keys, fits in
-// well under 1 GiB.
+// PORT: Go's Node also holds the anchor, the comments and the column. This
+// one is 80 bytes, so the 8 MiB file with the most nodes, a mapping of 4
+// million one-letter keys, peaks at 853 MiB.
 #[derive(Debug)]
 pub(super) struct Node {
     pub(super) kind: Kind,
@@ -198,8 +198,9 @@ impl Tree {
             .map(|pair| pair[1])
     }
 
-    /// An index for Go's `keyPath`, built in one walk: Go searches the
-    /// whole tree once per unknown key, which is quadratic.
+    /// An index for Go's `keyPath`.
+    // PORT: Go searches the whole tree once per unknown key, which is
+    // quadratic; this index is built in one walk.
     pub fn key_paths(&self) -> KeyPaths<'_> {
         let mut first = HashMap::new();
         let mut owner = vec![None; self.nodes.len()];
@@ -315,7 +316,8 @@ impl Events {
     }
 }
 
-/// Go panics on an event its node builder does not expect.
+// PORT: Go panics on an event its node builder does not expect; Rust
+// returns this error, which the fuzz test has never reached.
 fn unexpected(typ: EventType) -> String {
     format!("yaml: internal error: unexpected {typ:?}")
 }

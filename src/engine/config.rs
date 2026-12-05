@@ -287,7 +287,7 @@ fn config_path(root: &Path) -> PathBuf {
     PathBuf::from(if rooted { format!("/{body}") } else { body })
 }
 
-// ponytail: Go's filepath.Join also cleans the path on Windows, so a root
+// PORT: Go's filepath.Join also cleans the path on Windows, so a root
 // with `.` or `..` parts reads the same file but is named differently in
 // messages; port Clean's volume handling with Windows support.
 #[cfg(not(unix))]
@@ -695,7 +695,7 @@ fn validate_project_paths(cfg: &PreflightConfig) -> Result<(), String> {
     Ok(())
 }
 
-// ponytail: Go's filepath.IsLocal for Unix. Windows also rejects drive
+// PORT: Go's filepath.IsLocal for Unix. Windows also rejects drive
 // letters, backslash roots and reserved names; port those with Windows support.
 fn is_local(path: &[u8]) -> bool {
     if path.is_empty() || path.starts_with(b"/") {
