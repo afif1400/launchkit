@@ -216,12 +216,11 @@ fn run_case(dir: &Path, ci: bool) -> (i64, String) {
         Ok(cfg) => (0, render_notes(&cfg.notes)),
         Err(exit) => (i64::from(exit.code), exit.stderr),
     };
-    let stderr = stderr.replace(&project.display().to_string(), &dir.display().to_string());
-    let stderr = if cfg!(windows) {
-        stderr.replace('\\', "/")
-    } else {
-        stderr
-    };
+    let case = format!("{CASES}/{}", dir.file_name().unwrap().to_string_lossy());
+    let file = project.join("preflight.yml").display().to_string();
+    let stderr = stderr
+        .replace(&file, &format!("{case}/preflight.yml"))
+        .replace(&project.display().to_string(), &case);
     (code, stderr)
 }
 
