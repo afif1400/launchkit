@@ -2,7 +2,7 @@
 
 PP-17, December 5, 2026. Measurements are in [RESULTS.md](RESULTS.md).
 
-**Recommendation: go, one check at a time, each behind a parity gate.** Do not rewrite the engine in one step. This is a proposal until it is approved in Linear.
+**Decision: go, one check at a time, each behind a parity gate.** Approved by the project owner on December 5, 2026. Do not rewrite the engine in one step.
 
 ## What the experiment showed
 
