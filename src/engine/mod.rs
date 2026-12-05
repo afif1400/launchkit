@@ -79,10 +79,6 @@ pub struct TextCap {
 }
 
 impl TextCap {
-    pub fn spent(bytes: usize) -> Self {
-        TextCap { bytes, left_out: 0 }
-    }
-
     pub fn is_full(&self) -> bool {
         self.bytes >= MAX_LIST_TEXT
     }

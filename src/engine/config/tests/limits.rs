@@ -96,13 +96,7 @@ fn caps_type_error_and_note_text() {
     );
     let text: usize = kept.iter().map(String::len).sum();
     assert!(text >= MAX_LIST_TEXT && text - kept[kept.len() - 1].len() < MAX_LIST_TEXT);
-    assert_eq!(
-        *last,
-        format!(
-            "{} more notes about ignore entries left out",
-            N - kept.len()
-        )
-    );
+    assert_eq!(*last, format!("{} more notes left out", N - kept.len()));
 }
 
 fn service_and_ignore_entry(binary: &str) -> String {
@@ -110,21 +104,34 @@ fn service_and_ignore_entry(binary: &str) -> String {
 }
 
 /// The undeclared-service note and the ignore notes share one budget, so an
-/// aliased ID that fills it in the first is not quoted again in the second.
+/// aliased ID that fills it in the first is not quoted again in the second,
+/// and one that half fills it leaves room only for the note that crosses.
 #[test]
 fn notes_share_one_budget() {
-    const N: usize = 87_382;
-    let notes = load_bytes(service_and_ignore_entry(&"AQEB".repeat(N)).as_bytes())
-        .unwrap()
-        .notes;
+    let notes = |n: usize| {
+        let yaml = service_and_ignore_entry(&"AQEB".repeat(n));
+        load_bytes(yaml.as_bytes()).unwrap().notes
+    };
+    let service = |n: usize| {
+        format!(
+            "skipping undeclared service IDs this version does not know: \"{}\" (a newer Preflight may support them).",
+            "\\x01".repeat(3 * n)
+        )
+    };
+    let ignore = |n: usize| {
+        let e = "\\x01".repeat(3 * n);
+        format!("ignore entry \"{e}\" is not a check or service ID, so it only skips a file named \"{e}\" at the project root in source scans; use \"{e}/**\" to skip a directory")
+    };
     assert_eq!(
-        notes,
+        notes(87_382),
+        [service(87_382), "2 more notes left out".to_string()]
+    );
+    assert_eq!(
+        notes(23_334),
         [
-            format!(
-                "skipping undeclared service IDs this version does not know: \"{}\" (a newer Preflight may support them).",
-                "\\x01".repeat(3 * N)
-            ),
-            "2 more notes about ignore entries left out".to_string()
+            service(23_334),
+            ignore(23_334),
+            "1 more notes left out".to_string()
         ]
     );
 }
@@ -649,7 +656,7 @@ fn stops_copying_tag_prefixes_past_64_mib() {
     );
 }
 
-const HOSTILE: [(&str, Input); 23] = [
+const HOSTILE: [(&str, Input); 24] = [
     ("type error under an alias", || {
         (ALIAS_SHAPES[0].1)(3_900_000, 340_000)
     }),
@@ -737,6 +744,18 @@ const HOSTILE: [(&str, Input); 23] = [
     ("a service and an ignore entry quoting one alias", || {
         let n = (MAX_CONFIG_BYTES as usize - service_and_ignore_entry("").len()) / 4;
         service_and_ignore_entry(&"AQEB".repeat(n))
+    }),
+    ("4-letter unknown urls keys beside an empty merge", || {
+        const LETTERS: &[u8] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let mut yaml = String::from("urls: {");
+        fill_to_cap(&mut yaml, "<<: {}}\n", |i| {
+            let mut key: String = (0..4)
+                .map(|place| LETTERS[i / 62usize.pow(place) % 62] as char)
+                .collect();
+            key.push(',');
+            key
+        });
+        yaml
     }),
     ("unique %TAG directives", || {
         let mut yaml = String::new();

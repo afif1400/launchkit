@@ -599,14 +599,15 @@ pub fn normalize_url(url: &[u8]) -> GoString {
 
 /// Go's `Validate`: the checks that the YAML schema cannot express.
 fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
-    validate_services(cfg).map_err(LoadError::Failed)?;
+    let mut notes = Notes::default();
+    for note in std::mem::take(&mut cfg.notes) {
+        notes.push(|| note);
+    }
+    validate_services(cfg, &mut notes).map_err(LoadError::Failed)?;
     let renamed = catalog::find_renamed("ignore", cfg.ignore.iter().filter_map(|id| id.as_str()));
     if !renamed.is_empty() {
         return Err(LoadError::Renamed(renamed));
     }
-    // One budget for every note: the services note can quote the same
-    // aliased ID that an ignore note then quotes three more times.
-    let mut notes = TextCap::spent(cfg.notes.iter().map(String::len).sum());
     for id in &cfg.ignore {
         let known = id.as_str().is_some_and(|id| {
             let current = catalog::canonical(id);
@@ -624,7 +625,7 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
             }
             continue;
         }
-        let note = notes.keep(|| {
+        notes.push(|| {
             let quoted = go_quote(id);
             let mut note = format!("ignore entry {quoted} is not a check or service ID, so it only skips a file named {quoted} at the project root in source scans");
             match catalog::suggest(id) {
@@ -636,14 +637,8 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
             }
             note
         });
-        cfg.notes.extend(note);
     }
-    if notes.left_out > 0 {
-        cfg.notes.push(format!(
-            "{} more notes about ignore entries left out",
-            notes.left_out
-        ));
-    }
+    cfg.notes = notes.into_list();
     validate_project_paths(cfg).map_err(LoadError::Failed)?;
     if let Some(c) = cfg.checks.secrets.block() {
         let mut checked = HashSet::new();
@@ -781,7 +776,31 @@ pub fn normalize_mail_domain(raw: &[u8]) -> Result<GoString, &'static str> {
     Ok(domain.into())
 }
 
-fn validate_services(cfg: &mut PreflightConfig) -> Result<(), String> {
+/// The notes a load writes.
+// PORT: Go writes every note, so an 8 MiB file of unique ignore entries
+// writes 275 MB of them. All notes share one text budget, so an aliased ID
+// quoted in the services note is not quoted again in an ignore note.
+#[derive(Default)]
+struct Notes {
+    kept: Vec<String>,
+    text: TextCap,
+}
+
+impl Notes {
+    fn push(&mut self, build: impl FnOnce() -> String) {
+        self.kept.extend(self.text.keep(build));
+    }
+
+    fn into_list(mut self) -> Vec<String> {
+        if self.text.left_out > 0 {
+            let left_out = format!("{} more notes left out", self.text.left_out);
+            self.kept.push(left_out);
+        }
+        self.kept
+    }
+}
+
+fn validate_services(cfg: &mut PreflightConfig, notes: &mut Notes) -> Result<(), String> {
     let ids: Vec<GoString> = cfg.services.keys().cloned().collect();
     let mut unknown = Vec::new();
     for id in ids {
@@ -789,11 +808,13 @@ fn validate_services(cfg: &mut PreflightConfig) -> Result<(), String> {
         if id == "groq" {
             cfg.services.entry("grok".into()).or_default().declared |= svc.declared;
             cfg.services.remove(&id);
-            cfg.notes.push(format!(
-                "service ID {} is now {}; rename it under services: in preflight.yml.",
-                go_quote("groq"),
-                go_quote("grok")
-            ));
+            notes.push(|| {
+                format!(
+                    "service ID {} is now {}; rename it under services: in preflight.yml.",
+                    go_quote("groq"),
+                    go_quote("grok")
+                )
+            });
             continue;
         }
         if id.as_str().is_some_and(catalog::is_service) {
@@ -810,10 +831,12 @@ fn validate_services(cfg: &mut PreflightConfig) -> Result<(), String> {
         unknown.push(go_quote(&id));
     }
     if !unknown.is_empty() {
-        cfg.notes.push(format!(
-            "skipping undeclared service IDs this version does not know: {} (a newer Preflight may support them).",
-            unknown.join(", ")
-        ));
+        notes.push(|| {
+            format!(
+                "skipping undeclared service IDs this version does not know: {} (a newer Preflight may support them).",
+                unknown.join(", ")
+            )
+        });
     }
     Ok(())
 }
