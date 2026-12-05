@@ -656,18 +656,29 @@ fn prefixes_up_to_the_limit(size: usize) -> String {
     })
 }
 
+/// Tags whose `%TAG` prefixes add up to exactly the 64 MiB limit, then
+/// `extra`.
+fn prefixes_to_the_byte(extra: &str) -> String {
+    format!(
+        "%TAG !a! {}\n%TAG !b! p\n---\nignore: [{}{extra}z]\n",
+        "p".repeat(64),
+        "!a!y z,".repeat(MAX_TAG_PREFIX_BYTES / 64)
+    )
+}
+
 #[test]
 fn stops_copying_tag_prefixes_past_64_mib() {
-    let notes = load_bytes(prefixes_up_to_the_limit(CAP).as_bytes())
+    assert_eq!(MAX_TAG_PREFIX_BYTES, 64 << 20);
+    let notes = load_bytes(prefixes_to_the_byte("").as_bytes())
         .unwrap()
         .notes;
-    let note = |e: &str| {
-        format!("ignore entry \"{e}\" is not a check or service ID, so it only skips a file named \"{e}\" at the project root in source scans; use \"{e}/**\" to skip a directory")
-    };
-    assert_eq!(notes, [note("z"), note("y z")]);
     assert_eq!(
-        load_quickly(&tag_prefix_shape(CAP, 1 << 20, |_| "!a!y".into())),
-        "failed to parse preflight.yml: yaml: line 2: exceeded max tag prefix bytes of 67108864"
+        notes,
+        ["ignore entry \"z\" is not a check or service ID, so it only skips a file named \"z\" at the project root in source scans; use \"z/**\" to skip a directory"]
+    );
+    assert_eq!(
+        load_quickly(&prefixes_to_the_byte("!b!y z,")),
+        "failed to parse preflight.yml: yaml: line 3: exceeded max tag prefix bytes of 67108864"
     );
 }
 
