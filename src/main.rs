@@ -308,7 +308,7 @@ fn render(scan: &Scan, baseline: Option<&Scan>, scan_code: i32, gate: Option<i32
     let exit = gate.unwrap_or(scan_code);
     let gate = match gate {
         Some(0) => "<span class=\"chip passed\">CI gate passed · no new findings</span>",
-        Some(_) => "<span class=\"chip failed\">CI gate failed · new or worse findings</span>",
+        Some(_) => "<span class=\"chip failed\">CI gate failed · new or worse findings, or lost coverage</span>",
         None => "",
     };
     let changes = match baseline {

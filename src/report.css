@@ -79,6 +79,6 @@ summary code{color:var(--mute);font-size:12px}
 .cov li{display:block}.cov li::before{content:"·"}
 .cov li.ran::before{content:"✓";color:var(--passed)}
 footer{margin-top:40px;text-align:center;color:var(--mute);font-size:13px}
-@media (max-width:640px){.stats{grid-template-columns:repeat(3,1fr)}summary code{display:none}.more{padding-left:18px}}
+@media (max-width:640px){.stats{grid-template-columns:repeat(3,1fr)}details:not([open])>summary code{display:none}.more{padding-left:18px}}
 @media print{body{background:#fff}.hero,.changes,.check,.plain{box-shadow:0 0 0 1px #ddd}summary::after{display:none}}
 @media (prefers-reduced-motion:reduce){summary::after{transition:none}}
