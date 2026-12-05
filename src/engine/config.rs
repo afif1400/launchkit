@@ -268,6 +268,7 @@ fn drop_repeats(cfg: &mut PreflightConfig) {
 
 #[derive(Default)]
 struct Symbols {
+    /// Holds each string it has seen, so no address is freed and reused.
     by_address: HashMap<usize, (GoString, u32)>,
     by_text: HashMap<GoString, u32>,
 }

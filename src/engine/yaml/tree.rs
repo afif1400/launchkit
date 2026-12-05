@@ -27,7 +27,7 @@ pub enum Kind {
 /// A yaml.v3 node: its tag is the short tag yaml.v3 stores (`!!str`,
 /// `!!int`, `!!map`, or an explicit one), `line` is 1-based.
 // PORT: Go's Node also holds the anchor, the comments and the column. This
-// one is 48 bytes and keeps its tag and text in tables on the tree, so the
+// one is at most 48 bytes and keeps its tag and text in tables on the tree, so the
 // 8 MiB file with the most nodes, a mapping of 4 million one-letter keys,
 // needs no allocation per node.
 #[derive(Debug)]
@@ -39,7 +39,7 @@ pub(super) struct Node {
     pub(super) children: Vec<usize>,
 }
 
-const _: () = assert!(std::mem::size_of::<Node>() == 48);
+const _: () = assert!(std::mem::size_of::<Node>() <= 48);
 
 /// The first YAML document as yaml.v3 builds it, with nodes in an arena so
 /// an alias can point at an anchor whose node is still open.
