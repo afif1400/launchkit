@@ -8,6 +8,7 @@
 
 use super::resolve::plain_tag;
 use super::yamlh::{ErrorType, Event, EventType, Parser, ScalarStyle};
+use std::borrow::Cow;
 use std::collections::HashMap;
 
 const QUOTED_OR_BLOCK: i8 = ScalarStyle::SINGLE_QUOTED.0
@@ -20,17 +21,20 @@ pub enum Kind {
     Scalar,
     Seq,
     Map,
-    Alias(usize),
+    Alias(u32),
 }
 
 /// A yaml.v3 node: `tag` is the short tag yaml.v3 stores (`!!str`,
 /// `!!int`, `!!map`, or an explicit one), `line` is 1-based.
+// PORT: Go's Node is about 200 bytes; this one is 80, so the 8 MiB file
+// with the most nodes, a mapping of 4 million one-letter keys, fits in
+// well under 1 GiB.
 #[derive(Debug)]
 pub(super) struct Node {
     pub(super) kind: Kind,
-    pub(super) tag: String,
-    pub(super) value: String,
-    pub(super) line: usize,
+    pub(super) tag: Cow<'static, str>,
+    pub(super) value: Box<str>,
+    pub(super) line: u32,
     pub(super) children: Vec<usize>,
 }
 
@@ -83,7 +87,7 @@ impl Tree {
                 _ => {}
             }
             let event = &events.event;
-            let line = event.start_mark.line + 1;
+            let line = event.start_mark.line as u32 + 1;
             let tag = String::from_utf8_lossy(&event.tag).into_owned();
             let value = match typ {
                 EventType::AliasEvent => event.anchor.as_deref().unwrap_or_default(),
@@ -91,10 +95,10 @@ impl Tree {
             };
             let value = String::from_utf8_lossy(value).into_owned();
             let explicit = !tag.is_empty() && tag != "!";
-            let (kind, tag) = match typ {
+            let (kind, tag): (Kind, Cow<'static, str>) = match typ {
                 EventType::ScalarEvent => {
                     let tag = if explicit {
-                        short_tag(&tag)
+                        short_tag(&tag).into()
                     } else if event.scalar_style().0 & QUOTED_OR_BLOCK != 0 {
                         "!!str".into()
                     } else if value == "<<" {
@@ -104,15 +108,15 @@ impl Tree {
                     };
                     (Kind::Scalar, tag)
                 }
-                EventType::SequenceStartEvent if explicit => (Kind::Seq, short_tag(&tag)),
+                EventType::SequenceStartEvent if explicit => (Kind::Seq, short_tag(&tag).into()),
                 EventType::SequenceStartEvent => (Kind::Seq, "!!seq".into()),
-                EventType::MappingStartEvent if explicit => (Kind::Map, short_tag(&tag)),
+                EventType::MappingStartEvent if explicit => (Kind::Map, short_tag(&tag).into()),
                 EventType::MappingStartEvent => (Kind::Map, "!!map".into()),
                 EventType::AliasEvent => {
                     let Some(&target) = anchors.get(&value) else {
                         return Err(format!("yaml: unknown anchor '{value}' referenced"));
                     };
-                    (Kind::Alias(target), String::new())
+                    (Kind::Alias(target as u32), "".into())
                 }
                 other => return Err(unexpected(other)),
             };
@@ -127,7 +131,7 @@ impl Tree {
             nodes.push(Node {
                 kind,
                 tag,
-                value,
+                value: value.into(),
                 line,
                 children: Vec::new(),
             });
@@ -167,7 +171,7 @@ impl Tree {
 
     pub(super) fn target(&self, id: usize) -> usize {
         match self.nodes[id].kind {
-            Kind::Alias(target) => target,
+            Kind::Alias(target) => target as usize,
             _ => id,
         }
     }
@@ -178,7 +182,7 @@ impl Tree {
 
     pub(super) fn is_merge(&self, id: usize) -> bool {
         let node = &self.nodes[id];
-        node.kind == Kind::Scalar && node.value == "<<" && node.tag == "!!merge"
+        node.kind == Kind::Scalar && &*node.value == "<<" && node.tag == "!!merge"
     }
 
     /// Go's `nodeAt`: the value under `key` in a mapping node. Aliases are
@@ -190,7 +194,7 @@ impl Tree {
         }
         node.children
             .chunks(2)
-            .find(|pair| self.nodes[pair[0]].value == key)
+            .find(|pair| &*self.nodes[pair[0]].value == key)
             .map(|pair| pair[1])
     }
 
@@ -199,21 +203,23 @@ impl Tree {
     pub fn key_paths(&self) -> KeyPaths<'_> {
         let mut first = HashMap::new();
         let mut owner = vec![None; self.nodes.len()];
+        let is_collection = |id: usize| matches!(self.nodes[id].kind, Kind::Seq | Kind::Map);
         let mut stack = vec![(self.root, None)];
         while let Some((id, parent)) = stack.pop() {
             let node = &self.nodes[id];
-            match node.kind {
-                Kind::Seq => stack.extend(node.children.iter().map(|&c| (c, parent))),
-                Kind::Map => {
-                    for pair in node.children.chunks_exact(2) {
-                        let k = &self.nodes[pair[0]];
-                        owner[pair[0]] = parent;
-                        let at = first.entry((k.value.as_bytes(), k.line)).or_insert(pair[0]);
-                        *at = (*at).min(pair[0]);
-                        stack.push((pair[1], Some(pair[0])));
-                    }
+            if node.kind == Kind::Seq {
+                let items = node.children.iter().filter(|&&c| is_collection(c));
+                stack.extend(items.map(|&c| (c, parent)));
+                continue;
+            }
+            for pair in node.children.chunks_exact(2) {
+                let k = &self.nodes[pair[0]];
+                owner[pair[0]] = parent;
+                let at = first.entry((k.value.as_bytes(), k.line)).or_insert(pair[0]);
+                *at = (*at).min(pair[0]);
+                if is_collection(pair[1]) {
+                    stack.push((pair[1], Some(pair[0] as u32)));
                 }
-                Kind::Scalar | Kind::Alias(_) => {}
             }
         }
         KeyPaths {
@@ -229,19 +235,19 @@ impl Tree {
 /// `keyPath` finds first.
 pub struct KeyPaths<'a> {
     tree: &'a Tree,
-    first: HashMap<(&'a [u8], usize), usize>,
-    owner: Vec<Option<usize>>,
+    first: HashMap<(&'a [u8], u32), usize>,
+    owner: Vec<Option<u32>>,
 }
 
 impl KeyPaths<'_> {
     /// Go's `keyPath`: the keys of the mappings above the mapping key named
     /// `key` on `line`.
     pub fn get(&self, key: &[u8], line: usize) -> Option<Vec<String>> {
-        let mut at = self.owner[*self.first.get(&(key, line))?];
+        let mut at = self.owner[*self.first.get(&(key, line as u32))?];
         let mut path = Vec::new();
         while let Some(k) = at {
-            path.push(self.tree.nodes[k].value.clone());
-            at = self.owner[k];
+            path.push(self.tree.nodes[k as usize].value.to_string());
+            at = self.owner[k as usize];
         }
         path.reverse();
         Some(path)

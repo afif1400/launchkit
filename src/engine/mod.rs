@@ -4,10 +4,13 @@ pub mod fsutil;
 mod isprint;
 pub mod yaml;
 
+use std::sync::Arc;
+
 /// A Go `string`: bytes that are usually UTF-8. A `!!binary` value in the
-/// config can decode to any bytes, and Go keeps them as they are.
+/// config can decode to any bytes, and Go keeps them as they are. Clones
+/// share the bytes, so every use of an alias holds one copy.
 #[derive(Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct GoString(pub Vec<u8>);
+pub struct GoString(Arc<[u8]>);
 
 impl GoString {
     pub fn as_str(&self) -> Option<&str> {
@@ -29,21 +32,33 @@ impl AsRef<[u8]> for GoString {
     }
 }
 
+impl From<&[u8]> for GoString {
+    fn from(s: &[u8]) -> Self {
+        GoString(s.into())
+    }
+}
+
+impl From<Vec<u8>> for GoString {
+    fn from(s: Vec<u8>) -> Self {
+        GoString(s.into())
+    }
+}
+
 impl From<&str> for GoString {
     fn from(s: &str) -> Self {
-        GoString(s.as_bytes().to_vec())
+        s.as_bytes().into()
     }
 }
 
 impl From<String> for GoString {
     fn from(s: String) -> Self {
-        GoString(s.into_bytes())
+        s.into_bytes().into()
     }
 }
 
 impl PartialEq<&str> for GoString {
     fn eq(&self, other: &&str) -> bool {
-        self.0 == other.as_bytes()
+        *self.0 == *other.as_bytes()
     }
 }
 

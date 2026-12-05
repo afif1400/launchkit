@@ -8,9 +8,11 @@ use std::path::{Path, PathBuf};
 pub const EXIT_USAGE: u8 = 64;
 const MAX_CONFIG_BYTES: u64 = 8 << 20;
 /// Unknown-key error text kept per document.
-// PORT: Go writes every unknown key's full path, and an alias to a deeply
-// nested anchor repeats that path once per key, so 8 MiB of YAML can ask for
-// gigabytes of error text; past this many bytes Rust drops the rest.
+// PORT: Go writes every unknown key's path, and a key takes the path of the
+// first key with its text on its line, so with no alias a long or deep key
+// beside many unknown ones repeats in each error: 118 KB asks for 100 MB.
+// Rust keeps the errors until their text passes this many bytes (the error
+// that crosses it is kept) and drops the rest.
 const MAX_UNKNOWN_KEY_BYTES: usize = 1 << 20;
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -142,7 +144,7 @@ pub struct SecretsConfig {
     pub allowlist: Vec<SecretAllowlistEntry>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct SecretAllowlistEntry {
     pub path: GoString,
     pub fingerprint: GoString,
@@ -244,12 +246,24 @@ pub fn load(root: &Path) -> Result<PreflightConfig, LoadError> {
 fn load_bytes(data: &[u8]) -> Result<PreflightConfig, LoadError> {
     let mut cfg = parse(data)
         .map_err(|e| LoadError::Failed(format!("failed to parse preflight.yml: {e}")))?;
+    drop_repeats(&mut cfg.ignore);
+    if let Some(c) = cfg.checks.secrets.block_mut() {
+        drop_repeats(&mut c.allowlist);
+    }
     apply_defaults(&mut cfg);
     validate(&mut cfg).map_err(|e| match e {
         LoadError::Failed(msg) => LoadError::Failed(format!("invalid preflight.yml: {msg}")),
         renamed => renamed,
     })?;
     Ok(cfg)
+}
+
+/// Keeps the first of each set of equal entries, in a list that means a set.
+// PORT: Go keeps every entry and validates each, so an `ignore:` list that
+// repeats an alias repeats its note and its renamed-ID line for each use.
+fn drop_repeats<T: Clone + Eq + std::hash::Hash>(items: &mut Vec<T>) {
+    let mut seen = std::collections::HashSet::new();
+    items.retain(|item| seen.insert(item.clone()));
 }
 
 /// Go's `filepath.Join`, which cleans the path, so the messages name the
@@ -553,7 +567,7 @@ pub fn normalize_url(url: &[u8]) -> GoString {
     } else {
         b"https://"
     };
-    GoString([scheme, url].concat())
+    [scheme, url].concat().into()
 }
 
 /// Go's `Validate`: the checks that the YAML schema cannot express.

@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"a\" at line 1; unknown top-level key \"b\" at line 2; unknown top-level key \"c\" at line 3; unknown top-level key \"d\" at line 4; unknown top-level key \"e\" at line 5; unknown top-level key \"f\" at line 6; unknown top-level key \"g\" at line 7; unknown top-level key \"h\" at line 8; unknown top-level key \"i\" at line 9; line 8: cannot unmarshal !!seq into string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"a\" at line 1; unknown top-level key \"b\" at line 2; unknown top-level key \"c\" at line 3; unknown top-level key \"d\" at line 4; unknown top-level key \"e\" at line 5; unknown top-level key \"f\" at line 6; unknown top-level key \"g\" at line 7; unknown top-level key \"h\" at line 8; unknown top-level key \"i\" at line 9; line 8: cannot unmarshal !!seq into string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+  }
+}

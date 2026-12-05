@@ -8,7 +8,7 @@
 //! and time parsing follows Go 1.26.11, under LICENSE-go. `// PORT:` marks
 //! each deliberate departure from Go.
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Resolved {
     Null,
     Bool(bool),

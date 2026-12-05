@@ -13,10 +13,12 @@ use crate::engine::{go_quote, valid_text, GoString};
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-/// Duplicate-key errors kept per document.
+/// Duplicate-key error text kept per document.
 // PORT: Go lists every pair of equal keys, so a mapping with n copies of a
-// key costs n² time and output; past this many Rust drops the rest.
-pub const MAX_DUPLICATE_KEY_ERRORS: usize = 1000;
+// key costs n² time and output: 45 copies of a 186 KB key write 552 MB.
+// Rust keeps the errors until their text passes this many bytes (the error
+// that crosses it is kept) and drops the rest.
+pub const MAX_DUPLICATE_KEY_BYTES: usize = 1 << 20;
 
 #[derive(Debug)]
 pub enum TypeError {
@@ -28,10 +30,21 @@ pub type Step = Result<bool, String>;
 
 /// yaml.v3's typed decoder with `KnownFields(true)`. Type errors collect in
 /// `terrors` and decoding goes on; anything else is fatal.
+// PORT: Go decodes a node again at each use of an alias that reaches it,
+// copying its strings and repeating its errors. Rust decodes each string
+// under an alias once and shares it, reports each problem once at the node
+// it is written at, and finds each mapping's duplicate keys once, so a small
+// file cannot repeat a large value, key or error thousands of times.
 pub struct Decoder<'t> {
     tree: &'t Tree,
     pub terrors: Vec<TypeError>,
-    duplicate_errors: usize,
+    /// The problems reported so far, by node and the type it decoded into.
+    reported: HashSet<(usize, String)>,
+    /// Whether each mapping checked so far repeats a key.
+    duplicates: HashMap<usize, bool>,
+    duplicate_bytes: usize,
+    /// The strings decoded under an alias, by node.
+    strings: HashMap<usize, (Resolved, GoString)>,
     decode_count: usize,
     alias_count: usize,
     alias_depth: usize,
@@ -69,7 +82,10 @@ impl<'t> Decoder<'t> {
         Decoder {
             tree,
             terrors: Vec::new(),
-            duplicate_errors: 0,
+            reported: HashSet::new(),
+            duplicates: HashMap::new(),
+            duplicate_bytes: 0,
+            strings: HashMap::new(),
             decode_count: 0,
             alias_count: 0,
             alias_depth: 0,
@@ -115,13 +131,16 @@ impl<'t> Decoder<'t> {
         let node = &tree.nodes[id];
         if let Kind::Alias(target) = node.kind {
             self.enter_alias(id)?;
-            let good = self.unmarshal(target, out);
+            let good = self.unmarshal(target as usize, out);
             self.leave_alias(id);
             return good;
         }
         if node.tag == "!!null" && node.kind == Kind::Scalar {
             resolve(&node.tag, &node.value)?;
             return Ok(T::null(out));
+        }
+        if node.kind == Kind::Map && self.duplicate_keys(id) {
+            return Ok(false);
         }
         T::decode(self, id, out)
     }
@@ -137,19 +156,44 @@ impl<'t> Decoder<'t> {
         Ok((resolved, Cow::Owned(data)))
     }
 
+    /// A scalar's text as a Go string. Under an alias it is decoded once
+    /// and shared by every later use.
+    fn string(&mut self, id: usize) -> Result<(Resolved, GoString), String> {
+        if let Some(done) = self.strings.get(&id) {
+            return Ok(done.clone());
+        }
+        let (resolved, text) = self.scalar(id)?;
+        let done = (resolved, new_string(text));
+        if self.alias_depth > 0 {
+            self.strings.insert(id, done.clone());
+        }
+        Ok(done)
+    }
+
+    /// Records the problem `error` builds unless the node at `id` already
+    /// reported it for `type_name`.
+    fn report(&mut self, id: usize, type_name: &str, error: impl FnOnce() -> TypeError) {
+        if self.reported.insert((id, type_name.to_string())) {
+            self.terrors.push(error());
+        }
+    }
+
     fn terror(&mut self, id: usize, type_name: &str) {
-        let node = &self.tree.nodes[id];
+        let tree = self.tree;
+        let node = &tree.nodes[id];
         let value = if node.tag == "!!seq" || node.tag == "!!map" {
-            String::new()
+            node.value.to_string()
         } else if node.value.len() > 10 {
             format!(" `{}...`", byte_prefix(&node.value, 7))
         } else {
             format!(" `{}`", node.value)
         };
-        self.terrors.push(TypeError::Other(format!(
-            "line {}: cannot unmarshal {}{value} into {type_name}",
-            node.line, node.tag
-        )));
+        self.report(id, type_name, || {
+            TypeError::Other(format!(
+                "line {}: cannot unmarshal {}{value} into {type_name}",
+                node.line, node.tag
+            ))
+        });
     }
 
     fn wrong_kind(&mut self, id: usize, type_name: &str) -> Step {
@@ -163,6 +207,15 @@ impl<'t> Decoder<'t> {
     /// yaml.v3 rejects a mapping that repeats a key before decoding any of
     /// it, with one error for each pair of equal keys.
     fn duplicate_keys(&mut self, id: usize) -> bool {
+        if let Some(&found) = self.duplicates.get(&id) {
+            return found;
+        }
+        let found = self.find_duplicate_keys(id);
+        self.duplicates.insert(id, found);
+        found
+    }
+
+    fn find_duplicate_keys(&mut self, id: usize) -> bool {
         let tree = self.tree;
         let keys: Vec<&Node> = tree.nodes[id]
             .children
@@ -175,7 +228,7 @@ impl<'t> Decoder<'t> {
         let mut group_of = Vec::with_capacity(keys.len());
         for (i, key) in keys.iter().enumerate() {
             let group = *index
-                .entry((std::mem::discriminant(&key.kind), key.value.as_str()))
+                .entry((std::mem::discriminant(&key.kind), &*key.value))
                 .or_insert_with(|| {
                     groups.push(Vec::new());
                     groups.len() - 1
@@ -190,17 +243,18 @@ impl<'t> Decoder<'t> {
         for (first, &group) in keys.iter().zip(&group_of) {
             seen[group] += 1;
             for &later in &groups[group][seen[group]..] {
-                if self.duplicate_errors == MAX_DUPLICATE_KEY_ERRORS {
+                if self.duplicate_bytes >= MAX_DUPLICATE_KEY_BYTES {
                     return true;
                 }
-                self.duplicate_errors += 1;
                 let later = keys[later];
-                self.terrors.push(TypeError::Other(format!(
+                let msg = format!(
                     "line {}: mapping key {} already defined at line {}",
                     later.line,
-                    go_quote(&later.value),
+                    go_quote(later.value.as_bytes()),
                     first.line
-                )));
+                );
+                self.duplicate_bytes += msg.len();
+                self.terrors.push(TypeError::Other(msg));
             }
         }
         true
@@ -208,27 +262,31 @@ impl<'t> Decoder<'t> {
 
     pub fn structure<T: Fields + Decode>(&mut self, id: usize, out: &mut T) -> Step {
         self.mapping(id, T::NAME, out, |d, out, done, name, key, value| {
-            let line = d.tree.nodes[key].line;
+            let line = d.tree.nodes[key].line as usize;
             if !T::known(&name) {
                 // Go's describeUnknownKeys regex needs a one-line, non-empty
                 // key, so other keys keep yaml.v3's raw message.
-                d.terrors.push(if name.is_empty() || name.contains(&b'\n') {
-                    TypeError::Other(format!(
-                        "line {line}: field {} not found in type {}",
-                        valid_text(&name),
-                        T::NAME
-                    ))
-                } else {
-                    TypeError::UnknownField { line, key: name }
+                d.report(key, T::NAME, || {
+                    if name.is_empty() || name.contains(&b'\n') {
+                        TypeError::Other(format!(
+                            "line {line}: field {} not found in type {}",
+                            valid_text(&name),
+                            T::NAME
+                        ))
+                    } else {
+                        TypeError::UnknownField { line, key: name }
+                    }
                 });
                 return Ok(());
             }
             if !done.insert(name.clone()) {
-                d.terrors.push(TypeError::Other(format!(
-                    "line {line}: field {} already set in type {}",
-                    valid_text(&name),
-                    T::NAME
-                )));
+                d.report(key, T::NAME, || {
+                    TypeError::Other(format!(
+                        "line {line}: field {} already set in type {}",
+                        valid_text(&name),
+                        T::NAME
+                    ))
+                });
                 return Ok(());
             }
             out.field(d, &name, value)
@@ -270,9 +328,6 @@ impl<'t> Decoder<'t> {
         let tree = self.tree;
         if tree.nodes[id].kind != Kind::Map {
             return self.wrong_kind(id, type_name);
-        }
-        if self.duplicate_keys(id) {
-            return Ok(false);
         }
         let is_map = |id: usize| tree.nodes[tree.target(id)].kind == Kind::Map;
         let mut merged: Option<HashSet<GoString>> = None;
@@ -325,7 +380,7 @@ impl<'t> Decoder<'t> {
                         self.enter_alias(node)?;
                         work.push(Work::EndAlias(node));
                         self.count()?;
-                        node = target;
+                        node = target as usize;
                     }
                     if !self.duplicate_keys(node) {
                         work.push(Work::Keys(node));
@@ -355,9 +410,9 @@ impl<'t> Decoder<'t> {
             // PORT: a key that is itself a mapping or sequence counts as
             // one decode here; Go decodes its contents too.
             if tree.nodes[target].kind == Kind::Scalar {
-                let (resolved, text) = self.scalar(target)?;
+                let (resolved, text) = self.string(target)?;
                 if resolved == Resolved::Str {
-                    keys.insert(GoString(text.into_owned()));
+                    keys.insert(text);
                 }
             }
         }
@@ -375,6 +430,18 @@ fn allowed_alias_ratio(decode_count: usize) -> f64 {
     } else {
         0.99 - 0.89 * ((decode_count - LOW) as f64 / (HIGH - LOW) as f64)
     }
+}
+
+fn new_string(text: Cow<[u8]>) -> GoString {
+    #[cfg(test)]
+    DECODED_BYTES.set(DECODED_BYTES.get() + text.len());
+    text.into_owned().into()
+}
+
+#[cfg(test)]
+thread_local! {
+    /// The bytes of every string this thread's decoders have made.
+    pub static DECODED_BYTES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// The first `n` bytes of `s`, less any character cut in half. Go slices
@@ -396,7 +463,7 @@ impl Decode for GoString {
         if d.tree.nodes[id].kind != Kind::Scalar {
             return d.wrong_kind(id, "string");
         }
-        *out = GoString(d.scalar(id)?.1.into_owned());
+        *out = d.string(id)?.1;
         Ok(true)
     }
 }

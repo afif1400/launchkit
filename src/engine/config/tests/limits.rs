@@ -1,0 +1,455 @@
+use super::*;
+use crate::engine::yaml::{DECODED_BYTES, MAX_DUPLICATE_KEY_BYTES};
+
+/// A `<<` chain as long as 8 MiB allows, padded with plain entries so the
+/// aliasing limit lets it run, decodes on a 1 MiB stack, the main thread's
+/// size on Windows. Go overflows its 1 GB stack on this file; at 300,000
+/// links it gives the same error.
+#[test]
+fn decodes_the_longest_merge_chain_on_a_small_stack() {
+    const LINKS: usize = 420_000;
+    let mut yaml = String::from("x:\n- &b {}\n");
+    for i in 1..LINKS {
+        yaml.push_str(if i % 2 == 1 {
+            "- &a {<<: *b}\n"
+        } else {
+            "- &b {<<: *a}\n"
+        });
+    }
+    yaml.push_str("services:\n");
+    for i in 0..100_000 {
+        yaml.push_str(&format!("  s{i}: {{}}\n"));
+    }
+    yaml.push_str("  z: *a\n");
+    assert!(yaml.len() <= MAX_CONFIG_BYTES as usize, "{}", yaml.len());
+    let got = std::thread::Builder::new()
+        .stack_size(1 << 20)
+        .spawn(move || load_bytes(yaml.as_bytes()).map_err(|e| e.to_string()))
+        .unwrap()
+        .join()
+        .unwrap();
+    assert_eq!(
+        got.unwrap_err(),
+        format!("failed to parse preflight.yml: unknown top-level key \"x\" at line 1{NEWER}")
+    );
+}
+
+#[test]
+fn caps_duplicate_key_errors() {
+    let got = load_bytes("a: b\n".repeat(4000).as_bytes())
+        .unwrap_err()
+        .to_string();
+    let mut want = Vec::new();
+    let mut bytes = 0;
+    'pairs: for first in 1..=4000 {
+        for later in first + 1..=4000 {
+            if bytes >= MAX_DUPLICATE_KEY_BYTES {
+                break 'pairs;
+            }
+            let msg = format!("line {later}: mapping key \"a\" already defined at line {first}");
+            bytes += msg.len();
+            want.push(msg);
+        }
+    }
+    assert_eq!(
+        got,
+        format!("failed to parse preflight.yml: {}", want.join("; "))
+    );
+}
+
+/// Each line Go would write, kept while the total stays under the cap
+/// (the line that crosses it is kept too).
+fn capped_unknown_keys(lines: impl Iterator<Item = String>) -> String {
+    let mut bytes = 0;
+    let kept: Vec<String> = lines
+        .take_while(|line| {
+            let keep = bytes < MAX_UNKNOWN_KEY_BYTES;
+            bytes += line.len();
+            keep
+        })
+        .collect();
+    format!("failed to parse preflight.yml: {}{NEWER}", kept.join("; "))
+}
+
+/// Appends `line(0)`, `line(1)`, ... and then `tail`, up to the 8 MiB cap;
+/// returns the line count.
+fn fill_to_cap(yaml: &mut String, tail: &str, line: impl Fn(usize) -> String) -> usize {
+    let mut i = 0;
+    loop {
+        let next = line(i);
+        if yaml.len() + next.len() + tail.len() > MAX_CONFIG_BYTES as usize {
+            yaml.push_str(tail);
+            return i;
+        }
+        yaml.push_str(&next);
+        i += 1;
+    }
+}
+
+/// Loads `yaml`, which must fail, and in a release build checks it took
+/// under 30 s: hostile input must finish in 5 s, with room for a busy CI
+/// runner.
+fn load_quickly(yaml: &str) -> String {
+    let start = std::time::Instant::now();
+    let got = load_bytes(yaml.as_bytes()).unwrap_err().to_string();
+    if !cfg!(debug_assertions) {
+        let took = start.elapsed();
+        assert!(took < std::time::Duration::from_secs(30), "took {took:?}");
+    }
+    got
+}
+
+/// Go looks up each unknown key's path with a walk of the whole tree, so
+/// 8 MiB of them runs for minutes there.
+#[test]
+fn loads_8_mib_of_unknown_keys_quickly() {
+    let mut top = String::new();
+    let n = fill_to_cap(&mut top, "", |i| format!("k{i}: 1\n"));
+    assert_eq!(
+        load_quickly(&top),
+        capped_unknown_keys(
+            (0..n).map(|i| format!("unknown top-level key \"k{i}\" at line {}", i + 1))
+        )
+    );
+
+    let mut checks = String::from("checks:\n");
+    let n = fill_to_cap(&mut checks, "", |i| format!("  k{i}: 1\n"));
+    assert_eq!(
+        load_quickly(&checks),
+        capped_unknown_keys(
+            (0..n).map(|i| format!("unknown key \"k{i}\" under checks: at line {}", i + 2))
+        )
+    );
+}
+
+/// An alias to a mapping 9,000 levels deep repeats its 18 KB path for every
+/// unknown key in it, gigabytes of error text in Go; the cap keeps about
+/// 1 MiB. The `ignore` list before it keeps the aliasing limit quiet.
+#[test]
+fn caps_unknown_key_errors_under_a_deep_alias() {
+    const DEPTH: usize = 9000;
+    const KEYS: usize = 20_000;
+    let mut yaml = format!("x: {}&m {{", "{a: ".repeat(DEPTH));
+    for i in 0..KEYS {
+        yaml.push_str(&format!("k{i}: 1, "));
+    }
+    yaml.push_str(&format!("}}{}\nignore: [", "}".repeat(DEPTH)));
+    fill_to_cap(&mut yaml, "a]\nchecks: *m\n", |_| "a, ".into());
+    let path = vec!["a"; DEPTH].join(".");
+    let lines = (0..KEYS).map(|i| format!("unknown key \"k{i}\" under x.{path}: at line 1"));
+    assert_eq!(
+        load_quickly(&yaml),
+        capped_unknown_keys(
+            std::iter::once("unknown top-level key \"x\" at line 1".into()).chain(lines)
+        )
+    );
+}
+
+#[test]
+#[ignore]
+fn load_config_dir_from_env() {
+    let dir = std::env::var_os("PREFLIGHT_CONFIG_DIR").expect("set PREFLIGHT_CONFIG_DIR");
+    let stderr = match load_for_scan(Path::new(&dir), true) {
+        Ok(cfg) => render_notes(&cfg.notes),
+        Err(exit) => exit.stderr,
+    };
+    eprint!("{stderr}");
+}
+
+/// YAML-token soup: the fuzz seeds, each cut at every length, then
+/// random runs of tokens until there are `count` inputs.
+fn token_soup(count: usize) -> Vec<Vec<u8>> {
+    const TOKENS: &[&str] = &[
+        "projectName",
+        "ignore",
+        "checks",
+        "services",
+        "emailAuth",
+        "enabled",
+        "declared",
+        "a",
+        "b:c",
+        "http://x",
+        "é",
+        "İ",
+        ":",
+        ": ",
+        " ",
+        "  ",
+        "\t",
+        "\n",
+        "\r\n",
+        "\r",
+        "\u{85}",
+        "\u{2028}",
+        "\u{feff}",
+        "- ",
+        "-",
+        "[",
+        "]",
+        "{",
+        "}",
+        ",",
+        "?",
+        "? ",
+        "!",
+        "!a",
+        "!!str",
+        "!!binary ",
+        "!<x>",
+        "&a ",
+        "*a",
+        "<<: ",
+        "'",
+        "\"",
+        "\\",
+        "\\/",
+        "\\x4",
+        "\\u12",
+        "#",
+        " # c",
+        "|",
+        "|-",
+        ">+2",
+        "---",
+        "...",
+        "%YAML 1.2",
+        "%TAG ! !x",
+        "~",
+        "0x1f",
+        "1e3",
+        "2001-01-01",
+        "\u{0}",
+        "\u{7}",
+        "\u{1b}",
+    ];
+    const SEEDS: &[&str] = &[
+        "ignore: [!a, b]",
+        "ignore: [!a,b]",
+        "x: [!,b]",
+        "x: {!a,b: 1}",
+        "projectName: \"\\",
+        "projectName: \"\\/\"",
+        "ignore: [!a[b]",
+        "services: {a?b: {declared: false}}",
+    ];
+    let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+    let mut next = move || {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state
+    };
+    let mut inputs: Vec<Vec<u8>> = SEEDS
+        .iter()
+        .flat_map(|seed| (0..=seed.len()).map(|n| seed.as_bytes()[..n].to_vec()))
+        .collect();
+    while inputs.len() < count {
+        let mut input = Vec::new();
+        if next() % 4 == 0 {
+            input.extend_from_slice(SEEDS[next() as usize % SEEDS.len()].as_bytes());
+        }
+        for _ in 0..next() % 24 {
+            input.extend_from_slice(TOKENS[next() as usize % TOKENS.len()].as_bytes());
+        }
+        if next() % 16 == 0 {
+            input.push(next() as u8);
+        }
+        inputs.push(input);
+    }
+    inputs
+}
+
+#[test]
+fn loader_never_panics_on_token_soup() {
+    let count = if cfg!(debug_assertions) {
+        5_000
+    } else {
+        200_000
+    };
+    let panics: Vec<String> = token_soup(count)
+        .iter()
+        .filter(
+            |input| match std::panic::catch_unwind(|| load_bytes(input)) {
+                Ok(Ok(_)) => false,
+                Ok(Err(e)) => e.to_string().contains("internal error"),
+                Err(_) => true,
+            },
+        )
+        .map(|input| String::from_utf8_lossy(input).into_owned())
+        .collect();
+    assert!(
+        panics.is_empty(),
+        "{} inputs panicked or hit an internal error: {panics:?}",
+        panics.len()
+    );
+}
+
+/// The stderr text and the decoded string bytes of one load.
+fn costs(input: &[u8]) -> (usize, usize) {
+    let before = DECODED_BYTES.get();
+    let stderr = match load_bytes(input) {
+        Ok(cfg) => render_notes(&cfg.notes).len(),
+        Err(e) => e.to_string().len(),
+    };
+    (stderr, DECODED_BYTES.get() - before)
+}
+
+/// The most stderr text one input byte can ask for, measured over the
+/// shapes below, the fuzz corpus and the audit's worst cases (`ignore:
+/// [{}, {}, ...]` is the worst: 44 bytes of type error per 3 bytes).
+const STDERR_PER_INPUT_BYTE: usize = 16;
+/// Decoded strings per input byte: each scalar at most once where it is
+/// written, once under an alias, and once more as a merge key.
+const DECODED_PER_INPUT_BYTE: usize = 3;
+/// What the two error caps let through on top, plus fixed text.
+const CAPPED_TEXT: usize = MAX_DUPLICATE_KEY_BYTES + MAX_UNKNOWN_KEY_BYTES + 1024;
+
+fn assert_proportional(name: &str, input: &[u8]) {
+    let (stderr, decoded) = costs(input);
+    assert!(
+        stderr <= STDERR_PER_INPUT_BYTE * input.len() + CAPPED_TEXT,
+        "{name}: {stderr} bytes of stderr from {} bytes",
+        input.len()
+    );
+    assert!(
+        decoded <= DECODED_PER_INPUT_BYTE * input.len() + 64,
+        "{name}: {decoded} decoded bytes from {} bytes",
+        input.len()
+    );
+}
+
+/// The audit's alias shapes, scaled down: each repeats a large key, value
+/// or error through an alias or a repeated key, which Go copies at each
+/// use. Their stderr and decoded strings stay in proportion to the file.
+#[test]
+fn output_stays_proportional_to_input() {
+    let big = |c: &str, n: usize| c.repeat(n);
+    let uses = |line: &str, n: usize| {
+        (1..=n)
+            .map(|i| line.replace('#', &i.to_string()))
+            .collect::<String>()
+    };
+    let shapes = [
+        (
+            "unknown key under an alias",
+            format!(
+                "services:\n  s0: &a\n    ? {}\n    : 1\n{}",
+                big("k", 100_000),
+                uses("  s#: *a\n", 2000)
+            ),
+        ),
+        (
+            "key with a newline under an alias",
+            format!(
+                "services:\n  s0: &a\n    ? \"{}\\nk\"\n    : 1\n{}",
+                big("k", 100_000),
+                uses("  s#: *a\n", 2000)
+            ),
+        ),
+        (
+            "ignore entries from one alias",
+            format!(
+                "urls: {{staging: &a {}}}\nignore: [{}a]\n",
+                big("s", 100_000),
+                big("*a, ", 5000)
+            ),
+        ),
+        (
+            "type error under an alias",
+            format!(
+                "ignore: [&a !!map {}, {}a]\n",
+                big("x", 100_000),
+                big("*a, ", 5000)
+            ),
+        ),
+        (
+            "duplicate long keys",
+            big(&format!("? {}\n: 1\n", big("\u{ad}", 20_000)), 45),
+        ),
+        (
+            "duplicate keys in a merged alias",
+            format!(
+                "services:\n  s: &a {{x, x, {}}}\n  t: {{<<: [{}*a]}}\n",
+                uses("k#, ", 1000),
+                big("*a, ", 2000)
+            ),
+        ),
+        (
+            "allowlist entries merging one alias",
+            format!(
+                "checks:\n  secrets:\n    allowlist:\n    - &e {{path: '{}', reason: r}}\n{}",
+                big("p", 100_000),
+                uses("    - {<<: *e, reason: r#}\n", 2000)
+            ),
+        ),
+        (
+            "unknown keys whose path a deep key on their line names",
+            format!(
+                "{{x: {{? {} : {{{}}}}}, checks: {{{}}}}}\n",
+                big("k", 100_000),
+                uses("k#: 1, ", 100),
+                uses("k#: 1, ", 100)
+            ),
+        ),
+        ("4,000 copies of a key", "a: b\n".repeat(4000)),
+        (
+            "a type error every 3 bytes",
+            format!("ignore: [{}{{}}]\n", big("{}, ", 50_000)),
+        ),
+    ];
+    for (name, yaml) in shapes {
+        if let Err(e) = load_bytes(yaml.as_bytes()) {
+            let e = e.to_string();
+            assert!(!e.contains(": yaml: "), "{name} does not parse: {e:.200}");
+        }
+        assert_proportional(name, yaml.as_bytes());
+    }
+    for input in token_soup(if cfg!(debug_assertions) {
+        5_000
+    } else {
+        50_000
+    }) {
+        assert_proportional(&String::from_utf8_lossy(&input), &input);
+    }
+}
+
+/// `assert_proportional` and a 5 s limit over every `.yml` file and
+/// `*/preflight.yml` under the directories in PREFLIGHT_HOSTILE_DIRS
+/// (`:`-separated), with a line per file.
+#[test]
+#[ignore]
+fn hostile_files_stay_proportional() {
+    let dirs = std::env::var("PREFLIGHT_HOSTILE_DIRS").expect("set PREFLIGHT_HOSTILE_DIRS");
+    let mut files = Vec::new();
+    for dir in dirs.split(':') {
+        for entry in fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_some_and(|e| e == "yml") {
+                files.push(path);
+            } else if path.join("preflight.yml").is_file() {
+                files.push(path.join("preflight.yml"));
+            }
+        }
+    }
+    files.sort();
+    for file in files {
+        let input = fs::read(&file).unwrap();
+        let start = std::time::Instant::now();
+        let (stderr, decoded) = costs(&input);
+        let took = start.elapsed();
+        eprintln!(
+            "{}\t{}\t{stderr}\t{decoded}\t{:.2}\t{:.3}s",
+            file.display(),
+            input.len(),
+            stderr as f64 / input.len().max(1) as f64,
+            took.as_secs_f64()
+        );
+        assert_proportional(&file.display().to_string(), &input);
+        assert!(
+            took < std::time::Duration::from_secs(5),
+            "{} took {took:?}",
+            file.display()
+        );
+    }
+}

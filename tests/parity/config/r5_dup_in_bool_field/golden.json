@@ -1,0 +1,10 @@
+{
+  "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: mapping key \"x\" already defined at line 3\n"
+  },
+  "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: mapping key \"x\" already defined at line 3\nRun 'preflight init' to create a configuration file.\n"
+  }
+}
