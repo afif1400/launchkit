@@ -151,24 +151,36 @@ fn regression_code(scan: &Scan, baseline: &Scan, scan_code: i32) -> i32 {
     }
     code
 }
-fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
+const STATUSES: [&str; 5] = ["Failed", "Warning", "Unverified", "Skipped", "Passed"];
+fn tone(status: &str) -> String {
+    status.to_ascii_lowercase()
+}
+fn render(scan: &Scan, baseline: Option<&Scan>, scan_code: i32, gate: Option<i32>) -> String {
     let mut previous: BTreeMap<_, _> = baseline
         .into_iter()
         .flat_map(|s| &s.checks)
         .map(|c| (c.id.as_str(), c))
         .collect();
     let mut body = String::new();
-    for status in ["Failed", "Warning", "Unverified", "Skipped", "Passed"] {
+    let mut changes = String::new();
+    let mut counts = String::new();
+    for status in STATUSES {
         let rows: Vec<_> = scan
             .checks
             .iter()
             .filter(|c| c.status() == status)
             .collect();
+        let t = tone(status);
+        counts.push_str(&format!(
+            "<div class=\"stat {t}{}\"><dt>{status}</dt><dd>{}</dd></div>",
+            if rows.is_empty() { " zero" } else { "" },
+            rows.len()
+        ));
         if rows.is_empty() {
             continue;
         }
         body.push_str(&format!(
-            "<section><h2>{status} <small>{}</small></h2>",
+            "<section class=\"group\"><h2><i class=\"dot {t}\"></i>{status} <small>{}</small></h2>",
             rows.len()
         ));
         for c in rows {
@@ -184,11 +196,36 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
                 .chain(&c.file_coverage.examples)
                 .map(|s| format!("<li>{}</li>", escape(s)))
                 .collect::<String>();
-            let additions = old
+            let added: Vec<_> = old
                 .into_iter()
                 .flat_map(|prior| c.added_findings(prior))
-                .map(|id| format!("<li>New finding: <code>{}</code></li>", escape(id)))
+                .collect();
+            let additions = added
+                .iter()
+                .map(|id| {
+                    format!(
+                        "<li class=\"new\">New finding: <code>{}</code></li>",
+                        escape(id)
+                    )
+                })
                 .collect::<String>();
+            if !change.is_empty() || !added.is_empty() {
+                let what = match (old, added.len()) {
+                    (Some(old), n) if old.status() != status => format!(
+                        "<span class=\"tag {}\">{}</span><b>→</b><span class=\"tag {t}\">{status}</span>{}",
+                        tone(old.status()),
+                        old.status(),
+                        if n > 0 { format!("<span class=\"tag\">+{n} new</span>") } else { String::new() }
+                    ),
+                    (None, _) => format!("<span class=\"tag\">Newly checked</span><b>→</b><span class=\"tag {t}\">{status}</span>"),
+                    (_, n) => format!("<span class=\"tag {t}\">{n} new finding{}</span>", if n == 1 { "" } else { "s" }),
+                };
+                changes.push_str(&format!(
+                    "<li><a href=\"#{id}\">{}</a><span class=\"move\">{what}</span></li>",
+                    escape(&c.title),
+                    id = escape(&c.id)
+                ));
+            }
             let evidence = match c.evidence_level.as_deref() {
                 Some("documented") => "<p>Evidence: key name documented</p>".to_owned(),
                 Some("configured_locally") => "<p>Evidence: value set locally</p>".to_owned(),
@@ -212,24 +249,42 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
                 Some("absent_on_page") => "<p>Integration absent from the inspected page.</p>",
                 _ => "",
             };
-            body.push_str(&format!("<details><summary>{} <small>{}</small></summary><code>{}</code><p>{}</p>{evidence}{probe}<ul>{additions}{items}</ul></details>",escape(&c.title),change,escape(&c.id),escape(&c.message)));
+            let list = if additions.is_empty() && items.is_empty() {
+                String::new()
+            } else {
+                format!("<ul>{additions}{items}</ul>")
+            };
+            body.push_str(&format!(
+                "<details class=\"check {t}\" id=\"{id}\"{open}><summary><i class=\"dot {t}\"></i><span class=\"name\">{} <small>{}</small><span class=\"peek\">{msg}</span></span><code>{id}</code></summary><div class=\"more\"><p class=\"msg\">{msg}</p><div class=\"facts\">{evidence}{probe}</div>{list}</div></details>",
+                escape(&c.title),
+                change,
+                msg = escape(&c.message),
+                id = escape(&c.id),
+                open = if matches!(status, "Failed") { " open" } else { "" },
+            ));
         }
         body.push_str("</section>");
     }
     if !previous.is_empty() {
-        body.push_str("<section><h2>Outside this scan</h2>");
+        body.push_str("<section class=\"group\"><h2><i class=\"dot skipped\"></i>Outside this scan</h2><div class=\"plain\">");
         for id in previous.keys() {
-            body.push_str(&format!("<p>{}</p>", escape(id)))
+            body.push_str(&format!("<p><code>{}</code></p>", escape(id)))
         }
-        body.push_str("</section>");
+        body.push_str("</div></section>");
     }
+    let mut meter = String::new();
     if !scan.core_coverage.is_empty() {
+        let total = scan.core_coverage.len();
         let completed = scan
             .core_coverage
             .iter()
             .filter(|entry| entry.status == "ran")
             .count();
-        body.push_str(&format!("<section><h2>Core check coverage</h2><details><summary>{completed} of {} core checks produced a verdict</summary><ul>", scan.core_coverage.len()));
+        meter = format!(
+            "<a class=\"meter\" href=\"#coverage\"><span><b>{completed}</b> of {total} core checks ran</span><span class=\"bar\"><i style=\"width:{}%\"></i></span></a>",
+            completed * 100 / total
+        );
+        body.push_str(&format!("<section class=\"group\" id=\"coverage\"><h2><i class=\"dot passed\"></i>Core check coverage</h2><details class=\"check\"><summary><span class=\"name\">{completed} of {total} core checks produced a verdict</span></summary><div class=\"more\"><ul class=\"cov\">"));
         for entry in &scan.core_coverage {
             let reason = if entry.reason.is_empty() {
                 String::new()
@@ -237,22 +292,46 @@ fn render(scan: &Scan, baseline: Option<&Scan>, code: i32) -> String {
                 format!(" · {}", escape(&entry.reason))
             };
             body.push_str(&format!(
-                "<li><code>{}</code> {}{reason}</li>",
+                "<li class=\"{}\"><code>{}</code> {}{reason}</li>",
+                escape(&entry.status),
                 escape(&entry.id),
                 escape(&entry.status)
             ));
         }
-        body.push_str("</ul></details></section>");
+        body.push_str("</ul></div></details></section>");
     }
-    let verdict = match code {
-        0 => "Selected checks passed",
-        1 => "Review required",
-        _ => "Launch blockers found",
+    let (verdict, mood) = match scan_code {
+        0 => ("Selected checks passed", "passed"),
+        1 => ("Review required", "warning"),
+        _ => ("Launch blockers found", "failed"),
+    };
+    let exit = gate.unwrap_or(scan_code);
+    let gate = match gate {
+        Some(0) => "<span class=\"chip passed\">CI gate passed · no new findings</span>",
+        Some(_) => "<span class=\"chip failed\">CI gate failed · new or worse findings, or lost coverage</span>",
+        None => "",
+    };
+    let changes = match baseline {
+        None => String::new(),
+        Some(_) if changes.is_empty() => "<section class=\"changes\"><h2>Since the baseline</h2><p>No check changed status.</p></section>".into(),
+        Some(_) => format!("<section class=\"changes\"><h2>Since the baseline</h2><ul>{changes}</ul></section>"),
     };
     format!(
         include_str!("report.html"),
+        style = include_str!("report.css"),
         project = escape(&scan.project),
         verdict = verdict,
+        mood = mood,
+        exit = exit,
+        gate = gate,
+        counts = counts,
+        meter = meter,
+        compared = if baseline.is_some() {
+            "<span class=\"chip\">Compared with an earlier run</span>"
+        } else {
+            ""
+        },
+        changes = changes,
         body = body
     )
 }
@@ -304,9 +383,13 @@ fn review(args: Review) -> Result<i32> {
         .prefix(".pending-")
         .tempdir_in(&history)?;
     fs::write(tmp.path().join("scan.json"), &out.stdout)?;
+    let gate = baseline
+        .as_ref()
+        .filter(|_| args.gate_changes)
+        .map(|old| regression_code(&scan, old, code));
     fs::write(
         tmp.path().join("report.html"),
-        render(&scan, baseline.as_ref(), code),
+        render(&scan, baseline.as_ref(), code, gate),
     )?;
     let key = tmp.path().file_name().unwrap().to_string_lossy();
     let timestamp = std::time::SystemTime::now()
@@ -318,10 +401,7 @@ fn review(args: Review) -> Result<i32> {
     ));
     fs::rename(tmp.path(), &run)?;
     println!("{}", run.join("report.html").display());
-    Ok(match baseline.as_ref() {
-        Some(old) if args.gate_changes => regression_code(&scan, old, code),
-        _ => code,
-    })
+    Ok(gate.unwrap_or(code))
 }
 fn default_history(project: &Path) -> Result<PathBuf> {
     let root = dirs::data_local_dir()

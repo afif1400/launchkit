@@ -55,6 +55,14 @@ with TemporaryDirectory() as temporary:
     regression = invoke(*options, "--baseline", second.with_name("scan.json"), "--gate-changes", expected={1, 2})
     existing = invoke(*options, "--baseline", original, "--gate-changes", expected={0})
     assert all(Path(report).exists() for report in (unchanged, regression, existing))
+    # The report header carries the gate result and the baseline summary.
+    calm, broken = Path(unchanged).read_text(), Path(regression).read_text()
+    assert "CI gate passed" in calm and "No check changed status." in calm
+    # The scan warns but the gate passes: the header shows the gate's exit code.
+    warned = Path(existing).read_text()
+    assert "Review required" in warned and "CI gate passed" in warned and "exit 0" in warned
+    assert "CI gate failed" in broken and "Since the baseline" in broken
+    assert "Passed</span><b>→</b>" in broken and "New finding: <code>" in broken
     invoke("review", ".", "--only", "unknown-rule", "--history-dir", history, expected={64})
     assert len(list(history.iterdir())) == 5
     default = json.loads(invoke("scan", "--ci", "--format", "json", expected={0, 1, 2}))
