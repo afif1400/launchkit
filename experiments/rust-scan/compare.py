@@ -433,7 +433,16 @@ def check_of(name, tool, code, out, err):
           and isinstance(check.get("passed"), bool) and check.get("severity") in ("info", "warn", "error")
           and isinstance(check.get("message"), str) and check["message"])
     # A panicking check has no file coverage; every other result has one.
-    ok = ok and (check["severity"] == "error" or isinstance(check.get("file_coverage"), dict))
+    # Exact types: Python treats True == 1, so a bool count would compare equal.
+    is_int = lambda v: type(v) is int
+    cov = check.get("file_coverage") if ok else None
+    if ok and not (cov is None and check["severity"] == "error"):
+        ok = (isinstance(cov, dict)
+              and all(is_int(cov.get(k)) for k in ("scanned", "oversized", "unreadable_paths", "size_limit_bytes"))
+              and is_int(cov.get("bundled", 0))
+              and isinstance(cov.get("examples", []), list))
+    ok = ok and type(check.get("inconclusive", False)) is bool
+    ok = ok and isinstance(check.get("suggestions", []), list) and all(isinstance(x, str) for x in check.get("suggestions", []))
     if not ok:
         raise RuntimeError(f"{name}: malformed {tool} check: {check!r}")
     return check
