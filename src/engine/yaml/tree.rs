@@ -24,24 +24,29 @@ pub enum Kind {
     Alias(u32),
 }
 
-/// A yaml.v3 node: `tag` is the short tag yaml.v3 stores (`!!str`,
+/// A yaml.v3 node: its tag is the short tag yaml.v3 stores (`!!str`,
 /// `!!int`, `!!map`, or an explicit one), `line` is 1-based.
 // PORT: Go's Node also holds the anchor, the comments and the column. This
-// one is 80 bytes, so the 8 MiB file with the most nodes, a mapping of 4
-// million one-letter keys, peaks at 853 MiB.
+// one is 48 bytes and keeps its tag and text in tables on the tree, so the
+// 8 MiB file with the most nodes, a mapping of 4 million one-letter keys,
+// needs no allocation per node.
 #[derive(Debug)]
 pub(super) struct Node {
     pub(super) kind: Kind,
-    pub(super) tag: Cow<'static, str>,
-    pub(super) value: Box<str>,
+    tag: u32,
+    text: (u32, u32),
     pub(super) line: u32,
     pub(super) children: Vec<usize>,
 }
+
+const _: () = assert!(std::mem::size_of::<Node>() == 48);
 
 /// The first YAML document as yaml.v3 builds it, with nodes in an arena so
 /// an alias can point at an anchor whose node is still open.
 pub struct Tree {
     pub(super) nodes: Vec<Node>,
+    tags: Vec<Cow<'static, str>>,
+    text: String,
     root: usize,
 }
 
@@ -60,6 +65,9 @@ impl Tree {
             other => return Err(unexpected(other)),
         }
         let mut nodes: Vec<Node> = Vec::new();
+        let mut tags: Vec<Cow<'static, str>> = Vec::new();
+        let mut tag_ids: HashMap<Cow<'static, str>, u32> = HashMap::new();
+        let mut text = String::new();
         let mut anchors: HashMap<String, usize> = HashMap::new();
         let mut open: Vec<usize> = Vec::new();
         let mut after_value = false;
@@ -128,10 +136,20 @@ impl Tree {
                     .map(|a| String::from_utf8_lossy(a).into_owned()),
             };
             let id = nodes.len();
+            let tag = *tag_ids.entry(tag).or_insert_with_key(|tag| {
+                tags.push(tag.clone());
+                tags.len() as u32 - 1
+            });
+            let start = text.len();
+            text.push_str(&value);
+            let span = u32::try_from(start)
+                .ok()
+                .zip(u32::try_from(value.len()).ok())
+                .ok_or("yaml: document too large")?;
             nodes.push(Node {
                 kind,
                 tag,
-                value: value.into(),
+                text: span,
                 line,
                 children: Vec::new(),
             });
@@ -153,7 +171,12 @@ impl Tree {
         }
         events.peek()?;
         events.expect(EventType::DocumentEndEvent)?;
-        Ok(Some(Tree { nodes, root: 0 }))
+        Ok(Some(Tree {
+            nodes,
+            tags,
+            text,
+            root: 0,
+        }))
     }
 
     pub fn root(&self) -> usize {
@@ -176,13 +199,23 @@ impl Tree {
         }
     }
 
+    /// The node's own tag; an alias has none.
+    pub(super) fn tag(&self, id: usize) -> &str {
+        &self.tags[self.nodes[id].tag as usize]
+    }
+
+    /// A scalar's text, or an alias's anchor name.
+    pub(super) fn value(&self, id: usize) -> &str {
+        let (start, len) = self.nodes[id].text;
+        &self.text[start as usize..][..len as usize]
+    }
+
     pub(super) fn short_tag(&self, id: usize) -> &str {
-        &self.nodes[self.target(id)].tag
+        self.tag(self.target(id))
     }
 
     pub(super) fn is_merge(&self, id: usize) -> bool {
-        let node = &self.nodes[id];
-        node.kind == Kind::Scalar && &*node.value == "<<" && node.tag == "!!merge"
+        self.nodes[id].kind == Kind::Scalar && self.value(id) == "<<" && self.tag(id) == "!!merge"
     }
 
     /// Go's `nodeAt`: the value under `key` in a mapping node. Aliases are
@@ -194,7 +227,7 @@ impl Tree {
         }
         node.children
             .chunks(2)
-            .find(|pair| &*self.nodes[pair[0]].value == key)
+            .find(|pair| self.value(pair[0]) == key)
             .map(|pair| pair[1])
     }
 
@@ -214,9 +247,9 @@ impl Tree {
                 continue;
             }
             for pair in node.children.chunks_exact(2) {
-                let k = &self.nodes[pair[0]];
                 owner[pair[0]] = parent;
-                let at = first.entry((k.value.as_bytes(), k.line)).or_insert(pair[0]);
+                let place = (self.value(pair[0]).as_bytes(), self.nodes[pair[0]].line);
+                let at = first.entry(place).or_insert(pair[0]);
                 *at = (*at).min(pair[0]);
                 if is_collection(pair[1]) {
                     stack.push((pair[1], Some(pair[0] as u32)));
@@ -247,7 +280,7 @@ impl KeyPaths<'_> {
         let mut at = self.owner[*self.first.get(&(key, line as u32))?];
         let mut path = Vec::new();
         while let Some(k) = at {
-            path.push(self.tree.nodes[k as usize].value.to_string());
+            path.push(self.tree.value(k as usize).to_string());
             at = self.owner[k as usize];
         }
         path.reverse();

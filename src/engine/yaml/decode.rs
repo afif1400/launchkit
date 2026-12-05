@@ -8,7 +8,7 @@
 //! deliberate departure from Go.
 
 use super::resolve::{decode_base64, resolve, Resolved};
-use super::tree::{Kind, Node, Tree};
+use super::tree::{Kind, Tree};
 use crate::engine::{go_quote, valid_text, GoString, TextCap};
 use std::any::TypeId;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -137,7 +137,7 @@ impl<'t> Decoder<'t> {
         if !self.expanding.insert(id) {
             return Err(format!(
                 "yaml: anchor '{}' value contains itself",
-                self.tree.nodes[id].value
+                self.tree.value(id)
             ));
         }
         self.alias_depth += 1;
@@ -159,8 +159,8 @@ impl<'t> Decoder<'t> {
             self.leave_alias(id);
             return good;
         }
-        if node.tag == "!!null" && node.kind == Kind::Scalar {
-            resolve(&node.tag, &node.value)?;
+        if tree.tag(id) == "!!null" && node.kind == Kind::Scalar {
+            resolve(tree.tag(id), tree.value(id))?;
             return Ok(T::null(out));
         }
         if node.kind == Kind::Map && self.duplicate_keys(id) {
@@ -175,12 +175,12 @@ impl<'t> Decoder<'t> {
         if let Some(done) = self.scalars.get(&id) {
             return Ok((done.resolved, done.text.clone()));
         }
-        let node = &self.tree.nodes[id];
-        let resolved = resolve(&node.tag, &node.value)?;
-        let text = if node.tag == "!!binary" {
-            decode_base64(&node.value).ok_or("yaml: !!binary value contains invalid base64 data")?
+        let (tag, value) = (self.tree.tag(id), self.tree.value(id));
+        let resolved = resolve(tag, value)?;
+        let text = if tag == "!!binary" {
+            decode_base64(value).ok_or("yaml: !!binary value contains invalid base64 data")?
         } else {
-            node.value.as_bytes().to_vec()
+            value.as_bytes().to_vec()
         };
         let text = new_string(text);
         if self.alias_depth > 0 {
@@ -228,19 +228,19 @@ impl<'t> Decoder<'t> {
         if !self.first_report::<T>(id) {
             return;
         }
-        let node = &self.tree.nodes[id];
+        let tree = self.tree;
+        let (tag, value) = (tree.tag(id), tree.value(id));
         self.type_error(|| {
-            let value = if node.tag == "!!seq" || node.tag == "!!map" {
-                node.value.to_string()
-            } else if node.value.len() > 10 {
-                format!(" `{}...`", byte_prefix(&node.value, 7))
+            let value = if tag == "!!seq" || tag == "!!map" {
+                value.to_string()
+            } else if value.len() > 10 {
+                format!(" `{}...`", byte_prefix(value, 7))
             } else {
-                format!(" `{}`", node.value)
+                format!(" `{value}`")
             };
             format!(
-                "line {}: cannot unmarshal {}{value} into {}",
-                node.line,
-                node.tag,
+                "line {}: cannot unmarshal {tag}{value} into {}",
+                tree.nodes[id].line,
                 T::type_name()
             )
         });
@@ -269,22 +269,16 @@ impl<'t> Decoder<'t> {
 
     fn find_duplicate_keys(&mut self, id: usize) -> bool {
         let tree = self.tree;
-        let keys: Vec<&Node> = tree.nodes[id]
-            .children
-            .iter()
-            .step_by(2)
-            .map(|&k| &tree.nodes[k])
-            .collect();
+        let keys: Vec<usize> = tree.nodes[id].children.iter().step_by(2).copied().collect();
         let mut index = HashMap::with_capacity(keys.len());
         let mut groups: Vec<Vec<usize>> = Vec::new();
         let mut group_of = Vec::with_capacity(keys.len());
-        for (i, key) in keys.iter().enumerate() {
-            let group = *index
-                .entry((std::mem::discriminant(&key.kind), &*key.value))
-                .or_insert_with(|| {
-                    groups.push(Vec::new());
-                    groups.len() - 1
-                });
+        for (i, &key) in keys.iter().enumerate() {
+            let kind = std::mem::discriminant(&tree.nodes[key].kind);
+            let group = *index.entry((kind, tree.value(key))).or_insert_with(|| {
+                groups.push(Vec::new());
+                groups.len() - 1
+            });
             groups[group].push(i);
             group_of.push(group);
         }
@@ -297,7 +291,7 @@ impl<'t> Decoder<'t> {
             .sum();
         let mut written = 0;
         let mut seen = vec![0; groups.len()];
-        for (first, &group) in keys.iter().zip(&group_of) {
+        for (&first, &group) in keys.iter().zip(&group_of) {
             seen[group] += 1;
             for &later in &groups[group][seen[group]..] {
                 if self.duplicate_text.is_full() {
@@ -308,9 +302,9 @@ impl<'t> Decoder<'t> {
                 let msg = self.duplicate_text.keep(|| {
                     format!(
                         "line {}: mapping key {} already defined at line {}",
-                        later.line,
-                        go_quote(later.value.as_bytes()),
-                        first.line
+                        tree.nodes[later].line,
+                        go_quote(tree.value(later)),
+                        tree.nodes[first].line
                     )
                 });
                 self.terrors.extend(msg.map(TypeError::Other));
@@ -576,7 +570,7 @@ impl<T: Decode> Decode for Option<T> {
     /// A `!!null` mapping or sequence leaves Go's pointer nil, and the
     /// mapping or sequence then cannot decode into it.
     fn decode(d: &mut Decoder, id: usize, out: &mut Self) -> Step {
-        if d.tree.nodes[id].tag == "!!null" {
+        if d.tree.tag(id) == "!!null" {
             d.terror::<Self>(id);
             return Ok(false);
         }
