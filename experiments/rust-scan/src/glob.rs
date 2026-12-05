@@ -3,6 +3,9 @@
 //! A line-for-line port, because globset differs from it: doublestar reads
 //! runes, so `?` takes one `é`; `[...]` can match `/`; and a bad pattern is an
 //! error that callers treat as no match.
+//!
+//! Ported from github.com/bmatcuk/doublestar v4.10.4, Copyright (c) 2014 Bob
+//! Matcuk, under the MIT License in ../LICENSE-doublestar.
 
 const SEP: u32 = '/' as u32;
 const MAX_RUNE: u32 = 0x10FFFF;

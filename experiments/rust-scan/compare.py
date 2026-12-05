@@ -419,24 +419,45 @@ def run(args, cwd):
 EXPECTED_PANIC = {"gen-cfg-panic"}
 
 
-def compare(name, path, engine, rust, dump, runs):
-    engine_cmd = [str(engine), "scan", "--ci", "--format", "json", "--only", "debug_statements"]
-    rust_cmd = [str(rust), "--root", str(path)]
-    go_code, go_out, go_err, _, _ = run(engine_cmd, path)
-    rs_code, rs_out, rs_err, _, _ = run(rust_cmd, path)
+def check_of(name, tool, code, out, err):
+    """The validated check object from one run of the engine or rust-scan."""
     try:
-        go_check = json.loads(go_out)["checks"][0]
-        rs_check = json.loads(rs_out)
-    except (ValueError, IndexError, KeyError):
-        raise RuntimeError(f"{name}: unreadable output; engine exit {go_code}: {go_err}; rust exit {rs_code}: {rs_err}")
-    if {go_code, rs_code} - {0, 1, 2}:
-        raise RuntimeError(f"{name}: exit codes go={go_code} rust={rs_code}; engine: {go_err}; rust: {rs_err}")
+        check = json.loads(out)
+        if tool == "go":
+            check = check["checks"][0]
+    except (ValueError, IndexError, KeyError, TypeError):
+        raise RuntimeError(f"{name}: unreadable {tool} output, exit {code}: {err}")
+    if code not in (0, 1, 2):
+        raise RuntimeError(f"{name}: {tool} exit {code}: {err}")
+    ok = (isinstance(check, dict) and check.get("id") == "debug_statements"
+          and isinstance(check.get("passed"), bool) and check.get("severity") in ("info", "warn", "error")
+          and isinstance(check.get("message"), str) and check["message"])
+    # A panicking check has no file coverage; every other result has one.
+    ok = ok and (check["severity"] == "error" or isinstance(check.get("file_coverage"), dict))
+    if not ok:
+        raise RuntimeError(f"{name}: malformed {tool} check: {check!r}")
+    return check
+
+
+def compare(name, path, engine, rust, dump, runs):
+    cmds = {"go": [str(engine), "scan", "--ci", "--format", "json", "--only", "debug_statements"],
+            "rust": [str(rust), "--root", str(path)]}
+    base = {}
+    for tool, cmd in cmds.items():
+        code, out, err, _, _ = run(cmd, path)
+        base[tool] = (code, check_of(name, tool, code, out, err))
+    (go_code, go_check), (rs_code, rs_check) = base["go"], base["rust"]
     full = {}
     for tool, cmd in (("go", [str(dump)]), ("rust", [str(rust), "--findings", "--root", str(path)])):
         code, out, err, _, _ = run(cmd, path)
         if code != 0:
             raise RuntimeError(f"{name}: {tool} finding dump exit {code}: {err}")
-        full[tool] = json.loads(out)  # null: the scan panicked
+        try:
+            full[tool] = json.loads(out)  # null: the scan panicked
+        except ValueError:
+            raise RuntimeError(f"{name}: unreadable {tool} finding dump: {out[:200]!r}")
+        if full[tool] is not None and not (isinstance(full[tool], list) and all(isinstance(f, str) for f in full[tool])):
+            raise RuntimeError(f"{name}: malformed {tool} finding dump: {out[:200]!r}")
     go_full, rs_full = full["go"], full["rust"]
     panicked = go_full is None or rs_full is None
     if panicked != (name in EXPECTED_PANIC):
@@ -458,12 +479,11 @@ def compare(name, path, engine, rust, dump, runs):
     times = {"go": [], "rust": []}
     rss = {"go": [], "rust": []}
     for i in range(runs):
-        order = [("go", engine_cmd), ("rust", rust_cmd)]
+        order = list(cmds.items())
         for tool, cmd in (order if i % 2 == 0 else order[::-1]):
-            code, _, err, ms, peak = run(cmd, path)
-            if code != (go_code if tool == "go" else rs_code):
-                raise RuntimeError(f"{name}: timed {tool} run exit {code}, checked run exit "
-                                   f"{go_code if tool == 'go' else rs_code}: {err}")
+            code, out, err, ms, peak = run(cmd, path)
+            if (code, check_of(name, tool, code, out, err)) != base[tool]:
+                raise RuntimeError(f"{name}: timed {tool} run differs from the checked run")
             times[tool].append(ms)
             rss[tool].append(peak)
     cov = go_check.get("file_coverage") or {}

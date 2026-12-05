@@ -8,8 +8,8 @@ PP-17, December 5, 2026. Measurements are in [RESULTS.md](RESULTS.md).
 
 - **Size.** `debug_statements` with its file walk and helpers is about 1,590 lines of Go. The Rust port is 1,456 lines, plus 315 lines that port the doublestar glob matcher, which Go gets from a library.
 - **Parity.** On 33 corpora the port produced the same check JSON, the same exit code and the same ordered list of findings as the Go engine. The corpora were 5 benchmark fixtures, 22 generated fixtures, 5 open-source repositories at pinned commits, and this repository. The harness fails on any difference, and on any crash except the known Go panic (gap 1).
-- **Speed.** On the five real repositories the Rust tool was 1.5 to 3.4 times faster end to end. The smallest, next-commerce with 64 files, gave 1.5 times; the other four gave 3.0 to 3.4 times. On Mastodon it took 216 ms against 639 ms (median of 7 runs). On tiny fixtures both took 12 to 19 ms. Both measurements cover a whole process, and the Go time includes engine start-up, config loading and report writing. They compare the two tools, not the scan loops alone.
-- **Memory.** On the real repositories peak memory was 21.2–26.7 MiB for Go and 6.2–17.8 MiB for Rust.
+- **Speed.** On the five real repositories the Rust tool was 1.6 to 3.4 times faster end to end. The smallest, next-commerce with 64 files, gave 1.6 times; the other four gave 2.9 to 3.4 times. On Mastodon it took 235 ms against 690 ms (median of 7 runs). On tiny fixtures both took 12 to 19 ms. Both measurements cover a whole process, and the Go time includes engine start-up, config loading and report writing. They compare the two tools, not the scan loops alone.
+- **Memory.** On the real repositories peak memory was 21.1–27.1 MiB for Go and 6.2–19.4 MiB for Rust.
 - **Effort.** The port took about 4 hours of agent time. This is a rough estimate, not a measurement.
 
 ## What it does not show

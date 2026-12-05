@@ -73,43 +73,43 @@ The "ms" columns are the median wall time of the whole process. For the engine t
 
 | Corpus | Files scanned | Findings Go / Rust | Identical | Exit Go / Rust | Median ms Go / Rust | Peak RSS MiB Go / Rust |
 |---|---|---|---|---|---|---|
-| parity-clean | 1 | 0 / 0 | yes | 0 / 0 | 15.9 / 13.6 | 18.4 / 5.6 |
-| parity-broken | 1 | 1 / 1 | yes | 1 / 1 | 14.8 / 13.1 | 18.1 / 5.6 |
-| parity-literal | 1 | 0 / 0 | yes | 0 / 0 | 14.1 / 11.7 | 18.6 / 5.6 |
-| parity-oversized | 0 | 0 / 0 | yes | 1 / 1 | 15.7 / 13.3 | 18.1 / 5.6 |
-| parity-perf-201 | 201 | 0 / 0 | yes | 0 / 0 | 67.6 / 29.8 | 23.4 / 5.8 |
-| gen-guards (every guard case, one dir each) | 76 | 31 / 31 | yes | 1 / 1 | 18.4 / 16.0 | 18.8 / 6.1 |
-| gen-text (heredocs, fences, `<pre>`/`<code>`, block comments, print_r, Unicode, CRLF, …) | 24 | 27 / 27 | yes | 1 / 1 | 16.0 / 14.2 | 18.2 / 6.0 |
-| gen-toolchain/deps | 1 | 1 / 1 | yes | 1 / 1 | 15.6 / 13.3 | 18.3 / 5.6 |
-| gen-not-flagged | 3 | 0 / 0 | yes | 0 / 0 | 15.7 / 13.5 | 18.3 / 5.6 |
-| gen-found | 12 | 17 / 17 | yes | 1 / 1 | 16.0 / 14.0 | 18.4 / 5.7 |
-| gen-review | 9 | 7 / 7 | yes | 1 / 1 | 15.2 / 13.5 | 18.3 / 5.8 |
-| gen-skip-names | 7 | 7 / 7 | yes | 1 / 1 | 14.8 / 13.5 | 18.5 / 5.7 |
-| gen-replay | 3 | 4 / 4 | yes | 1 / 1 | 15.5 / 13.6 | 18.4 / 5.6 |
-| gen-output-nogit | 3 | 3 / 3 | yes | 1 / 1 | 15.9 / 13.6 | 18.3 / 5.7 |
-| gen-output-git (tracked vs untracked public/, dist/, out/, monorepo apps/*) | 6 | 6 / 6 | yes | 1 / 1 | 16.3 / 13.7 | 18.4 / 5.7 |
-| gen-output-git-subdir (scan root inside a repo) | 2 | 2 / 2 | yes | 1 / 1 | 15.5 / 13.4 | 18.4 / 5.6 |
-| gen-ignore | 3 | 3 / 3 | yes | 1 / 1 | 14.2 / 11.9 | 18.3 / 5.6 |
-| gen-ignore-edge | 6 | 6 / 6 | yes | 1 / 1 | 15.4 / 13.4 | 18.5 / 5.7 |
-| gen-ignore-flow | 8 | 8 / 8 | yes | 1 / 1 | 15.8 / 13.6 | 18.3 / 5.7 |
-| gen-ignore-rune (`?` on `é`) | 3 | 3 / 3 | yes | 1 / 1 | 15.7 / 13.4 | 18.3 / 5.6 |
-| gen-ignore-class (`[!a]` on `é`, `[/]` on a slash) | 3 | 3 / 3 | yes | 1 / 1 | 15.8 / 13.6 | 18.5 / 5.6 |
-| gen-ignore-comment (quoted globs before `# comment`) | 1 | 1 / 1 | yes | 1 / 1 | 14.9 / 13.2 | 18.4 / 5.6 |
-| gen-coverage (bundles, 6 oversized, symlinks, chmod 000 file and dir, FIFO, invalid UTF-8, 7-finding cap) | 5 | 11 / 11 | yes | 1 / 1 | 15.3 / 13.4 | 18.4 / 5.7 |
-| gen-incomplete | 1 | 0 / 0 | yes | 1 / 1 | 15.5 / 13.4 | 18.4 / 5.6 |
-| gen-bundled-only | 0 | 0 / 0 | yes | 1 / 1 | 15.3 / 13.3 | 18.3 / 5.5 |
-| gen-cfg-panic (see gap 1) | n/a | panic / panic | yes | 2 / 2 | 16.1 / 13.4 | 18.2 / 5.7 |
-| gen-empty | 0 | 0 / 0 | yes | 0 / 0 | 15.3 / 13.3 | 18.4 / 5.5 |
-| repo-next-commerce | 64 | 5 / 5 | yes | 1 / 1 | 27.5 / 18.2 | 21.2 / 6.2 |
-| repo-rails-maybe | 974 | 0 / 0 | yes | 0 / 0 | 214.8 / 67.4 | 24.0 / 7.0 |
-| repo-laravel-koel | 1899 | 2 / 2 | yes | 1 / 1 | 429.7 / 126.9 | 25.0 / 7.3 |
-| repo-django-djangoproject | 375 | 2 / 2 | yes | 1 / 1 | 190.8 / 64.6 | 26.6 / 8.2 |
-| repo-rails-mastodon | 2976 | 1 / 1 | yes | 1 / 1 | 638.9 / 216.2 | 26.7 / 17.8 |
-| self-launchkit (clone of 24c70d7) | 96 | 0 / 0 | yes | 0 / 0 | 85.7 / 36.6 | 23.5 / 7.3 |
+| parity-clean | 1 | 0 / 0 | yes | 0 / 0 | 15.5 / 13.4 | 18.3 / 5.6 |
+| parity-broken | 1 | 1 / 1 | yes | 1 / 1 | 15.3 / 13.3 | 18.3 / 5.7 |
+| parity-literal | 1 | 0 / 0 | yes | 0 / 0 | 15.7 / 13.5 | 18.2 / 5.7 |
+| parity-oversized | 0 | 0 / 0 | yes | 1 / 1 | 15.5 / 13.4 | 18.2 / 5.6 |
+| parity-perf-201 | 201 | 0 / 0 | yes | 0 / 0 | 67.9 / 30.1 | 22.9 / 5.9 |
+| gen-guards (every guard case, one dir each) | 76 | 31 / 31 | yes | 1 / 1 | 18.7 / 15.9 | 18.5 / 6.1 |
+| gen-text (heredocs, fences, `<pre>`/`<code>`, block comments, print_r, Unicode, CRLF, …) | 24 | 27 / 27 | yes | 1 / 1 | 16.2 / 14.2 | 18.4 / 6.1 |
+| gen-toolchain/deps | 1 | 1 / 1 | yes | 1 / 1 | 15.1 / 13.3 | 18.6 / 5.7 |
+| gen-not-flagged | 3 | 0 / 0 | yes | 0 / 0 | 14.5 / 12.2 | 18.4 / 5.7 |
+| gen-found | 12 | 17 / 17 | yes | 1 / 1 | 15.7 / 13.9 | 18.5 / 5.8 |
+| gen-review | 9 | 7 / 7 | yes | 1 / 1 | 15.6 / 13.6 | 18.4 / 5.8 |
+| gen-skip-names | 7 | 7 / 7 | yes | 1 / 1 | 15.6 / 13.5 | 18.3 / 5.7 |
+| gen-replay | 3 | 4 / 4 | yes | 1 / 1 | 15.7 / 13.8 | 18.2 / 5.7 |
+| gen-output-nogit | 3 | 3 / 3 | yes | 1 / 1 | 15.1 / 13.3 | 18.4 / 5.7 |
+| gen-output-git (tracked vs untracked public/, dist/, out/, monorepo apps/*) | 6 | 6 / 6 | yes | 1 / 1 | 15.5 / 13.4 | 18.4 / 5.7 |
+| gen-output-git-subdir (scan root inside a repo) | 2 | 2 / 2 | yes | 1 / 1 | 15.8 / 13.4 | 18.4 / 5.7 |
+| gen-ignore | 3 | 3 / 3 | yes | 1 / 1 | 15.3 / 13.5 | 18.5 / 5.7 |
+| gen-ignore-edge | 6 | 6 / 6 | yes | 1 / 1 | 15.8 / 13.6 | 18.6 / 5.7 |
+| gen-ignore-flow | 8 | 8 / 8 | yes | 1 / 1 | 15.8 / 13.7 | 18.3 / 5.7 |
+| gen-ignore-rune (`?` on `é`) | 3 | 3 / 3 | yes | 1 / 1 | 14.3 / 11.9 | 18.5 / 5.7 |
+| gen-ignore-class (`[!a]` on `é`, `[/]` on a slash) | 3 | 3 / 3 | yes | 1 / 1 | 15.2 / 13.2 | 18.4 / 5.7 |
+| gen-ignore-comment (quoted globs before `# comment`) | 1 | 1 / 1 | yes | 1 / 1 | 16.9 / 15.2 | 18.4 / 5.7 |
+| gen-coverage (bundles, 6 oversized, symlinks, chmod 000 file and dir, FIFO, invalid UTF-8, 7-finding cap) | 5 | 11 / 11 | yes | 1 / 1 | 15.9 / 13.7 | 18.4 / 5.7 |
+| gen-incomplete | 1 | 0 / 0 | yes | 1 / 1 | 15.2 / 13.4 | 18.1 / 5.7 |
+| gen-bundled-only | 0 | 0 / 0 | yes | 1 / 1 | 16.1 / 13.9 | 18.3 / 5.6 |
+| gen-cfg-panic (see gap 1) | n/a | panic / panic | yes | 2 / 2 | 14.5 / 13.2 | 18.4 / 5.8 |
+| gen-empty | 0 | 0 / 0 | yes | 0 / 0 | 15.5 / 13.4 | 18.5 / 5.6 |
+| repo-next-commerce | 64 | 5 / 5 | yes | 1 / 1 | 28.0 / 18.0 | 21.1 / 6.2 |
+| repo-rails-maybe | 974 | 0 / 0 | yes | 0 / 0 | 214.7 / 67.8 | 24.3 / 7.2 |
+| repo-laravel-koel | 1899 | 2 / 2 | yes | 1 / 1 | 430.1 / 125.9 | 24.4 / 7.6 |
+| repo-django-djangoproject | 375 | 2 / 2 | yes | 1 / 1 | 189.3 / 64.7 | 25.2 / 8.5 |
+| repo-rails-mastodon | 2976 | 1 / 1 | yes | 1 / 1 | 690.4 / 234.6 | 27.1 / 19.4 |
+| self-launchkit (clone of 7f3fa67) | 97 | 0 / 0 | yes | 0 / 0 | 86.9 / 37.7 | 23.4 / 7.3 |
 
 All 33 of 33 corpora were identical on every compared field. No mismatch was seen in the final run.
 
-`compare.py` exits 1 if any corpus differs. It stops with an error if either tool exits with a code other than 0, 1 or 2, if a finding dump fails, if a timed run exits differently from the checked run, or if a scan panics anywhere except `gen-cfg-panic`. There both tools must panic and exit 2.
+`compare.py` exits 1 if any corpus differs. It stops with an error if either tool prints a malformed check object or finding list, exits with a code other than 0, 1 or 2, if a finding dump fails, if a timed run's exit code or check object differs from the checked run, or if a scan panics anywhere except `gen-cfg-panic`. There both tools must panic and exit 2.
 
 Four findings came up during development and all were fixed in the port. The first was a lossy double-quoted YAML string in the `ignore:` reader. The second was a missing directory in `build_parity`, which was a harness bug. The third was that `globset` matched bytes where doublestar matches runes, so `src/?.js` and `src/[!a].js` did not match `src/é.js`. The port now uses `glob.rs`, a line-for-line port of doublestar's `Match`. The fourth was that the `ignore:` reader dropped a quoted glob followed by a `# comment`. The last two were found in review and are covered by the `gen-ignore-rune`, `gen-ignore-class` and `gen-ignore-comment` corpora.
 
@@ -179,6 +179,9 @@ Real repos, each fetched with `git fetch --depth 1 origin <sha>`:
    Each of these needed explicit code in `text.rs`. A naive Rust port would differ on non-ASCII input.
 4. **Config.** rust-scan reads only the top-level `ignore:` list (`main.rs` `read_ignore`). It handles block lists and simple flow lists, decodes double-quoted values as JSON strings, reads `''` in single-quoted values, and drops a `# comment` after a value.
    - A flow list with commas inside braces (`[src/{a,b}/*.ts]`) is split wrongly.
+   - A flow list followed by a comment (`ignore: [src/*.js] # sources`) is read wrongly.
+   - Double-quoted values are decoded as JSON, so YAML-only escapes such as `\xE9` make the value empty. Go reads `"src/\xE9.js"` as `src/é.js` and ignores it; rust-scan scans it, and the verdict changes.
+   - A Rust config loader must cover both before any check moves.
    - Anchors, multi-document YAML and block scalars are not supported.
    - rust-scan does no validation. The engine exits 64 for a missing, symlinked or invalid `preflight.yml`, or an invalid glob (`engine/internal/config/config.go:143-215`). rust-scan scans anyway.
    - If `ignore:` lists `debug_statements` itself, the engine drops the check entirely. rust-scan does not.
