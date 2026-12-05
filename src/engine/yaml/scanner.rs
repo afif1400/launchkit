@@ -601,7 +601,8 @@ fn yaml_parser_unroll_indent(parser: &mut Parser, column: isize, scan_mark: Mark
 }
 
 /// The start of the oldest comment at each column in the newest run of
-/// comments with nothing between them.
+/// comments with nothing between them. The caller has checked that the
+/// newest comment ends within the current scan.
 fn recent_comments_by_column(comments: &[Comment]) -> HashMap<isize, Mark> {
     let mut by_column = HashMap::new();
     let mut stop_index = 0;

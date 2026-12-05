@@ -146,5 +146,13 @@
       "stops_copying_tag_prefixes_past_64_mib",
       "hostile_inputs_stay_within_limits"
     ]
+  },
+  {
+    "id": "comment-columns-indexed-per-unroll",
+    "reason": "Go searches the recent comments again for each indent level a token closes, so time grows with levels times comments: 9,990 nested levels followed by 1 MiB of comments take 7.3 s in the port of that loop, and 8 MiB runs past 30 s (Go itself not run). Rust indexes the comments by column once per token (0.03 s and 0.22 s, release build, M-series Mac). The output is the same.",
+    "cases": [],
+    "tests": [
+      "hostile_inputs_stay_within_limits"
+    ]
   }
 ]

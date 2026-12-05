@@ -18,6 +18,17 @@ fn error(body: &str) -> String {
     load_body(body).unwrap_err().to_string()
 }
 
+/// yaml.v3 gathers comments for its Node API; this loader never reads
+/// them, but they decide how far the scanner reads ahead, and so which line
+/// a syntax error names. Without them this error names line 2.
+#[test]
+fn reads_ahead_through_comments_as_go_does() {
+    assert_eq!(
+        error("ignore: [?]\n# c\n"),
+        "failed to parse preflight.yml: yaml: line 1: did not find expected ',' or ']'"
+    );
+}
+
 #[test]
 fn applies_defaults() {
     let cfg =
