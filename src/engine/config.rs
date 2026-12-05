@@ -1,7 +1,7 @@
 use super::catalog::{self, RenamedId};
 use super::fsutil::{self, ReadError};
 use super::yaml::{go_struct, Decode, Decoder, Fields, Kind, Step, Tree, TypeError};
-use super::{go_quote, sanitize, sanitize_lines};
+use super::{go_quote, go_to_lower, go_trim_space, sanitize, sanitize_lines, GoString};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -10,19 +10,19 @@ const MAX_CONFIG_BYTES: u64 = 8 << 20;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PreflightConfig {
-    pub project_name: String,
-    pub stack: String,
+    pub project_name: GoString,
+    pub stack: GoString,
     pub urls: UrlConfig,
-    pub services: BTreeMap<String, ServiceConfig>,
+    pub services: BTreeMap<GoString, ServiceConfig>,
     pub checks: ChecksConfig,
-    pub ignore: Vec<String>,
+    pub ignore: Vec<GoString>,
     pub notes: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct UrlConfig {
-    pub staging: String,
-    pub production: String,
+    pub staging: GoString,
+    pub production: GoString,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -110,23 +110,23 @@ impl DefaultOn<SeoMetaConfig> {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EnvParityConfig {
-    pub env_file: String,
-    pub example_file: String,
+    pub env_file: GoString,
+    pub example_file: GoString,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HealthEndpointConfig {
-    pub path: String,
+    pub path: GoString,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct StripeWebhookConfig {
-    pub url: String,
+    pub url: GoString,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SeoMetaConfig {
-    pub main_layout: String,
+    pub main_layout: GoString,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -139,9 +139,9 @@ pub struct SecretsConfig {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SecretAllowlistEntry {
-    pub path: String,
-    pub fingerprint: String,
-    pub reason: String,
+    pub path: GoString,
+    pub fingerprint: GoString,
+    pub reason: GoString,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -152,12 +152,12 @@ pub struct LicenseConfig;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct IndexNowConfig {
-    pub key: String,
+    pub key: GoString,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EmailAuthConfig {
-    pub domain: String,
+    pub domain: GoString,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -236,7 +236,6 @@ pub fn load(root: &Path) -> Result<PreflightConfig, LoadError> {
     load_bytes(&data)
 }
 
-/// `load` after the read.
 fn load_bytes(data: &[u8]) -> Result<PreflightConfig, LoadError> {
     let mut cfg = parse(data)
         .map_err(|e| LoadError::Failed(format!("failed to parse preflight.yml: {e}")))?;
@@ -269,6 +268,9 @@ fn config_path(root: &Path) -> PathBuf {
     PathBuf::from(if rooted { format!("/{body}") } else { body })
 }
 
+// ponytail: Go's filepath.Join also cleans the path on Windows, so a root
+// with `.` or `..` parts reads the same file but is named differently in
+// messages; port Clean's volume handling with Windows support.
 #[cfg(not(unix))]
 fn config_path(root: &Path) -> PathBuf {
     root.join("preflight.yml")
@@ -298,12 +300,12 @@ struct RawBlock<T> {
 impl<T: Fields> Fields for RawBlock<T> {
     const NAME: &'static str = T::NAME;
 
-    fn known(key: &str) -> bool {
-        key == "enabled" || T::known(key)
+    fn known(key: &[u8]) -> bool {
+        key == b"enabled" || T::known(key)
     }
 
-    fn field(&mut self, d: &mut Decoder, key: &str, value: usize) -> Result<(), String> {
-        if key == "enabled" {
+    fn field(&mut self, d: &mut Decoder, key: &[u8], value: usize) -> Result<(), String> {
+        if key == b"enabled" {
             d.unmarshal(value, &mut self.enabled)?;
             return Ok(());
         }
@@ -323,12 +325,12 @@ impl<T: Fields> Decode for RawBlock<T> {
 
 #[derive(Default)]
 struct RawConfig {
-    project_name: String,
-    stack: String,
+    project_name: GoString,
+    stack: GoString,
     urls: UrlConfig,
-    services: BTreeMap<String, ServiceConfig>,
+    services: BTreeMap<GoString, ServiceConfig>,
     checks: RawChecks,
-    ignore: Vec<String>,
+    ignore: Vec<GoString>,
 }
 
 #[derive(Default)]
@@ -410,10 +412,12 @@ fn describe_unknown_keys(tree: &Tree, errors: Vec<TypeError>) -> String {
                             "unknown key {quoted} under {}: at line {line}",
                             path.join(".")
                         );
-                        if path == ["checks"] && catalog::is_service(&key) {
-                            msg.push_str(&format!(
-                                " ({key} is a service; declare it under services:)"
-                            ));
+                        if let Some(service) = key.as_str().filter(|k| catalog::is_service(k)) {
+                            if path == ["checks"] {
+                                msg.push_str(&format!(
+                                    " ({service} is a service; declare it under services:)"
+                                ));
+                            }
                         }
                         msg
                     }
@@ -527,27 +531,31 @@ fn apply_defaults(cfg: &mut PreflightConfig) {
     }
 }
 
-pub fn normalize_url(url: &str) -> String {
-    let url = url.trim();
-    if url.is_empty() || url.contains("://") {
-        return url.to_string();
-    }
-    if url.starts_with("localhost") || url.starts_with("127.0.0.1") {
-        return format!("http://{url}");
-    }
-    format!("https://{url}")
+pub fn normalize_url(url: &[u8]) -> GoString {
+    let url = go_trim_space(url);
+    let scheme: &[u8] = if url.is_empty() || url.windows(3).any(|w| w == b"://") {
+        b""
+    } else if url.starts_with(b"localhost") || url.starts_with(b"127.0.0.1") {
+        b"http://"
+    } else {
+        b"https://"
+    };
+    GoString([scheme, url].concat())
 }
 
 /// Go's `Validate`: the checks that the YAML schema cannot express.
 fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
     validate_services(cfg).map_err(LoadError::Failed)?;
-    let renamed = catalog::find_renamed("ignore", &cfg.ignore);
+    let renamed = catalog::find_renamed("ignore", cfg.ignore.iter().filter_map(|id| id.as_str()));
     if !renamed.is_empty() {
         return Err(LoadError::Renamed(renamed));
     }
     for id in &cfg.ignore {
-        let current = catalog::canonical(id);
-        if catalog::is_check(current) || catalog::is_service(current) {
+        let known = id.as_str().is_some_and(|id| {
+            let current = catalog::canonical(id);
+            catalog::is_check(current) || catalog::is_service(current)
+        });
+        if known {
             continue;
         }
         if looks_like_glob(id) {
@@ -565,7 +573,7 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
             Some(near) => note.push_str(&format!("; did you mean {}?", go_quote(near))),
             None => note.push_str(&format!(
                 "; use {} to skip a directory",
-                go_quote(&format!("{id}/**"))
+                go_quote([id, &b"/**"[..]].concat())
             )),
         }
         cfg.notes.push(note);
@@ -587,13 +595,15 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
     Ok(())
 }
 
-pub fn looks_like_glob(s: &str) -> bool {
-    s.contains(['/', '*', '?', '[', '.'])
+pub fn looks_like_glob(s: &[u8]) -> bool {
+    s.iter().any(|c| b"/*?[.".contains(c))
 }
 
-/// doublestar v4's `ValidatePattern` with `/` as the separator.
-fn valid_glob(s: &str) -> bool {
-    let b = s.as_bytes();
+/// doublestar v4.10.4's `ValidatePattern` with `/` as the separator,
+/// ported from github.com/bmatcuk/doublestar, Copyright (c) 2014 Bob
+/// Matcuk, under the MIT License in LICENSE-doublestar at the repository
+/// root.
+fn valid_glob(b: &[u8]) -> bool {
     let mut alt_depth = 0usize;
     let mut i = 0;
     while i < b.len() {
@@ -660,15 +670,15 @@ fn validate_project_paths(cfg: &PreflightConfig) -> Result<(), String> {
 
 // ponytail: Go's filepath.IsLocal for Unix. Windows also rejects drive
 // letters, backslash roots and reserved names; port those with Windows support.
-fn is_local(path: &str) -> bool {
-    if path.is_empty() || path.starts_with('/') {
+fn is_local(path: &[u8]) -> bool {
+    if path.is_empty() || path.starts_with(b"/") {
         return false;
     }
     let mut depth = 0usize;
-    for part in path.split('/') {
+    for part in path.split(|&c| c == b'/') {
         match part {
-            "" | "." => {}
-            ".." => match depth.checked_sub(1) {
+            b"" | b"." => {}
+            b".." => match depth.checked_sub(1) {
                 Some(d) => depth = d,
                 None => return false,
             },
@@ -678,11 +688,11 @@ fn is_local(path: &str) -> bool {
     true
 }
 
-pub fn normalize_mail_domain(raw: &str) -> Result<String, &'static str> {
-    let lower = super::go_to_lower(raw.trim());
-    let domain = lower.strip_suffix('.').unwrap_or(&lower).to_string();
+pub fn normalize_mail_domain(raw: &[u8]) -> Result<GoString, &'static str> {
+    let lower = go_to_lower(go_trim_space(raw));
+    let domain = lower.strip_suffix('.').unwrap_or(&lower);
     if domain.is_empty() {
-        return Ok(domain);
+        return Ok(GoString::default());
     }
     if domain.contains(['/', ':', '@', ' ', '?', '#']) || !domain.contains('.') {
         return Err("emailAuth.domain must name the email sending domain, e.g. mail.example.com");
@@ -698,11 +708,11 @@ pub fn normalize_mail_domain(raw: &str) -> Result<String, &'static str> {
             return Err("emailAuth.domain must be an ASCII DNS name");
         }
     }
-    Ok(domain)
+    Ok(domain.into())
 }
 
 fn validate_services(cfg: &mut PreflightConfig) -> Result<(), String> {
-    let ids: Vec<String> = cfg.services.keys().cloned().collect();
+    let ids: Vec<GoString> = cfg.services.keys().cloned().collect();
     let mut unknown = Vec::new();
     for id in ids {
         let svc = cfg.services.get(&id).copied().unwrap_or_default();
@@ -716,7 +726,7 @@ fn validate_services(cfg: &mut PreflightConfig) -> Result<(), String> {
             ));
             continue;
         }
-        if catalog::is_service(&id) {
+        if id.as_str().is_some_and(catalog::is_service) {
             continue;
         }
         if svc.declared {

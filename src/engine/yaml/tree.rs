@@ -1,4 +1,10 @@
 //! The node tree yaml.v3's decode.go builds from parser events.
+//!
+//! Translated to Rust from gopkg.in/yaml.v3 v3.0.1 decode.go (the parser
+//! half), Copyright (c) 2011-2019 Canonical Ltd, under the Apache License 2.0
+//! in LICENSE-yaml at the repository root. Modified: translated to Rust,
+//! with nodes in an arena and comments pruned. `// PORT:` marks each
+//! deliberate departure from Go.
 
 use super::resolve::plain_tag;
 use super::yamlh::{ErrorType, Event, EventType, Parser, ScalarStyle};
@@ -190,40 +196,34 @@ impl Tree {
 
     /// Go's `keyPath`: the keys of the mappings above the mapping key named
     /// `key` on `line`, searched depth-first in document order.
-    pub fn key_path(&self, key: &str, line: usize) -> Option<Vec<String>> {
-        enum Step {
-            Visit(usize, Vec<String>),
-            Check(usize, Vec<String>),
-        }
-        let mut stack = vec![Step::Visit(self.root, Vec::new())];
-        while let Some(step) = stack.pop() {
-            match step {
-                Step::Check(id, parents) => {
-                    let node = &self.nodes[id];
-                    if node.value == key && node.line == line {
-                        return Some(parents);
-                    }
+    pub fn key_path(&self, key: &[u8], line: usize) -> Option<Vec<String>> {
+        let mut stack = vec![(self.root, 0, false)];
+        let mut parents: Vec<&str> = Vec::new();
+        while let Some((id, next, _)) = stack.last_mut() {
+            let node = &self.nodes[*id];
+            let i = *next;
+            let step = match node.kind {
+                Kind::Seq => 1,
+                Kind::Map => 2,
+                Kind::Scalar | Kind::Alias(_) => 0,
+            };
+            if step == 0 || i + step > node.children.len() {
+                if let Some((_, _, true)) = stack.pop() {
+                    parents.pop();
                 }
-                Step::Visit(id, parents) => {
-                    let node = &self.nodes[id];
-                    match node.kind {
-                        Kind::Seq => {
-                            for &child in node.children.iter().rev() {
-                                stack.push(Step::Visit(child, parents.clone()));
-                            }
-                        }
-                        Kind::Map => {
-                            for pair in node.children.chunks(2).rev() {
-                                let mut below = parents.clone();
-                                below.push(self.nodes[pair[0]].value.clone());
-                                stack.push(Step::Visit(pair[1], below));
-                                stack.push(Step::Check(pair[0], parents.clone()));
-                            }
-                        }
-                        Kind::Scalar | Kind::Alias(_) => {}
-                    }
-                }
+                continue;
             }
+            *next += step;
+            if step == 1 {
+                stack.push((node.children[i], 0, false));
+                continue;
+            }
+            let k = &self.nodes[node.children[i]];
+            if k.value.as_bytes() == key && k.line == line {
+                return Some(parents.iter().map(|p| p.to_string()).collect());
+            }
+            parents.push(&k.value);
+            stack.push((node.children[i + 1], 0, true));
         }
         None
     }

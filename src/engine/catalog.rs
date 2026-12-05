@@ -146,13 +146,16 @@ pub struct RenamedId {
     pub place: &'static str,
 }
 
-pub fn find_renamed(place: &'static str, ids: &[String]) -> Vec<RenamedId> {
+pub fn find_renamed<'a>(
+    place: &'static str,
+    ids: impl IntoIterator<Item = &'a str>,
+) -> Vec<RenamedId> {
     let mut found: Vec<RenamedId> = Vec::new();
     for id in ids {
         if let Some(current) = renamed(id) {
-            if !found.iter().any(|r| r.old == *id) {
+            if !found.iter().any(|r| r.old == id) {
                 found.push(RenamedId {
-                    old: id.clone(),
+                    old: id.to_string(),
                     current,
                     place,
                 });
@@ -193,11 +196,14 @@ pub fn renamed_ids_message(ids: &[RenamedId]) -> String {
 
 const MAX_SUGGEST_EDITS: usize = 2;
 
-pub fn suggest(id: &str) -> Option<&'static str> {
+pub fn suggest(id: &[u8]) -> Option<&'static str> {
     let lower = super::go_to_lower(id);
     let mut best = None;
     let mut best_distance = MAX_SUGGEST_EDITS + 1;
     for candidate in CHECK_IDS.iter().chain(SERVICE_IDS) {
+        if lower.len().abs_diff(candidate.len()) >= best_distance {
+            continue;
+        }
         let distance = edit_distance(lower.as_bytes(), candidate.as_bytes());
         if distance < best_distance {
             best = Some(*candidate);
@@ -209,13 +215,14 @@ pub fn suggest(id: &str) -> Option<&'static str> {
 
 fn edit_distance(a: &[u8], b: &[u8]) -> usize {
     let mut prev: Vec<usize> = (0..=b.len()).collect();
+    let mut cur = vec![0; b.len() + 1];
     for i in 1..=a.len() {
-        let mut cur = vec![i; b.len() + 1];
+        cur[0] = i;
         for j in 1..=b.len() {
             let cost = usize::from(a[i - 1] != b[j - 1]);
             cur[j] = (prev[j] + 1).min(cur[j - 1] + 1).min(prev[j - 1] + cost);
         }
-        prev = cur;
+        std::mem::swap(&mut prev, &mut cur);
     }
     prev[b.len()]
 }

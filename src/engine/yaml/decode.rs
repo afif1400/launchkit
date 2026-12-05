@@ -1,15 +1,26 @@
 //! yaml.v3's typed decoder (decode.go) with `KnownFields(true)`, for the
 //! Go structs the config declares with `go_struct!`.
+//!
+//! Translated to Rust from gopkg.in/yaml.v3 v3.0.1 decode.go, Copyright (c)
+//! 2011-2019 Canonical Ltd, under the Apache License 2.0 in LICENSE-yaml at
+//! the repository root. Modified: translated to Rust, cut to the decoding
+//! the config needs, and with comments pruned. `// PORT:` marks each
+//! deliberate departure from Go.
 
 use super::resolve::{decode_base64, resolve, Resolved};
 use super::tree::{Kind, Node, Tree};
-use crate::engine::go_quote;
+use crate::engine::{go_quote, valid_text, GoString};
 use std::borrow::Cow;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+/// Duplicate-key errors kept per document.
+// PORT: Go lists every pair of equal keys, so a mapping with n copies of a
+// key costs n² time and output; past this many Rust drops the rest.
+pub const MAX_DUPLICATE_KEY_ERRORS: usize = 1000;
 
 #[derive(Debug)]
 pub enum TypeError {
-    UnknownField { line: usize, key: String },
+    UnknownField { line: usize, key: GoString },
     Other(String),
 }
 
@@ -20,11 +31,11 @@ pub type Step = Result<bool, String>;
 pub struct Decoder<'t> {
     tree: &'t Tree,
     pub terrors: Vec<TypeError>,
+    duplicate_errors: usize,
     decode_count: usize,
     alias_count: usize,
     alias_depth: usize,
-    expanding: Vec<usize>,
-    merged: Option<HashSet<String>>,
+    expanding: HashSet<usize>,
 }
 
 pub trait Decode: Default {
@@ -39,9 +50,18 @@ pub trait Decode: Default {
 
 pub trait Fields: Default {
     const NAME: &'static str;
-    fn known(key: &str) -> bool;
+    fn known(key: &[u8]) -> bool;
     /// Decodes `value` into the field for `key`, a key `known` accepts.
-    fn field(&mut self, d: &mut Decoder, key: &str, value: usize) -> Result<(), String>;
+    fn field(&mut self, d: &mut Decoder, key: &[u8], value: usize) -> Result<(), String>;
+}
+
+/// The merge walk's pending steps.
+// PORT: Go recurses through unmarshal, mapping and merge, and its stacks
+// grow; these steps live on the heap so a long `<<` chain cannot overflow.
+enum Work {
+    Keys(usize),
+    Source(usize),
+    EndAlias(usize),
 }
 
 impl<'t> Decoder<'t> {
@@ -49,15 +69,16 @@ impl<'t> Decoder<'t> {
         Decoder {
             tree,
             terrors: Vec::new(),
+            duplicate_errors: 0,
             decode_count: 0,
             alias_count: 0,
             alias_depth: 0,
-            expanding: Vec::new(),
-            merged: None,
+            expanding: HashSet::new(),
         }
     }
 
-    pub fn unmarshal<T: Decode>(&mut self, id: usize, out: &mut T) -> Step {
+    /// The count and aliasing limit at the top of Go's `unmarshal`.
+    fn count(&mut self) -> Result<(), String> {
         self.decode_count += 1;
         if self.alias_depth > 0 {
             self.alias_count += 1;
@@ -69,44 +90,51 @@ impl<'t> Decoder<'t> {
         {
             return Err("yaml: document contains excessive aliasing".into());
         }
+        Ok(())
+    }
+
+    fn enter_alias(&mut self, id: usize) -> Result<(), String> {
+        if !self.expanding.insert(id) {
+            return Err(format!(
+                "yaml: anchor '{}' value contains itself",
+                self.tree.nodes[id].value
+            ));
+        }
+        self.alias_depth += 1;
+        Ok(())
+    }
+
+    fn leave_alias(&mut self, id: usize) {
+        self.alias_depth -= 1;
+        self.expanding.remove(&id);
+    }
+
+    pub fn unmarshal<T: Decode>(&mut self, id: usize, out: &mut T) -> Step {
+        self.count()?;
         let tree = self.tree;
         let node = &tree.nodes[id];
         if let Kind::Alias(target) = node.kind {
-            if self.expanding.contains(&id) {
-                return Err(format!(
-                    "yaml: anchor '{}' value contains itself",
-                    node.value
-                ));
-            }
-            self.expanding.push(id);
-            self.alias_depth += 1;
+            self.enter_alias(id)?;
             let good = self.unmarshal(target, out);
-            self.alias_depth -= 1;
-            self.expanding.pop();
+            self.leave_alias(id);
             return good;
         }
-        if node.tag == "!!null" {
-            if node.kind == Kind::Scalar {
-                resolve(&node.tag, &node.value)?;
-            }
+        if node.tag == "!!null" && node.kind == Kind::Scalar {
+            resolve(&node.tag, &node.value)?;
             return Ok(T::null(out));
         }
         T::decode(self, id, out)
     }
 
-    fn scalar(&self, id: usize) -> Result<(Resolved, Cow<'t, str>), String> {
+    fn scalar(&self, id: usize) -> Result<(Resolved, Cow<'t, [u8]>), String> {
         let node = &self.tree.nodes[id];
         let resolved = resolve(&node.tag, &node.value)?.1;
         if node.tag != "!!binary" {
-            return Ok((resolved, Cow::Borrowed(&node.value)));
+            return Ok((resolved, Cow::Borrowed(node.value.as_bytes())));
         }
-        // ponytail: Go keeps invalid UTF-8 from the data; it is replaced here.
         let data = decode_base64(&node.value)
             .ok_or("yaml: !!binary value contains invalid base64 data")?;
-        Ok((
-            resolved,
-            Cow::Owned(String::from_utf8_lossy(&data).into_owned()),
-        ))
+        Ok((resolved, Cow::Owned(data)))
     }
 
     fn terror(&mut self, id: usize, type_name: &str) {
@@ -132,7 +160,8 @@ impl<'t> Decoder<'t> {
         Ok(false)
     }
 
-    /// yaml.v3 rejects a mapping that repeats a key before decoding any of it.
+    /// yaml.v3 rejects a mapping that repeats a key before decoding any of
+    /// it, with one error for each pair of equal keys.
     fn duplicate_keys(&mut self, id: usize) -> bool {
         let tree = self.tree;
         let keys: Vec<&Node> = tree.nodes[id]
@@ -141,34 +170,52 @@ impl<'t> Decoder<'t> {
             .step_by(2)
             .map(|&k| &tree.nodes[k])
             .collect();
-        let before = self.terrors.len();
-        for (i, first) in keys.iter().enumerate() {
-            for later in &keys[i + 1..] {
-                let same_kind =
-                    std::mem::discriminant(&first.kind) == std::mem::discriminant(&later.kind);
-                if same_kind && first.value == later.value {
-                    self.terrors.push(TypeError::Other(format!(
-                        "line {}: mapping key {} already defined at line {}",
-                        later.line,
-                        go_quote(&later.value),
-                        first.line
-                    )));
+        let mut index = HashMap::with_capacity(keys.len());
+        let mut groups: Vec<Vec<usize>> = Vec::new();
+        let mut group_of = Vec::with_capacity(keys.len());
+        for (i, key) in keys.iter().enumerate() {
+            let group = *index
+                .entry((std::mem::discriminant(&key.kind), key.value.as_str()))
+                .or_insert_with(|| {
+                    groups.push(Vec::new());
+                    groups.len() - 1
+                });
+            groups[group].push(i);
+            group_of.push(group);
+        }
+        if groups.len() == keys.len() {
+            return false;
+        }
+        let mut seen = vec![0; groups.len()];
+        for (first, &group) in keys.iter().zip(&group_of) {
+            seen[group] += 1;
+            for &later in &groups[group][seen[group]..] {
+                if self.duplicate_errors == MAX_DUPLICATE_KEY_ERRORS {
+                    return true;
                 }
+                self.duplicate_errors += 1;
+                let later = keys[later];
+                self.terrors.push(TypeError::Other(format!(
+                    "line {}: mapping key {} already defined at line {}",
+                    later.line,
+                    go_quote(&later.value),
+                    first.line
+                )));
             }
         }
-        self.terrors.len() > before
+        true
     }
 
     pub fn structure<T: Fields + Decode>(&mut self, id: usize, out: &mut T) -> Step {
-        let mut done: HashSet<String> = HashSet::new();
-        self.mapping(id, T::NAME, out, |d, out, name, key, value| {
+        self.mapping(id, T::NAME, out, |d, out, done, name, key, value| {
             let line = d.tree.nodes[key].line;
             if !T::known(&name) {
                 // Go's describeUnknownKeys regex needs a one-line, non-empty
                 // key, so other keys keep yaml.v3's raw message.
-                d.terrors.push(if name.is_empty() || name.contains('\n') {
+                d.terrors.push(if name.is_empty() || name.contains(&b'\n') {
                     TypeError::Other(format!(
-                        "line {line}: field {name} not found in type {}",
+                        "line {line}: field {} not found in type {}",
+                        valid_text(&name),
                         T::NAME
                     ))
                 } else {
@@ -178,7 +225,8 @@ impl<'t> Decoder<'t> {
             }
             if !done.insert(name.clone()) {
                 d.terrors.push(TypeError::Other(format!(
-                    "line {line}: field {name} already set in type {}",
+                    "line {line}: field {} already set in type {}",
+                    valid_text(&name),
                     T::NAME
                 )));
                 return Ok(());
@@ -187,10 +235,10 @@ impl<'t> Decoder<'t> {
         })
     }
 
-    fn map<T: Decode>(&mut self, id: usize, out: &mut BTreeMap<String, T>) -> Step {
+    fn map<T: Decode>(&mut self, id: usize, out: &mut BTreeMap<GoString, T>) -> Step {
         let tree = self.tree;
-        let type_name = BTreeMap::<String, T>::type_name();
-        self.mapping(id, &type_name, out, |d, out, name, _, value| {
+        let type_name = BTreeMap::<GoString, T>::type_name();
+        self.mapping(id, &type_name, out, |d, out, _, name, _, value| {
             let mut entry = T::default();
             if d.unmarshal(value, &mut entry)?
                 || (tree.short_tag(value) == "!!null" && !out.contains_key(&name))
@@ -201,88 +249,119 @@ impl<'t> Decoder<'t> {
         })
     }
 
-    /// The walk yaml.v3's mappingStruct and mapping share: duplicate keys
-    /// first, then each key decoded as a string and handed to `entry` with
-    /// its key and value nodes, skipping keys an outer mapping already set
-    /// while merging, and the `<<` merge last.
+    /// The walk yaml.v3's mappingStruct, mapping and merge share: each key
+    /// decoded as a string and handed to `entry` with the keys this node
+    /// already set, then the `<<` merge sources depth first, where a key set
+    /// earlier wins.
     fn mapping<T: Decode>(
         &mut self,
         id: usize,
         type_name: &str,
         out: &mut T,
-        mut entry: impl FnMut(&mut Self, &mut T, String, usize, usize) -> Result<(), String>,
+        mut entry: impl FnMut(
+            &mut Self,
+            &mut T,
+            &mut HashSet<GoString>,
+            GoString,
+            usize,
+            usize,
+        ) -> Result<(), String>,
     ) -> Step {
         let tree = self.tree;
-        let node = &tree.nodes[id];
-        if node.kind != Kind::Map {
+        if tree.nodes[id].kind != Kind::Map {
             return self.wrong_kind(id, type_name);
         }
         if self.duplicate_keys(id) {
             return Ok(false);
         }
-        let mut merged = self.merged.take();
-        let mut merge = None;
-        for pair in node.children.chunks(2) {
-            let (key, value) = (pair[0], pair[1]);
-            if tree.is_merge(key) {
-                merge = Some(value);
-                continue;
-            }
-            let mut name = String::new();
-            if !self.unmarshal(key, &mut name)? {
-                continue;
-            }
-            if let Some(seen) = merged.as_mut() {
-                if !seen.insert(name.clone()) {
-                    continue;
+        let is_map = |id: usize| tree.nodes[tree.target(id)].kind == Kind::Map;
+        let mut merged: Option<HashSet<GoString>> = None;
+        let mut work = vec![Work::Keys(id)];
+        while let Some(step) = work.pop() {
+            match step {
+                Work::Keys(node) => {
+                    let mut done = HashSet::new();
+                    let mut merge = None;
+                    for pair in tree.nodes[node].children.chunks(2) {
+                        let (key, value) = (pair[0], pair[1]);
+                        if tree.is_merge(key) {
+                            merge = Some(value);
+                            continue;
+                        }
+                        let mut name = GoString::default();
+                        if !self.unmarshal(key, &mut name)? {
+                            continue;
+                        }
+                        if let Some(seen) = merged.as_mut() {
+                            if !seen.insert(name.clone()) {
+                                continue;
+                            }
+                        }
+                        entry(self, out, &mut done, name, key, value)?;
+                    }
+                    let Some(merge) = merge else { continue };
+                    if merged.is_none() {
+                        merged = Some(self.merge_keys(node)?);
+                    }
+                    match tree.nodes[merge].kind {
+                        Kind::Seq => work.extend(
+                            tree.nodes[merge]
+                                .children
+                                .iter()
+                                .rev()
+                                .map(|&item| Work::Source(item)),
+                        ),
+                        _ => work.push(Work::Source(merge)),
+                    }
                 }
+                Work::Source(mut node) => {
+                    if !is_map(node) {
+                        return Err(
+                            "yaml: map merge requires map or sequence of maps as the value".into(),
+                        );
+                    }
+                    self.count()?;
+                    if let Kind::Alias(target) = tree.nodes[node].kind {
+                        self.enter_alias(node)?;
+                        work.push(Work::EndAlias(node));
+                        self.count()?;
+                        node = target;
+                    }
+                    if !self.duplicate_keys(node) {
+                        work.push(Work::Keys(node));
+                    }
+                }
+                Work::EndAlias(node) => self.leave_alias(node),
             }
-            entry(self, out, name, key, value)?;
-        }
-        self.merged = merged;
-        if let Some(merge) = merge {
-            self.merge(id, merge, out)?;
         }
         Ok(true)
     }
 
-    /// yaml.v3's `<<` merge: keys already in the mapping, or merged from an
-    /// earlier source, win.
-    fn merge<T: Decode>(&mut self, parent: usize, merge: usize, out: &mut T) -> Result<(), String> {
+    /// The keys of the mapping that holds the first `<<`, which Go decodes
+    /// into `interface{}` to seed its merged set; only string keys can
+    /// match a later key, so only they are kept.
+    fn merge_keys(&mut self, parent: usize) -> Result<HashSet<GoString>, String> {
         let tree = self.tree;
-        let created = self.merged.is_none();
-        if created {
-            let mut keys = HashSet::new();
-            for &key in tree.nodes[parent].children.iter().step_by(2) {
-                let key = tree.target(key);
-                let node = &tree.nodes[key];
-                if node.kind == Kind::Scalar && self.scalar(key)?.0 == Resolved::Str {
-                    keys.insert(node.value.clone());
+        let mut keys = HashSet::new();
+        for &key in tree.nodes[parent].children.iter().step_by(2) {
+            self.count()?;
+            let target = tree.target(key);
+            if target != key {
+                self.alias_depth += 1;
+                let counted = self.count();
+                self.alias_depth -= 1;
+                counted?;
+            }
+            // PORT: a key that is itself a mapping or sequence counts as
+            // one decode here; Go decodes its contents too.
+            if tree.nodes[target].kind == Kind::Scalar {
+                let (resolved, text) = self.scalar(target)?;
+                if resolved == Resolved::Str {
+                    keys.insert(GoString(text.into_owned()));
                 }
             }
-            self.merged = Some(keys);
         }
-        let is_map = |id: usize| tree.nodes[tree.target(id)].kind == Kind::Map;
-        let want_map =
-            || Err("yaml: map merge requires map or sequence of maps as the value".to_string());
-        match tree.nodes[merge].kind {
-            Kind::Map | Kind::Alias(_) if is_map(merge) => {
-                self.unmarshal(merge, out)?;
-            }
-            Kind::Seq => {
-                for &item in &tree.nodes[merge].children {
-                    if !is_map(item) {
-                        return want_map();
-                    }
-                    self.unmarshal(item, out)?;
-                }
-            }
-            _ => return want_map(),
-        }
-        if created {
-            self.merged = None;
-        }
-        Ok(())
+        Ok(keys)
     }
 }
 
@@ -308,7 +387,7 @@ fn byte_prefix(s: &str, n: usize) -> &str {
     &s[..end]
 }
 
-impl Decode for String {
+impl Decode for GoString {
     fn type_name() -> String {
         "string".into()
     }
@@ -317,7 +396,7 @@ impl Decode for String {
         if d.tree.nodes[id].kind != Kind::Scalar {
             return d.wrong_kind(id, "string");
         }
-        *out = d.scalar(id)?.1.into_owned();
+        *out = GoString(d.scalar(id)?.1.into_owned());
         Ok(true)
     }
 }
@@ -336,8 +415,8 @@ impl Decode for bool {
         let value = match resolved {
             Resolved::Bool(b) => Some(b),
             Resolved::Str => match text.as_ref() {
-                "y" | "Y" | "yes" | "Yes" | "YES" | "on" | "On" | "ON" => Some(true),
-                "n" | "N" | "no" | "No" | "NO" | "off" | "Off" | "OFF" => Some(false),
+                b"y" | b"Y" | b"yes" | b"Yes" | b"YES" | b"on" | b"On" | b"ON" => Some(true),
+                b"n" | b"N" | b"no" | b"No" | b"NO" | b"off" | b"Off" | b"OFF" => Some(false),
                 _ => None,
             },
             Resolved::Null | Resolved::Other => None,
@@ -357,10 +436,16 @@ impl Decode for bool {
 
 impl<T: Decode> Decode for Option<T> {
     fn type_name() -> String {
-        T::type_name()
+        format!("*{}", T::type_name())
     }
 
+    /// A `!!null` mapping or sequence leaves Go's pointer nil, and the
+    /// mapping or sequence then cannot decode into it.
     fn decode(d: &mut Decoder, id: usize, out: &mut Self) -> Step {
+        if d.tree.nodes[id].tag == "!!null" {
+            d.terror(id, &Self::type_name());
+            return Ok(false);
+        }
         T::decode(d, id, out.get_or_insert_with(T::default))
     }
 
@@ -397,7 +482,7 @@ impl<T: Decode> Decode for Vec<T> {
     }
 }
 
-impl<T: Decode> Decode for BTreeMap<String, T> {
+impl<T: Decode> Decode for BTreeMap<GoString, T> {
     fn type_name() -> String {
         format!("map[string]{}", T::type_name())
     }
@@ -419,23 +504,22 @@ macro_rules! go_struct {
         impl $crate::engine::yaml::Fields for $ty {
             const NAME: &'static str = $name;
 
-            fn known(key: &str) -> bool {
-                [$($key),*].contains(&key)
+            fn known(key: &[u8]) -> bool {
+                [$($key.as_bytes()),*].contains(&key)
             }
 
+            #[allow(unused_variables)]
             fn field(
                 &mut self,
-                _d: &mut $crate::engine::yaml::Decoder,
-                key: &str,
-                _value: usize,
+                d: &mut $crate::engine::yaml::Decoder,
+                key: &[u8],
+                value: usize,
             ) -> Result<(), String> {
-                match key {
-                    $($key => {
-                        _d.unmarshal(_value, &mut self.$field)?;
-                    })*
-                    _ => debug_assert!(false, "{key} is not a field of {}", $name),
-                }
-                Ok(())
+                $(if key == $key.as_bytes() {
+                    d.unmarshal(value, &mut self.$field)?;
+                    return Ok(());
+                })*
+                unreachable!("{} is not a field of {}", String::from_utf8_lossy(key), $name)
             }
         }
 
