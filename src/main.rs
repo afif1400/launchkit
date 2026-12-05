@@ -11,6 +11,7 @@ use std::{
     process::{Command, ExitCode, Stdio},
 };
 
+// No command calls the engine yet; PR 29.2 wires it into a hidden `__scan`.
 #[allow(dead_code)]
 mod engine;
 

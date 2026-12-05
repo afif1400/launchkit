@@ -1,6 +1,7 @@
 pub mod catalog;
 pub mod config;
 pub mod fsutil;
+pub mod yaml;
 
 /// Go's `strconv.Quote`, which the engine's messages use for `%q`.
 pub fn go_quote(s: &str) -> String {
