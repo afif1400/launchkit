@@ -575,6 +575,91 @@ fn caps_duplicate_key_errors() {
     );
 }
 
+/// Each line Go would write, kept while the total stays under the cap
+/// (the line that crosses it is kept too).
+fn capped_unknown_keys(lines: impl Iterator<Item = String>) -> String {
+    let mut bytes = 0;
+    let kept: Vec<String> = lines
+        .take_while(|line| {
+            let keep = bytes < MAX_UNKNOWN_KEY_BYTES;
+            bytes += line.len();
+            keep
+        })
+        .collect();
+    format!("failed to parse preflight.yml: {}{NEWER}", kept.join("; "))
+}
+
+/// Appends `line(0)`, `line(1)`, ... and then `tail`, up to the 8 MiB cap;
+/// returns the line count.
+fn fill_to_cap(yaml: &mut String, tail: &str, line: impl Fn(usize) -> String) -> usize {
+    let mut i = 0;
+    loop {
+        let next = line(i);
+        if yaml.len() + next.len() + tail.len() > MAX_CONFIG_BYTES as usize {
+            yaml.push_str(tail);
+            return i;
+        }
+        yaml.push_str(&next);
+        i += 1;
+    }
+}
+
+fn load_within_5_seconds(yaml: &str) -> String {
+    let start = std::time::Instant::now();
+    let got = load_bytes(yaml.as_bytes()).unwrap_err().to_string();
+    if !cfg!(debug_assertions) {
+        let took = start.elapsed();
+        assert!(took < std::time::Duration::from_secs(5), "took {took:?}");
+    }
+    got
+}
+
+/// Go looks up each unknown key's path with a walk of the whole tree, so
+/// 8 MiB of them runs for minutes there.
+#[test]
+fn loads_8_mib_of_unknown_keys_quickly() {
+    let mut top = String::new();
+    let n = fill_to_cap(&mut top, "", |i| format!("k{i}: 1\n"));
+    assert_eq!(
+        load_within_5_seconds(&top),
+        capped_unknown_keys(
+            (0..n).map(|i| format!("unknown top-level key \"k{i}\" at line {}", i + 1))
+        )
+    );
+
+    let mut checks = String::from("checks:\n");
+    let n = fill_to_cap(&mut checks, "", |i| format!("  k{i}: 1\n"));
+    assert_eq!(
+        load_within_5_seconds(&checks),
+        capped_unknown_keys(
+            (0..n).map(|i| format!("unknown key \"k{i}\" under checks: at line {}", i + 2))
+        )
+    );
+}
+
+/// An alias to a mapping 9,000 levels deep repeats its 18 KB path for every
+/// unknown key in it, gigabytes of error text in Go; the cap keeps about
+/// 1 MiB. The `ignore` list before it keeps the aliasing limit quiet.
+#[test]
+fn caps_unknown_key_errors_under_a_deep_alias() {
+    const DEPTH: usize = 9000;
+    const KEYS: usize = 20_000;
+    let mut yaml = format!("x: {}&m {{", "{a: ".repeat(DEPTH));
+    for i in 0..KEYS {
+        yaml.push_str(&format!("k{i}: 1, "));
+    }
+    yaml.push_str(&format!("}}{}\nignore: [", "}".repeat(DEPTH)));
+    fill_to_cap(&mut yaml, "a]\nchecks: *m\n", |_| "a, ".into());
+    let path = vec!["a"; DEPTH].join(".");
+    let lines = (0..KEYS).map(|i| format!("unknown key \"k{i}\" under x.{path}: at line 1"));
+    assert_eq!(
+        load_within_5_seconds(&yaml),
+        capped_unknown_keys(
+            std::iter::once("unknown top-level key \"x\" at line 1".into()).chain(lines)
+        )
+    );
+}
+
 #[test]
 #[ignore]
 fn load_config_dir_from_env() {

@@ -10,5 +10,17 @@
     "go": "A chain of more than about 300,000 '<<' merges (possible within the 8 MiB cap) overflows the goroutine stack: \"fatal error: stack overflow\", a crash rather than an error.",
     "rust": "Merges are walked on a heap stack, so the chain decodes and the loader reports the file's real error (decodes_the_longest_merge_chain_on_a_small_stack).",
     "reason": "Go's behaviour is a crash. Up to 300,000 links both give the same error."
+  },
+  {
+    "case": null,
+    "go": "Every unknown key gets its own \"unknown key ... under <path>: at line N\" error with its full path. Under an alias to a mapping 9,000 levels deep, 20,000 unknown keys ask for 360 MB of error text, and 200,000 would ask for about 3.6 GB (200,000 times the 18 KB path).",
+    "rust": "The same errors in the same order, cut off once the unknown-key errors pass 1 MiB of text (MAX_UNKNOWN_KEY_BYTES in src/engine/config.rs; the error that crosses it is kept). Other errors and the exit code are the same.",
+    "reason": "The error text grows with key count times path length, so a file under the 8 MiB cap can exhaust memory. The largest parity case, 3,000 unknown keys (adv_errors_many_unknown_keys), uses about 130 KB."
+  },
+  {
+    "case": null,
+    "go": "Finding each unknown key's place in the file walks the whole node tree once per key, so time grows with the square of the key count: 8 MiB of unknown top-level keys, or of unknown checks.* keys, runs past 120 s.",
+    "rust": "One walk builds an index of every key's place (Tree::key_paths in src/engine/yaml/tree.rs), so the same files fail with the same leading errors in about 2.5 s (loads_8_mib_of_unknown_keys_quickly).",
+    "reason": "A deliberate improvement: hostile input must fail cleanly and never hang. Below the cap the error text matches Go byte for byte."
   }
 ]

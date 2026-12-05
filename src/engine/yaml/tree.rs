@@ -194,38 +194,57 @@ impl Tree {
             .map(|pair| pair[1])
     }
 
-    /// Go's `keyPath`: the keys of the mappings above the mapping key named
-    /// `key` on `line`, searched depth-first in document order.
-    pub fn key_path(&self, key: &[u8], line: usize) -> Option<Vec<String>> {
-        let mut stack = vec![(self.root, 0, false)];
-        let mut parents: Vec<&str> = Vec::new();
-        while let Some((id, next, _)) = stack.last_mut() {
-            let node = &self.nodes[*id];
-            let i = *next;
-            let step = match node.kind {
-                Kind::Seq => 1,
-                Kind::Map => 2,
-                Kind::Scalar | Kind::Alias(_) => 0,
-            };
-            if step == 0 || i + step > node.children.len() {
-                if let Some((_, _, true)) = stack.pop() {
-                    parents.pop();
+    /// An index for Go's `keyPath`, built in one walk: Go searches the
+    /// whole tree once per unknown key, which is quadratic.
+    pub fn key_paths(&self) -> KeyPaths<'_> {
+        let mut first = HashMap::new();
+        let mut owner = vec![None; self.nodes.len()];
+        let mut stack = vec![(self.root, None)];
+        while let Some((id, parent)) = stack.pop() {
+            let node = &self.nodes[id];
+            match node.kind {
+                Kind::Seq => stack.extend(node.children.iter().map(|&c| (c, parent))),
+                Kind::Map => {
+                    for pair in node.children.chunks_exact(2) {
+                        let k = &self.nodes[pair[0]];
+                        owner[pair[0]] = parent;
+                        let at = first.entry((k.value.as_bytes(), k.line)).or_insert(pair[0]);
+                        *at = (*at).min(pair[0]);
+                        stack.push((pair[1], Some(pair[0])));
+                    }
                 }
-                continue;
+                Kind::Scalar | Kind::Alias(_) => {}
             }
-            *next += step;
-            if step == 1 {
-                stack.push((node.children[i], 0, false));
-                continue;
-            }
-            let k = &self.nodes[node.children[i]];
-            if k.value.as_bytes() == key && k.line == line {
-                return Some(parents.iter().map(|p| p.to_string()).collect());
-            }
-            parents.push(&k.value);
-            stack.push((node.children[i + 1], 0, true));
         }
-        None
+        KeyPaths {
+            tree: self,
+            first,
+            owner,
+        }
+    }
+}
+
+/// Node ids follow document order, so the lowest id among keys reached
+/// without entering a key's own subtree is the one Go's depth-first
+/// `keyPath` finds first.
+pub struct KeyPaths<'a> {
+    tree: &'a Tree,
+    first: HashMap<(&'a [u8], usize), usize>,
+    owner: Vec<Option<usize>>,
+}
+
+impl KeyPaths<'_> {
+    /// Go's `keyPath`: the keys of the mappings above the mapping key named
+    /// `key` on `line`.
+    pub fn get(&self, key: &[u8], line: usize) -> Option<Vec<String>> {
+        let mut at = self.owner[*self.first.get(&(key, line))?];
+        let mut path = Vec::new();
+        while let Some(k) = at {
+            path.push(self.tree.nodes[k].value.clone());
+            at = self.owner[k];
+        }
+        path.reverse();
+        Some(path)
     }
 }
 

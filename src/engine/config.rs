@@ -7,6 +7,11 @@ use std::path::{Path, PathBuf};
 
 pub const EXIT_USAGE: u8 = 64;
 const MAX_CONFIG_BYTES: u64 = 8 << 20;
+/// Unknown-key error text kept per document.
+// PORT: Go writes every unknown key's full path, and an alias to a deeply
+// nested anchor repeats that path once per key, so 8 MiB of YAML can ask for
+// gigabytes of error text; past this many bytes Rust drops the rest.
+const MAX_UNKNOWN_KEY_BYTES: usize = 1 << 20;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PreflightConfig {
@@ -395,14 +400,20 @@ go_struct!(HumansTxtConfig, "config.HumansTxtConfig", {});
 /// file rather than by Go type. Other type errors pass through.
 fn describe_unknown_keys(tree: &Tree, errors: Vec<TypeError>) -> String {
     let mut unknown = false;
+    let mut unknown_bytes = 0;
+    let mut paths = None;
     let lines: Vec<String> = errors
         .into_iter()
-        .map(|e| match e {
-            TypeError::Other(msg) => msg,
+        .filter_map(|e| match e {
+            TypeError::Other(msg) => Some(msg),
+            TypeError::UnknownField { .. } if unknown_bytes >= MAX_UNKNOWN_KEY_BYTES => None,
             TypeError::UnknownField { line, key } => {
                 unknown = true;
                 let quoted = go_quote(&key);
-                match tree.key_path(&key, line) {
+                let msg = match paths
+                    .get_or_insert_with(|| tree.key_paths())
+                    .get(&key, line)
+                {
                     None => format!("unknown key {quoted} at line {line}"),
                     Some(path) if path.is_empty() => {
                         format!("unknown top-level key {quoted} at line {line}")
@@ -421,7 +432,9 @@ fn describe_unknown_keys(tree: &Tree, errors: Vec<TypeError>) -> String {
                         }
                         msg
                     }
-                }
+                };
+                unknown_bytes += msg.len();
+                Some(msg)
             }
         })
         .collect();
