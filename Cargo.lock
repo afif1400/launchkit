@@ -230,6 +230,7 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "dirs",
+ "libc",
  "serde",
  "serde_json",
  "sha2",
