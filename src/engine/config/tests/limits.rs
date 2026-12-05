@@ -637,7 +637,9 @@ fn output_stays_proportional_to_input() {
 
 /// A hostile input of at most the given size in bytes, with every
 /// dimension that drives the work proportional to the size, so the
-/// scaling check sees a quadratic loop as quadratic.
+/// scaling check sees a quadratic loop as quadratic. A shape that a limit
+/// cuts short at every size, such as deep flow nesting, is checked only at
+/// 8 MiB.
 type Input = fn(usize) -> String;
 
 fn tag_prefix_shape(size: usize, prefix: usize, tag: impl Fn(usize) -> String) -> String {
@@ -682,8 +684,9 @@ fn stops_copying_tag_prefixes_past_64_mib() {
     );
 }
 
-/// Block sequences nested one level per 840 bytes, 9,986 at 8 MiB, then
-/// `unit` repeated, then a token at column 0 that closes every level.
+/// `size / 840` nested block sequences, 9,986 at 8 MiB, just under the
+/// scanner's 10,000, then `unit` repeated, then a token at column 0 that
+/// closes every level.
 fn comments_after_deep_nesting(size: usize, unit: &str) -> String {
     let mut yaml = "- ".repeat(size / 840) + "a\n";
     fill_to(&mut yaml, size, "b\n", |_| unit.into());
@@ -863,6 +866,8 @@ fn peak_memory() -> u64 {
 /// 30 s so a regression fails instead of hanging. Returns the child's
 /// stdout, or why it failed.
 fn run_child(test: &str, var: &str, value: &str) -> Result<String, String> {
+    let mut out = tempfile::tempfile().unwrap();
+    let mut err = tempfile::tempfile().unwrap();
     let mut child = std::process::Command::new(std::env::current_exe().unwrap())
         .args([
             &format!("engine::config::tests::limits::{test}"),
@@ -871,30 +876,39 @@ fn run_child(test: &str, var: &str, value: &str) -> Result<String, String> {
             "--nocapture",
         ])
         .env(var, value)
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped())
+        .stdout(out.try_clone().unwrap())
+        .stderr(err.try_clone().unwrap())
         .spawn()
         .unwrap();
     let start = Instant::now();
-    while child.try_wait().unwrap().is_none() {
+    let status = loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            break status;
+        }
         if start.elapsed() > Duration::from_secs(30) {
             child.kill().unwrap();
             child.wait().unwrap();
             return Err(format!("{test} killed after 30 s"));
         }
         std::thread::sleep(Duration::from_millis(20));
-    }
-    let out = child.wait_with_output().unwrap();
-    if out.status.success() {
-        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    let read = |file: &mut fs::File| {
+        use std::io::{Read, Seek};
+        let mut text = String::new();
+        file.rewind().unwrap();
+        file.read_to_string(&mut text).unwrap();
+        text
+    };
+    if status.success() {
+        Ok(read(&mut out))
     } else {
-        Err(String::from_utf8_lossy(&out.stderr).into_owned())
+        Err(read(&mut err))
     }
 }
 
-/// Every shape must scale linearly from 1 MiB to 2 MiB and, at 8 MiB,
-/// finish in 5 s, under 1 GiB, with output in proportion; every file the
-/// last two.
+/// Every shape must scale linearly from 1 MiB to 4 MiB and, at 8 MiB,
+/// load in 5 s, under 1 GiB, with output in proportion. Every file gets
+/// the 8 MiB checks.
 #[test]
 #[ignore]
 fn hostile_inputs_stay_within_limits() {
@@ -932,14 +946,21 @@ fn hostile_inputs_stay_within_limits() {
             "PREFLIGHT_HOSTILE_SHAPE" => run_child("hostile_shape_scales_linearly", var, &value),
             _ => Ok(String::new()),
         };
-        let report = scaled.and_then(|scaled| {
-            let limits = run_child("hostile_input", var, &value)?;
-            let line = |out: &str| {
-                let line = out.lines().find_map(|l| l.strip_prefix("hostile\t"));
-                line.unwrap_or("-").to_string()
-            };
-            Ok(format!("{}\t{}", line(&scaled), line(&limits)))
-        });
+        let limits = run_child("hostile_input", var, &value);
+        let report = match (scaled, limits) {
+            (Ok(scaled), Ok(limits)) => {
+                let line = |out: &str| {
+                    let line = out.lines().find_map(|l| l.strip_prefix("hostile\t"));
+                    line.unwrap_or("-").to_string()
+                };
+                Ok(format!("{}\t{}", line(&scaled), line(&limits)))
+            }
+            (scaled, limits) => Err([scaled.err(), limits.err()]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>()
+                .join("\n")),
+        };
         eprintln!("{name}\t{}", report.as_deref().unwrap_or("failed"));
         match report {
             Err(e) => failures.push(format!("{name}: {e}")),
@@ -957,35 +978,40 @@ fn hostile_inputs_stay_within_limits() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// The fastest of three loads of `input`.
-fn best_of_3(input: &[u8]) -> Duration {
-    (0..3)
-        .map(|_| {
-            let start = Instant::now();
-            let _ = load_bytes(input);
-            start.elapsed()
-        })
-        .min()
-        .unwrap()
+/// The fastest of three loads and renders of `input`, or the first that
+/// takes over 5 s.
+fn fastest_of_3(input: &[u8]) -> Duration {
+    let mut fastest = Duration::MAX;
+    for _ in 0..3 {
+        let start = Instant::now();
+        costs(input);
+        let took = start.elapsed();
+        fastest = fastest.min(took);
+        if took > Duration::from_secs(5) {
+            break;
+        }
+    }
+    fastest
 }
 
-/// Doubling a shape's size may at most triple its load time, plus 20 ms for
-/// timer and allocator noise: linear work doubles, quadratic work
-/// quadruples.
-const DOUBLING_BOUND: u32 = 3;
-const DOUBLING_SLACK: Duration = Duration::from_millis(20);
+/// Quadrupling a shape's size may at most multiply its load time by 8,
+/// plus 20 ms for timer and allocator noise: linear work grows 4 times,
+/// quadratic work 16 times, so this fails once a third of the 1 MiB time
+/// is quadratic. Linear shapes measured up to 5.0 on an M-series Mac.
+const QUADRUPLING_BOUND: u32 = 8;
+const SCALING_SLACK: Duration = Duration::from_millis(20);
 
 #[test]
 #[ignore]
 fn hostile_shape_scales_linearly() {
     let name = std::env::var("PREFLIGHT_HOSTILE_SHAPE").unwrap();
     let shape = HOSTILE.iter().find(|(n, _)| *n == name).unwrap().1;
-    let once = best_of_3(shape(1 << 20).as_bytes());
-    let twice = best_of_3(shape(2 << 20).as_bytes());
-    println!("hostile\t{once:.3?}\t{twice:.3?}");
+    let once = fastest_of_3(shape(1 << 20).as_bytes());
+    let four = fastest_of_3(shape(4 << 20).as_bytes());
+    println!("hostile\t{once:.3?}\t{four:.3?}");
     assert!(
-        twice <= once * DOUBLING_BOUND + DOUBLING_SLACK,
-        "1 MiB took {once:?}, 2 MiB took {twice:?}"
+        four <= once * QUADRUPLING_BOUND + SCALING_SLACK,
+        "1 MiB took {once:?}, 4 MiB took {four:?}"
     );
 }
 
