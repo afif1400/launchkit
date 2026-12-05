@@ -119,14 +119,15 @@
   },
   {
     "id": "ignore-note-text-cap",
-    "reason": "Go writes a note for every ignore entry that is not a check or service ID and looks each one up in the catalog, so 8 MiB of unique entries writes 275 MB of notes (947 MiB peak) and spends 8.4 s in the lookup. Rust keeps the notes until their text passes 1 MiB (MAX_LIST_TEXT in src/engine/mod.rs; the note that crosses it is kept), skips the lookup after that, and ends with one note \"N more notes about ignore entries left out\".",
+    "reason": "Go writes a note for every ignore entry that is not a check or service ID and looks each one up in the catalog, so 8 MiB of unique entries writes 275 MB of notes (947 MiB peak) and spends 8.4 s in the lookup. Rust keeps the notes, counting every note before them, until their text passes 1 MiB (MAX_LIST_TEXT in src/engine/mod.rs; the note that crosses it is kept), skips the lookup after that, and ends with one note \"N more notes about ignore entries left out\". Counting the earlier notes matters when the undeclared-service note quotes an aliased 6 MiB ID that the ignore note would quote three more times: 101 MB of stderr from 8 MiB before, 25 MB now.",
     "cases": [
       "r4_unk_ignore_many",
       "r4_unk_ignore_many_unknownchecks",
       "r6_note_cap"
     ],
     "tests": [
-      "caps_type_error_and_note_text"
+      "caps_type_error_and_note_text",
+      "notes_share_one_budget"
     ]
   },
   {

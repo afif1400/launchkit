@@ -603,7 +603,9 @@ fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
     if !renamed.is_empty() {
         return Err(LoadError::Renamed(renamed));
     }
-    let mut notes = TextCap::default();
+    // One budget for every note: the services note can quote the same
+    // aliased ID that an ignore note then quotes three more times.
+    let mut notes = TextCap::spent(cfg.notes.iter().map(String::len).sum());
     for id in &cfg.ignore {
         let known = id.as_str().is_some_and(|id| {
             let current = catalog::canonical(id);
