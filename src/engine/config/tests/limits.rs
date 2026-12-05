@@ -550,7 +550,38 @@ fn output_stays_proportional_to_input() {
 
 type Input = fn() -> String;
 
-const HOSTILE: [(&str, Input); 18] = [
+fn tag_prefix_shape(prefix: usize, tag: impl Fn(usize) -> String) -> String {
+    let mut yaml = format!("%TAG !a! {}\n---\nignore: [", "p".repeat(prefix));
+    fill_to_cap(&mut yaml, "]\n", |i| format!("{} z,", tag(i)));
+    yaml
+}
+
+/// 671,088 unique tags, each copying a 100-byte prefix: 64 bytes under
+/// the 64 MiB the parser allows.
+fn prefixes_up_to_the_limit() -> String {
+    tag_prefix_shape(100, |i| match i {
+        ..671_088 => format!("!a!{i}"),
+        _ => "y".into(),
+    })
+}
+
+/// Go copies the prefix into every tag and passes 2 GiB within a second.
+#[test]
+fn stops_copying_tag_prefixes_past_64_mib() {
+    let notes = load_bytes(prefixes_up_to_the_limit().as_bytes())
+        .unwrap()
+        .notes;
+    let note = |e: &str| {
+        format!("ignore entry \"{e}\" is not a check or service ID, so it only skips a file named \"{e}\" at the project root in source scans; use \"{e}/**\" to skip a directory")
+    };
+    assert_eq!(notes, [note("z"), note("y z")]);
+    assert_eq!(
+        load_quickly(&tag_prefix_shape(1 << 20, |_| "!a!y".into())),
+        "failed to parse preflight.yml: yaml: line 2: exceeded max tag prefix bytes of 67108864"
+    );
+}
+
+const HOSTILE: [(&str, Input); 22] = [
     ("type error under an alias", || {
         (ALIAS_SHAPES[0].1)(3_900_000, 340_000)
     }),
@@ -635,6 +666,25 @@ const HOSTILE: [(&str, Input); 18] = [
         }
         yaml + &format!("services:\n  z: *a{i}\n")
     }),
+    ("unique %TAG directives", || {
+        let mut yaml = String::new();
+        fill_to_cap(&mut yaml, "---\nprojectName: x\n", |i| {
+            format!("%TAG !h{i}! t\n")
+        });
+        yaml
+    }),
+    ("tags naming the last of 2,000 %TAG directives", || {
+        let mut yaml = numbered("%TAG !h#! t\n", 2000) + "---\nignore: [";
+        fill_to_cap(&mut yaml, "]\n", |_| "!h1999!x y,".into());
+        yaml
+    }),
+    ("a 1 MiB %TAG prefix on every tag", || {
+        tag_prefix_shape(1 << 20, |_| "!a!y".into())
+    }),
+    (
+        "unique tags copying 100-byte prefixes up to the limit",
+        prefixes_up_to_the_limit,
+    ),
 ];
 
 #[cfg(unix)]

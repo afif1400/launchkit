@@ -128,5 +128,22 @@
     "tests": [
       "caps_type_error_and_note_text"
     ]
+  },
+  {
+    "id": "tag-directives-in-a-map",
+    "reason": "Go keeps %TAG directives in a list and scans it for each new directive and for each tagged node, so time grows with the square of the directive count: 50,000 directives (700 KB) take 4.1 s in Go and 2,000 directives with 750,000 tags naming the last one (8 MiB) take 12.5 s. Rust keeps them in a map (0.02 s and 0.52 s, release build, M-series Mac). The output is the same.",
+    "cases": [],
+    "tests": [
+      "hostile_inputs_stay_within_limits"
+    ]
+  },
+  {
+    "id": "tag-prefix-copy-limit",
+    "reason": "Go copies a %TAG prefix into every tag that names its handle, so a 1 MiB prefix named by every node of an 8 MiB file asks for terabytes; Go passes 2 GiB within a second. Rust stops once the prefixes it has copied pass 64 MiB, with \"yaml: line N: exceeded max tag prefix bytes of 67108864\". The default handles copy at most 18 bytes for each tag, under 40 MiB in 8 MiB, so only a long custom prefix reaches the limit.",
+    "cases": [],
+    "tests": [
+      "stops_copying_tag_prefixes_past_64_mib",
+      "hostile_inputs_stay_within_limits"
+    ]
   }
 ]

@@ -17,6 +17,7 @@ use super::yamlh::{
     SequenceStyle, StaleToken, TagDirective, Token, TokenType, VersionDirective, INPUT_BUFFER_SIZE,
     INPUT_RAW_BUFFER_SIZE,
 };
+use std::collections::hash_map::Entry;
 
 impl Parser {
     /// `yaml_parser_initialize` then `yaml_parser_set_input_string`.
@@ -551,12 +552,20 @@ fn yaml_parser_parse_node(
         if tag_handle.is_empty() {
             tag = tag_suffix;
         } else {
-            for directive in &parser.tag_directives {
-                if directive.handle == tag_handle {
-                    tag = directive.prefix.clone();
-                    tag.extend_from_slice(&tag_suffix);
-                    break;
+            if let Some(prefix) = parser.tag_directives.get(&tag_handle) {
+                parser.tag_prefix_bytes += prefix.len();
+                if parser.tag_prefix_bytes > MAX_TAG_PREFIX_BYTES {
+                    yaml_parser_set_parser_error_context(
+                        parser,
+                        "while parsing a node",
+                        start_mark,
+                        &format!("exceeded max tag prefix bytes of {MAX_TAG_PREFIX_BYTES}"),
+                        tag_mark,
+                    );
+                    return false;
                 }
+                tag = prefix.clone();
+                tag.extend_from_slice(&tag_suffix);
             }
             if tag.is_empty() {
                 yaml_parser_set_parser_error_context(
@@ -1214,6 +1223,11 @@ fn yaml_parser_process_empty_scalar(_parser: &mut Parser, event: &mut Event, mar
     true
 }
 
+// PORT: Go copies a %TAG prefix into every tag that names its handle, so a
+// long prefix on every node of an 8 MiB file copies terabytes. Defaults
+// copy at most 18 bytes for each tag, under 40 MiB in 8 MiB.
+const MAX_TAG_PREFIX_BYTES: usize = 64 << 20;
+
 const DEFAULT_TAG_DIRECTIVES: [(&[u8], &[u8]); 2] = [(b"!", b"!"), (b"!!", b"tag:yaml.org,2002:")];
 
 fn yaml_parser_process_directives(
@@ -1293,16 +1307,16 @@ fn yaml_parser_append_tag_directive(
     allow_duplicates: bool,
     mark: Mark,
 ) -> bool {
-    for directive in &parser.tag_directives {
-        if value.handle == directive.handle {
-            if allow_duplicates {
-                return true;
-            }
-            return yaml_parser_set_parser_error(parser, "found duplicate %TAG directive", mark);
+    match parser.tag_directives.entry(value.handle) {
+        Entry::Occupied(_) if allow_duplicates => true,
+        Entry::Occupied(_) => {
+            yaml_parser_set_parser_error(parser, "found duplicate %TAG directive", mark)
+        }
+        Entry::Vacant(slot) => {
+            slot.insert(value.prefix);
+            true
         }
     }
-    parser.tag_directives.push(value);
-    true
 }
 
 #[cfg(test)]

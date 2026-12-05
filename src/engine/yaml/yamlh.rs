@@ -337,7 +337,10 @@ pub struct Parser {
     pub(super) state: ParserState,
     pub(super) states: Vec<ParserState>,
     pub(super) marks: Vec<Mark>,
-    pub(super) tag_directives: Vec<TagDirective>,
+    // PORT: Go keeps a list and scans it for each directive and each tagged
+    // node, which is quadratic in the number of %TAG directives.
+    pub(super) tag_directives: HashMap<Vec<u8>, Vec<u8>>,
+    pub(super) tag_prefix_bytes: usize,
 }
 
 pub(super) const INPUT_RAW_BUFFER_SIZE: usize = 512;
