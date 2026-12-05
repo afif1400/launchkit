@@ -199,12 +199,10 @@ impl Tree {
         }
     }
 
-    /// The node's own tag; an alias has none.
     pub(super) fn tag(&self, id: usize) -> &str {
         &self.tags[self.nodes[id].tag as usize]
     }
 
-    /// A scalar's text, or an alias's anchor name.
     pub(super) fn value(&self, id: usize) -> &str {
         let (start, len) = self.nodes[id].text;
         &self.text[start as usize..][..len as usize]

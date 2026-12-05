@@ -68,12 +68,8 @@ impl std::fmt::Debug for GoString {
     }
 }
 
-/// The text each capped list of errors or notes keeps.
 pub const MAX_LIST_TEXT: usize = 1 << 20;
 
-/// A list's text so far, which keeps each message until the kept text
-/// reaches `MAX_LIST_TEXT` (the message that crosses it is kept) and then
-/// counts the rest.
 // PORT: Go writes every message, so an 8 MiB file can ask for hundreds of
 // megabytes of errors or notes.
 #[derive(Default)]
@@ -87,7 +83,6 @@ impl TextCap {
         self.bytes >= MAX_LIST_TEXT
     }
 
-    /// The message `build` makes, built only while the list has room.
     pub fn keep(&mut self, build: impl FnOnce() -> String) -> Option<String> {
         if self.is_full() {
             self.left_out += 1;

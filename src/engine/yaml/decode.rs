@@ -26,26 +26,21 @@ pub type Step = Result<bool, String>;
 // PORT: Go decodes a node again at each use of an alias that reaches it,
 // copying its strings and repeating its errors. Rust works out what each
 // node under an alias decodes to once and shares it, reports each problem
-// once at the node it is written at, and compares keys by symbol, so a use
-// of an alias costs the same however large its value is.
+// once per node and type, at the first place it is found, and compares
+// `<<` merge keys by symbol, so a use of an alias costs the same however
+// large its value is.
 pub struct Decoder<'t> {
     tree: &'t Tree,
     pub terrors: Vec<TypeError>,
-    /// The problems reported so far, by node and the index in `types` of
-    /// the type it decoded into.
     reported: HashSet<(u32, u16)>,
     types: Vec<TypeId>,
-    /// Whether each mapping that repeats a key, or sits under an alias,
-    /// repeats a key.
     duplicates: HashMap<usize, bool>,
     // PORT: Go lists every pair of equal keys, so a mapping with n copies
     // of a key costs n² time and output: 45 copies of a 186 KB key write
     // 552 MB. The other type errors have their own cap.
     duplicate_text: TextCap,
     type_text: TextCap,
-    /// The scalars decoded under an alias, by node.
-    scalars: HashMap<usize, Scalar>,
-    /// A number for each distinct key text a `<<` merge compared.
+    aliased_scalars: HashMap<usize, Scalar>,
     symbols: HashMap<GoString, u32>,
     decode_count: usize,
     alias_count: usize,
@@ -53,7 +48,6 @@ pub struct Decoder<'t> {
     expanding: HashSet<usize>,
 }
 
-/// What a scalar node decodes to, worked out once per node.
 #[derive(Clone)]
 struct Scalar {
     resolved: Resolved,
@@ -97,7 +91,7 @@ impl<'t> Decoder<'t> {
             duplicates: HashMap::new(),
             duplicate_text: TextCap::default(),
             type_text: TextCap::default(),
-            scalars: HashMap::new(),
+            aliased_scalars: HashMap::new(),
             symbols: HashMap::new(),
             decode_count: 0,
             alias_count: 0,
@@ -106,7 +100,6 @@ impl<'t> Decoder<'t> {
         }
     }
 
-    /// How many type errors the caps left out of `terrors`.
     pub fn left_out(&self) -> u64 {
         self.duplicate_text.left_out + self.type_text.left_out
     }
@@ -169,10 +162,8 @@ impl<'t> Decoder<'t> {
         T::decode(self, id, out)
     }
 
-    /// A scalar's tag resolution and its text as a Go string. Under an
-    /// alias they are worked out once and shared by every later use.
     fn scalar(&mut self, id: usize) -> Result<(Resolved, GoString), String> {
-        if let Some(done) = self.scalars.get(&id) {
+        if let Some(done) = self.aliased_scalars.get(&id) {
             return Ok((done.resolved, done.text.clone()));
         }
         let (tag, value) = (self.tree.tag(id), self.tree.value(id));
@@ -189,29 +180,24 @@ impl<'t> Decoder<'t> {
                 text: text.clone(),
                 symbol: None,
             };
-            self.scalars.insert(id, done);
+            self.aliased_scalars.insert(id, done);
         }
         Ok((resolved, text))
     }
 
-    /// The symbol for `text`, the key at `key` decoded as a string: equal
-    /// texts get equal symbols. A key under an alias keeps its symbol, so
-    /// only its first use reads the text.
     fn symbol(&mut self, key: usize, text: &GoString) -> u32 {
         let target = self.tree.target(key);
-        if let Some(symbol) = self.scalars.get(&target).and_then(|s| s.symbol) {
+        if let Some(symbol) = self.aliased_scalars.get(&target).and_then(|s| s.symbol) {
             return symbol;
         }
         let next = self.symbols.len() as u32;
         let symbol = *self.symbols.entry(text.clone()).or_insert(next);
-        if let Some(scalar) = self.scalars.get_mut(&target) {
+        if let Some(scalar) = self.aliased_scalars.get_mut(&target) {
             scalar.symbol = Some(symbol);
         }
         symbol
     }
 
-    /// Whether the node at `id` has not yet reported a problem decoding
-    /// into `T`.
     fn first_report<T: Decode>(&mut self, id: usize) -> bool {
         let ty = TypeId::of::<T>();
         let index = match self.types.iter().position(|&t| t == ty) {

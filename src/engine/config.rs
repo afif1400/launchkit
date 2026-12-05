@@ -248,8 +248,6 @@ fn load_bytes(data: &[u8]) -> Result<PreflightConfig, LoadError> {
     Ok(cfg)
 }
 
-/// Keeps the first of each set of equal entries in the lists that mean
-/// sets, `ignore:` and the secrets allowlist.
 // PORT: Go keeps every entry and validates each, so an `ignore:` list that
 // repeats an alias repeats its note and its renamed-ID line for each use.
 fn drop_repeats(cfg: &mut PreflightConfig) {
@@ -268,12 +266,8 @@ fn drop_repeats(cfg: &mut PreflightConfig) {
     }
 }
 
-/// A number for each distinct text. Every use of an alias shares one
-/// string, so strings are looked up by address first and only the first
-/// string at each address has its text read.
 #[derive(Default)]
 struct Symbols {
-    /// Holds each string it has seen, so no address is freed and reused.
     by_address: HashMap<usize, (GoString, u32)>,
     by_text: HashMap<GoString, u32>,
 }
@@ -437,8 +431,7 @@ go_struct!(EmailAuthConfig, "config.EmailAuthConfig", { "domain" => domain });
 go_struct!(HumansTxtConfig, "config.HumansTxtConfig", {});
 
 /// Go's `describeUnknownKeys`: names an unknown key by its place in the
-/// file rather than by Go type. Other type errors pass through. A capped
-/// list ends by saying how many errors it left out.
+/// file rather than by Go type. Other type errors pass through.
 // PORT: Go writes every unknown key's path, and a key takes the path of the
 // first key with its text on its line, so with no alias a long or deep key
 // beside many unknown ones repeats in each error: 118 KB asks for 100 MB.

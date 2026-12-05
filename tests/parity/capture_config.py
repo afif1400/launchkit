@@ -7,9 +7,11 @@ with and without --ci and writes golden.json beside its preflight.yml, then
 records where the goldens came from in tests/parity/GOLDEN_SOURCE. The Rust
 loader's test reads these files.
 
-A large case holds recipe.json instead of preflight.yml; the script builds
-the file in a temporary project of the same name (see expand). Stderr over
-16 KiB is stored as its length and SHA-256.
+A large case holds recipe.json instead of preflight.yml, a list of parts: a
+string is itself, {"repeat": n, "of": parts} is its parts n times, and
+{"index": k} is the enclosing repeat's count so far plus k. The Rust parity
+test expands recipes the same way. Stderr over 16 KiB is stored as its
+length and SHA-256.
 """
 import hashlib
 import json
@@ -27,9 +29,6 @@ DIGEST_ABOVE = 16 << 10
 
 
 def expand(parts, index=0):
-    """A recipe's text: a string is itself, {"repeat": n, "of": parts} is
-    its parts n times, and {"index": k} is the enclosing repeat's count so
-    far plus k. The Rust parity test expands recipes the same way."""
     out = []
     for part in parts:
         if isinstance(part, str):
@@ -49,7 +48,6 @@ def output(exit, stderr):
 
 
 def scan(engine, project, env, case):
-    """Both runs of one project, with its path written as the case's."""
     golden = {}
     for mode, flags in (("ci", ["--ci"]), ("local", [])):
         result = subprocess.run(

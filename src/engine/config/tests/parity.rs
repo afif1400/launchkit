@@ -19,10 +19,8 @@ struct KnownDifference {
     tests: Vec<String>,
 }
 
-/// Stderr over this many bytes is stored as its length and SHA-256.
 const DIGEST_ABOVE: usize = 16 << 10;
 
-/// One run's exit code and stderr, as golden.json and rust.json store it.
 #[derive(Deserialize, Serialize, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 struct Output {
@@ -93,7 +91,6 @@ fn known_differences(dirs: &[PathBuf]) -> HashMap<String, String> {
     cases
 }
 
-/// The last path segment of every test in this binary, as `--list` gives.
 fn test_names() -> HashSet<String> {
     let out = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--list", "--format", "terse"])
@@ -127,9 +124,6 @@ fn rust_output(dir: &Path) -> Expected {
         .collect()
 }
 
-/// Rust matches Go's golden output on every case, or, for a case a known
-/// difference covers, matches its `rust.json` with Go's exit code and
-/// differs from Go.
 #[test]
 fn matches_the_go_engine_on_parity_cases() {
     let dirs = case_dirs();
@@ -181,9 +175,6 @@ fn matches_the_go_engine_on_parity_cases() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// With `BLESS_KNOWN_DIFFERENCES=1`, writes each listed case's `rust.json`
-/// from this build; otherwise does nothing. Run it alone, then review the
-/// diff.
 #[test]
 fn bless_known_differences() {
     if std::env::var("BLESS_KNOWN_DIFFERENCES").as_deref() != Ok("1") {
@@ -208,15 +199,17 @@ fn run_case(dir: &Path, ci: bool) -> (i64, String) {
             symlink.display()
         );
     }
-    let built = fs::read_to_string(dir.join("recipe.json")).ok().map(|recipe| {
-        let tmp = tempfile::tempdir().unwrap();
-        let project = tmp.path().join(dir.file_name().unwrap());
-        fs::create_dir(&project).unwrap();
-        let mut yaml = String::new();
-        expand(&serde_json::from_str(&recipe).unwrap(), 0, &mut yaml);
-        fs::write(project.join("preflight.yml"), yaml).unwrap();
-        (tmp, project)
-    });
+    let built = fs::read_to_string(dir.join("recipe.json"))
+        .ok()
+        .map(|recipe| {
+            let tmp = tempfile::tempdir().unwrap();
+            let project = tmp.path().join(dir.file_name().unwrap());
+            fs::create_dir(&project).unwrap();
+            let mut yaml = String::new();
+            expand(&serde_json::from_str(&recipe).unwrap(), 0, &mut yaml);
+            fs::write(project.join("preflight.yml"), yaml).unwrap();
+            (tmp, project)
+        });
     let project = built.as_ref().map_or(dir, |(_, p)| p.as_path());
     let (code, stderr) = match load_for_scan(project, ci) {
         Ok(cfg) => (0, render_notes(&cfg.notes)),
@@ -231,10 +224,6 @@ fn run_case(dir: &Path, ci: bool) -> (i64, String) {
     (code, stderr)
 }
 
-/// A large case's preflight.yml from its recipe.json, a list of parts: a
-/// string is itself, `{"repeat": n, "of": [parts]}` is its parts `n`
-/// times, and `{"index": k}` is the enclosing repeat's count so far plus
-/// `k`. capture_config.py expands recipes the same way.
 fn expand(parts: &Value, index: u64, out: &mut String) {
     for part in parts.as_array().unwrap() {
         match part {

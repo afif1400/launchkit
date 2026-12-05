@@ -36,8 +36,6 @@ fn decodes_the_longest_merge_chain_on_a_small_stack() {
     );
 }
 
-/// The lines Go would write, kept while their text stays under the cap
-/// (the line that crosses it is kept too), then a count of the rest.
 fn capped(lines: impl Iterator<Item = String>) -> String {
     let mut bytes = 0;
     let mut kept = Vec::new();
@@ -76,8 +74,6 @@ fn capped_unknown_keys(lines: impl Iterator<Item = String>) -> String {
     format!("failed to parse preflight.yml: {}{NEWER}", capped(lines))
 }
 
-/// A type error for each of 100,000 allowlist entries, or a note for each
-/// of 100,000 ignore entries, keeps about 1 MiB of text and counts the rest.
 #[test]
 fn caps_type_error_and_note_text() {
     const N: usize = 100_000;
@@ -183,26 +179,20 @@ fn caps_unknown_key_errors_under_a_deep_alias() {
     );
 }
 
-/// How long loading `yaml` takes.
 fn load_time(yaml: &str) -> Duration {
     let start = Instant::now();
     let _ = load_bytes(yaml.as_bytes());
     start.elapsed()
 }
 
-/// `uses` copies of `line`, with `#` replaced by the copy's index.
 fn numbered(line: &str, uses: usize) -> String {
     (0..uses)
         .map(|i| line.replace('#', &i.to_string()))
         .collect()
 }
 
-/// A file built from a value size and a use count.
 type Shape = fn(usize, usize) -> String;
 
-/// The audit's alias shapes, each a file where `uses` aliases reach one
-/// `size`-byte value: a type error under `!!map`, ignore entries, a `<<`
-/// merge key, `!!binary` decoded as a bool, and an allowlist path.
 const ALIAS_SHAPES: [(&str, Shape); 5] = [
     ("type error", |size, uses| {
         format!(
@@ -241,9 +231,6 @@ const ALIAS_SHAPES: [(&str, Shape); 5] = [
     }),
 ];
 
-/// Each further use of an alias costs the same however large its value
-/// is: a 512 KiB value loads about as fast as a 512-byte one, twice the
-/// uses take about twice the time, and each file loads within 5 s.
 #[test]
 fn alias_uses_cost_the_same_whatever_the_value_size() {
     let (small, large, uses) = if cfg!(debug_assertions) {
@@ -430,7 +417,6 @@ const STDERR_PER_INPUT_BYTE: usize = 10;
 /// Decoded strings per input byte: each scalar at most once where it is
 /// written, once under an alias, and once more as a merge key.
 const DECODED_PER_INPUT_BYTE: usize = 3;
-/// What the four capped lists let through on top, plus fixed text.
 const CAPPED_TEXT: usize = 4 * MAX_LIST_TEXT + 1024;
 
 fn assert_proportional(name: &str, input: &[u8]) {
@@ -562,10 +548,8 @@ fn output_stays_proportional_to_input() {
     }
 }
 
-/// A file built from nothing.
 type Input = fn() -> String;
 
-/// The audit's hostile inputs, each built up to the 8 MiB read cap.
 const HOSTILE: [(&str, Input); 18] = [
     ("type error under an alias", || {
         (ALIAS_SHAPES[0].1)(3_900_000, 340_000)
@@ -653,7 +637,6 @@ const HOSTILE: [(&str, Input); 18] = [
     }),
 ];
 
-/// The peak resident memory of this process.
 #[cfg(unix)]
 fn peak_memory() -> u64 {
     // SAFETY: getrusage only writes the struct it is given.
@@ -670,10 +653,6 @@ fn peak_memory() -> u64 {
     }
 }
 
-/// Every hostile input, and every `.yml` file and `*/preflight.yml` under
-/// the `:`-separated directories in PREFLIGHT_HOSTILE_DIRS, loads in its own
-/// process within 5 s, under 1 GiB on Unix, and with stderr and decoded
-/// strings in proportion to its size. `make test` runs it in release.
 #[test]
 #[ignore]
 fn hostile_inputs_stay_within_limits() {
@@ -730,8 +709,6 @@ fn hostile_inputs_stay_within_limits() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// One hostile input, named by PREFLIGHT_HOSTILE_SHAPE or read from
-/// PREFLIGHT_HOSTILE_FILE; `hostile_inputs_stay_within_limits` runs it.
 #[test]
 #[ignore]
 fn hostile_input() {

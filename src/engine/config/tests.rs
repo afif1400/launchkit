@@ -528,9 +528,6 @@ fn keeps_binary_bytes() {
     );
 }
 
-/// Each alias use decodes the `!!map`-tagged scalar into a struct again,
-/// and Go reports the type error each time; Rust reports it once, with the
-/// tag and value Go writes.
 #[test]
 fn reports_an_alias_type_error_once() {
     assert_eq!(
@@ -539,8 +536,6 @@ fn reports_an_alias_type_error_once() {
     );
 }
 
-/// An alias used as a key in two mappings names one unknown field, written
-/// at its anchor; Go reports it at each use.
 #[test]
 fn reports_an_unknown_alias_key_once() {
     assert_eq!(
@@ -553,8 +548,6 @@ fn reports_an_unknown_alias_key_once() {
     );
 }
 
-/// `ignore:` and the allowlist keep the first of each set of equal entries,
-/// whether they repeat through an alias or are written twice.
 #[test]
 fn keeps_each_set_entry_once() {
     let cfg = load_body(concat!(
