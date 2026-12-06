@@ -4,6 +4,9 @@ mod debug_statements_tests;
 pub mod env_parity;
 #[cfg(test)]
 mod env_parity_tests;
+pub mod license;
+#[cfg(test)]
+mod license_tests;
 
 use super::config::PreflightConfig;
 use super::report::{go_string, go_strings};
@@ -97,6 +100,11 @@ const PORTED: &[Check] = &[
         id: "env_parity",
         title: "Environment variables",
         run: env_parity::run,
+    },
+    Check {
+        id: "license",
+        title: "LICENSE file",
+        run: license::run,
     },
 ];
 
