@@ -36,8 +36,9 @@ if mode == "json-byte":
     out = out.replace(b'"cli_version": ', b'"cli_version": !', 1)
 if mode == "revision" and b'"engine_revision"' not in out:
     out = out.replace(b'{\n', b'{\n  "engine_revision": "0123abc",\n', 1)
-if mode in ("nested-a", "nested-b"):
-    out = out.replace(b'{\n', b'{\n  "nested": {\n  "cli_version": "' + mode[-1:].encode() + b'",\n  "n": 1},\n', 1)
+if mode in ("nested-a", "nested-b", "nested-escaped"):
+    value = {"nested-a": b"a", "nested-b": b"b", "nested-escaped": b"\\u0061"}[mode]
+    out = out.replace(b'{\n', b'{\n  "nested": {\n  "cli_version": "' + value + b'",\n  "n": 1},\n', 1)
 if mode == "nan":
     out = b'{"checks": NaN}\n' if "--ci" in cmd else out
 if mode == "blank":
@@ -104,6 +105,7 @@ with TemporaryDirectory() as temp:
     if run.time.perf_counter() - started > 15:
         failures.append("timeout without ps on PATH: the deadline was not enforced")
     check("a cli_version inside a nested object", False, row, go="nested-a", rust="nested-b")
+    check("an escaped nested cli_version", False, row, go="nested-a", rust="nested-escaped")
     check("NaN in both JSON reports", False, row, go="nan", rust="nan")
     check("blank human reports", False, row, go="blank", rust="blank")
     check("a metadata line on a usage error", False,

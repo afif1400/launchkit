@@ -154,11 +154,11 @@ def outcome(r, json):
         return r.code, r.stdout, r.stderr
     try:
         doc = report(r)
-        for key in ("engine_revision", "cli_version"):
-            doc.pop(key, None)
+        dropped = [doc.pop(key) for key in ("engine_revision", "cli_version") if key in doc]
     except (ValueError, AttributeError):
-        doc = None
-    return r.code, METADATA.sub(b"", r.stdout), r.stderr, dumps(doc)
+        doc, dropped = None, []
+    stripped, n = METADATA.subn(b"", r.stdout)
+    return r.code, stripped if n == len(dropped) else r.stdout, r.stderr, dumps(doc)
 
 
 def compare(name, path, only, usage=()):
