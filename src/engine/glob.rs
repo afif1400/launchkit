@@ -167,6 +167,7 @@ fn do_match(
                     let Some(close) = index_unescaped(&pattern[p..], b']') else {
                         return Err(BadPattern);
                     };
+                    *work = work.checked_sub(close).ok_or(BadPattern)?;
                     p += close + 1;
                     n += nl;
                     continue 'outer;
@@ -380,6 +381,7 @@ mod tests {
     fn bounds_the_work_of_alternatives() {
         let nested = format!("{}x.js{}", "{".repeat(20_000), "}".repeat(20_000));
         let long = "a".repeat(5000);
+        let short_z = format!("{}z", "a".repeat(100));
         let cases = [
             (
                 "{a,b}/{c,d}/{e,f}/{g,h}/*.js".to_string(),
@@ -391,6 +393,11 @@ mod tests {
             (nested, "x.js", false),
             (long.clone(), long.as_str(), false),
             (format!("*[{}a]", "b".repeat(4000)), long.as_str(), false),
+            (
+                format!("*[a{}]z", "b".repeat(4000)),
+                short_z.as_str(),
+                false,
+            ),
             ("**/*.test.js".to_string(), "a/b/c/d/e/f/g/x.test.js", true),
         ];
         for (pattern, name, want) in cases {
