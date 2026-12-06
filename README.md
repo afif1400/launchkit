@@ -28,3 +28,7 @@ Run `launchkit skill` in your project to install the bundled agent skill into .a
 Rust implements local review, release comparisons and history. The companion engine is the MIT-licensed Preflight scanner based on c077806375a66c0511ca8bd3c7ec19fcaeea0df2. Its 26 core checks, 73 service entries, YAML configuration and scan options remain available. Its auth, history and explicit publish commands use Preflight's hosted service. Launchkit's local workflow requires none of those commands. Launchkit adds core check coverage to local JSON and HTML reports. They list each catalog check and explain omissions, skips and inconclusive results. Terminal scans show the count and `--verbose` gives the breakdown. Upstream attribution is in engine/LICENSE.
 
 Run `make test` for Rust and engine tests.
+
+## License
+
+Launchkit is released under the MIT License in LICENSE. Code from other projects keeps its original license in LICENSE-go, LICENSE-doublestar, LICENSE-yaml, engine/LICENSE and vendor/saphyr-parser.

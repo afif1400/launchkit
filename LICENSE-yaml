@@ -1,8 +1,8 @@
-Launchkit note: src/engine/yaml/decode.rs, tree.rs and resolve.rs translate
-yaml.v3 decode.go and resolve.go (Apache License 2.0) to Rust; each says so
-in its header. reader.rs, scanner.rs, parser.rs and yamlh.rs port the
-MIT-licensed files listed below. The yaml.v3 LICENSE and NOTICE follow,
-then the full Apache License 2.0 text.
+Launchkit note: src/engine/yaml/resolve.rs translates yaml.v3 resolve.go
+(Apache License 2.0) to Rust and says so in its header. No other yaml.v3
+file is ported. saphyr-parser reads the YAML and carries its own licenses in
+vendor/saphyr-parser. The yaml.v3 LICENSE and NOTICE follow, then the full
+Apache License 2.0 text.
 
 
 This project is covered by two different licenses: MIT and Apache.
