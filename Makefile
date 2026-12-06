@@ -14,3 +14,4 @@ test: build
 	cargo test --locked
 	cargo test --release --locked -- --ignored --exact engine::config::tests::limits::hostile_inputs_stay_within_limits
 	cd engine && go test ./...
+	python3 tests/parity/run.py --skip-repos
