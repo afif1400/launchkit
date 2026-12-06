@@ -1593,5 +1593,14 @@
     "tests": [
       "hostile_inputs_stay_within_limits"
     ]
+  },
+  {
+    "id": "a-merge-alias-to-sequence-of-maps",
+    "reason": "The YAML merge key type (yaml.org/type/merge.html) allows a sequence of mappings, and an alias to one is the same node. Class a: Rust merges it with the first mapping taking precedence; yaml.v3 rejects an aliased sequence under <<. No config Go accepts changes meaning.",
+    "changes_exit": true,
+    "cases": [
+      "r6_merge_alias_to_seq_of_maps"
+    ],
+    "tests": []
   }
 ]

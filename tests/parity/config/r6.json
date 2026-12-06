@@ -60,6 +60,19 @@
    }
   ]
  },
+ "r6_merge_alias_to_seq_of_maps": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  healthEndpoint: {<<: &layers [{enabled: true}, {enabled: false}]}\n  seoMeta: {<<: *layers}\n"
+ },
  "r6_note_cap": {
   "go": {
    "ci": {
