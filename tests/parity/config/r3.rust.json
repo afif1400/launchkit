@@ -1,0 +1,1762 @@
+{
+  "r3_dup_keys_45": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: a is already set at line 1; line 3: a is already set at line 2; line 4: a is already set at line 3; line 5: a is already set at line 4; line 6: a is already set at line 5; line 7: a is already set at line 6; line 8: a is already set at line 7; line 9: a is already set at line 8; line 10: a is already set at line 9; line 11: a is already set at line 10; line 12: a is already set at line 11; line 13: a is already set at line 12; line 14: a is already set at line 13; line 15: a is already set at line 14; line 16: a is already set at line 15; line 17: a is already set at line 16; line 18: a is already set at line 17; line 19: a is already set at line 18; line 20: a is already set at line 19; line 21: a is already set at line 20; line 22: a is already set at line 21; line 23: a is already set at line 22; line 24: a is already set at line 23; line 25: a is already set at line 24; line 26: a is already set at line 25; line 27: a is already set at line 26; line 28: a is already set at line 27; line 29: a is already set at line 28; line 30: a is already set at line 29; line 31: a is already set at line 30; line 32: a is already set at line 31; line 33: a is already set at line 32; line 34: a is already set at line 33; line 35: a is already set at line 34; line 36: a is already set at line 35; line 37: a is already set at line 36; line 38: a is already set at line 37; line 39: a is already set at line 38; line 40: a is already set at line 39; line 41: a is already set at line 40; line 42: a is already set at line 41; line 43: a is already set at line 42; line 44: a is already set at line 43; line 45: a is already set at line 44. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: a is already set at line 1; line 3: a is already set at line 2; line 4: a is already set at line 3; line 5: a is already set at line 4; line 6: a is already set at line 5; line 7: a is already set at line 6; line 8: a is already set at line 7; line 9: a is already set at line 8; line 10: a is already set at line 9; line 11: a is already set at line 10; line 12: a is already set at line 11; line 13: a is already set at line 12; line 14: a is already set at line 13; line 15: a is already set at line 14; line 16: a is already set at line 15; line 17: a is already set at line 16; line 18: a is already set at line 17; line 19: a is already set at line 18; line 20: a is already set at line 19; line 21: a is already set at line 20; line 22: a is already set at line 21; line 23: a is already set at line 22; line 24: a is already set at line 23; line 25: a is already set at line 24; line 26: a is already set at line 25; line 27: a is already set at line 26; line 28: a is already set at line 27; line 29: a is already set at line 28; line 30: a is already set at line 29; line 31: a is already set at line 30; line 32: a is already set at line 31; line 33: a is already set at line 32; line 34: a is already set at line 33; line 35: a is already set at line 34; line 36: a is already set at line 35; line 37: a is already set at line 36; line 38: a is already set at line 37; line 39: a is already set at line 38; line 40: a is already set at line 39; line 41: a is already set at line 40; line 42: a is already set at line 41; line 43: a is already set at line 42; line 44: a is already set at line 43; line 45: a is already set at line 44. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_dup_keys_46_above_cap": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: a is already set at line 1; line 3: a is already set at line 2; line 4: a is already set at line 3; line 5: a is already set at line 4; line 6: a is already set at line 5; line 7: a is already set at line 6; line 8: a is already set at line 7; line 9: a is already set at line 8; line 10: a is already set at line 9; line 11: a is already set at line 10; line 12: a is already set at line 11; line 13: a is already set at line 12; line 14: a is already set at line 13; line 15: a is already set at line 14; line 16: a is already set at line 15; line 17: a is already set at line 16; line 18: a is already set at line 17; line 19: a is already set at line 18; line 20: a is already set at line 19; line 21: a is already set at line 20; line 22: a is already set at line 21; line 23: a is already set at line 22; line 24: a is already set at line 23; line 25: a is already set at line 24; line 26: a is already set at line 25; line 27: a is already set at line 26; line 28: a is already set at line 27; line 29: a is already set at line 28; line 30: a is already set at line 29; line 31: a is already set at line 30; line 32: a is already set at line 31; line 33: a is already set at line 32; line 34: a is already set at line 33; line 35: a is already set at line 34; line 36: a is already set at line 35; line 37: a is already set at line 36; line 38: a is already set at line 37; line 39: a is already set at line 38; line 40: a is already set at line 39; line 41: a is already set at line 40; line 42: a is already set at line 41; line 43: a is already set at line 42; line 44: a is already set at line 43; line 45: a is already set at line 44; line 46: a is already set at line 45. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: a is already set at line 1; line 3: a is already set at line 2; line 4: a is already set at line 3; line 5: a is already set at line 4; line 6: a is already set at line 5; line 7: a is already set at line 6; line 8: a is already set at line 7; line 9: a is already set at line 8; line 10: a is already set at line 9; line 11: a is already set at line 10; line 12: a is already set at line 11; line 13: a is already set at line 12; line 14: a is already set at line 13; line 15: a is already set at line 14; line 16: a is already set at line 15; line 17: a is already set at line 16; line 18: a is already set at line 17; line 19: a is already set at line 18; line 20: a is already set at line 19; line 21: a is already set at line 20; line 22: a is already set at line 21; line 23: a is already set at line 22; line 24: a is already set at line 23; line 25: a is already set at line 24; line 26: a is already set at line 25; line 27: a is already set at line 26; line 28: a is already set at line 27; line 29: a is already set at line 28; line 30: a is already set at line 29; line 31: a is already set at line 30; line 32: a is already set at line 31; line 33: a is already set at line 32; line 34: a is already set at line 33; line 35: a is already set at line 34; line 36: a is already set at line 35; line 37: a is already set at line 36; line 38: a is already set at line 37; line 39: a is already set at line 38; line 40: a is already set at line 39; line 41: a is already set at line 40; line 42: a is already set at line 41; line 43: a is already set at line 42; line 44: a is already set at line 43; line 45: a is already set at line 44; line 46: a is already set at line 45. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_dup_keys_groups": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k0\"; line 2: unknown top-level key \"k1\"; line 3: unknown top-level key \"k2\"; line 4: unknown top-level key \"k3\"; line 5: unknown top-level key \"k4\"; line 6: unknown top-level key \"k5\"; line 7: unknown top-level key \"k6\"; line 8: k0 is already set at line 1; line 9: k1 is already set at line 2; line 10: k2 is already set at line 3; line 11: k3 is already set at line 4; line 12: k4 is already set at line 5; line 13: k5 is already set at line 6; line 14: k6 is already set at line 7; line 15: k0 is already set at line 8; line 16: k1 is already set at line 9; line 17: k2 is already set at line 10; line 18: k3 is already set at line 11; line 19: k4 is already set at line 12; line 20: k5 is already set at line 13; line 21: k6 is already set at line 14; line 22: k0 is already set at line 15; line 23: k1 is already set at line 16; line 24: k2 is already set at line 17; line 25: k3 is already set at line 18; line 26: k4 is already set at line 19; line 27: k5 is already set at line 20; line 28: k6 is already set at line 21; line 29: k0 is already set at line 22; line 30: k1 is already set at line 23; line 31: k2 is already set at line 24; line 32: k3 is already set at line 25; line 33: k4 is already set at line 26; line 34: k5 is already set at line 27; line 35: k6 is already set at line 28; line 36: k0 is already set at line 29; line 37: k1 is already set at line 30; line 38: k2 is already set at line 31; line 39: k3 is already set at line 32; line 40: k4 is already set at line 33. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k0\"; line 2: unknown top-level key \"k1\"; line 3: unknown top-level key \"k2\"; line 4: unknown top-level key \"k3\"; line 5: unknown top-level key \"k4\"; line 6: unknown top-level key \"k5\"; line 7: unknown top-level key \"k6\"; line 8: k0 is already set at line 1; line 9: k1 is already set at line 2; line 10: k2 is already set at line 3; line 11: k3 is already set at line 4; line 12: k4 is already set at line 5; line 13: k5 is already set at line 6; line 14: k6 is already set at line 7; line 15: k0 is already set at line 8; line 16: k1 is already set at line 9; line 17: k2 is already set at line 10; line 18: k3 is already set at line 11; line 19: k4 is already set at line 12; line 20: k5 is already set at line 13; line 21: k6 is already set at line 14; line 22: k0 is already set at line 15; line 23: k1 is already set at line 16; line 24: k2 is already set at line 17; line 25: k3 is already set at line 18; line 26: k4 is already set at line 19; line 27: k5 is already set at line 20; line 28: k6 is already set at line 21; line 29: k0 is already set at line 22; line 30: k1 is already set at line 23; line 31: k2 is already set at line 24; line 32: k3 is already set at line 25; line 33: k4 is already set at line 26; line 34: k5 is already set at line 27; line 35: k6 is already set at line 28; line 36: k0 is already set at line 29; line 37: k1 is already set at line 30; line 38: k2 is already set at line 31; line 39: k3 is already set at line 32; line 40: k4 is already set at line 33. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_dup_keys_mixed_kinds": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 3: keys under services must be plain names; line 5: keys under services must be plain names; line 8: services.a is already set at line 1; line 1: services.a is already set at line 8; line 7: services.a must be a mapping, got a single value. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 3: keys under services must be plain names; line 5: keys under services must be plain names; line 8: services.a is already set at line 1; line 1: services.a is already set at line 8; line 7: services.a must be a mapping, got a single value. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_100": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kĀ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kĀ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_10000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𐀀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𐀀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_1000c": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U0001000c\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U0001000c\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_1000d": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𐀍\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𐀍\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_10fffd": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U0010fffd\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U0010fffd\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_1680": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u1680\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u1680\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_1f600": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k😀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k😀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_1fffd": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U0001fffd\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U0001fffd\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_2000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u2000\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u2000\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_20000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𠀀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𠀀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_200b": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u200b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u200b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_2028": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u2028\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u2028\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_202f": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u202f\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u202f\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_2a6df": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𪛟\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𪛟\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_2a6e0": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U0002a6e0\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U0002a6e0\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_3000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u3000\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u3000\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_3134a": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𱍊\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k𱍊\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_377": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kͷ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kͷ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_378": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u0378\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u0378\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_37a": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kͺ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kͺ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_380": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u0380\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u0380\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_384": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k΄\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k΄\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_557": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u0557\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u0557\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_5c7": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kׇ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kׇ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_5c8": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u05c8\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u05c8\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_61c": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u061c\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u061c\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_7e": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k~\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k~\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_7f": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\x7f\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\x7f\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_a0": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u00a0\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u00a0\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_a1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k¡\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k¡\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_ad": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u00ad\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\u00ad\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_ae": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k®\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k®\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_d7ff": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\ud7ff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\ud7ff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_e000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\ue000\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\ue000\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_e0001": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U000e0001\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U000e0001\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_e0100": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k󠄀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k󠄀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_e01ef": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k󠇯\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k󠇯\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_e01f0": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U000e01f0\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\U000e01f0\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_f8ff": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\uf8ff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\uf8ff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_feff": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\ufeff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\ufeff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_ff": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kÿ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kÿ\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_fffd": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k�\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k�\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_isprint_fffe": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\ufffe\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"k\\ufffe\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_alias_to_seq": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_chain_2000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_chain_order": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_cycle_two": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: this alias names the mapping or list that contains it\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: this alias names the mapping or list that contains it\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_cycle_via_seq": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: this alias names the mapping or list that contains it\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: this alias names the mapping or list that contains it\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_dup_in_source": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 1: checks.healthEndpoint.path is already set at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 1: checks.healthEndpoint.path is already set at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_int_key": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: skipping undeclared service IDs this version does not know: \"1\" (a newer Preflight may support them).\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: skipping undeclared service IDs this version does not know: \"1\" (a newer Preflight may support them).\n"
+    }
+  },
+  "r3_merge_scalar_alias": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 1: << under checks.healthEndpoint must merge a mapping or a list of mappings. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 1: << under checks.healthEndpoint must merge a mapping or a list of mappings. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_self": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: this alias names the mapping or list that contains it\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: this alias names the mapping or list that contains it\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_seq_bad_first_unknown_later": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 3: << under checks.healthEndpoint must merge a mapping or a list of mappings; line 1: unknown key \"pth\" under checks.healthEndpoint (did you mean \"path\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 3: << under checks.healthEndpoint must merge a mapping or a list of mappings; line 1: unknown key \"pth\" under checks.healthEndpoint (did you mean \"path\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_seq_bad_second": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 3: << under checks.healthEndpoint must merge a mapping or a list of mappings. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 3: << under checks.healthEndpoint must merge a mapping or a list of mappings. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_seq_nested": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_merge_unknown_in_chain": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 2: unknown key \"nope\" under checks.healthEndpoint. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 2: unknown key \"nope\" under checks.healthEndpoint. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_null_tag_map_ptr": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r3_null_tag_seq_ptr": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint must be a mapping, got a list\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_00": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"00\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"00\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0777": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0777\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0777\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0778": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0778\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0778\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0Qbp1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0B+1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0B+1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0Qop17": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0O+17\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0O+17\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0b": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0b10000000000000000000000000000000000000000000000000000000000000000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b10000000000000000000000000000000000000000000000000000000000000000\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b10000000000000000000000000000000000000000000000000000000000000000\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0b1111111111111111111111111111111111111111111111111111111111111111": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b1111111111111111111111111111111111111111111111111111111111111111\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b1111111111111111111111111111111111111111111111111111111111111111\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0b2": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b2\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b2\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0bm1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b-1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b-1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0bp1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b+1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b+1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0bu1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b_1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0b_1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0o": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0o1777777777777777777777": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o1777777777777777777777\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o1777777777777777777777\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0o1u7": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o1_7\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o1_7\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0o2000000000000000000000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o2000000000000000000000\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o2000000000000000000000\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0o8": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o8\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o8\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0om17": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o-17\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o-17\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0op17": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o+17\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0o+17\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0x": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0x\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0x\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0x1Qf": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0x1F\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0x1F\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0x1pm2": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0x1p-2\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0x1p-2\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_0xp1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0x+1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"0x+1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_18446744073709551615": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"18446744073709551615\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"18446744073709551615\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_18446744073709551616": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"18446744073709551616\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"18446744073709551616\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_1900m02m29": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1900-02-29\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1900-02-29\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_1d": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1.\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1.\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_1d5e3": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1.5e3\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1.5e3\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_1e999": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1e999\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1e999\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_1em999": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1e-999\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1e-999\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_1u000d5": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1_000.5\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1_000.5\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_1uu2": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1__2\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"1__2\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2000m02m29": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2000-02-29\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2000-02-29\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_20010m01m01": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"20010-01-01\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"20010-01-01\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m001m01": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-001-01\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-001-01\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m00m01": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-00-01\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-00-01\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m00": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-00\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-00\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt001c2c3Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T001:2:3Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T001:2:3Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03m05c80": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03-05:80\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03-05:80\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03p0500": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+0500\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+0500\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03p05c00": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+05:00\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+05:00\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03p05c00x": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+05:00x\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+05:00x\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03p05c0a": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+05:0a\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+05:0a\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03p24c60": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+24:60\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+24:60\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03p24c61": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+24:61\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+24:61\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03p25c00": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+25:00\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+25:00\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03p99c99": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+99:99\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03+99:99\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03x05c00": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03*05:00\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03*05:00\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt01c02c03z": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T01:02:03z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt1c2": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt1c2c3Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt1c2c3d123456789012Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3.123456789012Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3.123456789012Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt1c2c3d5Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3.5Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3.5Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt1c2c3dQz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3.Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3.Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt1c2c3k5Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"5Z\" under checks.healthEndpoint; line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"5Z\" under checks.healthEndpoint; line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T1:2:3\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt23c59c60Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T23:59:60Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T23:59:60Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt23c60c00Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T23:60:00Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T23:60:00Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01Qt24c00c00Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T24:00:00Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01T24:00:00Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01s01c02c03Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01 01:02:03Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01 01:02:03Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01s01c02c03d5": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01 01:02:03.5\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01 01:02:03.5\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01s01c02c03k5": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"5\" under checks.healthEndpoint; line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01 01:02:03\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"5\" under checks.healthEndpoint; line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01 01:02:03\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01s1c2c3": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01 1:2:3\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01 1:2:3\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m01t01c02c03Qz": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01t01:02:03Z\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01t01:02:03Z\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m01m32": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-32\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-01-32\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m02m29": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-02-29\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-02-29\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m04m31": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-04-31\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-04-31\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m13m01": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-13-01\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-13-01\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_2001m1m1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-1-1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"2001-1-1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_201m01m01": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"201-01-01\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"201-01-01\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_9223372036854775807": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"9223372036854775807\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"9223372036854775807\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_9223372036854775808": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"9223372036854775808\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"9223372036854775808\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d1e999": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".1e999\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".1e999\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d1em999": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".1e-999\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".1e-999\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d5e": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d5e1u0": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e1_0\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e1_0\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d5ep": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e+\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e+\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d5epu1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e+_1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e+_1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d5eu1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e_1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5e_1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d5u": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5_\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5_\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d5u1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5_1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5_1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d5uu1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5__1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".5__1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_d694718u26": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".694718_26\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".694718_26\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_de1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".e1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \".e1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_du5": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"._5\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"._5\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m0": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m0b1000000000000000000000000000000000000000000000000000000000000000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0b1000000000000000000000000000000000000000000000000000000000000000\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0b1000000000000000000000000000000000000000000000000000000000000000\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m0bm1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0b-1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0b-1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m0bp1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0b+1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0b+1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m0o17": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0o17\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0o17\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m0om17": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0o-17\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-0o-17\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m18446744073709551616": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-18446744073709551616\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-18446744073709551616\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m1e999": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-1e999\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-1e999\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m2001m01m01": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-2001-01-01\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-2001-01-01\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m9223372036854775808": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-9223372036854775808\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-9223372036854775808\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_m9223372036854775809": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-9223372036854775809\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-9223372036854775809\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_md5": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-.5\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"-.5\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_p1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"+1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"+1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_p1u0d5e1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"+1_0.5e1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"+1_0.5e1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_p2001m01m01": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"+2001-01-01\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"+2001-01-01\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_pd5": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"+.5\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false, got \"+.5\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_tag_float_0bm1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \"0b-1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \"0b-1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_tag_float_0o8": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `0o8` as a !!float\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `0o8` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_tag_float_d5u1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \".5_1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \".5_1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_tag_int_0bp1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \"0b+1\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \"0b+1\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_tag_int_0om17": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \"0o-17\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \"0o-17\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_tag_int_d5u1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!float `.5_1` as a !!int\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!float `.5_1` as a !!int\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_tag_timestamp_2001m01m01Qt01c02c03m05c80": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `2001-01-01T01:02:03-05:80` as a !!timestamp\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `2001-01-01T01:02:03-05:80` as a !!timestamp\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_tag_timestamp_2001m01m01ss1c2c3": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \"2001-01-01  1:2:3\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: checks.healthEndpoint.enabled must be true or false without quotes, got \"2001-01-01  1:2:3\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_three_spaces": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01   1:2:3.5\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01   1:2:3.5\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_trailing_space_quoted": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `2001-01-01 ` as a !!timestamp\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `2001-01-01 ` as a !!timestamp\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r3_res_two_spaces": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01  1:2:3\"\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: checks.healthEndpoint.enabled must be true or false, got \"2001-01-01  1:2:3\"\nRun 'preflight init' to create a configuration file.\n"
+    }
+  }
+}
