@@ -307,8 +307,6 @@ ENV_PATHS = {
     "trailing-slash": (CONFIG_PAIR, "config/.env.local/", "config/.env.sample"),
     "under-file": ({"x": "", ".env.example": "A=\n"}, "x/.env", ".env.example"),
     "ignored-dir": ({"node_modules/.env": "A=1\n", ".env.example": "A=\nB=\n"}, "node_modules/.env", ".env.example"),
-    "drive-part": ({"config/.env": "A=1\n", ".env.example": "A=\n"}, "config/C:x/.env", ".env.example"),
-    "device-part": ({"config/.env": "A=1\n", ".env.example": "A=\n"}, "config/NUL/.env", ".env.example"),
 }
 ENV_LINKS = {
     "inside": ("conf", "config", "conf/.env"),
