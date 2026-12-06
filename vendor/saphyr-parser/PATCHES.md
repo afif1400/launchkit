@@ -1,6 +1,10 @@
 # Local patches to saphyr-parser 0.4.1
 
-The previous commit holds the crates.io release unchanged. This commit
+The previous commit holds the crates.io release's `Cargo.toml`, `LICENSE`,
+`README.md` and `src/` byte for byte; its tests, tools, justfile and
+changelog are left out, so the manifest's `[[bin]]` and `[[test]]`
+targets have no files here (cargo builds only the library of a
+dependency). This commit
 changes two lines in `src/scanner.rs`, so saphyr accepts the flow
 collections the formatter dprint writes under a mapping key, with the
 closing bracket at the key's own column:
@@ -26,4 +30,7 @@ the Go engine uses, accepts it.
    collection may also start left of the key's indentation.
 
 To move to a fork or a fixed release later, change the `saphyr-parser`
-line in the root `Cargo.toml` and delete this directory.
+line in the root `Cargo.toml`, delete this directory and refresh
+`Cargo.lock`. A release without a fix for issue #55 brings the rejection
+back; `reads_a_closing_bracket_at_the_key_column` in
+`src/engine/config/tests.rs` fails if so.
