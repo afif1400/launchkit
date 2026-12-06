@@ -9,7 +9,8 @@ project in a temporary directory and scans it twice: "json" runs
 `scan --ci --format json <args> <dir>` and "human" runs `scan <args> <dir>`
 with NO_COLOR=1. It stores the exit code, stdout and stderr under the
 case's "go" key, with the directory written as <project> and the
-engine_revision and cli_version lines left out. The Rust test
+engine_revision and cli_version lines left out, and records the engine
+commit in tests/parity/GOLDEN_SOURCE. The Rust test
 engine::scan_tests::matches_go_on_scan_cases builds the projects the same
 way.
 """
@@ -21,6 +22,7 @@ import tempfile
 from pathlib import Path
 
 CASES = Path("tests/parity/scan")
+SOURCE = Path("tests/parity/GOLDEN_SOURCE")
 UNCOMPARED = ('  "engine_revision": ', '  "cli_version": ')
 
 
@@ -60,6 +62,10 @@ def main():
                 }
             print(name, case["go"]["json"]["exit"], case["go"]["human"]["exit"])
         path.write_text(json.dumps(cases, indent=2, ensure_ascii=False) + "\n")
+    commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "engine"],
+                            capture_output=True, text=True, check=True).stdout.strip()
+    others = [line for line in SOURCE.read_text().splitlines(True) if not line.startswith("scan engine ")]
+    SOURCE.write_text("".join(others) + f"scan engine {commit}\n")
 
 
 if __name__ == "__main__":
