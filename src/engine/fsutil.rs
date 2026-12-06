@@ -58,6 +58,11 @@ pub fn open_regular_file_in(root: &Path, rel: &[u8]) -> Result<File, ReadError> 
     if !is_local(rel) {
         return Err(fail("path is outside the project"));
     }
+    #[cfg(unix)]
+    std::fs::read_dir(root).map_err(|e| match e.kind() {
+        io::ErrorKind::NotFound => ReadError::NotFound,
+        _ => ReadError::Failed(format!("open {}: {}", root.display(), errno_text(&e))),
+    })?;
     let path = resolve_in_root(root, rel).map_err(|e| match e {
         Resolve::Fail(why) => fail(why),
         Resolve::Os(e) => os_fail(e),
