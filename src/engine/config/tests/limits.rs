@@ -149,7 +149,6 @@ fn fill_to(yaml: &mut String, size: usize, tail: &str, line: impl Fn(usize) -> S
 }
 
 const CAP: usize = MAX_CONFIG_BYTES as usize;
-/// Block nesting the comment shapes open before their comments.
 const DEEP_NESTING: usize = 10_000;
 
 /// Loads `yaml`, which must fail, and in a release build checks it took
@@ -648,8 +647,6 @@ fn prefixes_up_to_the_limit(size: usize) -> String {
     })
 }
 
-/// Tags of 64 bytes each (a 63-byte prefix and `y`) up to the limit, then
-/// `extra`.
 fn tags_to_the_byte(extra: &str) -> String {
     format!(
         "%TAG !a! {}\n---\nignore: [{}{extra}z]\n",

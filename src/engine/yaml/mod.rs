@@ -24,8 +24,6 @@ pub enum Kind {
     Map,
 }
 
-/// A child as the document writes it: a node, reached directly or through
-/// an alias.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Ref(u32);
 
@@ -41,8 +39,6 @@ impl Ref {
     }
 }
 
-/// A scalar's bytes, or a collection's children (keys and values in turn
-/// for a mapping), as a range of `Tree::bytes` or `Tree::children`.
 #[derive(Clone, Copy)]
 struct Node {
     line: u32,
@@ -56,7 +52,6 @@ pub struct Tree {
     nodes: Vec<Node>,
     children: Vec<Ref>,
     bytes: Vec<u8>,
-    /// Short tags such as `!!str`; index 0 is no tag.
     tags: Vec<Box<str>>,
     root: Ref,
 }
@@ -127,20 +122,17 @@ impl Tree {
             .map(|(_, v)| v)
     }
 
-    /// The first document of `data`, or `None` when it has none.
     pub fn parse(data: &[u8]) -> Result<Option<Tree>, String> {
         let text = decode_text(data)?;
         Builder::default().build(&text)
     }
 }
 
-/// A collection whose end event has not come yet.
 struct Open {
     kind: Kind,
     line: u32,
     anchor: usize,
     children: Vec<Ref>,
-    /// Where its `[` or `{` is, for a flow collection.
     bracket: Option<Span>,
 }
 
@@ -278,7 +270,6 @@ impl Builder {
         Ref(id)
     }
 
-    /// The tag's index in the tag table, as `!!x` for the core schema.
     fn tag(&mut self, tag: Option<Cow<Tag>>, line: u32) -> Result<u32, String> {
         let Some(tag) = tag else { return Ok(0) };
         self.tag_bytes += tag.handle.len() + tag.suffix.len();
@@ -314,7 +305,7 @@ impl Builder {
             info => info,
         };
         let mut msg = format!("line {} column {}: {info}", at.line(), at.col() + 1);
-        if let Some((line, column, open)) = self.open_bracket(text).filter(|o| o.0 < at.line()) {
+        if let Some((line, column, open)) = self.bracket_open_before(text, at.line()) {
             let close = if open == '[' { ']' } else { '}' };
             msg.push_str(&format!(
                 " (the {open} at line {line} column {column} is still open here; is a {close} or a comma missing?)"
@@ -323,13 +314,11 @@ impl Builder {
         msg
     }
 
-    /// The innermost `[` or `{` not yet closed: its line, column and
-    /// character. Named only for an error on a later line, where a missing
-    /// `]` or `}` is the likely cause.
-    fn open_bracket(&self, text: &str) -> Option<(usize, usize, char)> {
+    fn bracket_open_before(&self, text: &str, line: usize) -> Option<(usize, usize, char)> {
         let span = self.open.iter().rev().find_map(|o| o.bracket)?;
         let at = text.chars().nth(span.end.index().checked_sub(1)?)?;
-        matches!(at, '[' | '{').then(|| (span.end.line(), span.end.col(), at))
+        (matches!(at, '[' | '{') && span.end.line() < line)
+            .then(|| (span.end.line(), span.end.col(), at))
     }
 }
 

@@ -6,10 +6,6 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 const CASES: &str = "tests/parity/config";
 
-/// One deliberate difference from Go in tests/parity/known_differences.json.
-/// Each case it covers holds Rust's exact output in its suite's
-/// `<suite>.rust.json`; `tests` names the tests that pin it on inputs too
-/// big for the corpus.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct KnownDifference {
@@ -55,8 +51,6 @@ impl Output {
 
 type Expected = BTreeMap<String, Output>;
 
-/// A case as capture_config.py stores it: one kind of input, and Go's
-/// output.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Case {
@@ -68,10 +62,9 @@ struct Case {
     go: Expected,
 }
 
-/// Every case by name, with the suite file that holds it.
 fn cases() -> BTreeMap<String, (String, Case)> {
     let mut all = BTreeMap::new();
-    for path in suite_files("") {
+    for path in suite_files(false) {
         let suite = path.file_stem().unwrap().to_str().unwrap().to_string();
         let cases: BTreeMap<String, Case> =
             serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
@@ -85,14 +78,13 @@ fn cases() -> BTreeMap<String, (String, Case)> {
     all
 }
 
-/// The suite files whose names end in `<suffix>.json`, `.rust` or none.
-fn suite_files(suffix: &str) -> Vec<PathBuf> {
+fn suite_files(rust: bool) -> Vec<PathBuf> {
     let mut paths: Vec<PathBuf> = fs::read_dir(CASES)
         .unwrap()
         .map(|entry| entry.unwrap().path())
         .filter(|path| {
             let name = path.file_name().unwrap().to_str().unwrap();
-            name.ends_with(".json") && name.ends_with(".rust.json") == (suffix == ".rust")
+            name.ends_with(".json") && name.ends_with(".rust.json") == rust
         })
         .collect();
     paths.sort();
@@ -101,7 +93,7 @@ fn suite_files(suffix: &str) -> Vec<PathBuf> {
 
 fn rust_expectations() -> HashMap<String, Expected> {
     let mut all = HashMap::new();
-    for path in suite_files(".rust") {
+    for path in suite_files(true) {
         let expected: BTreeMap<String, Expected> =
             serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         all.extend(expected);
@@ -109,9 +101,6 @@ fn rust_expectations() -> HashMap<String, Expected> {
     all
 }
 
-/// The difference each listed case belongs to, by case name. Fails on a
-/// missing field, a repeated id or case, an unknown case, or a test this
-/// test binary does not have.
 fn known_differences(cases: &BTreeMap<String, (String, Case)>) -> HashMap<String, (String, bool)> {
     let entries: Vec<KnownDifference> =
         serde_json::from_str(&fs::read_to_string("tests/parity/known_differences.json").unwrap())
@@ -243,7 +232,7 @@ fn bless_known_differences() {
             suites.entry(suite).or_default().insert(name, out);
         }
     }
-    for path in suite_files(".rust") {
+    for path in suite_files(true) {
         fs::remove_file(path).unwrap();
     }
     for (suite, expected) in suites {

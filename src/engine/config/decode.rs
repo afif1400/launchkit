@@ -1,11 +1,7 @@
-//! Decodes the node tree into a `PreflightConfig`, naming each problem by
-//! the line it is written on and the config path it was read under.
-
 use super::*;
 use crate::engine::yaml::{Kind, Ref, Tree};
 use std::rc::Rc;
 
-/// A mapping the config reads, and the keys it may hold.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Schema {
     Top,
@@ -25,8 +21,7 @@ enum Schema {
 }
 
 impl Schema {
-    /// `None` for a mapping whose keys are names the user picks.
-    fn keys(self) -> Option<&'static [&'static str]> {
+    fn known_keys(self) -> Option<&'static [&'static str]> {
         Some(match self {
             Schema::Top => &[
                 "projectName",
@@ -95,7 +90,6 @@ enum Problem {
     MergeNotMapping,
 }
 
-/// A key's text and its value.
 type Entry<'t> = (&'t [u8], Ref);
 
 const ONLY_KNOWN_KEYS: &str = "map() keeps only the keys Schema::keys names";
@@ -142,7 +136,6 @@ fn kind_text(kind: Kind) -> &'static str {
 const NEWER: &str =
     ". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI";
 
-/// The config the tree holds, or every problem found, joined by `; `.
 pub(super) fn decode(tree: &Tree) -> Result<PreflightConfig, String> {
     let mut d = Decoder {
         tree,
@@ -192,8 +185,6 @@ impl<'t> Decoder<'t> {
         });
     }
 
-    /// The mapping's keys and values, merges applied, or `None` when it is
-    /// null or not a mapping.
     fn map(&mut self, r: Ref, path: &str, schema: Schema) -> Option<Rc<[Entry<'t>]>> {
         let id = r.id();
         if self.tree.is_null(id) {
@@ -206,7 +197,7 @@ impl<'t> Decoder<'t> {
         if let Some(entries) = self.entries.get(&(id, schema)) {
             return Some(entries.clone());
         }
-        let entries: Rc<[Entry<'t>]> = match schema.keys() {
+        let entries: Rc<[Entry<'t>]> = match schema.known_keys() {
             Some(_) => self.merged(id, path, schema),
             None => self.walk(id, path).into(),
         };
@@ -228,7 +219,7 @@ impl<'t> Decoder<'t> {
             let (own, sources) = match read {
                 Some(read) => read,
                 None => {
-                    let (own, sources) = self.own_entries(id, path, schema.keys());
+                    let (own, sources) = self.own_entries(id, path, schema.known_keys());
                     let pending: Vec<usize> = sources
                         .iter()
                         .copied()
@@ -428,7 +419,6 @@ impl<'t> Decoder<'t> {
         }
     }
 
-    /// A list's entries, nulls left out.
     fn list(&mut self, r: Ref, path: &str) -> Vec<Ref> {
         let id = r.id();
         match self.tree.kind(id) {
@@ -500,7 +490,6 @@ impl<'t> Decoder<'t> {
         cfg
     }
 
-    /// A check block's `enabled` value, if it has one, and its settings.
     fn block<T: Default>(
         &mut self,
         r: Ref,

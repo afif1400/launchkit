@@ -200,7 +200,6 @@ pub fn suggest(id: &[u8]) -> Option<&'static str> {
     nearest(id, CHECK_IDS.iter().chain(SERVICE_IDS).copied())
 }
 
-/// The candidate within two edits of `word`, ignoring case.
 pub fn nearest<'a>(word: &[u8], candidates: impl IntoIterator<Item = &'a str>) -> Option<&'a str> {
     let lower = super::go_to_lower(word);
     let mut best = None;
