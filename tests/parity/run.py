@@ -19,7 +19,6 @@ import argparse
 import os
 from pathlib import Path
 import re
-import shutil
 import signal
 import subprocess
 import sys
@@ -52,7 +51,6 @@ def rss_mib(pid):
 
 
 def run(cmd, cwd, interrupt_after=None):
-    """One guarded run: (exit, stdout, stderr, wall ms, peak RSS MiB or None)."""
     with TemporaryFile() as out, TemporaryFile() as err:
         group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
         start = time.perf_counter()
@@ -108,7 +106,6 @@ def compare(name, path, only):
 
 
 def cancel(path, only):
-    """Ctrl-C one second into a scan: both engines say so and exit 130."""
     results = {e: run([*ENGINES[e], "--only", only, "--ci", "--format", "json", "."], path, 1.0) for e in ENGINES}
     ok = all(r[0] == 130 and r[1] == b"" and r[2].endswith(b"Scan cancelled.\n") for r in results.values())
     for e, r in results.items():
@@ -147,20 +144,14 @@ def main():
 
     with TemporaryDirectory() as temp:
         tmp = Path(temp).resolve()
-        try:
-            found = {**corpora.build_parity(tmp / "corpus"), **corpora.build_generated(tmp / "corpus")}
-            found.update(corpora.build_self(tmp)[0])
-            found.update(corpora.build_config(tmp / "config"))
-            repos = {} if opts.skip_repos else corpora.build_repos((opts.repos_dir or tmp / "repos").resolve())
-            found.update(repos)
-            results = [compare(name, path, only) for name, path in found.items()]
-            results.append(cancel(corpora.build_slow(tmp), only))
-            fast = perf(repos, only, opts.runs) if opts.runs and repos else True
-        finally:
-            # chmod 000 paths would stop TemporaryDirectory's cleanup.
-            for p in tmp.rglob("locked*"):
-                p.chmod(0o755)
-            shutil.rmtree(tmp / "slow", ignore_errors=True)
+        found = {**corpora.build_parity(tmp / "corpus"), **corpora.build_generated(tmp / "corpus")}
+        found.update(corpora.build_self(tmp)[0])
+        found.update(corpora.build_config(tmp / "config"))
+        repos = {} if opts.skip_repos else corpora.build_repos((opts.repos_dir or tmp / "repos").resolve())
+        found.update(repos)
+        results = [compare(name, path, only) for name, path in found.items()]
+        results.append(cancel(corpora.build_slow(tmp), only))
+        fast = perf(repos, only, opts.runs) if opts.runs and repos else True
     print(f"identical: {sum(results)}/{len(results)}")
     sys.exit(0 if all(results) and fast else 1)
 

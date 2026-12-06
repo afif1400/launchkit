@@ -1,22 +1,13 @@
-"""Corpora for tests/parity/run.py, built fresh in a temporary directory.
-
-The generated corpora and the pinned repositories come from the PP-17
-prototype at commit 9dc30ce; the parity-* corpora reuse
-benchmarks/parity.py's fixtures; the config corpus is every tenth case of
-tests/parity/config with plain YAML text and no recorded difference.
-"""
 import importlib.util
 import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 CONFIG = "projectName: fixture\nstack: static\n"
 
-# Real repositories, shallow-fetched at a pinned commit.
 REPOS = [
     ("next-commerce", "https://github.com/vercel/commerce", "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21"),
     ("rails-maybe", "https://github.com/maybe-finance/maybe", "77b5469832758d1cbee1a940f3012a1ae1c74cd3"),
@@ -47,7 +38,6 @@ def git(root, *args):
                    check=True, capture_output=True)
 
 
-# Every case of debug_guards_test.go and TestDebugGuardPolarityScopeAndStrings, each in its own directory.
 GUARD_CASES = [
     ("a.js", "if (process.env.NODE_ENV !== 'production') {\n  console.log('x');\n}\n"),
     ("a.js", "if (process.env.NODE_ENV === 'development') console.log('x');\n"),
@@ -127,7 +117,6 @@ GUARD_CASES = [
     ("app.js", "export function add(a, b) { return a + b }\n"),
 ]
 
-# Language and text situations beyond the Go tests.
 TEXT_CASES = {
     "heredoc.rb": "x = <<~SQL\n  binding.pry\nSQL\nbinding.pry\n",
     "heredoc.php": "<?php\n$s = <<<'EOT'\nvar_dump($x);\nEOT;\nvar_dump($y);\n",
@@ -165,7 +154,6 @@ def build_generated(root):
 
     add("gen-guards", {f"c{i:02d}/{f}": body for i, (f, body) in enumerate(GUARD_CASES)})
     add("gen-text", {f"src/{k}": v for k, v in TEXT_CASES.items()})
-    # A root named like a skipped directory is still scanned.
     add("gen-toolchain/deps", {
         "app.js": "console.log('real')\n", "target/debug/build/gen.rs": "dbg!(x);\n",
         ".venv/lib/site.py": "breakpoint()\n", "_build/dev/lib/app.ex": "IO.inspect(x)\n",
@@ -219,7 +207,6 @@ def build_generated(root):
         "src/c.ts": "const isDeviceMobile = window.innerWidth < 600\nconsole.log('leaked', user)\n",
         "src/d.ts": "const api = import.meta.env.VITE_API_URL\nconsole.log('token', token)\n"})
 
-    # Output directories without and with git, plus a monorepo.
     output_files = {"public/js/main.js": "console.log('hand written')\n",
                     "public/build/app.js": "console.log('compiled')\n",
                     "storage/framework/views/a.php": "<?php\nvar_dump($x);\n", "log/dev.js": "console.log('data')\n",
@@ -241,7 +228,6 @@ def build_generated(root):
     write(g, "public/js/untracked.js", "console.log('untracked in tracked dir')\n")
     git(g, "add", "public/js/bundle.js")
     git(g, "commit", "-qm", "bundle")
-    # A subdirectory of a repository: ls-files paths are relative to it.
     corpora["gen-output-git-subdir"] = g / "apps" / "web"
     write(g / "apps" / "web", "preflight.yml", CONFIG)
 
@@ -253,7 +239,6 @@ def build_generated(root):
                     "src/[x].js": "console.log(11)\n", "Upper.JS": "console.log(12)\n"}
     add("gen-ignore", ignore_files, CONFIG + "ignore:\n  - legacy/**\n  - \"**/*.generated.js\"\n"
         "  - src/{a,b}/*.ts\n  - src/*.debug.js\n  - license\n  - 'src/\\[x\\].js'\n")
-    # Patterns where doublestar and globset may disagree.
     add("gen-ignore-edge", ignore_files, CONFIG + "ignore:\n  - legacy**\n  - src/**.js\n  - \"{src/{a,c},x}/*.ts\"\n"
         "  - \"[!k]*.JS\"\n  - ./keep.js\n")
     add("gen-ignore-flow", ignore_files, CONFIG + "ignore: [legacy/**, \"src/*.debug.js\"]\n")
@@ -263,11 +248,9 @@ def build_generated(root):
                   "lib/x's.js": "console.log(5)\n"}
     add("gen-ignore-rune", rune_files, CONFIG + "ignore:\n  - src/?.js\n")
     add("gen-ignore-class", rune_files, CONFIG + "ignore:\n  - src/[!a].js\n  - lib[/]x.js\n")
-    # Quoted globs followed by a YAML comment.
     add("gen-ignore-comment", rune_files, CONFIG + "ignore:\n  - \"src/*.js\" # sources\n"
         "  - 'lib/x''s.js' # quote\n")
 
-    # Coverage: bundles, size limit, symlinks, unreadable paths, FIFOs, suggestion cap.
     c = add("gen-coverage", {"src/many.js": "console.log(1)\n" * 7, "src/bundle.js": "x;" * 1200 + "\n",
                              "src/bundle.mjs": "y;" * 1100 + "\nconsole.log(1)\n",
                              "src/long.ts": "z;" * 1200 + "\nconsole.log(1)\n",
@@ -292,7 +275,6 @@ def build_generated(root):
 
 
 def build_parity(root):
-    sys.dont_write_bytecode = True  # keep benchmarks/ free of __pycache__
     spec = importlib.util.spec_from_file_location("parity", REPO / "benchmarks" / "parity.py")
     parity = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(parity)
@@ -333,7 +315,6 @@ def build_self(root):
 
 
 def build_config(root):
-    """One project per tenth config parity case, with only its preflight.yml."""
     known = {c for e in json.loads((HERE / "known_differences.json").read_text()) for c in e.get("cases", [])}
     corpora, seen = {}, 0
     for suite in sorted((HERE / "config").glob("*.json")):
@@ -351,5 +332,4 @@ def build_config(root):
 
 
 def build_slow(root):
-    """Dense findings: each engine takes seconds, polling for cancellation between files."""
     return tree(root / "slow", {f"src/f{i:02d}.js": "debugger\n" * 56000 for i in range(40)})

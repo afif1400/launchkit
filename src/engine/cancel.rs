@@ -1,7 +1,3 @@
-//! Go's `signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)` in
-//! cmd/scan.go: the first Ctrl-C or SIGTERM cancels the scan, and default
-//! handling comes back so a second one kills the process.
-
 use std::sync::atomic::{AtomicBool, Ordering};
 
 static REQUESTED: AtomicBool = AtomicBool::new(false);
