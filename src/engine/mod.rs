@@ -1,3 +1,4 @@
+mod cancel;
 pub mod catalog;
 pub mod checks;
 pub mod config;
@@ -198,6 +199,7 @@ fn is_terminal_control(c: char) -> bool {
 }
 
 const EXIT_USAGE: u8 = config::EXIT_USAGE;
+const EXIT_CANCELED: u8 = 130;
 
 /// What `launchkit __scan` was asked to do: Go's `scan` flags.
 struct ScanArgs {
@@ -267,6 +269,7 @@ fn scan(
         catalog::find_renamed("--skip", flags.skip().iter().filter_map(|id| id.as_str())),
     ]
     .concat();
+    cancel::watch();
     let cfg = match config::load_for_scan(&root, args.ci, &flag_renamed) {
         Ok(cfg) => cfg,
         Err(exit) => {
@@ -302,7 +305,15 @@ fn scan(
         root: &root,
         config: &cfg,
     };
-    let results: Vec<_> = list.into_iter().map(|c| checks::run_one(c, &ctx)).collect();
+    let results: Vec<_> = list
+        .into_iter()
+        .take_while(|_| !cancel::requested())
+        .map(|c| checks::run_one(c, &ctx))
+        .collect();
+    if cancel::requested() {
+        let _ = writeln!(stderr, "\nScan cancelled.");
+        return Ok(EXIT_CANCELED);
+    }
 
     let coverage = select::core_coverage(&cfg, &flags, &results);
     let text = if json {

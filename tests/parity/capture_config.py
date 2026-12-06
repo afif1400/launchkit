@@ -131,7 +131,8 @@ def main():
     commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "engine"],
                             capture_output=True, text=True, check=True).stdout.strip()
     yaml = re.search(r"gopkg\.in/yaml\.v3 (\S+)", Path("engine/go.mod").read_text()).group(1)
-    SOURCE.write_bytes(f"engine {commit}\ngopkg.in/yaml.v3 {yaml}\ncases {count}\n".encode())
+    others = [line for line in SOURCE.read_text().splitlines(True) if not line.startswith(("engine ", "gopkg.in/", "cases "))]
+    SOURCE.write_bytes((f"engine {commit}\ngopkg.in/yaml.v3 {yaml}\ncases {count}\n" + "".join(others)).encode())
 
 
 if __name__ == "__main__":

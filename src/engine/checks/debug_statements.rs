@@ -424,6 +424,9 @@ impl Walker<'_> {
                 .cmp(b.file_name().as_encoded_bytes())
         });
         for e in entries {
+            if crate::engine::cancel::requested() {
+                return;
+            }
             let child = e.path();
             let ft = e.file_type();
             match ft {

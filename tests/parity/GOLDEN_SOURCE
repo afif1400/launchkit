@@ -1,3 +1,5 @@
 engine 39b73cce4831749f8d988bf118db0eb8f900a714
 gopkg.in/yaml.v3 v3.0.1
 cases 1850
+scan engine 39b73cce4831749f8d988bf118db0eb8f900a714
+debug tests engine/internal/checks/debug_*_test.go and security_regression_test.go at 39b73cce4831749f8d988bf118db0eb8f900a714, in src/engine/checks/debug_statements_tests.rs

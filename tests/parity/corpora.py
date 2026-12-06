@@ -1,39 +1,13 @@
-"""Differential test of rust-scan against the pinned Go engine's debug_statements check.
-
-For every corpus directory it runs
-
-    launchkit-engine scan --ci --format json --only debug_statements   (cwd = corpus)
-    rust-scan --root CORPUS
-
-and compares the check object (passed, severity, inconclusive, message, suggestions,
-file_coverage) and the exit code. The engine caps suggestions at 5, so the full,
-ordered finding lists are compared too: rust-scan --findings against a dump helper
-built from a temporary copy of engine/ (the repository's engine is not modified).
-Wall time is the median of --runs fresh processes per tool, in alternating order;
-peak RSS comes from os.wait4, as in benchmarks/parity.py.
-
-Run from the repository root after `make build` and
-`cargo build --release --manifest-path experiments/rust-scan/Cargo.toml`:
-
-    python3 experiments/rust-scan/compare.py [--runs 7] [--repos-dir DIR] [--skip-repos]
-"""
-import argparse
 import importlib.util
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
-import sys
-from statistics import median
-from tempfile import TemporaryDirectory, TemporaryFile
-from time import perf_counter_ns
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 CONFIG = "projectName: fixture\nstack: static\n"
 
-# (c) Real repositories, shallow-fetched at a pinned commit.
 REPOS = [
     ("next-commerce", "https://github.com/vercel/commerce", "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21"),
     ("rails-maybe", "https://github.com/maybe-finance/maybe", "77b5469832758d1cbee1a940f3012a1ae1c74cd3"),
@@ -42,51 +16,11 @@ REPOS = [
     ("rails-mastodon", "https://github.com/mastodon/mastodon", "230877f62396a1fdc0b0f71fa6fd56a0f56e1ef8"),
 ]
 
-DUMP_HELPER = '''package checks
-
-// PP17DebugFindings exposes the uncapped finding list for the PP-17 harness.
-func PP17DebugFindings(root string, ignore []string) (out []string, panicked bool) {
-	defer func() {
-		if r := recover(); r != nil {
-			out, panicked = nil, true
-		}
-	}()
-	return scanForDebugStatements(root, ignore), false
-}
-'''
-DUMP_MAIN = '''package main
-
-import (
-	"encoding/json"
-	"os"
-
-	"github.com/preflightsh/preflight/internal/checks"
-	"github.com/preflightsh/preflight/internal/config"
-)
-
-func main() {
-	root, _ := os.Getwd()
-	var ignore []string
-	if cfg, err := config.Load(root); err == nil {
-		ignore = cfg.Ignore
-	}
-	out, panicked := checks.PP17DebugFindings(root, ignore)
-	if panicked {
-		os.Stdout.WriteString("null\\n")
-		return
-	}
-	if out == nil {
-		out = []string{}
-	}
-	_ = json.NewEncoder(os.Stdout).Encode(out)
-}
-'''
-
 
 def write(root, rel, body, mode=None):
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    (path.write_bytes if isinstance(body, bytes) else path.write_text)(body)
+    path.write_bytes(body if isinstance(body, bytes) else body.encode())
     if mode is not None:
         path.chmod(mode)
 
@@ -100,11 +34,11 @@ def tree(root, files, config=CONFIG):
 
 
 def git(root, *args):
-    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                    "-c", "commit.gpgsign=false", "-c", f"core.hooksPath={os.devnull}", *args],
                    check=True, capture_output=True)
 
 
-# Every case of debug_guards_test.go and TestDebugGuardPolarityScopeAndStrings, each in its own directory.
 GUARD_CASES = [
     ("a.js", "if (process.env.NODE_ENV !== 'production') {\n  console.log('x');\n}\n"),
     ("a.js", "if (process.env.NODE_ENV === 'development') console.log('x');\n"),
@@ -184,7 +118,6 @@ GUARD_CASES = [
     ("app.js", "export function add(a, b) { return a + b }\n"),
 ]
 
-# Language and text situations beyond the Go tests.
 TEXT_CASES = {
     "heredoc.rb": "x = <<~SQL\n  binding.pry\nSQL\nbinding.pry\n",
     "heredoc.php": "<?php\n$s = <<<'EOT'\nvar_dump($x);\nEOT;\nvar_dump($y);\n",
@@ -222,7 +155,6 @@ def build_generated(root):
 
     add("gen-guards", {f"c{i:02d}/{f}": body for i, (f, body) in enumerate(GUARD_CASES)})
     add("gen-text", {f"src/{k}": v for k, v in TEXT_CASES.items()})
-    # A root named like a skipped directory is still scanned.
     add("gen-toolchain/deps", {
         "app.js": "console.log('real')\n", "target/debug/build/gen.rs": "dbg!(x);\n",
         ".venv/lib/site.py": "breakpoint()\n", "_build/dev/lib/app.ex": "IO.inspect(x)\n",
@@ -276,7 +208,6 @@ def build_generated(root):
         "src/c.ts": "const isDeviceMobile = window.innerWidth < 600\nconsole.log('leaked', user)\n",
         "src/d.ts": "const api = import.meta.env.VITE_API_URL\nconsole.log('token', token)\n"})
 
-    # Output directories without and with git, plus a monorepo.
     output_files = {"public/js/main.js": "console.log('hand written')\n",
                     "public/build/app.js": "console.log('compiled')\n",
                     "storage/framework/views/a.php": "<?php\nvar_dump($x);\n", "log/dev.js": "console.log('data')\n",
@@ -298,7 +229,6 @@ def build_generated(root):
     write(g, "public/js/untracked.js", "console.log('untracked in tracked dir')\n")
     git(g, "add", "public/js/bundle.js")
     git(g, "commit", "-qm", "bundle")
-    # A subdirectory of a repository: ls-files paths are relative to it.
     corpora["gen-output-git-subdir"] = g / "apps" / "web"
     write(g / "apps" / "web", "preflight.yml", CONFIG)
 
@@ -310,7 +240,6 @@ def build_generated(root):
                     "src/[x].js": "console.log(11)\n", "Upper.JS": "console.log(12)\n"}
     add("gen-ignore", ignore_files, CONFIG + "ignore:\n  - legacy/**\n  - \"**/*.generated.js\"\n"
         "  - src/{a,b}/*.ts\n  - src/*.debug.js\n  - license\n  - 'src/\\[x\\].js'\n")
-    # Patterns where doublestar and globset may disagree.
     add("gen-ignore-edge", ignore_files, CONFIG + "ignore:\n  - legacy**\n  - src/**.js\n  - \"{src/{a,c},x}/*.ts\"\n"
         "  - \"[!k]*.JS\"\n  - ./keep.js\n")
     add("gen-ignore-flow", ignore_files, CONFIG + "ignore: [legacy/**, \"src/*.debug.js\"]\n")
@@ -320,11 +249,9 @@ def build_generated(root):
                   "lib/x's.js": "console.log(5)\n"}
     add("gen-ignore-rune", rune_files, CONFIG + "ignore:\n  - src/?.js\n")
     add("gen-ignore-class", rune_files, CONFIG + "ignore:\n  - src/[!a].js\n  - lib[/]x.js\n")
-    # Quoted globs followed by a YAML comment.
     add("gen-ignore-comment", rune_files, CONFIG + "ignore:\n  - \"src/*.js\" # sources\n"
         "  - 'lib/x''s.js' # quote\n")
 
-    # Coverage: bundles, size limit, symlinks, unreadable paths, FIFOs, suggestion cap.
     c = add("gen-coverage", {"src/many.js": "console.log(1)\n" * 7, "src/bundle.js": "x;" * 1200 + "\n",
                              "src/bundle.mjs": "y;" * 1100 + "\nconsole.log(1)\n",
                              "src/long.ts": "z;" * 1200 + "\nconsole.log(1)\n",
@@ -333,11 +260,12 @@ def build_generated(root):
         write(c, f"src/big{i}.ts", "// pad\n" * 75000)
     os.symlink(c / "src" / "ok.js", c / "src" / "link.js")
     (c / "linked").mkdir()
-    os.symlink(c / "src", c / "linked" / "dir")
+    os.symlink(c / "src", c / "linked" / "dir", target_is_directory=True)
     write(c, "src/locked.js", "console.log('locked')\n", 0o000)
     write(c, "locked-dir/a.js", "console.log('x')\n")
     (c / "locked-dir").chmod(0o000)
-    os.mkfifo(c / "src" / "pipe.js")
+    if hasattr(os, "mkfifo"):
+        os.mkfifo(c / "src" / "pipe.js")
     write(c, "src/bad-utf8-\xe9.js", "console.log(1)\n")
     write(c, "src/invalid.js", b"const s = '\xff\xfe';\nconsole.log(\xe2\x82)\n")
     add("gen-incomplete", {"src/big.ts": "// pad\n" * 75000, "src/a.js": "export const a = 1\n"})
@@ -348,7 +276,6 @@ def build_generated(root):
 
 
 def build_parity(root):
-    sys.dont_write_bytecode = True  # keep benchmarks/ free of __pycache__
     spec = importlib.util.spec_from_file_location("parity", REPO / "benchmarks" / "parity.py")
     parity = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(parity)
@@ -384,172 +311,34 @@ def build_self(root):
     path = root / "self-launchkit"
     subprocess.run(["git", "clone", "-q", "--no-hardlinks", str(REPO), str(path)], check=True)
     write(path, "preflight.yml", CONFIG)
-    sha = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    return {"self-launchkit": path}, sha
+    return {"self-launchkit": path}
 
 
-def build_dump(tmp):
-    """The Go side of the uncapped comparison, built from a copy of engine/."""
-    src = tmp / "engine-copy"
-    shutil.copytree(REPO / "engine", src, ignore=shutil.ignore_patterns(".git"))
-    write(src, "internal/checks/zz_pp17_dump.go", DUMP_HELPER)
-    write(src, "pp17dump/main.go", DUMP_MAIN)
-    out = tmp / "go-debug-dump"
-    subprocess.run(["go", "build", "-trimpath", "-o", str(out), "./pp17dump"], cwd=src, check=True)
-    return out
+def build_config(root):
+    known = {c for e in json.loads((HERE / "known_differences.json").read_text()) for c in e.get("cases", [])}
+    corpora, usage, seen = {}, {}, 0
+    for suite in sorted((HERE / "config").glob("*.json")):
+        if suite.name.endswith(".rust.json"):
+            continue
+        for name, case in json.loads(suite.read_text()).items():
+            go_fetches_urls = "urls" in case.get("yaml", "").lower()
+            if name in known or "yaml" not in case or go_fetches_urls:
+                continue
+            # ponytail: every tenth case keeps make test quick; cargo test compares all of them with Go's goldens.
+            seen += 1
+            if seen % 10:
+                continue
+            corpora[f"config-{name}"] = tree(root / f"config-{name}", {}, case["yaml"])
+            usage[f"config-{name}"] = {mode for mode, run in (("json", "ci"), ("human", "local"))
+                                       if case["go"][run]["exit"] == 64}
+    return corpora, usage
 
 
-def run(args, cwd):
-    env = {**os.environ, "PREFLIGHT_NO_UPDATE_CHECK": "1"}
-    with TemporaryFile() as out, TemporaryFile() as err:
-        start = perf_counter_ns()
-        with subprocess.Popen(args, cwd=cwd, stdout=out, stderr=err, env=env) as proc:
-            _, status, usage = os.wait4(proc.pid, 0)
-        ms = (perf_counter_ns() - start) / 1e6
-        out.seek(0)
-        err.seek(0)
-        code = os.waitstatus_to_exitcode(status)
-        proc.returncode = code
-        rss = usage.ru_maxrss / (1024 ** 2 if sys.platform == "darwin" else 1024)
-        return code, out.read().decode(), err.read().decode(), ms, rss
+def build_slow(root):
+    return tree(root / "slow", {f"src/f{i:02d}.js": "debugger\n" * 56000 for i in range(40)})
 
 
-# Go's check panics here (PP-28); the port matches it on purpose. Any other
-# panic, or this one going away, stops the harness.
-EXPECTED_PANIC = {"gen-cfg-panic"}
-
-
-def check_of(name, tool, code, out, err):
-    """The validated check object from one run of the engine or rust-scan."""
-    try:
-        check = json.loads(out)
-        if tool == "go":
-            check = check["checks"][0]
-    except (ValueError, IndexError, KeyError, TypeError):
-        raise RuntimeError(f"{name}: unreadable {tool} output, exit {code}: {err}")
-    if code not in (0, 1, 2):
-        raise RuntimeError(f"{name}: {tool} exit {code}: {err}")
-    ok = (isinstance(check, dict) and check.get("id") == "debug_statements"
-          and isinstance(check.get("passed"), bool) and check.get("severity") in ("info", "warn", "error")
-          and isinstance(check.get("message"), str) and check["message"])
-    # A panicking check has no file coverage; every other result has one.
-    # Exact types: Python treats True == 1, so a bool count would compare equal.
-    is_int = lambda v: type(v) is int
-    cov = check.get("file_coverage") if ok else None
-    if ok and not (cov is None and check["severity"] == "error"):
-        ok = (isinstance(cov, dict)
-              and all(is_int(cov.get(k)) for k in ("scanned", "oversized", "unreadable_paths", "size_limit_bytes"))
-              and is_int(cov.get("bundled", 0))
-              and isinstance(cov.get("examples", []), list))
-    ok = ok and type(check.get("inconclusive", False)) is bool
-    ok = ok and isinstance(check.get("suggestions", []), list) and all(isinstance(x, str) for x in check.get("suggestions", []))
-    if not ok:
-        raise RuntimeError(f"{name}: malformed {tool} check: {check!r}")
-    return check
-
-
-def compare(name, path, engine, rust, dump, runs):
-    cmds = {"go": [str(engine), "scan", "--ci", "--format", "json", "--only", "debug_statements"],
-            "rust": [str(rust), "--root", str(path)]}
-    base = {}
-    for tool, cmd in cmds.items():
-        code, out, err, _, _ = run(cmd, path)
-        base[tool] = (code, check_of(name, tool, code, out, err))
-    (go_code, go_check), (rs_code, rs_check) = base["go"], base["rust"]
-    full = {}
-    for tool, cmd in (("go", [str(dump)]), ("rust", [str(rust), "--findings", "--root", str(path)])):
-        code, out, err, _, _ = run(cmd, path)
-        if code != 0:
-            raise RuntimeError(f"{name}: {tool} finding dump exit {code}: {err}")
-        try:
-            full[tool] = json.loads(out)  # null: the scan panicked
-        except ValueError:
-            raise RuntimeError(f"{name}: unreadable {tool} finding dump: {out[:200]!r}")
-        if full[tool] is not None and not (isinstance(full[tool], list) and all(isinstance(f, str) for f in full[tool])):
-            raise RuntimeError(f"{name}: malformed {tool} finding dump: {out[:200]!r}")
-    go_full, rs_full = full["go"], full["rust"]
-    panicked = go_full is None or rs_full is None
-    if panicked != (name in EXPECTED_PANIC):
-        raise RuntimeError(f"{name}: finding dump panicked go={go_full is None} rust={rs_full is None}, "
-                           f"expected {name in EXPECTED_PANIC}")
-    if panicked and not (go_full is None and rs_full is None and go_code == rs_code == 2):
-        raise RuntimeError(f"{name}: expected both tools to panic with exit 2, got go={go_code} rust={rs_code}")
-    fields = ["passed", "severity", "inconclusive", "message", "suggestions", "file_coverage"]
-    diff = {f: [go_check.get(f), rs_check.get(f)] for f in fields if go_check.get(f) != rs_check.get(f)}
-    if go_check != rs_check and not diff:
-        diff["other"] = [go_check, rs_check]
-    if go_code != rs_code:
-        diff["exit_code"] = [go_code, rs_code]
-    if go_full != rs_full:
-        go_set, rs_set = set(go_full or []), set(rs_full or [])
-        diff["findings"] = {"go_only": sorted(go_set - rs_set), "rust_only": sorted(rs_set - go_set),
-                            "same_set_other_order": go_set == rs_set}
-
-    times = {"go": [], "rust": []}
-    rss = {"go": [], "rust": []}
-    for i in range(runs):
-        order = list(cmds.items())
-        for tool, cmd in (order if i % 2 == 0 else order[::-1]):
-            code, out, err, ms, peak = run(cmd, path)
-            if (code, check_of(name, tool, code, out, err)) != base[tool]:
-                raise RuntimeError(f"{name}: timed {tool} run differs from the checked run")
-            times[tool].append(ms)
-            rss[tool].append(peak)
-    cov = go_check.get("file_coverage") or {}
-    return {
-        "corpus": name, "identical": not diff, "differences": diff,
-        "scanned": cov.get("scanned"), "findings_go": None if go_full is None else len(go_full),
-        "findings_rust": None if rs_full is None else len(rs_full),
-        "exit_go": go_code, "exit_rust": rs_code,
-        "median_ms_go": round(median(times["go"]), 1) if runs else None,
-        "median_ms_rust": round(median(times["rust"]), 1) if runs else None,
-        "peak_rss_mib_go": round(max(rss["go"]), 1) if runs else None,
-        "peak_rss_mib_rust": round(max(rss["rust"]), 1) if runs else None,
-    }
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--engine", type=Path, default=REPO / "target/release/launchkit-engine")
-    parser.add_argument("--rust", type=Path, default=HERE / "target/release/rust-scan")
-    parser.add_argument("--runs", type=int, default=7, help="timed runs per tool per corpus")
-    parser.add_argument("--repos-dir", type=Path, help="where real repositories are fetched (kept between runs)")
-    parser.add_argument("--skip-repos", action="store_true")
-    parser.add_argument("--out", type=Path, default=HERE / "results.json")
-    opts = parser.parse_args()
-
-    with TemporaryDirectory() as temp:
-        tmp = Path(temp).resolve()
-        dump = build_dump(tmp)
-        corpora = {**build_parity(tmp / "corpus"), **build_generated(tmp / "corpus")}
-        self_corpus, self_sha = build_self(tmp)
-        repos_dir = (opts.repos_dir or tmp / "repos").resolve()
-        if not opts.skip_repos:
-            corpora.update(build_repos(repos_dir))
-        corpora.update(self_corpus)
-        rows = []
-        try:
-            for name, path in corpora.items():
-                rows.append(compare(name, path, opts.engine.resolve(), opts.rust.resolve(), dump, opts.runs))
-                r = rows[-1]
-                print(f"{name:26} {'same' if r['identical'] else 'DIFF':4} scanned={r['scanned']} "
-                      f"findings go={r['findings_go']} rust={r['findings_rust']} exit go={r['exit_go']} rust={r['exit_rust']} "
-                      f"ms go={r['median_ms_go']} rust={r['median_ms_rust']} "
-                      f"rss go={r['peak_rss_mib_go']} rust={r['peak_rss_mib_rust']}", flush=True)
-                if r["differences"]:
-                    print("    " + json.dumps(r["differences"])[:2000], flush=True)
-        finally:
-            # chmod 000 paths would stop TemporaryDirectory's cleanup.
-            for p in tmp.rglob("locked*"):
-                p.chmod(0o755)
-    result = {"engine": str(opts.engine), "rust_scan": str(opts.rust), "runs": opts.runs, "self_commit": self_sha,
-              "repos": [{"name": n, "url": u, "commit": s} for n, u, s in REPOS], "rows": rows}
-    opts.out.write_text(json.dumps(result, indent=2) + "\n")
-    same = sum(r["identical"] for r in rows)
-    print(f"identical: {same}/{len(rows)}; wrote {opts.out}")
-    if same != len(rows):
-        sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()
+def build_slow_config(root):
+    config = CONFIG + "ignore:\n" + "".join(f'  - "l{i}/**/*.{{a,b}}"\n' for i in range(400000))
+    config_read_limit = 8 << 20
+    return tree(root / "slow-config", {}, config[:config.rfind("\n", 0, config_read_limit - 1) + 1])
