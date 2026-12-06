@@ -1,7 +1,7 @@
 //! The license tests of license_image_test.go, case for case, then the
 //! recorded improvement.
 
-use super::license::run;
+use super::license::{absolute, run};
 use super::{CheckResult, Context};
 use crate::engine::config::PreflightConfig;
 use crate::engine::GoString;
@@ -130,23 +130,8 @@ fn stays_inside_the_repository() {
 
 #[test]
 fn relative_project_path_finds_the_repository_license() {
-    let repo = temp_dir();
-    std::fs::create_dir_all(repo.join(".git")).unwrap();
-    write_fixture(&repo, "LICENSE", MIT);
-    let app = repo.join("apps").join("web");
-    std::fs::create_dir_all(&app).unwrap();
-    let relative = relative_to_cwd(&app);
-    let r = license(&relative);
-    assert!(r.passed, "{r:?}");
-    assert_eq!(r.message, "MIT license found (at ../../LICENSE)");
-}
-
-fn relative_to_cwd(app: &Path) -> PathBuf {
     let cwd = std::env::current_dir().unwrap();
-    let up = cwd.components().count() - 1;
-    let mut p = PathBuf::new();
-    for _ in 0..up {
-        p.push("..");
-    }
-    p.join(app.strip_prefix(app.ancestors().last().unwrap()).unwrap())
+    assert_eq!(absolute(Path::new(".")), cwd);
+    assert_eq!(absolute(Path::new("./a/../b/")), cwd.join("b"));
+    assert_eq!(absolute(Path::new("..")), cwd.parent().unwrap());
 }

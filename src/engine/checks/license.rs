@@ -50,7 +50,7 @@ pub fn run(ctx: &Context) -> CheckResult {
     result
 }
 
-fn absolute(root: &Path) -> PathBuf {
+pub fn absolute(root: &Path) -> PathBuf {
     let joined = std::path::absolute(root).unwrap_or_else(|_| root.to_path_buf());
     let mut clean = PathBuf::new();
     for c in joined.components() {
