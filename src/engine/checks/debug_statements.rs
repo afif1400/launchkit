@@ -308,6 +308,7 @@ pub fn run(ctx: &Context) -> CheckResult {
         severity: Severity::Info,
         message: "No debug statements found".into(),
         file_coverage: None,
+        finding_ids: Vec::new(),
         suggestions: Vec::new(),
     };
     if count > 0 {
