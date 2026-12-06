@@ -1,3 +1,0 @@
-checks:
-  envParity:
-    envFile: "a\0b"

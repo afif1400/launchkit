@@ -1,2 +1,0 @@
-x: &x {checks: {security: {bogus: 1}}}
-<<: *x

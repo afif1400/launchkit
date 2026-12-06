@@ -1,4 +1,0 @@
-checks:
-  emailAuth:
-    enabled: true
-    domain: xn--bcher-kva.de

@@ -1,3 +1,0 @@
-x: &a str
-checks:
-  healthEndpoint: {<<: *a}

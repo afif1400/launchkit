@@ -1,5 +1,0 @@
-services:
-  zz: {declared: false}
-  aa: {declared: false}
-  mm: {declared: false}
-  Zebra: {declared: false}

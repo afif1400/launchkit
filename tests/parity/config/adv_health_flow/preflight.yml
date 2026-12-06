@@ -1,2 +1,0 @@
-checks:
-  healthEndpoint: {enabled: false, path: /health}

@@ -197,16 +197,22 @@ pub fn renamed_ids_message(ids: &[RenamedId]) -> String {
 const MAX_SUGGEST_EDITS: usize = 2;
 
 pub fn suggest(id: &[u8]) -> Option<&'static str> {
-    let lower = super::go_to_lower(id);
+    nearest(id, CHECK_IDS.iter().chain(SERVICE_IDS).copied())
+}
+
+/// The candidate within two edits of `word`, ignoring case.
+pub fn nearest<'a>(word: &[u8], candidates: impl IntoIterator<Item = &'a str>) -> Option<&'a str> {
+    let lower = super::go_to_lower(word);
     let mut best = None;
     let mut best_distance = MAX_SUGGEST_EDITS + 1;
-    for candidate in CHECK_IDS.iter().chain(SERVICE_IDS) {
-        if lower.len().abs_diff(candidate.len()) >= best_distance {
+    for candidate in candidates {
+        let candidate_lower = super::go_to_lower(candidate);
+        if lower.len().abs_diff(candidate_lower.len()) >= best_distance {
             continue;
         }
-        let distance = edit_distance(lower.as_bytes(), candidate.as_bytes());
+        let distance = edit_distance(lower.as_bytes(), candidate_lower.as_bytes());
         if distance < best_distance {
-            best = Some(*candidate);
+            best = Some(candidate);
             best_distance = distance;
         }
     }

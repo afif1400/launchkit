@@ -1,4 +1,0 @@
-x: &x {stack: a}
-y: &y {stack: b, projectName: p}
-<<: [*x, *y]
-stack: z

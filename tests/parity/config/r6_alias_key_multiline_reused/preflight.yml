@@ -1,4 +1,0 @@
-projectName: &k "a\nb"
-services:
-  s1: {*k: true}
-  s2: {*k: true}

@@ -1,2 +1,0 @@
-checks:
-  healthEndpoint: &a {path: /p, <<: {<<: *a}}

@@ -1,4 +1,0 @@
-services:
-  stripe: &d {declared: true}
-  sentry: *d
-ignore: &i [ssl]

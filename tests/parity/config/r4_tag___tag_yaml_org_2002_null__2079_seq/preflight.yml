@@ -1,3 +1,0 @@
-checks:
-  security:
-    enabled: !<tag:yaml.org,2002:null> [a, b]

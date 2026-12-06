@@ -1,7 +1,0 @@
-ignore:
-  - ssl
-checks:
-  secrets:
-    allowlist:
-      - path: a
-        zz: 1

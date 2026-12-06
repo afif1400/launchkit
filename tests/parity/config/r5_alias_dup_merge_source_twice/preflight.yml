@@ -1,3 +1,0 @@
-services:
-  stripe: &s {declared: true, declared: false}
-  sentry: {<<: [*s, *s]}

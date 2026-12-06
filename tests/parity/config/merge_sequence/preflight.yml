@@ -1,9 +1,0 @@
-services:
-  stripe: &a {declared: true}
-  sentry: &b {declared: false}
-  slack:
-    <<: [*b, *a]
-checks:
-  security: &sec {enabled: false}
-  license:
-    <<: *sec

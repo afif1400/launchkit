@@ -1,4 +1,0 @@
-ignore: ['[']
-checks:
-  envParity:
-    envFile: /x

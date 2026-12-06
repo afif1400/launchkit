@@ -1,4 +1,0 @@
-projectName: &v release
-ignore: *v
-services: {stripe: {declared: *v}}
-urls: *v

@@ -1,3 +1,0 @@
-projectName: &x alpha
-stack: *x
-urls: {staging: &x beta, production: *x}

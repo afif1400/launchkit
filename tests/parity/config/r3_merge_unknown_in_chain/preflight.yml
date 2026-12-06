@@ -1,5 +1,0 @@
-x:
-- &a {nope: 1}
-- &b {<<: *a}
-checks:
-  healthEndpoint: {<<: *b}

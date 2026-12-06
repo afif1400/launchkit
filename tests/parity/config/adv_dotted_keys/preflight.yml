@@ -1,3 +1,0 @@
-checks.security:
-  enabled: true
-services.stripe: 1

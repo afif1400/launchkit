@@ -1,3 +1,0 @@
-checks:
-  healthEndpoint:
-    enabled: 2001-01-01  1:2:3

@@ -1,5 +1,0 @@
-services:
-  stripe: &svc {unexpected: true}
-  svc0: *svc
-  svc1: *svc
-  svc2: *svc

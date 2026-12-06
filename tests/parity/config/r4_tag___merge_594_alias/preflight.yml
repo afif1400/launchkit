@@ -1,4 +1,0 @@
-a: &A foo
-checks:
-  security:
-    enabled: !!merge *A

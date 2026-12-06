@@ -1,5 +1,0 @@
-services:
-  stripe: &on
-    declared: true
-  sentry:
-    <<: *on

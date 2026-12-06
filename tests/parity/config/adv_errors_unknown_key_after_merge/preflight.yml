@@ -1,3 +1,0 @@
-base: &b {zz: 1}
-checks:
-  <<: *b

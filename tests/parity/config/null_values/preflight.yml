@@ -1,7 +1,0 @@
-projectName: ~
-stack:
-ignore: [ssl, ~]
-services:
-  stripe: ~
-checks:
-  security: ~

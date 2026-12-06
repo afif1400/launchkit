@@ -1,0 +1,1159 @@
+{
+ "r5adv_allow_case": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"src/A\"}\n      - {\"path\": \"src/a\"}\n      - *entry\n"
+ },
+ "r5adv_allow_empty": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"\"\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"\"\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"src/a\"}\n      - {\"path\": \"\"}\n      - *entry\n"
+ },
+ "r5adv_allow_fingerprint": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"src/file\", \"fingerprint\": \"ABC\"}\n      - {\"path\": \"src/file\", \"fingerprint\": \"abc\"}\n      - *entry\n"
+ },
+ "r5adv_allow_glob": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"src/*\"}\n      - {\"path\": \"src/**\"}\n      - *entry\n"
+ },
+ "r5adv_allow_invalid": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"[\"\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"[\"\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"src/a\"}\n      - {\"path\": \"[\"}\n      - *entry\n"
+ },
+ "r5adv_allow_reason": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"src/file\", \"reason\": \"ticket\"}\n      - {\"path\": \"src/file\", \"reason\": \"ticket \"}\n      - *entry\n"
+ },
+ "r5adv_allow_reason_unicode": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"src/file\", \"reason\": \"café\"}\n      - {\"path\": \"src/file\", \"reason\": \"café\"}\n      - *entry\n"
+ },
+ "r5adv_allow_same": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"a\"}\n      - {\"path\": \"a\"}\n      - *entry\n"
+ },
+ "r5adv_allow_space": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"p\"}\n      - {\"path\": \"p \"}\n      - *entry\n"
+ },
+ "r5adv_allow_unicode": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"café\"}\n      - {\"path\": \"café\"}\n      - *entry\n"
+ },
+ "r5adv_ignore_alias": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"widget\" is not a check or service ID, so it only skips a file named \"widget\" at the project root in source scans; use \"widget/**\" to skip a directory\nNote: ignore entry \"other\" is not a check or service ID, so it only skips a file named \"other\" at the project root in source scans; use \"other/**\" to skip a directory\nNote: ignore entry \"widget\" is not a check or service ID, so it only skips a file named \"widget\" at the project root in source scans; use \"widget/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"widget\" is not a check or service ID, so it only skips a file named \"widget\" at the project root in source scans; use \"widget/**\" to skip a directory\nNote: ignore entry \"other\" is not a check or service ID, so it only skips a file named \"other\" at the project root in source scans; use \"other/**\" to skip a directory\nNote: ignore entry \"widget\" is not a check or service ID, so it only skips a file named \"widget\" at the project root in source scans; use \"widget/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [&id widget, other, *id]\n"
+ },
+ "r5adv_ignore_case": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"Cache\" is not a check or service ID, so it only skips a file named \"Cache\" at the project root in source scans; use \"Cache/**\" to skip a directory\nNote: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"Cache\" is not a check or service ID, so it only skips a file named \"Cache\" at the project root in source scans; use \"Cache/**\" to skip a directory\nNote: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [Cache, cache]\n"
+ },
+ "r5adv_ignore_empty": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\nNote: ignore entry \" \" is not a check or service ID, so it only skips a file named \" \" at the project root in source scans; use \" /**\" to skip a directory\nNote: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\nNote: ignore entry \" \" is not a check or service ID, so it only skips a file named \" \" at the project root in source scans; use \" /**\" to skip a directory\nNote: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [\"\", \" \", \"\"]\n"
+ },
+ "r5adv_ignore_escape": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\nNote: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\nNote: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [\"caf\\u00e9\", café]\n"
+ },
+ "r5adv_ignore_folded": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"two words\" is not a check or service ID, so it only skips a file named \"two words\" at the project root in source scans; use \"two words/**\" to skip a directory\nNote: ignore entry \"two  words\" is not a check or service ID, so it only skips a file named \"two  words\" at the project root in source scans; use \"two  words/**\" to skip a directory\nNote: ignore entry \"two words\" is not a check or service ID, so it only skips a file named \"two words\" at the project root in source scans; use \"two words/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"two words\" is not a check or service ID, so it only skips a file named \"two words\" at the project root in source scans; use \"two words/**\" to skip a directory\nNote: ignore entry \"two  words\" is not a check or service ID, so it only skips a file named \"two  words\" at the project root in source scans; use \"two  words/**\" to skip a directory\nNote: ignore entry \"two words\" is not a check or service ID, so it only skips a file named \"two words\" at the project root in source scans; use \"two words/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [&x \"two words\", \"two  words\", *x]\n"
+ },
+ "r5adv_ignore_globs": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "ignore: [src/*, src/**, ./src/**]\n"
+ },
+ "r5adv_ignore_id_alias": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "ignore: [indexnow, index_now, indexnow]\n"
+ },
+ "r5adv_ignore_known": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "ignore: [health_endpoint, health_endpoint]\n"
+ },
+ "r5adv_ignore_quotes": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\nNote: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\nNote: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\nNote: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\nNote: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [cache, \"cache\", 'cache']\n"
+ },
+ "r5adv_ignore_rename_pair": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n  unknown check ID \"robotsTxt\" in ignore: renamed to \"robots_txt\" in v0.22.0; run 'preflight ignore robots_txt' to update the ignore list\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n  unknown check ID \"robotsTxt\" in ignore: renamed to \"robots_txt\" in v0.22.0; run 'preflight ignore robots_txt' to update the ignore list\n"
+   }
+  },
+  "yaml": "ignore: [widget, seoMeta, robotsTxt, seoMeta]\n"
+ },
+ "r5adv_ignore_renamed": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+   }
+  },
+  "yaml": "ignore: [seoMeta, seoMeta, widget]\n"
+ },
+ "r5adv_ignore_slash": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [cache, cache/, cache/**]\n"
+ },
+ "r5adv_ignore_spaces": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\nNote: ignore entry \" cache\" is not a check or service ID, so it only skips a file named \" cache\" at the project root in source scans; use \" cache/**\" to skip a directory\nNote: ignore entry \"cache \" is not a check or service ID, so it only skips a file named \"cache \" at the project root in source scans; use \"cache /**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"cache\" is not a check or service ID, so it only skips a file named \"cache\" at the project root in source scans; use \"cache/**\" to skip a directory\nNote: ignore entry \" cache\" is not a check or service ID, so it only skips a file named \" cache\" at the project root in source scans; use \" cache/**\" to skip a directory\nNote: ignore entry \"cache \" is not a check or service ID, so it only skips a file named \"cache \" at the project root in source scans; use \"cache /**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [cache, \" cache\", \"cache \"]\n"
+ },
+ "r5adv_ignore_typo": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"health_endpoin\" is not a check or service ID, so it only skips a file named \"health_endpoin\" at the project root in source scans; did you mean \"health_endpoint\"?\nNote: ignore entry \"health_endpoin\" is not a check or service ID, so it only skips a file named \"health_endpoin\" at the project root in source scans; did you mean \"health_endpoint\"?\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"health_endpoin\" is not a check or service ID, so it only skips a file named \"health_endpoin\" at the project root in source scans; did you mean \"health_endpoint\"?\nNote: ignore entry \"health_endpoin\" is not a check or service ID, so it only skips a file named \"health_endpoin\" at the project root in source scans; did you mean \"health_endpoint\"?\n"
+   }
+  },
+  "yaml": "ignore: [health_endpoin, health_endpoin]\n"
+ },
+ "r5adv_ignore_unicode": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\nNote: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\nNote: ignore entry \"café\" is not a check or service ID, so it only skips a file named \"café\" at the project root in source scans; use \"café/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [\"café\", \"café\"]\n"
+ },
+ "r5adv_ignore_unknown": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"widget\" is not a check or service ID, so it only skips a file named \"widget\" at the project root in source scans; use \"widget/**\" to skip a directory\nNote: ignore entry \"other\" is not a check or service ID, so it only skips a file named \"other\" at the project root in source scans; use \"other/**\" to skip a directory\nNote: ignore entry \"widget\" is not a check or service ID, so it only skips a file named \"widget\" at the project root in source scans; use \"widget/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"widget\" is not a check or service ID, so it only skips a file named \"widget\" at the project root in source scans; use \"widget/**\" to skip a directory\nNote: ignore entry \"other\" is not a check or service ID, so it only skips a file named \"other\" at the project root in source scans; use \"other/**\" to skip a directory\nNote: ignore entry \"widget\" is not a check or service ID, so it only skips a file named \"widget\" at the project root in source scans; use \"widget/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [widget, other, widget]\n"
+ },
+ "r5adv_merge_duplicate_nested": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true, declared: true}\n  cache: &t {<<: *s}\n  mail: {<<: *t}\n"
+ },
+ "r5adv_merge_duplicate_override": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true, declared: true}\n  cache: {declared: false, <<: *s}\n"
+ },
+ "r5adv_merge_duplicate_sequence": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true, declared: true}\n  cache: {<<: [*s, *s]}\n"
+ },
+ "r5adv_merge_duplicate_single": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true, declared: true}\n  cache: {<<: *s}\n"
+ },
+ "r5adv_merge_type_nested": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: [false]}\n  cache: &t {<<: *s}\n  mail: {<<: *t}\n"
+ },
+ "r5adv_merge_type_override": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: [false]}\n  cache: {declared: false, <<: *s}\n"
+ },
+ "r5adv_merge_type_sequence": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: [false]}\n  cache: {<<: [*s, *s]}\n"
+ },
+ "r5adv_merge_type_single": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: [false]}\n  cache: {<<: *s}\n"
+ },
+ "r5adv_merge_unknown_nested": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {tier: paid}\n  cache: &t {<<: *s}\n  mail: {<<: *t}\n"
+ },
+ "r5adv_merge_unknown_override": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {tier: paid}\n  cache: {declared: false, <<: *s}\n"
+ },
+ "r5adv_merge_unknown_sequence": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {tier: paid}\n  cache: {<<: [*s, *s]}\n"
+ },
+ "r5adv_merge_unknown_single": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {tier: paid}\n  cache: {<<: *s}\n"
+ },
+ "r5adv_merge_valid_nested": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true}\n  cache: &t {<<: *s}\n  mail: {<<: *t}\n"
+ },
+ "r5adv_merge_valid_override": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: skipping undeclared service IDs this version does not know: \"cache\" (a newer Preflight may support them).\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: skipping undeclared service IDs this version does not know: \"cache\" (a newer Preflight may support them).\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true}\n  cache: {declared: false, <<: *s}\n"
+ },
+ "r5adv_merge_valid_sequence": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true}\n  cache: {<<: [*s, *s]}\n"
+ },
+ "r5adv_merge_valid_single": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true}\n  cache: {<<: *s}\n"
+ },
+ "r5adv_mixed_bool_list_bool_map": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!bool `true` into []string; line 1: cannot unmarshal !!bool `true` into config.URLConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!bool `true` into []string; line 1: cannot unmarshal !!bool `true` into config.URLConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v true\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
+ },
+ "r5adv_mixed_bool_map_bool_list": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!bool `true` into config.URLConfig; line 1: cannot unmarshal !!bool `true` into []string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!bool `true` into config.URLConfig; line 1: cannot unmarshal !!bool `true` into []string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v true\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
+ },
+ "r5adv_mixed_empty_list_bool_map": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: &v null\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
+ },
+ "r5adv_mixed_empty_map_bool_list": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: &v null\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
+ },
+ "r5adv_mixed_mapping_list_bool_map": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into []string; line 1: cannot unmarshal !!map into bool; unknown key \"declared\" under projectName: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into []string; line 1: cannot unmarshal !!map into bool; unknown key \"declared\" under projectName: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v {declared: true}\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
+ },
+ "r5adv_mixed_mapping_map_bool_list": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; unknown key \"declared\" under projectName: at line 1; line 1: cannot unmarshal !!map into bool; line 1: cannot unmarshal !!map into []string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; unknown key \"declared\" under projectName: at line 1; line 1: cannot unmarshal !!map into bool; line 1: cannot unmarshal !!map into []string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v {declared: true}\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
+ },
+ "r5adv_mixed_number_list_bool_map": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `23` into []string; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into config.URLConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `23` into []string; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into config.URLConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v 23\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
+ },
+ "r5adv_mixed_number_map_bool_list": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `23` into config.URLConfig; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into []string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `23` into config.URLConfig; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into []string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v 23\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
+ },
+ "r5adv_mixed_sequence_list_bool_map": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into config.URLConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into config.URLConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v [src/**]\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
+ },
+ "r5adv_mixed_sequence_map_bool_list": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into config.URLConfig; line 1: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into config.URLConfig; line 1: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v [src/**]\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
+ },
+ "r5adv_mixed_word_list_bool_map": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `release` into []string; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into config.URLConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `release` into []string; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into config.URLConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v release\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
+ },
+ "r5adv_mixed_word_map_bool_list": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `release` into config.URLConfig; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into []string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `release` into config.URLConfig; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into []string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &v release\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
+ },
+ "r5adv_normal_allow_path": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks: {secrets: {allowlist: [{path: &p src/**, reason: fixtures}, {path: *p, reason: examples}]}}\n"
+ },
+ "r5adv_normal_check_enable": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks: {healthEndpoint: {enabled: &on true}, seoMeta: {enabled: *on}}\n"
+ },
+ "r5adv_normal_ignore_glob": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "ignore: [&gen \"generated/**\", \"vendor/**\", *gen]\n"
+ },
+ "r5adv_normal_merge_alias_value": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "services: {stripe: &base {declared: &on true}, sentry: {<<: *base, declared: *on}}\n"
+ },
+ "r5adv_normal_merge_urls": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "urls: {<<: &defaults {staging: \"https://stage.example.test\"}, production: \"https://example.test\"}\n"
+ },
+ "r5adv_normal_project": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: &name storefront\nstack: *name\n"
+ },
+ "r5adv_normal_service_block": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "services: {stripe: &external {declared: true}, sentry: *external}\n"
+ },
+ "r5adv_normal_service_flags": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "services: {stripe: {declared: &on true}, sentry: {declared: *on}}\n"
+ },
+ "r5adv_normal_service_override": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "services: {stripe: &default {declared: true}, sentry: {<<: *default, declared: false}}\n"
+ },
+ "r5adv_normal_services_outer": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "<<: {services: &all {stripe: &service {declared: true}, sentry: *service}}\nservices: *all\n"
+ },
+ "r5adv_normal_services_outer_override": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "<<: {services: &all {stripe: {declared: true}}}\nservices: {<<: *all, sentry: {declared: false}}\n"
+ },
+ "r5adv_normal_urls": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "urls: {staging: &url \"https://example.test\", production: *url}\n"
+ },
+ "r5adv_order_duplicate_after": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: mapping key \"declared\" already defined at line 1; line 2: cannot unmarshal !!seq into string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: mapping key \"declared\" already defined at line 1; line 2: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services: {stripe: &s {declared: true, declared: false}, mail: *s}\nstack: [go]\n"
+ },
+ "r5adv_order_duplicate_before": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "stack: [go]\nservices: {stripe: &s {declared: true, declared: false}, mail: *s}\n"
+ },
+ "r5adv_order_duplicate_between": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: cannot unmarshal !!seq into bool; line 1: mapping key \"declared\" already defined at line 1\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: cannot unmarshal !!seq into bool; line 1: mapping key \"declared\" already defined at line 1\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services: {stripe: &s {declared: true, declared: false}, mail: {declared: [x]}, cache: *s}\n"
+ },
+ "r5adv_order_type_after": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services: {stripe: &s {declared: [true]}, mail: *s}\nstack: [go]\n"
+ },
+ "r5adv_order_type_before": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "stack: [go]\nservices: {stripe: &s {declared: [true]}, mail: *s}\n"
+ },
+ "r5adv_order_type_between": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services: {stripe: &s {declared: [true]}, mail: {declared: [x]}, cache: *s}\n"
+ },
+ "r5adv_order_unknown_after": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 1; unknown key \"unexpected\" under services.stripe: at line 1; line 2: cannot unmarshal !!seq into string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 1; unknown key \"unexpected\" under services.stripe: at line 1; line 2: cannot unmarshal !!seq into string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services: {stripe: &s {unexpected: true}, mail: *s}\nstack: [go]\n"
+ },
+ "r5adv_order_unknown_before": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "stack: [go]\nservices: {stripe: &s {unexpected: true}, mail: *s}\n"
+ },
+ "r5adv_order_unknown_between": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 1; line 1: cannot unmarshal !!seq into bool; unknown key \"unexpected\" under services.stripe: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 1; line 1: cannot unmarshal !!seq into bool; unknown key \"unexpected\" under services.stripe: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services: {stripe: &s {unexpected: true}, mail: {declared: [x]}, cache: *s}\n"
+ },
+ "r5adv_redefine_bool": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: &x true\nstack: *x\nurls: {staging: &x false, production: *x}\n"
+ },
+ "r5adv_redefine_list": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &x [one]\nstack: *x\nurls: {staging: &x [two], production: *x}\n"
+ },
+ "r5adv_redefine_map": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &x {declared: true}\nstack: *x\nurls: {staging: &x {declared: false}, production: *x}\n"
+ },
+ "r5adv_redefine_shape": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &x [one]\nstack: *x\nurls: {staging: &x {declared: true}, production: *x}\n"
+ },
+ "r5adv_redefine_string": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: &x alpha\nstack: *x\nurls: {staging: &x beta, production: *x}\n"
+ },
+ "r5adv_service_duplicate_0": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &svc {declared: true, declared: false}\n"
+ },
+ "r5adv_service_duplicate_1": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &svc {declared: true, declared: false}\n  svc0: *svc\n"
+ },
+ "r5adv_service_duplicate_3": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &svc {declared: true, declared: false}\n  svc0: *svc\n  svc1: *svc\n  svc2: *svc\n"
+ },
+ "r5adv_service_type_0": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &svc {declared: [true]}\n"
+ },
+ "r5adv_service_type_1": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &svc {declared: [true]}\n  svc0: *svc\n"
+ },
+ "r5adv_service_type_3": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &svc {declared: [true]}\n  svc0: *svc\n  svc1: *svc\n  svc2: *svc\n"
+ },
+ "r5adv_service_unknown_0": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &svc {unexpected: true}\n"
+ },
+ "r5adv_service_unknown_1": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &svc {unexpected: true}\n  svc0: *svc\n"
+ },
+ "r5adv_service_unknown_3": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &svc {unexpected: true}\n  svc0: *svc\n  svc1: *svc\n  svc2: *svc\n"
+ }
+}

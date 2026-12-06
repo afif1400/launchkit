@@ -1,1 +1,0 @@
-services: {stripe: &s {unexpected: true}, mail: {declared: [x]}, cache: *s}

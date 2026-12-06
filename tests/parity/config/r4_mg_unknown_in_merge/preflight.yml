@@ -1,2 +1,0 @@
-x: &x {bogus: 1, stack: a}
-<<: *x

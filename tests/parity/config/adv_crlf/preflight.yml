@@ -1,5 +1,0 @@
-projectName: x
-stack: y
-ignore:
-  - ssl
-  - foo

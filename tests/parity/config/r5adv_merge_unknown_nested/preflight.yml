@@ -1,4 +1,0 @@
-services:
-  stripe: &s {tier: paid}
-  cache: &t {<<: *s}
-  mail: {<<: *t}

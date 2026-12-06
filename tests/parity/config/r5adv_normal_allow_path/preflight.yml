@@ -1,1 +1,0 @@
-checks: {secrets: {allowlist: [{path: &p src/**, reason: fixtures}, {path: *p, reason: examples}]}}

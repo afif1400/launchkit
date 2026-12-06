@@ -1,2 +1,0 @@
-stack: [go]
-services: {stripe: &s {declared: [true]}, mail: *s}

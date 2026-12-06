@@ -1,5 +1,0 @@
-a: &a {path: /health}
-checks:
-  healthEndpoint:
-    <<: *a
-    enabled: false

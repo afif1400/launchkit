@@ -1,5 +1,0 @@
-services:
-  stripe:
-    declared: true
-  stripe:
-    declared: false

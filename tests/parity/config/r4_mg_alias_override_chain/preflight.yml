@@ -1,4 +1,0 @@
-b: &b {stack: 1}
-c: &c {<<: *b, stack: 2}
-d: &d {<<: [*c, *b], stack: 3}
-<<: *d

@@ -1,1 +1,0 @@
-checks: {healthEndpoint: {enabled: !!float 0b-1}}

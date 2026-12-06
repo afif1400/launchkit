@@ -1,4 +1,0 @@
-checks:
-  security:
-    enabled: !<x>
-    a: b

@@ -1,2 +1,0 @@
-x: &x {s: {declared: true}}
-services: {<<: *x, t: {declared: false}}

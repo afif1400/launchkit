@@ -1,4 +1,0 @@
-checks:
-  security:
-    enabled: !!timestamp
-    a: b

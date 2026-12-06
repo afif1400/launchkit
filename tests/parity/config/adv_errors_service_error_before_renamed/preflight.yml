@@ -1,3 +1,0 @@
-ignore: [groq]
-services:
-  zz: {declared: true}

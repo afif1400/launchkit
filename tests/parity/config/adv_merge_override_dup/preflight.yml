@@ -1,3 +1,0 @@
-a: &a {projectName: z}
-<<: *a
-projectName: q

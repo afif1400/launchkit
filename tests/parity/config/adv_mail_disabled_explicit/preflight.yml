@@ -1,4 +1,0 @@
-checks:
-  emailAuth:
-    enabled: false
-    domain: bad

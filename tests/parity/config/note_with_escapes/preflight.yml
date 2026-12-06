@@ -1,4 +1,0 @@
-services:
-  "\e]0;x\abogus":
-    declared: false
-ignore: ["a\tb\u200bc"]

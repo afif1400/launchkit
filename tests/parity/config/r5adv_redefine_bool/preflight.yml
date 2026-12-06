@@ -1,3 +1,0 @@
-projectName: &x true
-stack: *x
-urls: {staging: &x false, production: *x}

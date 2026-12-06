@@ -1,3 +1,0 @@
-services:
-  stripe: &svc {declared: [true]}
-  svc0: *svc

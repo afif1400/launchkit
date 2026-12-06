@@ -57,7 +57,7 @@ pub fn resolve(tag: &str, value: &str) -> Result<Resolved, String> {
     if tag == "!!float" && resolved == Resolved::Int {
         return Ok(Resolved::Float);
     }
-    Err(format!("yaml: cannot decode {rtag} `{value}` as a {tag}"))
+    Err(format!("cannot decode {rtag} `{value}` as a {tag}"))
 }
 
 fn resolve_plain(tag: &str, value: &str) -> Resolved {

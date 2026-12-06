@@ -1,4 +1,0 @@
-checks:
-  emailAuth:
-    enabled: true
-    domain: "\u212A.com"

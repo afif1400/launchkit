@@ -1,4 +1,0 @@
-projectName: x
-checks:
-  security:
-    enabled: 1

@@ -1,3 +1,0 @@
-services:
-  stripe: &s {tier: paid}
-  cache: {declared: false, <<: *s}

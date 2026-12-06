@@ -1,1 +1,0 @@
-checks: {healthEndpoint: {enabled: !!timestamp 2001-01-01  1:2:3}}

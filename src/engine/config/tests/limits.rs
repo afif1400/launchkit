@@ -1,12 +1,11 @@
+use super::decode::DECODED_BYTES;
 use super::*;
-use crate::engine::yaml::{DECODED_BYTES, MAX_INDENTS, MAX_TAG_PREFIX_BYTES};
+use crate::engine::yaml::MAX_TAG_BYTES;
 use crate::engine::MAX_LIST_TEXT;
 use std::time::{Duration, Instant};
 
-/// A `<<` chain as long as 8 MiB allows, padded with plain entries so the
-/// aliasing limit lets it run, decodes on a 1 MiB stack, the main thread's
-/// size on Windows. Go overflows its 1 GB stack on this file; at 300,000
-/// links it gives the same error.
+/// A `<<` chain as long as 8 MiB allows decodes on a 1 MiB stack, the main
+/// thread's size on Windows. Go overflows its 1 GB stack on this file.
 #[test]
 fn decodes_the_longest_merge_chain_on_a_small_stack() {
     const LINKS: usize = 420_000;
@@ -32,7 +31,7 @@ fn decodes_the_longest_merge_chain_on_a_small_stack() {
         .unwrap();
     assert_eq!(
         got.unwrap_err(),
-        format!("failed to parse preflight.yml: unknown top-level key \"x\" at line 1{NEWER}")
+        format!("failed to parse preflight.yml: line 1: unknown top-level key \"x\"{NEWER}")
     );
 }
 
@@ -54,19 +53,20 @@ fn capped(lines: impl Iterator<Item = String>) -> String {
     kept.join("; ")
 }
 
+/// Go reports every pair of equal keys, n² errors for n copies; each copy
+/// here names only the one before it.
 #[test]
-fn caps_duplicate_key_errors() {
+fn reports_each_repeated_key_once() {
     let got = load_bytes("a: b\n".repeat(4000).as_bytes())
         .unwrap_err()
         .to_string();
-    let pairs = (1..=4000).flat_map(|first| {
-        (first + 1..=4000).map(move |later| {
-            format!("line {later}: mapping key \"a\" already defined at line {first}")
-        })
-    });
+    let repeats =
+        (2..=4000).map(|line| format!("line {line}: a is already set at line {}", line - 1));
     assert_eq!(
         got,
-        format!("failed to parse preflight.yml: {}", capped(pairs))
+        capped_unknown_keys(
+            std::iter::once("line 1: unknown top-level key \"a\"".into()).chain(repeats)
+        )
     );
 }
 
@@ -78,7 +78,7 @@ fn capped_unknown_keys(lines: impl Iterator<Item = String>) -> String {
 fn caps_type_error_and_note_text() {
     const N: usize = 100_000;
     let allowlist = format!("checks: {{secrets: {{allowlist: [{}]}}}}\n", "1,".repeat(N));
-    let error = "line 1: cannot unmarshal !!int `1` into config.SecretAllowlistEntry";
+    let error = "line 1: checks.secrets.allowlist entry must be a mapping, got a single value";
     assert_eq!(
         load_quickly(&allowlist),
         format!(
@@ -149,6 +149,8 @@ fn fill_to(yaml: &mut String, size: usize, tail: &str, line: impl Fn(usize) -> S
 }
 
 const CAP: usize = MAX_CONFIG_BYTES as usize;
+/// Block nesting the comment shapes open before their comments.
+const DEEP_NESTING: usize = 10_000;
 
 /// Loads `yaml`, which must fail, and in a release build checks it took
 /// under 30 s: hostile input must finish in 5 s, with room for a busy CI
@@ -172,7 +174,7 @@ fn loads_8_mib_of_unknown_keys_quickly() {
     assert_eq!(
         load_quickly(&top),
         capped_unknown_keys(
-            (0..n).map(|i| format!("unknown top-level key \"k{i}\" at line {}", i + 1))
+            (0..n).map(|i| format!("line {}: unknown top-level key \"k{i}\"", i + 1))
         )
     );
 
@@ -181,17 +183,18 @@ fn loads_8_mib_of_unknown_keys_quickly() {
     assert_eq!(
         load_quickly(&checks),
         capped_unknown_keys(
-            (0..n).map(|i| format!("unknown key \"k{i}\" under checks: at line {}", i + 2))
+            (0..n).map(|i| format!("line {}: unknown key \"k{i}\" under checks", i + 2))
         )
     );
 }
 
-/// An alias to a mapping 9,000 levels deep repeats its 18 KB path for every
-/// unknown key in it, gigabytes of error text in Go; the cap keeps about
-/// 1 MiB. The `ignore` list before it keeps the aliasing limit quiet.
+/// Go names each unknown key by its place in the file, so an alias to a
+/// deep mapping repeats a long path for every unknown key in it, gigabytes
+/// of error text at 9,000 levels; the config path it is read under is
+/// short.
 #[test]
-fn caps_unknown_key_errors_under_a_deep_alias() {
-    const DEPTH: usize = 9000;
+fn names_unknown_keys_by_config_path_under_a_deep_alias() {
+    const DEPTH: usize = 200;
     const KEYS: usize = 20_000;
     let mut yaml = format!("x: {}&m {{", "{a: ".repeat(DEPTH));
     for i in 0..KEYS {
@@ -199,12 +202,11 @@ fn caps_unknown_key_errors_under_a_deep_alias() {
     }
     yaml.push_str(&format!("}}{}\nignore: [", "}".repeat(DEPTH)));
     fill_to(&mut yaml, CAP, "a]\nchecks: *m\n", |_| "a, ".into());
-    let path = vec!["a"; DEPTH].join(".");
-    let lines = (0..KEYS).map(|i| format!("unknown key \"k{i}\" under x.{path}: at line 1"));
+    let lines = (0..KEYS).map(|i| format!("line 1: unknown key \"k{i}\" under checks"));
     assert_eq!(
         load_quickly(&yaml),
         capped_unknown_keys(
-            std::iter::once("unknown top-level key \"x\" at line 1".into()).chain(lines)
+            std::iter::once("line 1: unknown top-level key \"x\"".into()).chain(lines)
         )
     );
 }
@@ -239,11 +241,8 @@ const ALIAS_SHAPES: [(&str, Shape, Outcome); 5] = [
                 numbered("s#: *a, ", uses)
             )
         },
-        |size| {
-            format!(
-                "failed to parse preflight.yml: line 1: cannot unmarshal !!map{} into config.ServiceConfig",
-                "x".repeat(size)
-            )
+        |_| {
+            "failed to parse preflight.yml: line 1: services.s0 must be a mapping, got a single value".into()
         },
     ),
     (
@@ -269,8 +268,8 @@ const ALIAS_SHAPES: [(&str, Shape, Outcome); 5] = [
                 "*a, ".repeat(uses)
             )
         },
-        |_| {
-            format!("failed to parse preflight.yml: unknown top-level key \"x\" at line 1; line 3: cannot unmarshal !!int `1` into config.ServiceConfig{NEWER}")
+        |size| {
+            format!("failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 3: services.{} must be a mapping, got a single value{NEWER}", "k".repeat(size))
         },
     ),
     (
@@ -282,8 +281,8 @@ const ALIAS_SHAPES: [(&str, Shape, Outcome); 5] = [
                 numbered("s#: {declared: *a}, ", uses)
             )
         },
-        |_| {
-            "failed to parse preflight.yml: line 1: cannot unmarshal !!binary `QUJDQUJ...` into bool".into()
+        |size| {
+            format!("failed to parse preflight.yml: line 1: services.s0.declared must be true or false without quotes, got \"{}\"", "ABC".repeat(size / 4))
         },
     ),
     (
@@ -641,7 +640,7 @@ fn tag_prefix_shape(size: usize, prefix: usize, tag: impl Fn(usize) -> String) -
 
 fn prefixes_up_to_the_limit(size: usize) -> String {
     tag_prefix_shape(size, 100, |i| {
-        if i < MAX_TAG_PREFIX_BYTES / 100 {
+        if i < MAX_TAG_BYTES / 100 {
             format!("!a!{i}")
         } else {
             "y".into()
@@ -649,32 +648,32 @@ fn prefixes_up_to_the_limit(size: usize) -> String {
     })
 }
 
-fn prefixes_to_the_byte(extra: &str) -> String {
+/// Tags of 64 bytes each (a 63-byte prefix and `y`) up to the limit, then
+/// `extra`.
+fn tags_to_the_byte(extra: &str) -> String {
     format!(
-        "%TAG !a! {}\n%TAG !b! p\n---\nignore: [{}{extra}z]\n",
-        "p".repeat(64),
-        "!a!y z,".repeat(MAX_TAG_PREFIX_BYTES / 64)
+        "%TAG !a! {}\n---\nignore: [{}{extra}z]\n",
+        "p".repeat(63),
+        "!a!y z,".repeat(MAX_TAG_BYTES / 64)
     )
 }
 
 #[test]
-fn stops_copying_tag_prefixes_past_64_mib() {
-    assert_eq!(MAX_TAG_PREFIX_BYTES, 64 << 20);
-    let notes = load_bytes(prefixes_to_the_byte("").as_bytes())
-        .unwrap()
-        .notes;
+fn stops_reading_tags_past_64_mib() {
+    assert_eq!(MAX_TAG_BYTES, 64 << 20);
+    let notes = load_bytes(tags_to_the_byte("").as_bytes()).unwrap().notes;
     assert_eq!(
         notes,
         ["ignore entry \"z\" is not a check or service ID, so it only skips a file named \"z\" at the project root in source scans; use \"z/**\" to skip a directory"]
     );
     assert_eq!(
-        load_quickly(&prefixes_to_the_byte("!b!y z,")),
-        "failed to parse preflight.yml: yaml: line 3: exceeded max tag prefix bytes of 67108864"
+        load_quickly(&tags_to_the_byte("!<x> z,")),
+        "failed to parse preflight.yml: line 3: the tags in this file add up to more than 67108864 bytes"
     );
 }
 
 fn comments_after_deep_nesting(size: usize, unit: &str) -> String {
-    let mut yaml = "- ".repeat((MAX_INDENTS - 1) * (size / 1024) / (CAP / 1024)) + "a\n";
+    let mut yaml = "- ".repeat((DEEP_NESTING - 1) * (size / 1024) / (CAP / 1024)) + "a\n";
     fill_to(&mut yaml, size, "b\n", |_| unit.into());
     yaml
 }

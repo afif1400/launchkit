@@ -1,2 +1,0 @@
-<<: {services: &all {stripe: {declared: true}}}
-services: {<<: *all, sentry: {declared: false}}

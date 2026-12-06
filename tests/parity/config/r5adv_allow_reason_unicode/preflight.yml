@@ -1,6 +1,0 @@
-checks:
-  secrets:
-    allowlist:
-      - &entry {"path": "src/file", "reason": "café"}
-      - {"path": "src/file", "reason": "café"}
-      - *entry

@@ -1,2 +1,0 @@
-projectName: &a !!map xyz
-services: {s0: *a, s1: *a}

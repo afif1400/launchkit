@@ -1,6 +1,0 @@
-base: &b
-  declared: true
-services:
-  stripe:
-    <<: *b
-    declared: false

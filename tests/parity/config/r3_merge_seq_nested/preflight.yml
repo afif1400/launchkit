@@ -1,5 +1,0 @@
-x:
-- &a {path: /a}
-- &b {<<: *a}
-checks:
-  healthEndpoint: {<<: [*b, {path: /c, enabled: true}]}

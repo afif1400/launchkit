@@ -1,8 +1,0 @@
-projectName: demo
-urls:
-  staging: localhost:3000
-  production: example.com
-checks:
-  healthEndpoint:
-    enabled: true
-  envParity: {}

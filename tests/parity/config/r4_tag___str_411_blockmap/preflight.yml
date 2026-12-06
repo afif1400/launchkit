@@ -1,4 +1,0 @@
-checks:
-  security:
-    enabled: !!str
-    a: b

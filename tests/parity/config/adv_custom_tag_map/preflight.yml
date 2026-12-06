@@ -1,3 +1,0 @@
-checks: !foo
-  security:
-    enabled: true

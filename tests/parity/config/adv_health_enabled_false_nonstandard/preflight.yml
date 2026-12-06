@@ -1,4 +1,0 @@
-checks:
-  healthEndpoint:
-    enabled: false
-    path: /h

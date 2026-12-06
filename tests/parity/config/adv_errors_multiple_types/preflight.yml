@@ -1,7 +1,0 @@
-projectName: [a]
-stack: {b: c}
-checks:
-  security:
-    enabled: maybe
-  license:
-    enabled: 3

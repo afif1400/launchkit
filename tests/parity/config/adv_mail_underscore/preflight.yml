@@ -1,4 +1,0 @@
-checks:
-  emailAuth:
-    enabled: true
-    domain: _dmarc.example.com

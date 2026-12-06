@@ -18,14 +18,19 @@ fn error(body: &str) -> String {
     load_body(body).unwrap_err().to_string()
 }
 
-/// yaml.v3 gathers comments for its Node API; this loader never reads
-/// them, but they decide how far the scanner reads ahead, and so which line
-/// a syntax error names. Without them this error names line 2.
 #[test]
-fn reads_ahead_through_comments_as_go_does() {
+fn points_at_a_bracket_left_open() {
     assert_eq!(
-        error("ignore: [?]\n# c\n"),
-        "failed to parse preflight.yml: yaml: line 1: did not find expected ',' or ']'"
+        error("ignore: [dist/**, build/**\nstack: node\n"),
+        "failed to parse preflight.yml: line 2 column 6: illegal placement of ':' indicator (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)"
+    );
+}
+
+#[test]
+fn says_a_quoted_value_is_never_closed() {
+    assert_eq!(
+        error("projectName: \"shop\nstack: nextjs\n"),
+        "failed to parse preflight.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto"
     );
 }
 
@@ -47,27 +52,27 @@ fn rejects_unknown_keys_in_config_terms() {
     let cases = [
         (
             "projectName: demo\nchecks:\n  healthEndpont:\n    enabled: true\n",
-            r#"unknown key "healthEndpont" under checks: at line 3"#,
+            r#"line 3: unknown key "healthEndpont" under checks (did you mean "healthEndpoint"?)"#,
         ),
         (
             "projectName: demo\nchecks:\n  secrets:\n    enabled: true\n  sentry:\n    enabled: true\n",
-            r#"unknown key "sentry" under checks: at line 5 (sentry is a service; declare it under services:)"#,
+            r#"line 5: unknown key "sentry" under checks (sentry is a service; declare it under services:)"#,
         ),
         (
             "projectName: demo\nprojctName: x\n",
-            r#"unknown top-level key "projctName" at line 2"#,
+            r#"line 2: unknown top-level key "projctName" (did you mean "projectName"?)"#,
         ),
         (
             "checks:\n  healthEndpoint:\n    enabeld: true\n",
-            r#"unknown key "enabeld" under checks.healthEndpoint: at line 3"#,
+            r#"line 3: unknown key "enabeld" under checks.healthEndpoint (did you mean "enabled"?)"#,
         ),
         (
             "services:\n  stripe:\n    declard: true\n",
-            r#"unknown key "declard" under services.stripe: at line 3"#,
+            r#"line 3: unknown key "declard" under services.stripe (did you mean "declared"?)"#,
         ),
         (
             "checks:\n  sentry:\n    enabled: true\n",
-            r#"unknown key "sentry" under checks: at line 2 (sentry is a service; declare it under services:)"#,
+            r#"line 2: unknown key "sentry" under checks (sentry is a service; declare it under services:)"#,
         ),
     ];
     for (body, want) in cases {
@@ -332,13 +337,20 @@ fn merges_keys_like_yaml_v3() {
     assert_eq!(cfg.checks.license, OptIn::Enabled(LicenseConfig));
 }
 
+fn base_case(name: &str) -> String {
+    let suite: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string("tests/parity/config/base.json").unwrap())
+            .unwrap();
+    suite[name]["yaml"].as_str().unwrap().to_string()
+}
+
 fn s(text: &str) -> GoString {
     text.into()
 }
 
 #[test]
 fn decodes_valid_full() {
-    let body = fs::read_to_string("tests/parity/config/valid_full/preflight.yml").unwrap();
+    let body = base_case("valid_full");
     assert_eq!(
         load_body(&body).unwrap(),
         PreflightConfig {
@@ -393,7 +405,7 @@ fn decodes_valid_full() {
 /// Go's applyDefaults: stack "unknown", http for localhost URLs, default paths.
 #[test]
 fn decodes_defaults_applied() {
-    let body = fs::read_to_string("tests/parity/config/defaults_applied/preflight.yml").unwrap();
+    let body = base_case("defaults_applied");
     assert_eq!(
         load_body(&body).unwrap(),
         PreflightConfig {
@@ -516,13 +528,13 @@ fn settles_every_block_state() {
     );
 }
 
-/// The key is "a\n\xff": Go's raw field message carries the 0xff byte and
-/// its sanitizer drops it before stderr.
 #[test]
-fn drops_invalid_bytes_from_raw_field_errors() {
+fn quotes_binary_keys() {
     assert_eq!(
         error("!!binary YQr/: 1\n"),
-        "failed to parse preflight.yml: line 1: field a\n not found in type config.PreflightConfig"
+        format!(
+            "failed to parse preflight.yml: line 1: unknown top-level key \"a\\n\\xff\"{NEWER}"
+        )
     );
 }
 
@@ -543,32 +555,35 @@ fn keeps_binary_bytes() {
 fn reports_an_alias_type_error_once() {
     assert_eq!(
         error("projectName: &a !!map xyz\nservices: {s0: *a, s1: *a}\n"),
-        "failed to parse preflight.yml: line 1: cannot unmarshal !!mapxyz into config.ServiceConfig"
+        "failed to parse preflight.yml: line 1: services.s0 must be a mapping, got a single value"
     );
 }
 
 #[test]
 fn reports_an_unknown_alias_key_once() {
     assert_eq!(
-        error("projectName: &k zz\nservices:\n  s1: {*k: true}\n  s2: {*k: true}\n"),
-        format!("failed to parse preflight.yml: unknown key \"zz\" at line 3{NEWER}")
+        error("projectName: &k zz\nservices:\n  s1: {*k : true}\n  s2: {*k : true}\n"),
+        format!(
+            "failed to parse preflight.yml: line 1: unknown key \"zz\" under services.s1{NEWER}"
+        )
     );
     assert_eq!(
-        error("projectName: &k \"a\\nb\"\nservices:\n  s1: {*k: true}\n  s2: {*k: true}\n"),
-        "failed to parse preflight.yml: line 3: field a\nb not found in type config.ServiceConfig"
+        error("projectName: &k \"a\\nb\"\nservices:\n  s1: {*k : true}\n  s2: {*k : true}\n"),
+        format!(
+            "failed to parse preflight.yml: line 1: unknown key \"a\\nb\" under services.s1{NEWER}"
+        )
     );
 }
 
 #[test]
 fn reports_an_alias_once_as_an_unknown_key_and_once_as_a_wrong_type() {
-    let wrong_type = "line 1: cannot unmarshal !!str `zz` into config.ServiceConfig";
     assert_eq!(
-        error("projectName: &k zz\nservices:\n  s1: {*k: true}\n  s2: *k\n"),
-        format!("failed to parse preflight.yml: unknown key \"zz\" at line 3; {wrong_type}{NEWER}")
+        error("projectName: &k zz\nservices:\n  s1: {*k : true}\n  s2: *k\n"),
+        format!("failed to parse preflight.yml: line 1: unknown key \"zz\" under services.s1; line 1: services.s2 must be a mapping, got a single value{NEWER}")
     );
     assert_eq!(
-        error("projectName: &k zz\nservices:\n  s1: *k\n  s2: {*k: true}\n"),
-        format!("failed to parse preflight.yml: {wrong_type}; unknown key \"zz\" at line 4{NEWER}")
+        error("projectName: &k zz\nservices:\n  s1: *k\n  s2: {*k : true}\n"),
+        format!("failed to parse preflight.yml: line 1: services.s1 must be a mapping, got a single value; line 1: unknown key \"zz\" under services.s2{NEWER}")
     );
 }
 

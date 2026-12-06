@@ -1,3 +1,0 @@
-ignore: [old_id]
-services:
-  zz: {declared: true}

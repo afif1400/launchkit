@@ -1,3 +1,0 @@
-services:
-  stripe: &s {declared: [false]}
-  cache: {declared: false, <<: *s}

@@ -1,6 +1,0 @@
-a: &a {declared: true}
-services:
-  stripe:
-    <<: *a
-    declared: false
-    declared: true

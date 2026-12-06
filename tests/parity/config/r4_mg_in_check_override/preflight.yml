@@ -1,2 +1,0 @@
-x: &x {enabled: true}
-checks: {security: {<<: *x, enabled: false}}

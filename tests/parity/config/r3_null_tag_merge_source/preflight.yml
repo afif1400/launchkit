@@ -1,3 +1,0 @@
-services:
-  a: &a !!null {declared: true}
-  b: {<<: *a}

@@ -1,4 +1,0 @@
-projectName: &v true
-urls: *v
-services: {stripe: {declared: *v}}
-ignore: *v

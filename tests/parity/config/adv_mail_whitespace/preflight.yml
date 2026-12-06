@@ -1,4 +1,0 @@
-checks:
-  emailAuth:
-    enabled: true
-    domain: "  \t\u00a0mail.example.com "

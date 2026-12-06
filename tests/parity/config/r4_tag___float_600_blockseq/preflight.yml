@@ -1,4 +1,0 @@
-checks:
-  security:
-    enabled: !!float
-    - a

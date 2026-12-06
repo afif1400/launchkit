@@ -1,4 +1,0 @@
-services:
-  stripe: &s {declared: [false]}
-  cache: &t {<<: *s}
-  mail: {<<: *t}

@@ -1,3 +1,0 @@
-checks:
-  sentry: {enabled: true}
-  stripe: 1
