@@ -325,7 +325,7 @@ fn scan(
     Ok(report::exit_code(&results))
 }
 
-/// Go's `preflight scan --help`, printed to stdout with exit 0.
+/// Go's `preflight scan --help`.
 const SCAN_HELP: &str = "Run all enabled checks against your project and report results.
 If path is provided, scans that directory. Otherwise scans current directory.
 Exits 0 on success, 1 for warnings only (or when no check verified
@@ -347,9 +347,7 @@ Flags:
 ";
 
 /// pflag's parsing of the `scan` flags, which cobra checks for `--help`
-/// before it counts the arguments. A flag may be given as `--name value` or
-/// `--name=value`, a bool as `--name` or `--name=<bool>`, shorthands group
-/// as in `-vh` or take `-v=<bool>`, and `--` ends the flags.
+/// before it counts the arguments.
 fn parse_scan_args(args: &[OsString]) -> Result<ScanArgs, String> {
     let mut out = ScanArgs {
         path: None,

@@ -145,8 +145,6 @@ fn validates_values() {
     }
 }
 
-/// Go validates `filepath.ToSlash(glob)`: on Windows a trailing `\\` is a
-/// separator, elsewhere a dangling escape.
 #[test]
 fn validates_globs_with_windows_separators() {
     let cases = [

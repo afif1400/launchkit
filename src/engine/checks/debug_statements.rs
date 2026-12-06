@@ -295,8 +295,8 @@ impl Res {
 /// DebugStatementsCheck.Run.
 pub fn run(ctx: &Context) -> CheckResult {
     let Scan {
-        findings,
-        count,
+        shown,
+        total: count,
         coverage,
     } = scan(&Res::new(), ctx.root, &ctx.config.ignore, SHOWN);
     let mut result = CheckResult {
@@ -314,7 +314,7 @@ pub fn run(ctx: &Context) -> CheckResult {
         result.passed = false;
         result.severity = Severity::Warn;
         result.message = format!("Found {count} debug statement(s)");
-        result.suggestions = findings;
+        result.suggestions = shown;
         if count > SHOWN {
             result
                 .suggestions
@@ -346,15 +346,12 @@ pub fn run(ctx: &Context) -> CheckResult {
     result
 }
 
-/// The findings the report names; the rest are only counted.
 const SHOWN: usize = 5;
 
-/// Go keeps every finding's text; this keeps the first `keep` and counts
-/// all, so a repository full of debug statements stays small in memory.
 #[derive(Default)]
 pub struct Scan {
-    pub findings: Vec<GoString>,
-    pub count: usize,
+    pub shown: Vec<GoString>,
+    pub total: usize,
     pub coverage: FileCoverage,
 }
 
@@ -481,18 +478,18 @@ impl Walker<'_> {
         }
         cov.scanned += 1;
         for (line, description) in findings_in_file(self.res, &ext, &content, &patterns) {
-            self.scan.count += 1;
-            if self.scan.findings.len() < self.keep {
+            self.scan.total += 1;
+            if self.scan.shown.len() < self.keep {
                 let place = format!(":{line} - {description}");
                 self.scan
-                    .findings
+                    .shown
                     .push([&rel, place.as_bytes()].concat().into());
             }
         }
     }
 }
 
-/// debugFindingsInFile: the line number and description of each finding.
+/// debugFindingsInFile.
 pub fn findings_in_file(
     res: &Res,
     ext: &[u8],
@@ -545,7 +542,7 @@ pub fn findings_in_file(
                 guard.line(res, lines[replayed], None);
                 replayed += 1;
             }
-            if guard.statement(res, lines[line_num], m.start())
+            if guard.peek_statement(res, lines[line_num], m.start())
                 || in_code_example(res, &lines, line_num, heredocs)
             {
                 continue;
@@ -562,7 +559,6 @@ struct Frame {
     dev: bool,
 }
 
-/// A change `line` made while the guard keeps an undo log.
 #[derive(Debug)]
 enum Undo {
     Push,
@@ -571,10 +567,7 @@ enum Undo {
     PopIndent((usize, bool)),
 }
 
-/// devGuardScanner. Go clones it for each statement; here a statement's
-/// line runs on the guard itself with an undo log, so a file deep in
-/// frames does not copy them per statement. `dev_frames` and `dev_indents`
-/// count the dev entries, for the same reason.
+/// devGuardScanner.
 #[derive(Default, Debug)]
 pub struct Guard {
     frames: Vec<Frame>,
@@ -648,7 +641,6 @@ impl Guard {
         }
     }
 
-    /// Sets the dev flag of the innermost frame of `family`.
     fn set_innermost(&mut self, family: &str, dev: bool) {
         let prefix = format!("{family}:");
         if let Some(i) = self
@@ -662,9 +654,7 @@ impl Guard {
         }
     }
 
-    /// Whether the statement at `position` of `raw_line` is guarded, leaving
-    /// the guard as it was.
-    pub fn statement(&mut self, res: &Res, raw_line: &[u8], position: usize) -> bool {
+    pub fn peek_statement(&mut self, res: &Res, raw_line: &[u8], position: usize) -> bool {
         let (pending, sticky) = (self.pending, self.sticky);
         self.undo = Some(Vec::new());
         let guarded = self.line(res, raw_line, Some(position));

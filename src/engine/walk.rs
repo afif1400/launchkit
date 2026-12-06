@@ -34,14 +34,13 @@ pub fn base(p: &[u8]) -> &[u8] {
 }
 
 /// ponytail: Go reads all of `git ls-files`; a 279 MB index of a million
-/// long paths took both engines near 800 MiB. Output past this is treated
+/// long paths took launchkit to 777 MiB. Output past this is treated
 /// as a failure, which walks without the tracked list. Chromium's list is
 /// about half of it.
 const MAX_TRACKED_BYTES: u64 = 64 << 20;
 
 /// loadTrackedFiles: `git ls-files -z` with gitutil.Command's hardening,
-/// killed after 5 seconds. None outside a work tree, on any failure, or
-/// past MAX_TRACKED_BYTES.
+/// killed after 5 seconds. None outside a work tree or on any failure.
 pub fn load_tracked(root: &Path) -> Option<Tracked> {
     load_tracked_upto(root, MAX_TRACKED_BYTES)
 }

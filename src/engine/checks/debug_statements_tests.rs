@@ -27,7 +27,7 @@ fn write_fixture(root: &Path, rel: &str, body: &str) {
 }
 
 fn findings(root: &Path) -> Vec<String> {
-    let found = scan(&Res::new(), root, &[], usize::MAX).findings;
+    let found = scan(&Res::new(), root, &[], usize::MAX).shown;
     found
         .iter()
         .map(|f| String::from_utf8_lossy(f).into_owned())
@@ -556,13 +556,11 @@ fn debug_guard_polarity_scope_and_strings() {
     }
 }
 
-/// Go matches `filepath.ToSlash(glob)`, so on Windows `src\*.js` is
-/// `src/*.js`; elsewhere `\*` is a literal star.
 #[test]
 fn ignore_globs_use_windows_separators() {
     let root = temp_dir();
     write_fixture(&root, "src/app.js", "console.log(1)\n");
-    let found = scan(&Res::new(), &root, &[br"src\*.js"[..].into()], usize::MAX).findings;
+    let found = scan(&Res::new(), &root, &[br"src\*.js"[..].into()], usize::MAX).shown;
     let want: &[&[u8]] = if cfg!(windows) {
         &[]
     } else {
@@ -571,8 +569,6 @@ fn ignore_globs_use_windows_separators() {
     assert_eq!(found.iter().map(|f| &f[..]).collect::<Vec<_>>(), want);
 }
 
-/// A statement's own line is read on the file's guard and then undone, so
-/// the brace it opens is counted once.
 #[test]
 fn statement_lines_leave_the_guard_unchanged() {
     let root = temp_dir();
