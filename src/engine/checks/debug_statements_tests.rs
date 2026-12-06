@@ -27,7 +27,7 @@ fn write_fixture(root: &Path, rel: &str, body: &str) {
 }
 
 fn findings(root: &Path) -> Vec<String> {
-    let found = scan(&Res::new(), root, &[]).findings;
+    let found = scan(&Res::new(), root, &[], usize::MAX).findings;
     found
         .iter()
         .map(|f| String::from_utf8_lossy(f).into_owned())
@@ -562,7 +562,7 @@ fn debug_guard_polarity_scope_and_strings() {
 fn ignore_globs_use_windows_separators() {
     let root = temp_dir();
     write_fixture(&root, "src/app.js", "console.log(1)\n");
-    let found = scan(&Res::new(), &root, &[br"src\*.js"[..].into()]).findings;
+    let found = scan(&Res::new(), &root, &[br"src\*.js"[..].into()], usize::MAX).findings;
     let want: &[&[u8]] = if cfg!(windows) {
         &[]
     } else {

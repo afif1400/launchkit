@@ -294,7 +294,11 @@ impl Res {
 
 /// DebugStatementsCheck.Run.
 pub fn run(ctx: &Context) -> CheckResult {
-    let Scan { findings, coverage } = scan(&Res::new(), ctx.root, &ctx.config.ignore);
+    let Scan {
+        findings,
+        count,
+        coverage,
+    } = scan(&Res::new(), ctx.root, &ctx.config.ignore, SHOWN);
     let mut result = CheckResult {
         id: "debug_statements",
         title: "Debug statements",
@@ -306,16 +310,15 @@ pub fn run(ctx: &Context) -> CheckResult {
         file_coverage: None,
         suggestions: Vec::new(),
     };
-    let count = findings.len();
     if count > 0 {
         result.passed = false;
         result.severity = Severity::Warn;
         result.message = format!("Found {count} debug statement(s)");
-        result.suggestions = findings.into_iter().take(5).collect();
-        if count > 5 {
+        result.suggestions = findings;
+        if count > SHOWN {
             result
                 .suggestions
-                .push(format!("... and {} more", count - 5).into());
+                .push(format!("... and {} more", count - SHOWN).into());
         }
     }
     let partial = coverage.oversized + coverage.unreadable;
@@ -343,14 +346,20 @@ pub fn run(ctx: &Context) -> CheckResult {
     result
 }
 
+/// The findings the report names; the rest are only counted.
+const SHOWN: usize = 5;
+
+/// Go keeps every finding's text; this keeps the first `keep` and counts
+/// all, so a repository full of debug statements stays small in memory.
 #[derive(Default)]
 pub struct Scan {
     pub findings: Vec<GoString>,
+    pub count: usize,
     pub coverage: FileCoverage,
 }
 
 /// scanForDebugStatementsCtx, without the cancellation context.
-pub fn scan(res: &Res, root: &Path, ignore: &[GoString]) -> Scan {
+pub fn scan(res: &Res, root: &Path, ignore: &[GoString], keep: usize) -> Scan {
     let ignore: Vec<Vec<u8>> = ignore
         .iter()
         .map(|g| fsutil::to_slash(g.to_vec()))
@@ -362,6 +371,7 @@ pub fn scan(res: &Res, root: &Path, ignore: &[GoString]) -> Scan {
             tracked: walk::load_tracked(root),
         },
         ignore: &ignore,
+        keep,
         scan: Scan {
             coverage: FileCoverage {
                 size_limit: MAX_DEBUG_FILE_BYTES as usize,
@@ -386,6 +396,7 @@ struct Walker<'a> {
     res: &'a Res,
     policy: Policy<'a>,
     ignore: &'a [Vec<u8>],
+    keep: usize,
     scan: Scan,
 }
 
@@ -469,19 +480,25 @@ impl Walker<'_> {
             return cov.example(&rel, "suspected bundle (long source line)");
         }
         cov.scanned += 1;
-        let found = findings_in_file(self.res, &rel, &ext, &content, &patterns);
-        self.scan.findings.extend(found);
+        for (line, description) in findings_in_file(self.res, &ext, &content, &patterns) {
+            self.scan.count += 1;
+            if self.scan.findings.len() < self.keep {
+                let place = format!(":{line} - {description}");
+                self.scan
+                    .findings
+                    .push([&rel, place.as_bytes()].concat().into());
+            }
+        }
     }
 }
 
-/// debugFindingsInFile.
+/// debugFindingsInFile: the line number and description of each finding.
 pub fn findings_in_file(
     res: &Res,
-    rel: &[u8],
     ext: &[u8],
     content: &[u8],
     patterns: &[&Pattern],
-) -> Vec<GoString> {
+) -> Vec<(usize, &'static str)> {
     let mut findings = Vec::new();
     let blanked = res.comments.blank_block_comments(content);
     let lines: Vec<&[u8]> = blanked.split(|&b| b == b'\n').collect();
@@ -533,8 +550,7 @@ pub fn findings_in_file(
             {
                 continue;
             }
-            let place = format!(":{} - {}", line_num + 1, p.description);
-            findings.push([rel, place.as_bytes()].concat().into());
+            findings.push((line_num + 1, p.description));
         }
     }
     findings
