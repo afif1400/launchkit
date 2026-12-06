@@ -538,6 +538,29 @@ fn quotes_binary_keys() {
     );
 }
 
+/// vendor/saphyr-parser/PATCHES.md: upstream rejects this ("invalid
+/// indentation", saphyr issue #55).
+#[test]
+fn reads_a_closing_bracket_at_the_key_column() {
+    let cfg = load_body("ignore: [\n  \"dist/**\",\n  \"build/**\",\n]\n").unwrap();
+    assert_eq!(cfg.ignore, ["dist/**", "build/**"]);
+}
+
+#[test]
+fn reads_bool_tags_and_merge_tags_as_yaml_v3_does() {
+    let checks = |yaml: &str| load_body(yaml).unwrap().checks;
+    let on = checks("checks: {envParity: {enabled: !!bool true}}\n");
+    assert!(matches!(on.env_parity, OptIn::Enabled(_)));
+    let off = checks("checks: {envParity: {enabled: !!bool \"false\"}}\n");
+    assert!(matches!(off.env_parity, OptIn::Disabled(_)));
+    let named = checks("checks: {envParity: {!!merge enabled: true}}\n");
+    assert!(matches!(named.env_parity, OptIn::Enabled(_)));
+    assert_eq!(
+        error("checks: {envParity: {enabled: !!str true}}\n"),
+        "failed to parse preflight.yml: line 1: checks.envParity.enabled must be true or false without quotes, got \"true\""
+    );
+}
+
 #[test]
 fn keeps_binary_bytes() {
     let cfg = load_body("projectName: !!binary /w==\nignore: [!!binary wIA=]\n").unwrap();

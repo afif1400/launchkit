@@ -98,6 +98,8 @@ enum Problem {
 /// A key's text and its value.
 type Entry<'t> = (&'t [u8], Ref);
 
+const ONLY_KNOWN_KEYS: &str = "map() keeps only the keys Schema::keys names";
+
 thread_local! {
     /// Bytes of config strings made so far, which tests hold to a multiple
     /// of the input size.
@@ -115,6 +117,10 @@ struct Decoder<'t> {
     /// so each further alias use costs the same whatever the mapping's size.
     entries: HashMap<(usize, Schema), Rc<[Entry<'t>]>>,
     strings: HashMap<usize, GoString>,
+    /// A number per distinct key text, found once per node, so a long key
+    /// reached through many aliases is hashed once.
+    key_ids: HashMap<usize, u32>,
+    key_texts: HashMap<&'t [u8], u32>,
 }
 
 fn join(path: &str, key: &[u8]) -> String {
@@ -146,6 +152,8 @@ pub(super) fn decode(tree: &Tree) -> Result<PreflightConfig, String> {
         unknown_key: false,
         entries: HashMap::new(),
         strings: HashMap::new(),
+        key_ids: HashMap::new(),
+        key_texts: HashMap::new(),
     };
     let cfg = d.config();
     if d.problems.is_empty() {
@@ -211,22 +219,30 @@ impl<'t> Decoder<'t> {
     /// chain neither recurses nor is walked again from each mapping that
     /// merges it. A fixed schema keeps at most its few known keys.
     fn merged(&mut self, root: usize, path: &str, schema: Schema) -> Rc<[Entry<'t>]> {
-        let mut stack = vec![(root, false)];
-        while let Some((id, ready)) = stack.pop() {
+        let tree = self.tree;
+        let mut stack = vec![(root, None)];
+        while let Some((id, read)) = stack.pop() {
             if self.entries.contains_key(&(id, schema)) {
                 continue;
             }
-            let (mut own, sources) = self.own_entries(id, path, schema.keys());
-            let pending: Vec<usize> = sources
-                .iter()
-                .copied()
-                .filter(|s| !self.entries.contains_key(&(*s, schema)))
-                .collect();
-            if !ready && !pending.is_empty() {
-                stack.push((id, true));
-                stack.extend(pending.into_iter().rev().map(|s| (s, false)));
-                continue;
-            }
+            let (own, sources) = match read {
+                Some(read) => read,
+                None => {
+                    let (own, sources) = self.own_entries(id, path, schema.keys());
+                    let pending: Vec<usize> = sources
+                        .iter()
+                        .copied()
+                        .filter(|s| !self.entries.contains_key(&(*s, schema)))
+                        .collect();
+                    if !pending.is_empty() {
+                        stack.push((id, Some((own, sources))));
+                        stack.extend(pending.into_iter().rev().map(|s| (s, None)));
+                        continue;
+                    }
+                    (own, sources)
+                }
+            };
+            let mut own: Vec<Entry<'t>> = own.into_iter().map(|(k, v)| (tree.text(k), v)).collect();
             let mut seen: HashSet<&[u8]> = own.iter().map(|(k, _)| *k).collect();
             for source in sources {
                 for &(key, value) in self.entries[&(source, schema)].iter() {
@@ -253,8 +269,8 @@ impl<'t> Decoder<'t> {
             }
             let (own, sources) = self.own_entries(id, path, None);
             for (key, value) in own {
-                if seen.insert(key) {
-                    out.push((key, value));
+                if seen.insert(self.key_id(key)) {
+                    out.push((self.tree.text(key), value));
                 }
             }
             work.extend(sources.into_iter().rev());
@@ -262,18 +278,43 @@ impl<'t> Decoder<'t> {
         out
     }
 
-    /// A mapping's own known keys in order, reporting repeated, unknown
-    /// and non-scalar keys, and the mappings its `<<` keys merge.
+    fn key_id(&mut self, id: usize) -> u32 {
+        if let Some(&key) = self.key_ids.get(&id) {
+            return key;
+        }
+        let next = u32::try_from(self.key_texts.len()).unwrap();
+        let key = *self.key_texts.entry(self.tree.text(id)).or_insert(next);
+        self.key_ids.insert(id, key);
+        key
+    }
+
+    /// A mapping's own known keys in order as (key node, value), reporting
+    /// repeated, unknown and non-scalar keys, and what its `<<` keys
+    /// merge. A `<<` list is one source with no keys of its own whose
+    /// sources are its mappings, so every mapping merging one aliased list
+    /// reuses its entries.
     fn own_entries(
         &mut self,
         id: usize,
         path: &str,
         known: Option<&'static [&'static str]>,
-    ) -> (Vec<Entry<'t>>, Vec<usize>) {
+    ) -> (Vec<(usize, Ref)>, Vec<usize>) {
         let tree = self.tree;
         let mut own = Vec::new();
         let mut sources = Vec::new();
-        let mut first: HashMap<&[u8], usize> = HashMap::new();
+        if tree.kind(id) == Kind::Seq {
+            for item in tree.children(id) {
+                if tree.kind(item.id()) == Kind::Map {
+                    sources.push(item.id());
+                } else {
+                    self.report(item.id(), Problem::MergeNotMapping, || {
+                        format!("<< under {path} must merge a mapping or a list of mappings")
+                    });
+                }
+            }
+            return (own, sources);
+        }
+        let mut first: HashMap<u32, usize> = HashMap::new();
         let (mut null_key, mut merge_key) = (None, None);
         for (k, v) in tree.pairs(id) {
             let key_id = k.id();
@@ -300,29 +341,23 @@ impl<'t> Decoder<'t> {
             }
             let key = tree.text(key_id);
             let tag = tree.tag(key_id);
-            if (key == b"<<" && kind == Kind::Plain && tag.is_none()) || tag == Some("!!merge") {
+            if key == b"<<" && (tag == Some("!!merge") || (tag.is_none() && kind == Kind::Plain)) {
                 if merge_key.replace(key_id).is_some() {
                     self.report(key_id, Problem::Repeated, || {
                         format!("{} is already set", join(path, b"<<"))
                     });
                 }
                 let value = v.id();
-                let merges = match tree.kind(value) {
-                    Kind::Seq => tree.children(value),
-                    _ => std::slice::from_ref(&v),
-                };
-                for source in merges {
-                    if tree.kind(source.id()) == Kind::Map {
-                        sources.push(source.id());
-                    } else {
-                        self.report(source.id(), Problem::MergeNotMapping, || {
-                            format!("<< under {path} must merge a mapping or a list of mappings")
-                        });
-                    }
+                if matches!(tree.kind(value), Kind::Map | Kind::Seq) {
+                    sources.push(value);
+                } else {
+                    self.report(value, Problem::MergeNotMapping, || {
+                        format!("<< under {path} must merge a mapping or a list of mappings")
+                    });
                 }
                 continue;
             }
-            if let Some(earlier) = first.insert(key, key_id) {
+            if let Some(earlier) = first.insert(self.key_id(key_id), key_id) {
                 let at = tree.line(earlier);
                 self.report(key_id, Problem::Repeated, || {
                     format!("{} is already set at line {at}", join(path, key))
@@ -335,7 +370,7 @@ impl<'t> Decoder<'t> {
                 });
                 continue;
             }
-            own.push((key, v));
+            own.push((key_id, v));
         }
         (own, sources)
     }
@@ -370,7 +405,8 @@ impl<'t> Decoder<'t> {
 
     fn bool(&mut self, r: Ref, path: &str) -> bool {
         let id = r.id();
-        let quoted = self.tree.kind(id) == Kind::Quoted || self.tree.tag(id).is_some();
+        let quoted =
+            (self.tree.tag(id)).map_or(self.tree.kind(id) == Kind::Quoted, |tag| tag != "!!bool");
         let Some(text) = self.scalar(r, path, Want::Bool) else {
             return false;
         };
@@ -431,7 +467,8 @@ impl<'t> Decoder<'t> {
                         let url = self.str(value, &join("urls", key));
                         match key {
                             b"staging" => cfg.urls.staging = url,
-                            _ => cfg.urls.production = url,
+                            b"production" => cfg.urls.production = url,
+                            _ => unreachable!("{ONLY_KNOWN_KEYS}"),
                         }
                     }
                 }
@@ -456,7 +493,8 @@ impl<'t> Decoder<'t> {
                         cfg.ignore.push(id);
                     }
                 }
-                _ => self.checks(value, root, &mut cfg),
+                b"checks" => self.checks(value, root, &mut cfg),
+                _ => unreachable!("{ONLY_KNOWN_KEYS}"),
             }
         }
         cfg
@@ -528,7 +566,8 @@ impl<'t> Decoder<'t> {
                             let file = d.str(value, path);
                             match key {
                                 b"envFile" => t.env_file = file,
-                                _ => t.example_file = file,
+                                b"exampleFile" => t.example_file = file,
+                                _ => unreachable!("{ONLY_KNOWN_KEYS}"),
                             }
                         },
                     )
@@ -615,7 +654,8 @@ impl<'t> Decoder<'t> {
                                     match key {
                                         b"path" => entry.path = text,
                                         b"fingerprint" => entry.fingerprint = text,
-                                        _ => entry.reason = text,
+                                        b"reason" => entry.reason = text,
+                                        _ => unreachable!("{ONLY_KNOWN_KEYS}"),
                                     }
                                 }
                                 t.allowlist.push(entry);
@@ -645,7 +685,7 @@ impl<'t> Decoder<'t> {
                     };
                     c.health_endpoint = default_on(enabled, explicit, settings);
                 }
-                _ => {
+                b"seoMeta" => {
                     if let Some((enabled, settings)) = self.block(
                         value,
                         &path,
@@ -657,6 +697,7 @@ impl<'t> Decoder<'t> {
                         c.seo_meta = default_on(enabled, explicit, settings);
                     }
                 }
+                _ => unreachable!("{ONLY_KNOWN_KEYS}"),
             }
         }
     }

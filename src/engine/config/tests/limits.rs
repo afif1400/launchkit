@@ -678,7 +678,18 @@ fn comments_after_deep_nesting(size: usize, unit: &str) -> String {
     yaml
 }
 
-const HOSTILE: [(&str, ProportionalShape); 31] = [
+const HOSTILE: [(&str, ProportionalShape); 33] = [
+    ("mappings merging one aliased list", |size| {
+        let mut yaml = format!("x: &a {{}}\ny: &l [{}]\n", "*a, ".repeat(size / 8));
+        yaml.push_str("checks: {secrets: {allowlist: [");
+        fill_to(&mut yaml, size, "]}}\n", |_| "{<<: *l},".into());
+        yaml
+    }),
+    ("a long key under many aliases", |size| {
+        let mut yaml = format!("x: &k {}\nservices: {{<<: [", "k".repeat(size / 2));
+        fill_to(&mut yaml, size, "]}\n", |_| "{*k : 1},".into());
+        yaml
+    }),
     ("type error under an alias", |size| {
         (ALIAS_SHAPES[0].1)(size * 15 / 32, size / 25)
     }),

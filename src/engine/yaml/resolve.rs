@@ -36,10 +36,6 @@ impl Resolved {
     }
 }
 
-pub fn plain_tag(value: &str) -> &'static str {
-    resolve_plain("", value).tag()
-}
-
 /// yaml.v3's `resolve`. An explicit tag the value does not fit is fatal;
 /// `!!float` takes an integer only when it fits an int64.
 pub fn resolve(tag: &str, value: &str) -> Result<Resolved, String> {
