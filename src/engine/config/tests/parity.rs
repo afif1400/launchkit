@@ -247,7 +247,7 @@ fn run_case(name: &str, case: &Case, ci: bool) -> (i64, String) {
     let tmp = tempfile::tempdir().unwrap();
     let project = tmp.path().join(name);
     build(&project, case);
-    let (code, stderr) = match load_for_scan(&project, ci) {
+    let (code, stderr) = match load_for_scan(&project, ci, &[]) {
         Ok(cfg) => (0, render_notes(&cfg.notes)),
         Err(exit) => (i64::from(exit.code), exit.stderr),
     };

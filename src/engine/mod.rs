@@ -1,9 +1,19 @@
 pub mod catalog;
+pub mod checks;
 pub mod config;
 pub mod fsutil;
+mod glob;
+mod human;
 mod isprint;
+pub mod report;
+pub mod select;
+mod text;
+mod walk;
 pub mod yaml;
 
+use std::ffi::OsString;
+use std::io::Write;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 /// A Go `string`: bytes that are usually UTF-8. A `!!binary` value in the
@@ -183,4 +193,295 @@ pub fn sanitize_lines(s: &str) -> String {
 
 fn is_terminal_control(c: char) -> bool {
     c != '\t' && (c < ' ' || ('\x7f'..='\u{9f}').contains(&c))
+}
+
+const EXIT_USAGE: u8 = config::EXIT_USAGE;
+
+/// What `launchkit __scan` was asked to do: Go's `scan` flags.
+struct ScanArgs {
+    path: Option<OsString>,
+    ci: bool,
+    format: GoString,
+    verbose: bool,
+    only: Vec<GoString>,
+    skip: Vec<GoString>,
+}
+
+/// `launchkit __scan`: Go's `scan` command for the checks ported to Rust.
+pub fn scan_command(
+    args: &[OsString],
+    stdout: &mut dyn Write,
+    stderr: &mut dyn Write,
+    color: bool,
+) -> u8 {
+    match scan(args, stdout, stderr, color) {
+        Ok(code) => code,
+        Err(message) => {
+            let _ = writeln!(stderr, "{}", sanitize_lines(&message));
+            EXIT_USAGE
+        }
+    }
+}
+
+fn scan(
+    args: &[OsString],
+    stdout: &mut dyn Write,
+    stderr: &mut dyn Write,
+    color: bool,
+) -> Result<u8, String> {
+    let args = parse_scan_args(args)
+        .map_err(|e| format!("Error: {e}\nRun 'preflight --help' for usage."))?;
+    let json = match args.format.as_str() {
+        Some("json") => true,
+        Some("human") => false,
+        _ => {
+            return Err(format!(
+                "invalid --format {} (want human or json)",
+                go_quote(&args.format)
+            ))
+        }
+    };
+    let root = match &args.path {
+        None => std::env::current_dir()
+            .map_err(|e| format!("Error: failed to get current directory: {e}"))?,
+        Some(path) => {
+            let shown = valid_text(path.as_encoded_bytes());
+            match std::fs::metadata(path) {
+                Err(_) => return Err(format!("path does not exist: {shown}")),
+                Ok(m) if !m.is_dir() => return Err(format!("path is not a directory: {shown}")),
+                Ok(_) => PathBuf::from(path),
+            }
+        }
+    };
+
+    let flags = select::Flags::new(&args.only, &args.skip);
+    let flag_renamed = [
+        catalog::find_renamed("--only", flags.only().iter().filter_map(|id| id.as_str())),
+        catalog::find_renamed("--skip", flags.skip().iter().filter_map(|id| id.as_str())),
+    ]
+    .concat();
+    let cfg = match config::load_for_scan(&root, args.ci, &flag_renamed) {
+        Ok(cfg) => cfg,
+        Err(exit) => {
+            let _ = stderr.write_all(exit.stderr.as_bytes());
+            return Ok(exit.code);
+        }
+    };
+    if !flag_renamed.is_empty() {
+        return Err(format!(
+            "Error: {}",
+            catalog::renamed_ids_message(&flag_renamed)
+        ));
+    }
+    let _ = stderr.write_all(config::render_notes(&cfg.notes).as_bytes());
+
+    // ponytail: layout detection is not ported, so SEO checks count as
+    // enabled; a run that would include one is refused below. Port
+    // findMainLayout with the SEO checks.
+    let seo_default = true;
+    let enabled = select::enabled(&cfg, seo_default, &flags)?;
+    let mut list = Vec::new();
+    for id in enabled {
+        match checks::ported(id) {
+            Some(check) => list.push(check),
+            None => {
+                return Err(format!(
+                    "Error: check {id} is not ported to Rust yet; pass --only with ported checks (debug_statements)"
+                ))
+            }
+        }
+    }
+    let ctx = checks::Context {
+        root: &root,
+        config: &cfg,
+    };
+    let results: Vec<_> = list.into_iter().map(|c| checks::run_one(c, &ctx)).collect();
+
+    let coverage = select::core_coverage(&cfg, &flags, &results);
+    let text = if json {
+        report::json(
+            &cfg.project_name,
+            env!("CARGO_PKG_VERSION"),
+            &coverage,
+            &results,
+        )
+    } else {
+        human::render(&cfg.project_name, &results, &coverage, args.verbose, color)
+    };
+    if let Err(e) = stdout
+        .write_all(text.as_bytes())
+        .and_then(|_| stdout.flush())
+    {
+        let _ = writeln!(stderr, "write scan report: {e}");
+        return Ok(report::EXIT_FAIL);
+    }
+    Ok(report::exit_code(&results))
+}
+
+/// pflag's parsing of the `scan` flags. A flag may be given as `--name
+/// value` or `--name=value`, a bool as `--name` or `--name=<bool>`, and
+/// `--` ends the flags.
+fn parse_scan_args(args: &[OsString]) -> Result<ScanArgs, String> {
+    let mut out = ScanArgs {
+        path: None,
+        ci: false,
+        format: "human".into(),
+        verbose: false,
+        only: Vec::new(),
+        skip: Vec::new(),
+    };
+    let mut positional = Vec::new();
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        let bytes = arg.as_encoded_bytes();
+        if bytes == b"--" {
+            positional.extend(rest.by_ref().cloned());
+            break;
+        }
+        if !bytes.starts_with(b"-") || bytes == b"-" {
+            positional.push(arg.clone());
+            continue;
+        }
+        let (name, inline) = match bytes.iter().position(|&b| b == b'=') {
+            Some(i) => (&bytes[..i], Some(&bytes[i + 1..])),
+            None => (bytes, None),
+        };
+        let name = String::from_utf8_lossy(name).into_owned();
+        let mut value = || -> Result<GoString, String> {
+            match inline {
+                Some(v) => Ok(v.into()),
+                None => rest
+                    .next()
+                    .map(|v| v.as_encoded_bytes().into())
+                    .ok_or_else(|| format!("flag needs an argument: {name}")),
+            }
+        };
+        match name.as_str() {
+            "--ci" => out.ci = parse_bool(&name, inline)?,
+            "-v" | "--verbose" => out.verbose = parse_bool(&name, inline)?,
+            "--format" => out.format = value()?,
+            "--only" | "--skip" => {
+                let raw = value()?;
+                let ids = read_csv(&raw).map_err(|e| {
+                    format!(
+                        "invalid argument {} for \"{name}\" flag: {e}",
+                        go_quote(&raw)
+                    )
+                })?;
+                if name == "--only" {
+                    out.only.extend(ids)
+                } else {
+                    out.skip.extend(ids)
+                }
+            }
+            _ if name.starts_with("--") => return Err(format!("unknown flag: {name}")),
+            _ => return Err(format!("unknown shorthand flag: {name}")),
+        }
+    }
+    if positional.len() > 1 {
+        return Err(format!(
+            "accepts at most 1 arg(s), received {}",
+            positional.len()
+        ));
+    }
+    out.path = positional.pop();
+    Ok(out)
+}
+
+/// strconv.ParseBool, for a bool flag's optional `=value`.
+fn parse_bool(name: &str, value: Option<&[u8]>) -> Result<bool, String> {
+    match value {
+        None => Ok(true),
+        Some(b"1" | b"t" | b"T" | b"TRUE" | b"true" | b"True") => Ok(true),
+        Some(b"0" | b"f" | b"F" | b"FALSE" | b"false" | b"False") => Ok(false),
+        Some(v) => Err(format!(
+            "invalid argument {} for {name} flag: strconv.ParseBool: parsing {}: invalid syntax",
+            go_quote(v),
+            go_quote(v)
+        )),
+    }
+}
+
+const BARE_QUOTE: &str = "bare \" in non-quoted-field";
+const QUOTE_ERROR: &str = "extraneous or missing \" in quoted-field";
+
+/// pflag's `readAsCSV`: the first record of `value` read by Go's
+/// `encoding/csv`, so `"a,b"` quoting works and a bare quote is an error.
+fn read_csv(value: &[u8]) -> Result<Vec<GoString>, String> {
+    if value.is_empty() {
+        return Ok(Vec::new());
+    }
+    let normalized = value
+        .split(|&b| b == b'\n')
+        .map(|line| line.strip_suffix(b"\r").unwrap_or(line));
+    let lines: Vec<&[u8]> = normalized.collect();
+    // csv skips empty lines before the first record, and finds no record
+    // in a value that is only line breaks.
+    let start = lines.iter().position(|l| !l.is_empty()).ok_or("EOF")?;
+    let mut line_no = start;
+    let mut line = lines[line_no];
+    // A column is a 1-based byte offset into the whole line.
+    let error = |line_no: usize, column: usize, what: &str| {
+        let at = format!(
+            "parse error on line {}, column {column}: {what}",
+            line_no + 1
+        );
+        if line_no == start {
+            at
+        } else {
+            format!("record on line {}; {at}", start + 1)
+        }
+    };
+    let mut fields = Vec::new();
+    loop {
+        let offset = lines[line_no].len() - line.len();
+        if line.first() != Some(&b'"') {
+            let end = line.iter().position(|&b| b == b',').unwrap_or(line.len());
+            if let Some(quote) = line[..end].iter().position(|&b| b == b'"') {
+                return Err(error(line_no, offset + quote + 1, BARE_QUOTE));
+            }
+            fields.push(GoString::from(&line[..end]));
+            if end == line.len() {
+                return Ok(fields);
+            }
+            line = &line[end + 1..];
+            continue;
+        }
+        line = &line[1..];
+        let mut field = Vec::new();
+        loop {
+            match line.iter().position(|&b| b == b'"') {
+                Some(i) => {
+                    field.extend_from_slice(&line[..i]);
+                    line = &line[i + 1..];
+                    match line.first() {
+                        Some(b'"') => {
+                            field.push(b'"');
+                            line = &line[1..];
+                        }
+                        Some(b',') => {
+                            line = &line[1..];
+                            break;
+                        }
+                        None => {
+                            fields.push(field.into());
+                            return Ok(fields);
+                        }
+                        Some(_) => {
+                            let column = lines[line_no].len() - line.len();
+                            return Err(error(line_no, column, QUOTE_ERROR));
+                        }
+                    }
+                }
+                None if line_no + 1 < lines.len() => {
+                    field.extend_from_slice(line);
+                    field.push(b'\n');
+                    line_no += 1;
+                    line = lines[line_no];
+                }
+                None => return Err(error(line_no, lines[line_no].len() + 1, QUOTE_ERROR)),
+            }
+        }
+        fields.push(field.into());
+    }
 }

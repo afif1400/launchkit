@@ -191,15 +191,23 @@ pub struct ConfigExit {
 }
 
 /// `scan`'s config step: the config, or the stderr text and exit code the
-/// Go engine prints when loading fails. The caller prints `cfg.notes` with
-/// `render_notes`.
-pub fn load_for_scan(project_dir: &Path, ci: bool) -> Result<PreflightConfig, ConfigExit> {
-    load(project_dir).map_err(|e| config_exit(&e, ci))
+/// Go engine prints when loading fails. A renamed ID in the config is
+/// reported together with `flag_renamed`, the ones in `--only` and
+/// `--skip`. The caller prints `cfg.notes` with `render_notes`.
+pub fn load_for_scan(
+    project_dir: &Path,
+    ci: bool,
+    flag_renamed: &[RenamedId],
+) -> Result<PreflightConfig, ConfigExit> {
+    load(project_dir).map_err(|e| config_exit(&e, ci, flag_renamed))
 }
 
-fn config_exit(error: &LoadError, ci: bool) -> ConfigExit {
+fn config_exit(error: &LoadError, ci: bool, flag_renamed: &[RenamedId]) -> ConfigExit {
     let text = match error {
-        LoadError::Renamed(ids) => format!("Error: {}", catalog::renamed_ids_message(ids)),
+        LoadError::Renamed(ids) => {
+            let all = [ids.as_slice(), flag_renamed].concat();
+            format!("Error: {}", catalog::renamed_ids_message(&all))
+        }
         LoadError::Failed(msg) if ci => format!("Error: {msg}"),
         LoadError::Failed(msg) => {
             format!("Error: {msg}\nRun 'preflight init' to create a configuration file.")
