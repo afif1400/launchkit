@@ -7,14 +7,15 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 const CASES: &str = "tests/parity/config";
 
 /// One deliberate difference from Go in tests/parity/known_differences.json.
-/// Each case it covers holds Rust's exact output in `rust.json` beside
-/// Go's `golden.json`; `tests` names the tests that pin it on inputs too
+/// Each case it covers holds Rust's exact output in its suite's
+/// `<suite>.rust.json`; `tests` names the tests that pin it on inputs too
 /// big for the corpus.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct KnownDifference {
     id: String,
     reason: String,
+    changes_exit: bool,
     cases: Vec<String>,
     tests: Vec<String>,
 }
@@ -54,16 +55,70 @@ impl Output {
 
 type Expected = BTreeMap<String, Output>;
 
-/// The case each listed difference covers, by case name. Fails on a
-/// missing field, a repeated id or case, a case with no directory, or a
-/// test this test binary does not have.
-fn known_differences(dirs: &[PathBuf]) -> HashMap<String, String> {
+/// A case as capture_config.py stores it: one kind of input, and Go's
+/// output.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Case {
+    yaml: Option<String>,
+    yaml_base64: Option<String>,
+    symlink_to: Option<String>,
+    file: Option<String>,
+    recipe: Option<Value>,
+    go: Expected,
+}
+
+/// Every case by name, with the suite file that holds it.
+fn cases() -> BTreeMap<String, (String, Case)> {
+    let mut all = BTreeMap::new();
+    for path in suite_files("") {
+        let suite = path.file_stem().unwrap().to_str().unwrap().to_string();
+        let cases: BTreeMap<String, Case> =
+            serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        for (name, case) in cases {
+            assert!(
+                all.insert(name.clone(), (suite.clone(), case)).is_none(),
+                "{name} is in two suites"
+            );
+        }
+    }
+    all
+}
+
+/// The suite files whose names end in `<suffix>.json`, `.rust` or none.
+fn suite_files(suffix: &str) -> Vec<PathBuf> {
+    let mut paths: Vec<PathBuf> = fs::read_dir(CASES)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| {
+            let name = path.file_name().unwrap().to_str().unwrap();
+            name.ends_with(".json") && name.ends_with(".rust.json") == (suffix == ".rust")
+        })
+        .collect();
+    paths.sort();
+    paths
+}
+
+fn rust_expectations() -> HashMap<String, Expected> {
+    let mut all = HashMap::new();
+    for path in suite_files(".rust") {
+        let expected: BTreeMap<String, Expected> =
+            serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        all.extend(expected);
+    }
+    all
+}
+
+/// The difference each listed case belongs to, by case name. Fails on a
+/// missing field, a repeated id or case, an unknown case, or a test this
+/// test binary does not have.
+fn known_differences(cases: &BTreeMap<String, (String, Case)>) -> HashMap<String, (String, bool)> {
     let entries: Vec<KnownDifference> =
         serde_json::from_str(&fs::read_to_string("tests/parity/known_differences.json").unwrap())
             .unwrap();
     let tests = test_names();
     let mut ids = HashSet::new();
-    let mut cases = HashMap::new();
+    let mut listed = HashMap::new();
     for entry in entries {
         assert!(ids.insert(entry.id.clone()), "{} is listed twice", entry.id);
         assert!(!entry.reason.is_empty(), "{} has no reason", entry.id);
@@ -77,18 +132,18 @@ fn known_differences(dirs: &[PathBuf]) -> HashMap<String, String> {
         }
         for case in entry.cases {
             assert!(
-                dirs.iter().any(|dir| dir.ends_with(&case)),
+                cases.contains_key(&case),
                 "{}: no case named {case}",
                 entry.id
             );
-            let id = entry.id.clone();
+            let at = (entry.id.clone(), entry.changes_exit);
             assert!(
-                cases.insert(case.clone(), id).is_none(),
+                listed.insert(case.clone(), at).is_none(),
                 "{case} is listed twice"
             );
         }
     }
-    cases
+    listed
 }
 
 fn test_names() -> HashSet<String> {
@@ -104,21 +159,11 @@ fn test_names() -> HashSet<String> {
         .collect()
 }
 
-fn case_dirs() -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = fs::read_dir(CASES)
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .filter(|path| path.is_dir())
-        .collect();
-    dirs.sort();
-    dirs
-}
-
-fn rust_output(dir: &Path) -> Expected {
+fn rust_output(name: &str, case: &Case) -> Expected {
     ["ci", "local"]
         .into_iter()
         .map(|mode| {
-            let (exit, stderr) = run_case(dir, mode == "ci");
+            let (exit, stderr) = run_case(name, case, mode == "ci");
             (mode.to_string(), Output::new(exit, stderr))
         })
         .collect()
@@ -126,106 +171,127 @@ fn rust_output(dir: &Path) -> Expected {
 
 #[test]
 fn matches_the_go_engine_on_parity_cases() {
-    let dirs = case_dirs();
+    let cases = cases();
     let source = fs::read_to_string("tests/parity/GOLDEN_SOURCE").unwrap();
     let recorded = source
         .lines()
         .find_map(|line| line.strip_prefix("cases "))
         .unwrap();
-    assert_eq!(dirs.len().to_string(), recorded, "case count");
-    let known = known_differences(&dirs);
+    assert_eq!(cases.len().to_string(), recorded, "case count");
+    let known = known_differences(&cases);
+    let mut expectations = rust_expectations();
     let mut failures = Vec::new();
-    for dir in dirs {
-        let name = dir.file_name().unwrap().to_str().unwrap();
-        let golden: Expected =
-            serde_json::from_str(&fs::read_to_string(dir.join("golden.json")).unwrap()).unwrap();
-        let rust = rust_output(&dir);
-        let expected_path = dir.join("rust.json");
-        let Some(id) = known.get(name) else {
-            if expected_path.exists() {
+    for (name, (_, case)) in &cases {
+        if cfg!(not(unix)) && case.symlink_to.is_some() {
+            continue;
+        }
+        let golden = &case.go;
+        let rust = rust_output(name, case);
+        let expected = expectations.remove(name);
+        let Some((id, changes_exit)) = known.get(name) else {
+            if expected.is_some() {
                 failures.push(format!(
-                    "{name}: rust.json but no known difference lists it"
+                    "{name}: a Rust expectation but no known difference lists it"
                 ));
             }
-            if rust != golden {
+            if rust != *golden {
                 failures.push(format!("{name}\n  go:   {golden:?}\n  rust: {rust:?}"));
             }
             continue;
         };
-        let Ok(text) = fs::read_to_string(&expected_path) else {
-            failures.push(format!("{name}: {id} lists it but it has no rust.json"));
+        let Some(expected) = expected else {
+            failures.push(format!(
+                "{name}: {id} lists it but it has no Rust expectation"
+            ));
             continue;
         };
-        let expected: Expected = serde_json::from_str(&text).unwrap();
         if rust != expected {
             failures.push(format!(
                 "{name} ({id})\n  want: {expected:?}\n  rust: {rust:?}"
             ));
         }
-        if expected == golden {
+        if expected == *golden {
             failures.push(format!("{name}: matches Go now; drop it from {id}"));
         }
-        if expected
+        let exit_changes = expected
             .iter()
-            .any(|(mode, out)| out.exit != golden[mode].exit)
-        {
-            failures.push(format!("{name}: {id} changes the exit code"));
+            .any(|(mode, out)| out.exit != golden[mode].exit);
+        if exit_changes != *changes_exit {
+            failures.push(format!("{name}: {id} says changes_exit is {changes_exit}"));
         }
     }
+    failures.extend(
+        expectations
+            .keys()
+            .map(|name| format!("{name}: a Rust expectation for no case")),
+    );
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
-#[ignore = "rewrites rust.json; run with BLESS_KNOWN_DIFFERENCES=1 and --ignored --exact"]
+#[ignore = "rewrites <suite>.rust.json; run with BLESS_KNOWN_DIFFERENCES=1 and --ignored --exact"]
 fn bless_known_differences() {
     if std::env::var("BLESS_KNOWN_DIFFERENCES").as_deref() != Ok("1") {
         return;
     }
-    let dirs = case_dirs();
-    for name in known_differences(&dirs).keys() {
-        let dir = Path::new(CASES).join(name);
-        let text = serde_json::to_string_pretty(&rust_output(&dir)).unwrap() + "\n";
-        fs::write(dir.join("rust.json"), text).unwrap();
+    let cases = cases();
+    let known = known_differences(&cases);
+    let mut suites: BTreeMap<&str, BTreeMap<&str, Expected>> = BTreeMap::new();
+    for (name, (suite, case)) in &cases {
+        if known.contains_key(name) {
+            let out = rust_output(name, case);
+            suites.entry(suite).or_default().insert(name, out);
+        }
+    }
+    for path in suite_files(".rust") {
+        fs::remove_file(path).unwrap();
+    }
+    for (suite, expected) in suites {
+        let text = serde_json::to_string_pretty(&expected).unwrap() + "\n";
+        fs::write(Path::new(CASES).join(format!("{suite}.rust.json")), text).unwrap();
     }
 }
 
-/// The exit code and stderr for one parity case, built as
+/// The exit code and stderr for one parity case, with the case built as
 /// capture_config.py builds it for the Go engine.
-fn run_case(dir: &Path, ci: bool) -> (i64, String) {
-    let symlink = dir.join("preflight.yml");
-    if dir.ends_with("symlinked_file") && !cfg!(windows) {
-        assert!(
-            fs::symlink_metadata(&symlink).is_ok_and(|m| m.is_symlink()),
-            "{} lost its symlink; restore it with git checkout",
-            symlink.display()
-        );
-    }
-    let recipe = dir.join("recipe.json");
-    let recipe = match fs::read_to_string(&recipe) {
-        Ok(text) => Some(text),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(e) => panic!("{}: {e}", recipe.display()),
-    };
-    let built = recipe.map(|recipe| {
-        let tmp = tempfile::tempdir().unwrap();
-        let project = tmp.path().join(dir.file_name().unwrap());
-        fs::create_dir(&project).unwrap();
-        let mut yaml = String::new();
-        expand(&serde_json::from_str(&recipe).unwrap(), 0, &mut yaml);
-        fs::write(project.join("preflight.yml"), yaml).unwrap();
-        (tmp, project)
-    });
-    let project = built.as_ref().map_or(dir, |(_, p)| p.as_path());
-    let (code, stderr) = match load_for_scan(project, ci) {
+fn run_case(name: &str, case: &Case, ci: bool) -> (i64, String) {
+    let tmp = tempfile::tempdir().unwrap();
+    let project = tmp.path().join(name);
+    build(&project, case);
+    let (code, stderr) = match load_for_scan(&project, ci) {
         Ok(cfg) => (0, render_notes(&cfg.notes)),
         Err(exit) => (i64::from(exit.code), exit.stderr),
     };
-    let case = format!("{CASES}/{}", dir.file_name().unwrap().to_string_lossy());
+    let at = format!("{CASES}/{name}");
     let file = project.join("preflight.yml").display().to_string();
     let stderr = stderr
-        .replace(&file, &format!("{case}/preflight.yml"))
-        .replace(&project.display().to_string(), &case);
+        .replace(&file, &format!("{at}/preflight.yml"))
+        .replace(&project.display().to_string(), &at);
     (code, stderr)
+}
+
+fn build(project: &Path, case: &Case) {
+    fs::create_dir(project).unwrap();
+    let file = project.join("preflight.yml");
+    if let Some(recipe) = &case.recipe {
+        let mut yaml = String::new();
+        expand(recipe, 0, &mut yaml);
+        fs::write(file, yaml).unwrap();
+    } else if let Some(bytes) = &case.yaml_base64 {
+        fs::write(file, crate::engine::yaml::decode_base64(bytes).unwrap()).unwrap();
+    } else if let Some(target) = &case.symlink_to {
+        fs::write(project.join(target), case.yaml.as_deref().unwrap()).unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(target, file).unwrap();
+    } else if let Some(yaml) = &case.yaml {
+        fs::write(file, yaml).unwrap();
+    } else {
+        match case.file.as_deref() {
+            Some("directory") => fs::create_dir(file).unwrap(),
+            Some("missing") => {}
+            other => panic!("{}: no input ({other:?})", project.display()),
+        }
+    }
 }
 
 fn number(value: &Value) -> u32 {

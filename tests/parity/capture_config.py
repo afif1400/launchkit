@@ -2,17 +2,21 @@
 
 Usage: python3 tests/parity/capture_config.py target/release/launchkit-engine
 
-Each directory under tests/parity/config is a project. The script scans it
-with and without --ci and writes golden.json beside its preflight.yml, then
-records where the goldens came from in tests/parity/GOLDEN_SOURCE. The Rust
-loader's test reads these files.
+Each tests/parity/config/<suite>.json maps a case name to its input and
+the Go engine's output. The script builds each case as a project in a
+temporary directory, scans it with and without --ci, stores the output
+under the case's "go" key as if the project were tests/parity/config/<case>,
+and records where the goldens came from in tests/parity/GOLDEN_SOURCE. The
+Rust parity test builds the projects the same way.
 
-A large case holds recipe.json instead of preflight.yml, a list of parts: a
-string is itself, {"repeat": n, "of": parts} is its parts n times, and
-{"index": k} is the enclosing repeat's count so far plus k. The Rust parity
-test expands recipes the same way. Stderr over 16 KiB is stored as its
-length and SHA-256.
+A case's input is one of: "yaml", the file's text; "yaml_base64", its bytes;
+"symlink_to", a name preflight.yml links to, holding "yaml"; "file":
+"directory" or "missing"; or "recipe", a list of parts: a string is itself,
+{"repeat": n, "of": parts} is its parts n times, and {"index": k} is the
+enclosing repeat's count so far plus k. Stderr over 16 KiB is stored as
+its length and SHA-256.
 """
+import base64
 import hashlib
 import json
 import os
@@ -78,18 +82,33 @@ def scan(engine, project, env, case):
     return golden
 
 
-def capture(engine, case, env):
-    recipe = case / "recipe.json"
-    if recipe.exists():
-        with tempfile.TemporaryDirectory() as tmp:
-            project = Path(tmp) / case.name
-            project.mkdir()
-            yaml = expand(load_recipe(recipe.read_text(encoding="utf-8")))
-            (project / "preflight.yml").write_bytes(yaml.encode("utf-8"))
-            return scan(engine, project.as_posix(), env, case.as_posix())
-    if case.name == "symlinked_file" and os.name != "nt" and not (case / "preflight.yml").is_symlink():
-        sys.exit(f"{case}/preflight.yml lost its symlink; restore it with git checkout")
-    return scan(engine, case.as_posix(), env, case.as_posix())
+def build(project, case):
+    project.mkdir()
+    file = project / "preflight.yml"
+    if "recipe" in case:
+        file.write_bytes(expand(case["recipe"]).encode("utf-8"))
+    elif "yaml_base64" in case:
+        file.write_bytes(base64.b64decode(case["yaml_base64"], validate=True))
+    elif "symlink_to" in case:
+        (project / case["symlink_to"]).write_bytes(case["yaml"].encode("utf-8"))
+        file.symlink_to(case["symlink_to"])
+    elif "yaml" in case:
+        file.write_bytes(case["yaml"].encode("utf-8"))
+    elif case.get("file") == "directory":
+        file.mkdir()
+    elif case.get("file") != "missing":
+        sys.exit(f"{project.name} has no input")
+
+
+def capture(engine, name, case, env):
+    with tempfile.TemporaryDirectory() as tmp:
+        project = Path(tmp) / name
+        build(project, case)
+        return scan(engine, project.as_posix(), env, (CASES / name).as_posix())
+
+
+def load_suite(path):
+    return json.loads(path.read_text(encoding="utf-8"), parse_int=unsigned)
 
 
 def main():
@@ -98,16 +117,21 @@ def main():
     engine = Path(sys.argv[1]).resolve()
     os.chdir(ROOT)
     env = {**os.environ, "PREFLIGHT_NO_UPDATE_CHECK": "1"}
-    cases = sorted(p for p in CASES.iterdir() if p.is_dir())
-    for case in cases:
-        golden = capture(engine, case, env)
-        text = json.dumps(golden, indent=2, ensure_ascii=False) + "\n"
-        (case / "golden.json").write_bytes(text.encode("utf-8"))
-        print(case.name, golden["ci"]["exit"], golden["local"]["exit"])
+    count = 0
+    for path in sorted(CASES.glob("*.json")):
+        if path.name.endswith(".rust.json"):
+            continue
+        suite = load_suite(path)
+        for name, case in suite.items():
+            case["go"] = capture(engine, name, case, env)
+            print(name, case["go"]["ci"]["exit"], case["go"]["local"]["exit"])
+        count += len(suite)
+        text = json.dumps(suite, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+        path.write_bytes(text.encode("utf-8"))
     commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "engine"],
                             capture_output=True, text=True, check=True).stdout.strip()
     yaml = re.search(r"gopkg\.in/yaml\.v3 (\S+)", Path("engine/go.mod").read_text()).group(1)
-    SOURCE.write_bytes(f"engine {commit}\ngopkg.in/yaml.v3 {yaml}\ncases {len(cases)}\n".encode())
+    SOURCE.write_bytes(f"engine {commit}\ngopkg.in/yaml.v3 {yaml}\ncases {count}\n".encode())
 
 
 if __name__ == "__main__":
