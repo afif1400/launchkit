@@ -288,8 +288,10 @@ impl Builder {
             ));
         }
         let full = format!("{}{}", tag.handle, tag.suffix);
+        if full == "!" {
+            return Ok(0);
+        }
         let short: Box<str> = match full.strip_prefix("tag:yaml.org,2002:") {
-            _ if full == "!" => return Ok(0),
             Some(core) => format!("!!{core}").into(),
             None => full.into(),
         };
