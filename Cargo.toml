@@ -7,9 +7,10 @@ rust-version = "1.87"
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 dirs = "6"
+regex = "1"
 saphyr-parser = { path = "vendor/saphyr-parser" }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["raw_value"] }
 sha2 = "0.10"
 tempfile = "3"
 
