@@ -16,10 +16,12 @@ struct BadPattern;
 /// nested or repeated `{a,b}` groups cost length times alternatives, and Go
 /// spends minutes or overflows its stack on them. Each call here spends the
 /// pattern's length plus CALL_WORK from this budget, and a match that runs
-/// out is a bad pattern, so a pattern over 4 KiB never matches. The budget
-/// keeps one pattern under about 10 microseconds per file; matching
+/// out is a bad pattern, so a pattern over 4 KiB never matches. Each step of
+/// the match loop, `*` retries and class scans included, spends 1/16 of a
+/// byte, so one pattern stays near 65,536 steps per file; matching
 /// alternatives without the copies would lift it.
-const MAX_WORK: usize = 1 << 12;
+const STEPS_PER_BYTE: usize = 16;
+const MAX_WORK: usize = (1 << 12) * STEPS_PER_BYTE;
 const CALL_WORK: usize = 32;
 
 /// `ok, _ := doublestar.Match(pattern, name); ok`
@@ -33,8 +35,13 @@ pub fn matches(pattern: &[u8], name: &[u8]) -> bool {
 
 fn spend(work: &mut usize, pattern: &[u8]) -> Result<(), BadPattern> {
     *work = work
-        .checked_sub(pattern.len() + CALL_WORK)
+        .checked_sub((pattern.len() + CALL_WORK) * STEPS_PER_BYTE)
         .ok_or(BadPattern)?;
+    Ok(())
+}
+
+fn step(work: &mut usize) -> Result<(), BadPattern> {
+    *work = work.checked_sub(1).ok_or(BadPattern)?;
     Ok(())
 }
 
@@ -70,6 +77,7 @@ fn do_match(
     let plen = pattern.len();
     let mut start_of_segment = p == 0 || pattern[p - 1] == b'/';
     'outer: while n < name.len() {
+        step(work)?;
         // Leaving this block without `continue` means the pattern did not
         // match here: backtrack.
         'here: {
@@ -124,6 +132,7 @@ fn do_match(
                     }
                     let (mut matched, mut last) = (false, MAX_RUNE);
                     while p < plen && pattern[p] != b']' {
+                        step(work)?;
                         let (mut pr, mut pl) = decode(&pattern[p..]);
                         p += pl;
                         if last < MAX_RUNE && pr == '-' as u32 && p < plen && pattern[p] != b']' {
@@ -229,6 +238,7 @@ fn do_match(
         if ds_pat >= 0 {
             n = ds_name as usize;
             while n < name.len() {
+                step(work)?;
                 let (r, l) = decode(&name[n..]);
                 n += l;
                 if r == SEP {
@@ -380,6 +390,8 @@ mod tests {
             (format!("{}x.js", "{,}".repeat(24)), "y.js", false),
             (nested, "x.js", false),
             (long.clone(), long.as_str(), false),
+            (format!("*[{}a]", "b".repeat(4000)), long.as_str(), false),
+            ("**/*.test.js".to_string(), "a/b/c/d/e/f/g/x.test.js", true),
         ];
         for (pattern, name, want) in cases {
             assert_eq!(
