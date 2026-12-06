@@ -1,0 +1,1180 @@
+{
+ "alias_contains_itself": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: anchor 'a' value contains itself\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: anchor 'a' value contains itself\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services: &a\n  <<: *a\n"
+ },
+ "alias_key_sets_field_twice": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: field stack already set in type config.PreflightConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: field stack already set in type config.PreflightConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &k stack\nstack: a\n*k : b\n"
+ },
+ "anchor_redefined": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"declard\" under services.sentry: at line 3; unknown key \"declard\" under services.sentry: at line 3. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"declard\" under services.sentry: at line 3; unknown key \"declard\" under services.sentry: at line 3. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &a {declared: true}\n  sentry: &a {declard: false}\n  slack: *a\n"
+ },
+ "anchors_valid": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "services:\n  stripe: &d {declared: true}\n  sentry: *d\nignore: &i [ssl]\n"
+ },
+ "bad_mail_domain": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid emailAuth.domain\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid emailAuth.domain\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  emailAuth:\n    enabled: true\n    domain: -mail.example.com\n"
+ },
+ "bad_mail_domain_unicode": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: emailAuth.domain must be an ASCII DNS name\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: emailAuth.domain must be an ASCII DNS name\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  emailAuth:\n    domain: mäil.example.com\n"
+ },
+ "bad_mail_domain_url": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: emailAuth.domain must name the email sending domain, e.g. mail.example.com\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: emailAuth.domain must name the email sending domain, e.g. mail.example.com\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  emailAuth:\n    domain: https://example.com\n"
+ },
+ "bad_service_key": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"sentyr\" under services: (did you mean \"sentry\"?); run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"sentyr\" under services: (did you mean \"sentry\"?); run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  sentyr:\n    declared: true\n"
+ },
+ "bad_service_key_no_suggestion": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"zzzzzzzz\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"zzzzzzzz\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  zzzzzzzz:\n    declared: true\n"
+ },
+ "binary_tag": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: !!binary value contains invalid base64 data\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: !!binary value contains invalid base64 data\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: !!binary aGVsbG8=\nstack: !!binary '***'\n"
+ },
+ "bool_scalar_forms": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!int `1` into bool; line 5: cannot unmarshal !!int `0x1F` into bool; line 7: cannot unmarshal !!int `0o17` into bool; line 9: cannot unmarshal !!int `017` into bool; line 11: cannot unmarshal !!float `09` into bool; line 13: cannot unmarshal !!int `1_000` into bool; line 15: cannot unmarshal !!int `+1` into bool; line 17: cannot unmarshal !!int `-1` into bool; line 19: cannot unmarshal !!int `-0b1` into bool; line 21: cannot unmarshal !!str `0b` into bool; line 23: cannot unmarshal !!float `.5` into bool; line 25: cannot unmarshal !!float `1e5` into bool; line 27: cannot unmarshal !!str `1e999` into bool; line 29: cannot unmarshal !!float `+.inf` into bool; line 31: cannot unmarshal !!float `.NaN` into bool; line 33: cannot unmarshal !!timestamp `2024-1-2` into bool; line 35: cannot unmarshal !!str `2024-02-30` into bool; line 37: cannot unmarshal !!timestamp `2024-01...` into bool; line 39: cannot unmarshal !!timestamp `2024-01...` into bool; line 41: cannot unmarshal !!timestamp `2024-01...` into bool; line 43: cannot unmarshal !!str `2024-13-01` into bool; line 45: cannot unmarshal !!str `2024-01...` into bool; line 53: cannot unmarshal !!str `true` into bool; line 57: cannot unmarshal !!str `abcdefg...` into bool; line 59: cannot unmarshal !!str `true` into bool; line 61: cannot unmarshal !!merge `<<` into bool; line 63: cannot unmarshal !!float `1` into bool; line 65: cannot unmarshal !!timestamp `2024-01-02` into bool; line 67: cannot unmarshal !!int `-922337...` into bool; line 69: cannot unmarshal !!float `-922337...` into bool; line 71: cannot unmarshal !!int `1844674...` into bool; line 73: cannot unmarshal !!float `1844674...` into bool; line 75: cannot unmarshal !!float `+184467...` into bool; line 77: cannot unmarshal !!str `0x` into bool; line 79: cannot unmarshal !!float `1.` into bool; line 81: cannot unmarshal !!float `1.e5` into bool; line 83: cannot unmarshal !!float `-.5` into bool; line 85: cannot unmarshal !!str `true` into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!int `1` into bool; line 5: cannot unmarshal !!int `0x1F` into bool; line 7: cannot unmarshal !!int `0o17` into bool; line 9: cannot unmarshal !!int `017` into bool; line 11: cannot unmarshal !!float `09` into bool; line 13: cannot unmarshal !!int `1_000` into bool; line 15: cannot unmarshal !!int `+1` into bool; line 17: cannot unmarshal !!int `-1` into bool; line 19: cannot unmarshal !!int `-0b1` into bool; line 21: cannot unmarshal !!str `0b` into bool; line 23: cannot unmarshal !!float `.5` into bool; line 25: cannot unmarshal !!float `1e5` into bool; line 27: cannot unmarshal !!str `1e999` into bool; line 29: cannot unmarshal !!float `+.inf` into bool; line 31: cannot unmarshal !!float `.NaN` into bool; line 33: cannot unmarshal !!timestamp `2024-1-2` into bool; line 35: cannot unmarshal !!str `2024-02-30` into bool; line 37: cannot unmarshal !!timestamp `2024-01...` into bool; line 39: cannot unmarshal !!timestamp `2024-01...` into bool; line 41: cannot unmarshal !!timestamp `2024-01...` into bool; line 43: cannot unmarshal !!str `2024-13-01` into bool; line 45: cannot unmarshal !!str `2024-01...` into bool; line 53: cannot unmarshal !!str `true` into bool; line 57: cannot unmarshal !!str `abcdefg...` into bool; line 59: cannot unmarshal !!str `true` into bool; line 61: cannot unmarshal !!merge `<<` into bool; line 63: cannot unmarshal !!float `1` into bool; line 65: cannot unmarshal !!timestamp `2024-01-02` into bool; line 67: cannot unmarshal !!int `-922337...` into bool; line 69: cannot unmarshal !!float `-922337...` into bool; line 71: cannot unmarshal !!int `1844674...` into bool; line 73: cannot unmarshal !!float `1844674...` into bool; line 75: cannot unmarshal !!float `+184467...` into bool; line 77: cannot unmarshal !!str `0x` into bool; line 79: cannot unmarshal !!float `1.` into bool; line 81: cannot unmarshal !!float `1.e5` into bool; line 83: cannot unmarshal !!float `-.5` into bool; line 85: cannot unmarshal !!str `true` into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  s0:\n    declared: 1\n  s1:\n    declared: 0x1F\n  s2:\n    declared: 0o17\n  s3:\n    declared: 017\n  s4:\n    declared: 09\n  s5:\n    declared: 1_000\n  s6:\n    declared: +1\n  s7:\n    declared: -1\n  s8:\n    declared: -0b1\n  s9:\n    declared: 0b\n  s10:\n    declared: .5\n  s11:\n    declared: 1e5\n  s12:\n    declared: 1e999\n  s13:\n    declared: +.inf\n  s14:\n    declared: .NaN\n  s15:\n    declared: 2024-1-2\n  s16:\n    declared: 2024-02-30\n  s17:\n    declared: 2024-01-02T10:20:30Z\n  s18:\n    declared: 2024-01-02 10:20:30\n  s19:\n    declared: 2024-01-02t1:2:3+05:30\n  s20:\n    declared: 2024-13-01\n  s21:\n    declared: 2024-01-02T10:20:30\n  s22:\n    declared: y\n  s23:\n    declared: N\n  s24:\n    declared: ~\n  s25:\n    declared: !!str true\n  s26:\n    declared: !foo yes\n  s27:\n    declared: 'abcdefghijk'\n  s28:\n    declared: \"true\"\n  s29:\n    declared: <<\n  s30:\n    declared: !!float 1\n  s31:\n    declared: !!timestamp 2024-01-02\n  s32:\n    declared: -9223372036854775808\n  s33:\n    declared: -9223372036854775809\n  s34:\n    declared: 18446744073709551615\n  s35:\n    declared: 18446744073709551616\n  s36:\n    declared: +18446744073709551615\n  s37:\n    declared: 0x\n  s38:\n    declared: 1.\n  s39:\n    declared: 1.e5\n  s40:\n    declared: -.5\n  lit:\n    declared: |-\n      true\n"
+ },
+ "bool_yaml11": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  security:\n    enabled: yes\n  license:\n    enabled: Off\n  adsTxt:\n    enabled: 'on'\n"
+ },
+ "checks_null": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks: ~\nurls:\n"
+ },
+ "checks_sequence": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into config.ChecksConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into config.ChecksConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks: []\n"
+ },
+ "comments_only": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "# nothing here\n"
+ },
+ "complex_key": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "? [a]\n: b\n"
+ },
+ "control_character": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: control characters are not allowed\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: control characters are not allowed\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: a\u0001b\n"
+ },
+ "deep_block_nesting": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: exceeded max depth of 10000\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: exceeded max depth of 10000\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "ignore:\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - x\n"
+ },
+ "deep_flow_nesting_later_line": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: exceeded max depth of 10000\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: exceeded max depth of 10000\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: x\nignore: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: {a: \n"
+ },
+ "deep_nesting": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: exceeded max depth of 10000\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: exceeded max depth of 10000\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "ignore: [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\n"
+ },
+ "defaults_applied": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: demo\nurls:\n  staging: localhost:3000\n  production: example.com\nchecks:\n  healthEndpoint:\n    enabled: true\n  envParity: {}\n"
+ },
+ "document_end_only": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: did not find expected node content\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: did not find expected node content\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "...\n"
+ },
+ "document_marker_only": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "---\n"
+ },
+ "duplicate_key": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 4: mapping key \"projectName\" already defined at line 1\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 4: mapping key \"projectName\" already defined at line 1\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: a\nchecks:\n  security: {}\nprojectName: b\n"
+ },
+ "duplicate_key_quoted": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"projectName\" already defined at line 1\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"projectName\" already defined at line 1\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: a\n'projectName': b\n"
+ },
+ "empty_file": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": ""
+ },
+ "error_with_escapes": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"evil\\x1b[31m\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: unknown service ID \"evil\\x1b[31m\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  \"evil\\e[31m\":\n    declared: true\n"
+ },
+ "explicit_tag_mismatch": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `abc` as a !!int\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `abc` as a !!int\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  security:\n    enabled: !!int abc\n"
+ },
+ "flow_and_block_scalars": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: found incompatible YAML document\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: found incompatible YAML document\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "%YAML 1.2\n---\n# comment\n\"projectName\": |\n  multi\n  line\nstack: >-\n  folded\n  text\nurls: {staging: 'localhost:1', production: \"example.com\"}\n...\n"
+ },
+ "fullwidth_first_char": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"～projectName\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"～projectName\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "～projectName: x\n"
+ },
+ "ignore_glob_escapes": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid glob \"c/}\" in ignore\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid glob \"c/}\" in ignore\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "ignore: ['a\\\\', 'b/{x,y}', 'c/}', 'd/[!]', 'e/[\\\\]]']\n"
+ },
+ "invalid_ignore_glob": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid glob \"web/[x\" in ignore\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid glob \"web/[x\" in ignore\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "ignore: ['web/[x']\n"
+ },
+ "invalid_utf8": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid leading UTF-8 octet\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid leading UTF-8 octet\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "cHJvamVjdE5hbWU6IP/+Cg=="
+ },
+ "key_mapping_value_in_list": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!map into string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!map into string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "ignore:\n  - a: b\n  - ssl\n"
+ },
+ "mail_domain_disabled_bad": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  emailAuth:\n    enabled: false\n    domain: https://example.com\n"
+ },
+ "merge_keys": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"allowlist\" under checks.secrets: at line 8. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"allowlist\" under checks.secrets: at line 8. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &on\n    declared: true\n  sentry:\n    <<: *on\nchecks:\n  secrets: &s\n    allowlist:\n      - path: 'a/**'\n  envParity:\n    <<: *s\n"
+ },
+ "merge_not_a_map": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  security:\n    <<: [a]\n"
+ },
+ "merge_sequence": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "services:\n  stripe: &a {declared: true}\n  sentry: &b {declared: false}\n  slack:\n    <<: [*b, *a]\nchecks:\n  security: &sec {enabled: false}\n  license:\n    <<: *sec\n"
+ },
+ "merge_valid": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "services:\n  stripe: &on\n    declared: true\n  sentry:\n    <<: *on\n"
+ },
+ "missing_file": {
+  "file": "missing",
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: preflight.yml not found in tests/parity/config/missing_file\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: preflight.yml not found in tests/parity/config/missing_file\nRun 'preflight init' to create a configuration file.\n"
+   }
+  }
+ },
+ "multiple_documents": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: a\n---\nprojectName: b\nbogus: [\n"
+ },
+ "not_regular_file": {
+  "file": "directory",
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to read config: tests/parity/config/not_regular_file/preflight.yml: not a regular file\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to read config: tests/parity/config/not_regular_file/preflight.yml: not a regular file\nRun 'preflight init' to create a configuration file.\n"
+   }
+  }
+ },
+ "note_producing": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: checks.healthEndpoint has enabled: false with the default path, which preflight init used to write for CMS and static sites. health_endpoint still runs when a URL is set, as it did before 0.24; run 'preflight ignore health_endpoint' to turn it off, or delete the block to silence this note.\nNote: service ID \"groq\" is now \"grok\"; rename it under services: in preflight.yml.\nNote: skipping undeclared service IDs this version does not know: \"newthing\", \"other_new\" (a newer Preflight may support them).\nNote: ignore entry \"vendor\" is not a check or service ID, so it only skips a file named \"vendor\" at the project root in source scans; use \"vendor/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: checks.healthEndpoint has enabled: false with the default path, which preflight init used to write for CMS and static sites. health_endpoint still runs when a URL is set, as it did before 0.24; run 'preflight ignore health_endpoint' to turn it off, or delete the block to silence this note.\nNote: service ID \"groq\" is now \"grok\"; rename it under services: in preflight.yml.\nNote: skipping undeclared service IDs this version does not know: \"newthing\", \"other_new\" (a newer Preflight may support them).\nNote: ignore entry \"vendor\" is not a check or service ID, so it only skips a file named \"vendor\" at the project root in source scans; use \"vendor/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "services:\n  groq:\n    declared: true\n  newthing:\n    declared: false\n  other_new:\n    declared: false\nchecks:\n  healthEndpoint:\n    enabled: false\n    path: /health\nignore: [vendor]\n"
+ },
+ "note_with_escapes": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: skipping undeclared service IDs this version does not know: \"\\x1b]0;x\\abogus\" (a newer Preflight may support them).\nNote: ignore entry \"a\\tb\\u200bc\" is not a check or service ID, so it only skips a file named \"a\\tb\\u200bc\" at the project root in source scans; use \"a\\tb\\u200bc/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: skipping undeclared service IDs this version does not know: \"\\x1b]0;x\\abogus\" (a newer Preflight may support them).\nNote: ignore entry \"a\\tb\\u200bc\" is not a check or service ID, so it only skips a file named \"a\\tb\\u200bc\" at the project root in source scans; use \"a\\tb\\u200bc/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "services:\n  \"\\e]0;x\\abogus\":\n    declared: false\nignore: [\"a\\tb\\u200bc\"]\n"
+ },
+ "null_tag_mismatch": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `x` as a !!null\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `x` as a !!null\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: !!null x\n"
+ },
+ "null_values": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: ~\nstack:\nignore: [ssl, ~]\nservices:\n  stripe: ~\nchecks:\n  security: ~\n"
+ },
+ "odd_keys": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"<<\" at line 1; unknown top-level key \"1\" at line 3; unknown top-level key \"true\" at line 4. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"<<\" at line 1; unknown top-level key \"1\" at line 3; unknown top-level key \"true\" at line 4. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "'<<': x\n~: y\n1: z\ntrue: w\n"
+ },
+ "opt_in_absent": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: demo\n"
+ },
+ "opt_in_disabled": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  envParity:\n    enabled: false\n  security:\n    enabled: false\n  secrets:\n    enabled: false\n  emailAuth:\n    enabled: false\n"
+ },
+ "opt_in_enabled": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  envParity:\n    enabled: true\n  security:\n    enabled: true\n  secrets:\n    enabled: true\n  adsTxt:\n    enabled: true\n  license:\n    enabled: true\n  indexNow:\n    enabled: true\n    key: abc\n  emailAuth:\n    enabled: true\n    domain: MAIL.example.com.\n  humansTxt:\n    enabled: true\n  stripeWebhook:\n    enabled: true\n"
+ },
+ "opt_in_settings_only": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - path: 'fixtures/**'\n        reason: test keys\n  emailAuth:\n    domain: mail.example.com\n  security: {}\n"
+ },
+ "oversized": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to read config: tests/parity/config/oversized/preflight.yml: file exceeds read limit (8388608 bytes)\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to read config: tests/parity/config/oversized/preflight.yml: file exceeds read limit (8388608 bytes)\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "recipe": [
+   {
+    "of": [
+     "#"
+    ],
+    "repeat": 8388609
+   }
+  ]
+ },
+ "project_path_absolute_layout": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.seoMeta.mainLayout must be a path inside the project, without a leading / or any .. (got \"/tmp/layout.html\")\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.seoMeta.mainLayout must be a path inside the project, without a leading / or any .. (got \"/tmp/layout.html\")\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  seoMeta:\n    mainLayout: /tmp/layout.html\n"
+ },
+ "project_path_glob": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.envParity.exampleFile must be a path inside the project, without a leading / or any .. (got \"a/../../x\")\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.envParity.exampleFile must be a path inside the project, without a leading / or any .. (got \"a/../../x\")\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  envParity:\n    exampleFile: a/../../x\n"
+ },
+ "project_path_outside": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.envParity.envFile must be a path inside the project, without a leading / or any .. (got \"../.env\")\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: checks.envParity.envFile must be a path inside the project, without a leading / or any .. (got \"../.env\")\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  envParity:\n    envFile: ../.env\n"
+ },
+ "renamed_id_in_ignore": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+   }
+  },
+  "yaml": "ignore: [seoMeta]\n"
+ },
+ "renamed_ids_in_ignore": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n  unknown check ID \"healthEndpoint\" in ignore: renamed to \"health_endpoint\" in v0.22.0; run 'preflight ignore health_endpoint' to update the ignore list\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n  unknown check ID \"healthEndpoint\" in ignore: renamed to \"health_endpoint\" in v0.22.0; run 'preflight ignore health_endpoint' to update the ignore list\n"
+   }
+  },
+  "yaml": "ignore: [seoMeta, ssl, healthEndpoint, seoMeta]\n"
+ },
+ "secrets_allowlist_bad_path": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"\"\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"\"\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - path: ''\n        reason: test\n"
+ },
+ "secrets_allowlist_unknown_field": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"why\" under checks.secrets.allowlist: at line 5. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"why\" under checks.secrets.allowlist: at line 5. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - path: 'a/**'\n        why: x\n"
+ },
+ "symlinked_file": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: preflight.yml is a symlink, which Preflight does not follow; replace it with a real file (copy the target into the project root)\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: preflight.yml is a symlink, which Preflight does not follow; replace it with a real file (copy the target into the project root)\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "symlink_to": "target.yml",
+  "yaml": "projectName: x\n"
+ },
+ "top_level_scalar": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `just so...` into config.PreflightConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `just so...` into config.PreflightConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "just some words in a file\n"
+ },
+ "top_level_sequence": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into config.PreflightConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into config.PreflightConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "- a\n- b\n"
+ },
+ "unknown_anchor": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: unknown anchor 'nothing' referenced\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: unknown anchor 'nothing' referenced\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: *nothing\n"
+ },
+ "unknown_id_in_ignore": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"vendor\" is not a check or service ID, so it only skips a file named \"vendor\" at the project root in source scans; use \"vendor/**\" to skip a directory\nNote: ignore entry \"security_headerz\" is not a check or service ID, so it only skips a file named \"security_headerz\" at the project root in source scans; did you mean \"security_headers\"?\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"vendor\" is not a check or service ID, so it only skips a file named \"vendor\" at the project root in source scans; use \"vendor/**\" to skip a directory\nNote: ignore entry \"security_headerz\" is not a check or service ID, so it only skips a file named \"security_headerz\" at the project root in source scans; did you mean \"security_headers\"?\n"
+   }
+  },
+  "yaml": "ignore: [vendor, security_headerz, indexnow, 'web/**/*.js']\n"
+ },
+ "unknown_key_with_newline": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: field bad\nkey not found in type config.PreflightConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: field bad\nkey not found in type config.PreflightConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "\"bad\\nkey\": 1\n"
+ },
+ "unknown_keys_several": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"pth\" under checks.secrets.allowlist: at line 6; unknown key \"sentry\" under checks: at line 7 (sentry is a service; declare it under services:); unknown key \"declard\" under services.stripe: at line 11. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"pth\" under checks.secrets.allowlist: at line 6; unknown key \"sentry\" under checks: at line 7 (sentry is a service; declare it under services:); unknown key \"declard\" under services.stripe: at line 11. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: demo\nchecks:\n  secrets:\n    enabled: true\n    allowlist:\n      - pth: x\n  sentry:\n    enabled: true\nservices:\n  stripe:\n    declard: true\n"
+ },
+ "unknown_nested_key": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"enabeld\" under checks.healthEndpoint: at line 3. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"enabeld\" under checks.healthEndpoint: at line 3. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  healthEndpoint:\n    enabeld: true\n"
+ },
+ "unknown_service_under_checks": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"sentry\" under checks: at line 2 (sentry is a service; declare it under services:). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"sentry\" under checks: at line 2 (sentry is a service; declare it under services:). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  sentry:\n    enabled: true\n"
+ },
+ "unknown_top_level_key": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"projctName\" at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"projctName\" at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: demo\nprojctName: x\n"
+ },
+ "utf16_be_bom": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "/v8AcAByAG8AagBlAGMAdABOAGEAbQBlADoAIAB4AAoAcwB0AGEAYwBrADoAIABbAGEAXQAK"
+ },
+ "utf16_bom": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"projctName\" at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"projctName\" at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "//5wAHIAbwBqAGUAYwB0AE4AYQBtAGUAOgAgAHgACgBwAHIAbwBqAGMAdABOAGEAbQBlADoAIAB5AAoA"
+ },
+ "utf16_lone_low_surrogate": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: unexpected low surrogate area\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: unexpected low surrogate area\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "//5wADoAIAAA3A=="
+ },
+ "utf8_after_syntax_error": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid leading UTF-8 octet\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid leading UTF-8 octet\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "cHJvamVjdE5hbWU6IFsKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcKIyBwYWRkaW5nCiMgcGFkZGluZwojIHBhZGRpbmcK/wo="
+ },
+ "utf8_bad_trailing": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid trailing UTF-8 octet\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid trailing UTF-8 octet\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "cHJvamVjdE5hbWU6IOIooQo="
+ },
+ "utf8_bom": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "﻿projectName: x\n"
+ },
+ "utf8_incomplete_at_end": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: incomplete UTF-8 octet sequence\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: incomplete UTF-8 octet sequence\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "cHJvamVjdE5hbWU6IHgKI+KC"
+ },
+ "utf8_out_of_range": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid Unicode character\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid Unicode character\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "cHJvamVjdE5hbWU6IPSQgIAK"
+ },
+ "utf8_overlong": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid length of a UTF-8 sequence\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid length of a UTF-8 sequence\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "cHJvamVjdE5hbWU6IMCACg=="
+ },
+ "utf8_surrogate": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid Unicode character\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: invalid Unicode character\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml_base64": "cHJvamVjdE5hbWU6IO2ggAo="
+ },
+ "valid_full": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: shop\nstack: next\nurls:\n  staging: https://staging.example.com\n  production: https://example.com\nservices:\n  stripe:\n    declared: true\n  sentry:\n    declared: false\nchecks:\n  envParity:\n    enabled: true\n    envFile: .env.local\n    exampleFile: .env.example\n  healthEndpoint:\n    enabled: true\n    path: /api/health\n  stripeWebhook:\n    enabled: true\n    url: https://example.com/api/stripe\n  seoMeta:\n    enabled: true\n    mainLayout: app/layout.tsx\n  security:\n    enabled: true\n  secrets:\n    enabled: true\n    allowlist:\n      - path: 'test/fixtures/**'\n        fingerprint: abc123\n        reason: fake keys\n  indexNow:\n    enabled: true\n    key: 0123456789abcdef\n  emailAuth:\n    enabled: true\n    domain: mail.example.com\n  license:\n    enabled: false\nignore:\n  - ssl\n  - 'legacy/**'\n"
+ },
+ "wrong_value_type": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 4: cannot unmarshal !!int `1` into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 4: cannot unmarshal !!int `1` into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: x\nchecks:\n  security:\n    enabled: 1\n"
+ },
+ "wrong_value_types_several": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!str `production` into config.URLConfig; line 5: cannot unmarshal !!str `true` into bool; line 7: cannot unmarshal !!str `abcdefg...` into bool; line 9: cannot unmarshal !!timestamp `2024-01-31` into bool; line 11: cannot unmarshal !!float `1.5` into bool; line 12: cannot unmarshal !!bool `true` into config.SecretsConfig; line 13: cannot unmarshal !!map into []string; line 15: cannot unmarshal !!str `yes` into config.ServiceConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!str `production` into config.URLConfig; line 5: cannot unmarshal !!str `true` into bool; line 7: cannot unmarshal !!str `abcdefg...` into bool; line 9: cannot unmarshal !!timestamp `2024-01-31` into bool; line 11: cannot unmarshal !!float `1.5` into bool; line 12: cannot unmarshal !!bool `true` into config.SecretsConfig; line 13: cannot unmarshal !!map into []string; line 15: cannot unmarshal !!str `yes` into config.ServiceConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: [a, b]\nurls: production\nchecks:\n  security:\n    enabled: \"true\"\n  license:\n    enabled: abcdefghijklmnop\n  adsTxt:\n    enabled: 2024-01-31\n  humansTxt:\n    enabled: 1.5\n  secrets: true\nignore: {a: b}\nservices:\n  stripe: yes\n"
+ },
+ "wrong_value_utf8_cut": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!str `abcdef...` into bool\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!str `abcdef...` into bool\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  security:\n    enabled: abcdefééé\n"
+ },
+ "yaml_directive_1_1": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "%YAML 1.1\n---\nprojectName: x\n"
+ },
+ "yaml_directive_2_0": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 1: found incompatible YAML document\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 1: found incompatible YAML document\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "# c\n%YAML 2.0\n---\nprojectName: x\n"
+ },
+ "yaml_syntax_bad_indent": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: mapping values are not allowed in this context\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: x\n  stack: y\n"
+ },
+ "yaml_syntax_error": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: did not find expected key\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: did not find expected key\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: x\nchecks:\n  security:\n    enabled: true\n   bad: [\n"
+ },
+ "yaml_syntax_mapping_in_scalar": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: mapping values are not allowed in this context\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: a: b\n"
+ },
+ "yaml_syntax_tab": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: found character that cannot start any token\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 2: found character that cannot start any token\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n\tsecurity: {}\n"
+ },
+ "yaml_syntax_unclosed_quote": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 3: found unexpected end of stream\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: line 3: found unexpected end of stream\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: \"x\nstack: y\n"
+ }
+}

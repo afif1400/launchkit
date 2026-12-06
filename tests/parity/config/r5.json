@@ -1,0 +1,210 @@
+{
+ "r5_alias_dup_keys_twice": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true, declared: false}\n  sentry: *s\n"
+ },
+ "r5_alias_dup_merge_source_twice": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declared: true, declared: false}\n  sentry: {<<: [*s, *s]}\n"
+ },
+ "r5_alias_type_error_twice": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "urls: {staging: &a [x], production: *a}\n"
+ },
+ "r5_alias_unknown_key_thrice": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "services:\n  stripe: &s {declard: true}\n  sentry: *s\n  slack: *s\n"
+ },
+ "r5_allowlist_repeated": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "checks:\n  secrets:\n    allowlist:\n      - &e {path: 'a/**', reason: r}\n      - *e\n      - {path: 'a/**', reason: r}\n"
+ },
+ "r5_binary_key_newline_invalid": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: field a\n not found in type config.PreflightConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: field a\n not found in type config.PreflightConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "!!binary YQr/: 1\n"
+ },
+ "r5_dup_in_bool_field": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: mapping key \"x\" already defined at line 3\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: mapping key \"x\" already defined at line 3\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  security:\n    enabled: {x: 1, x: 2}\n"
+ },
+ "r5_dup_in_list_field": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"a\" already defined at line 1\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"a\" already defined at line 1\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "ignore: {a: 1, a: 2}\n"
+ },
+ "r5_dup_in_string_field": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"a\" already defined at line 1\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"a\" already defined at line 1\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: {a: 1, a: 2}\n"
+ },
+ "r5_float_tag_int_max": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: !!float 9223372036854775807\n"
+ },
+ "r5_float_tag_uint": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `18446744073709551615` as a !!float\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `18446744073709551615` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: !!float 18446744073709551615\n"
+ },
+ "r5_float_tag_uint_binary": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0b1111111111111111111111111111111111111111111111111111111111111111` as a !!float\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0b1111111111111111111111111111111111111111111111111111111111111111` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: !!float 0b1111111111111111111111111111111111111111111111111111111111111111\n"
+ },
+ "r5_float_tag_uint_octal": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0o1777777777777777777777` as a !!float\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0o1777777777777777777777` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: !!float 0o1777777777777777777777\n"
+ },
+ "r5_ignore_renamed_repeated": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+   }
+  },
+  "yaml": "ignore: [seoMeta, seoMeta]\n"
+ },
+ "r5_ignore_repeated": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"foo\" is not a check or service ID, so it only skips a file named \"foo\" at the project root in source scans; use \"foo/**\" to skip a directory\nNote: ignore entry \"foo\" is not a check or service ID, so it only skips a file named \"foo\" at the project root in source scans; use \"foo/**\" to skip a directory\nNote: ignore entry \"bar\" is not a check or service ID, so it only skips a file named \"bar\" at the project root in source scans; use \"bar/**\" to skip a directory\n"
+   },
+   "local": {
+    "exit": 0,
+    "stderr": "Note: ignore entry \"foo\" is not a check or service ID, so it only skips a file named \"foo\" at the project root in source scans; use \"foo/**\" to skip a directory\nNote: ignore entry \"foo\" is not a check or service ID, so it only skips a file named \"foo\" at the project root in source scans; use \"foo/**\" to skip a directory\nNote: ignore entry \"bar\" is not a check or service ID, so it only skips a file named \"bar\" at the project root in source scans; use \"bar/**\" to skip a directory\n"
+   }
+  },
+  "yaml": "ignore: [foo, foo, health_endpoint, health_endpoint, bar]\n"
+ },
+ "r5_tag_map_scalar_into_string": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "local": {
+    "exit": 0,
+    "stderr": ""
+   }
+  },
+  "yaml": "projectName: !!map x\n"
+ }
+}

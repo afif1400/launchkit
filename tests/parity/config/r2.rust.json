@@ -1,0 +1,3342 @@
+{
+  "r2_an_alias_as_key": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_alias_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: while parsing node, found unknown anchor\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: while parsing node, found unknown anchor\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_alias_nameless": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning an anchor or alias, did not find expected alphabetic or numeric character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning an anchor or alias, did not find expected alphabetic or numeric character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_alias_nameless_comma": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning an anchor or alias, did not find expected alphabetic or numeric character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning an anchor or alias, did not find expected alphabetic or numeric character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_alias_with_colon": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 4: while parsing node, found unknown anchor\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 4: while parsing node, found unknown anchor\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_chars": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\n"
+    }
+  },
+  "r2_an_colon_in_name": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\n"
+    }
+  },
+  "r2_an_double": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 13: while parsing a flow sequence, expected ',' or ']'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 13: while parsing a flow sequence, expected ',' or ']'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_empty_value": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 2: unknown top-level key \"y\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 2: unknown top-level key \"y\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_forward": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing node, found unknown anchor\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing node, found unknown anchor\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_nameless": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_nameless_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning an anchor or alias, did not find expected alphabetic or numeric character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning an anchor or alias, did not find expected alphabetic or numeric character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_on_empty_map_val_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_self": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this alias names the mapping or list that contains it\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this alias names the mapping or list that contains it\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_undefined": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing node, found unknown anchor\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing node, found unknown anchor\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_an_unicode": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\n"
+    }
+  },
+  "r2_bin_bad": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bin_f4_too_big": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\n"
+    }
+  },
+  "r2_bin_key": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"logo\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"logo\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bin_key_ff": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\xff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\xff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bin_nl_inside": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bin_nopad": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bin_sp": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bin_url_safe": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: this !!binary value is not valid base64\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_0": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, found an indentation indicator equal to 0\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, found an indentation indicator equal to 0\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_10": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_1_leading_spaces2": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_dup_indent": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_fold_plus": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 7: unknown top-level key \"z\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 7: unknown top-level key \"z\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_leading_blank_more": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 5: wrongly indented line in block scalar\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 5: wrongly indented line in block scalar\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_leading_blank_more_tab": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\\t\\nx\\n\" is not a check or service ID, so it only skips a file named \"\\t\\nx\\n\" at the project root in source scans; use \"\\t\\nx\\n/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\\t\\nx\\n\" is not a check or service ID, so it only skips a file named \"\\t\\nx\\n\" at the project root in source scans; use \"\\t\\nx\\n/**\" to skip a directory\n"
+    }
+  },
+  "r2_bs_ls": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2028b\\nc\\n\" is not a check or service ID, so it only skips a file named \"a\\u2028b\\nc\\n\" at the project root in source scans; use \"a\\u2028b\\nc\\n/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2028b\\nc\\n\" is not a check or service ID, so it only skips a file named \"a\\u2028b\\nc\\n\" at the project root in source scans; use \"a\\u2028b\\nc\\n/**\" to skip a directory\n"
+    }
+  },
+  "r2_bs_minusplus": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_nel": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085b\\nc\\n\" is not a check or service ID, so it only skips a file named \"a\\u0085b\\nc\\n\" at the project root in source scans; use \"a\\u0085b\\nc\\n/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085b\\nc\\n\" is not a check or service ID, so it only skips a file named \"a\\u0085b\\nc\\n\" at the project root in source scans; use \"a\\u0085b\\nc\\n/**\" to skip a directory\n"
+    }
+  },
+  "r2_bs_ps_fold": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2029b c\\n\" is not a check or service ID, so it only skips a file named \"a\\u2029b c\\n\" at the project root in source scans; use \"a\\u2029b c\\n/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2029b c\\n\" is not a check or service ID, so it only skips a file named \"a\\u2029b c\\n\" at the project root in source scans; use \"a\\u2029b c\\n/**\" to skip a directory\n"
+    }
+  },
+  "r2_bs_tab_indent": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: a block scalar content cannot start with a tab\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: a block scalar content cannot start with a tab\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_top_indent0": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: simple key expect ':'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: simple key expect ':'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_bs_top_key_seq": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_anchor_long": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\n"
+    }
+  },
+  "r2_buf_bom_long": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_comment_4096": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_comment_mb": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_comment_mb_odd": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_cr_at_boundary": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_crlf_split": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_crlf_split2": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_crlf_split3": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_crlf_split_512": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_crlf_split_512b": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_invalid_utf8_boundary": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 4096 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 4096 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_invalid_utf8_boundary2": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 4097 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 4097 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_key_4096": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 4097: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 4097: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_key_4097_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_lines_many_err": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3002: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3002: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_ls_boundary": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_buf_nel_boundary": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_buf_ps_boundary": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_buf_utf16_long": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16be_lone_low": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16be_long": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_astral": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_c1": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\\u0085x\" is not a check or service ID, so it only skips a file named \"\\u0085x\" at the project root in source scans; use \"\\u0085x/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\\u0085x\" is not a check or service ID, so it only skips a file named \"\\u0085x\" at the project root in source scans; use \"\\u0085x/**\" to skip a directory\n"
+    }
+  },
+  "r2_buf_utf16le_ctl": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0001)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0001)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_del": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+007F)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+007F)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_fffe": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFE)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFE)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_ffff": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFF)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFF)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_hi_hi": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_lone_surr": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_long": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_nel": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_buf_utf16le_odd": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 and ends in half a character; save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 and ends in half a character; save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_buf_utf16le_trunc_surr": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_c_after_docend_text": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: invalid content after document end marker\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: invalid content after document end marker\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_c_after_docstart_nospace": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 7: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 7: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_c_between_hdr_body_low": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 5: while parsing a block collection, did not find expected '-' indicator\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 5: while parsing a block collection, did not find expected '-' indicator\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_c_blockhdr_bad": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_c_blockhdr_nospace": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 6: comments must be separated from other tokens by whitespace\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 6: comments must be separated from other tokens by whitespace\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_c_comment_in_key_complex": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_c_comment_in_plain_multiline": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 5: while parsing a block collection, did not find expected '-' indicator\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 5: while parsing a block collection, did not find expected '-' indicator\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_c_comment_unknown_key_line": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_c_hash_space_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_basic": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_block": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\\n\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\\n\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_colon_empty_key_ignore": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_double": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_in_ignore": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_indent_mismatch": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 2: while parsing a block mapping, did not find expected key\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 2: while parsing a block mapping, did not find expected key\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_no_value": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_nospace": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"?a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"?a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_seq": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_tab_after_q": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 2: expected whitespace\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 2: expected whitespace\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_ck_value_colon_only": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_dir_empty": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 2: while scanning a directive, could not find expected directive name\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 2: while scanning a directive, could not find expected directive name\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_indented": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 3: unexpected character: `%'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 3: unexpected character: `%'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_no_marker": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_only": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_tag_bad_handle": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a tag, did not find expected '!'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a tag, did not find expected '!'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_tag_dup": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: the TAG directive must only be given at most once per handle in the same document\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: the TAG directive must only be given at most once per handle in the same document\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_tag_missing_prefix": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: invalid global tag character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: invalid global tag character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_tag_nonuri": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: invalid global tag character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: invalid global tag character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_tag_uri_badescape": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while parsing a tag, found an invalid escape sequence\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while parsing a tag, found an invalid escape sequence\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_unknown": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_dir_unknown_long": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_dir_unknown_nodoc": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_yaml_1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a YAML directive, did not find expected digit or '.' character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a YAML directive, did not find expected digit or '.' character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_yaml_100": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_dir_yaml_111": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a directive, did not find expected comment or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a directive, did not find expected comment or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_yaml_12": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_dir_yaml_1x": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a YAML directive, did not find expected version number\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a YAML directive, did not find expected version number\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_yaml_2": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_dir_yaml_dup": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: duplicate version directive\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: duplicate version directive\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dir_yaml_nospace": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_dir_yaml_trailing": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a directive, did not find expected comment or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a directive, did not find expected comment or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dm_bom_mid": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dm_dashes_in_quoted": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a quoted scalar, found unexpected document indicator\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a quoted scalar, found unexpected document indicator\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dm_dashes_map": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 11: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 11: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dm_dashes_nospace": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dm_dashes_text": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dm_dashes_value": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_dm_dots_only": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_dm_dots_then_text": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_dm_start_tab": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 11: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 11: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_U110000": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_UFFFFFFFF": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_U_short": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_bad_1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_bad_q": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_astral": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"😀\" is not a check or service ID, so it only skips a file named \"😀\" at the project root in source scans; use \"😀/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"😀\" is not a check or service ID, so it only skips a file named \"😀\" at the project root in source scans; use \"😀/**\" to skip a directory\n"
+    }
+  },
+  "r2_esc_dq_c1": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0080)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0080)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_ctl_01": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0001)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0001)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_del": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+007F)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+007F)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_doc_marker": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: while scanning a quoted scalar, found unexpected document indicator\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: while scanning a quoted scalar, found unexpected document indicator\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_docend": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: while scanning a quoted scalar, found unexpected document indicator\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: while scanning a quoted scalar, found unexpected document indicator\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_multiline_lowindent": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_multiline_lowindent_top": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_multiline_trailing": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: tab cannot be used as indentation (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: tab cannot be used as indentation (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_nel": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085b\" is not a check or service ID, so it only skips a file named \"a\\u0085b\" at the project root in source scans; use \"a\\u0085b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085b\" is not a check or service ID, so it only skips a file named \"a\\u0085b\" at the project root in source scans; use \"a\\u0085b/**\" to skip a directory\n"
+    }
+  },
+  "r2_esc_dq_nel_blank": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085\\u0085b\" is not a check or service ID, so it only skips a file named \"a\\u0085\\u0085b\" at the project root in source scans; use \"a\\u0085\\u0085b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085\\u0085b\" is not a check or service ID, so it only skips a file named \"a\\u0085\\u0085b\" at the project root in source scans; use \"a\\u0085\\u0085b/**\" to skip a directory\n"
+    }
+  },
+  "r2_esc_dq_nel_multiline": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085  b\" is not a check or service ID, so it only skips a file named \"a\\u0085  b\" at the project root in source scans; use \"a\\u0085  b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085  b\" is not a check or service ID, so it only skips a file named \"a\\u0085  b\" at the project root in source scans; use \"a\\u0085  b/**\" to skip a directory\n"
+    }
+  },
+  "r2_esc_dq_noncharacter": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFE)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFE)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_dq_unterminated": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_linecont_ls": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_linecont_nel": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found unknown escape character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_slash": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_esc_sq_unterminated": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_u12": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_uD800": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_uD800DC00": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_uD83DDE00": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_uDC00": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, found invalid Unicode character escape code\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_uZZZZ": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_u_neg": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_u_sp": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_x4": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_xZZ": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_esc_x_plus": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_after_close_text": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 13: while parsing a block mapping, did not find expected key\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 13: while parsing a block mapping, did not find expected key\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_close_mismatch": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 11: while parsing a flow sequence, expected ',' or ']'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 11: while parsing a flow sequence, expected ',' or ']'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_close_mismatch2": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a flow mapping, did not find expected ',' or '}'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a flow mapping, did not find expected ',' or '}'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_empty_entries": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 12: while parsing a node, did not find expected node content\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 12: while parsing a node, did not find expected node content\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_extra_close": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 12: misplaced bracket\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 12: misplaced bracket\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_leading_comma": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a node, did not find expected node content\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a node, did not find expected node content\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_map_in_seq_pair": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_map_key_only": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_map_unclosed": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow mapping, did not find expected ',' or '}' (the { at line 1 column 9 is still open here; is a } or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow mapping, did not find expected ',' or '}' (the { at line 1 column 9 is still open here; is a } or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_multiline_doc": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a node, did not find expected node content (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a node, did not find expected node content (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_multiline_docend": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a node, did not find expected node content (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a node, did not find expected node content (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_nested_deep": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a list\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_q_empty": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_fl_q_key": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_fl_top_flow_map_unknown": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bogus\"; line 2: unknown top-level key \"other\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bogus\"; line 2: unknown top-level key \"other\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_amp_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning an anchor or alias, did not find expected alphabetic or numeric character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning an anchor or alias, did not find expected alphabetic or numeric character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_at": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: unexpected character: `@'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: unexpected character: `@'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_backtick": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: unexpected character: ``'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: unexpected character: ``'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_brace_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a node, did not find expected node content (the { at line 1 column 1 is still open here; is a } or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a node, did not find expected node content (the { at line 1 column 1 is still open here; is a } or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_bracket_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a node, did not find expected node content (the [ at line 1 column 1 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a node, did not find expected node content (the [ at line 1 column 1 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_close_brace": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: misplaced bracket\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: misplaced bracket\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_close_bracket": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: misplaced bracket\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: misplaced bracket\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_colon_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_comma": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a, b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a, b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_dash_only": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_dq_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_empty_key_value": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_error_line_after_blockscalar": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 7 column 1: while parsing a node, did not find expected node content (the [ at line 6 column 6 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 7 column 1: while parsing a node, did not find expected node content (the [ at line 6 column 6 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_error_line_after_cr": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 1: while parsing a node, did not find expected node content (the [ at line 3 column 6 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 1: while parsing a node, did not find expected node content (the [ at line 3 column 6 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_error_line_after_crlf": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 1: while parsing a node, did not find expected node content (the [ at line 3 column 6 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 1: while parsing a node, did not find expected node content (the [ at line 3 column 6 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_error_line_after_dq": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 5 column 1: while parsing a node, did not find expected node content (the [ at line 4 column 6 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 5 column 1: while parsing a node, did not find expected node content (the [ at line 4 column 6 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_error_line_after_multibyte": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 1: while parsing a node, did not find expected node content (the [ at line 3 column 9 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 1: while parsing a node, did not find expected node content (the [ at line 3 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_error_line_eof_many_nl": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 6 column 1: while parsing a node, did not find expected node content (the [ at line 2 column 4 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 6 column 1: while parsing a node, did not find expected node content (the [ at line 2 column 4 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_error_line_eof_nl": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: while parsing a node, did not find expected node content (the [ at line 2 column 4 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: while parsing a node, did not find expected node content (the [ at line 2 column 4 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_error_line_eof_nonl": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: while parsing a node, did not find expected node content (the [ at line 2 column 4 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: while parsing a node, did not find expected node content (the [ at line 2 column 4 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_gt_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_long_line_err": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_merge_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"c\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"c\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_merge_key": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 5: while parsing node, found unknown anchor\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 5: while parsing node, found unknown anchor\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_nbsp_indent": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: simple key expect ':'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: simple key expect ':'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_nested_depth_block_err": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_nested_depth_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 264: recursion limit exceeded\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 264: recursion limit exceeded\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_percent_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 2: while scanning a directive, could not find expected directive name\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 2: while scanning a directive, could not find expected directive name\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_pipe_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_scalar_top": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_seq_top": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_space_tab_key": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_m_sq_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_star_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning an anchor or alias, did not find expected alphabetic or numeric character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning an anchor or alias, did not find expected alphabetic or numeric character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_tab_after_colon_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_tab_after_dash_nested": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 6: '-' must be followed by a valid YAML whitespace\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 6: '-' must be followed by a valid YAML whitespace\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_tab_in_indent_seq": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_m_tab_only": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_m_tab_then_key": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_m_tab_value_colon": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_after_dir": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_after_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 5: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 5: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_binary_ff": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\xff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\xff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_explicit_end": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_map": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_multiline_dq": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 4: invalid trailing content after double-quoted scalar\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 4: invalid trailing content after double-quoted scalar\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_nel_line": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 11: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 11: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_quoted": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bog\\nus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bog\\nus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_seq": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_tab_line": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_m_unknown_key_tag": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"5\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"5\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_bs_ls_blank_fold": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2028\\u2028    b\\n\" is not a check or service ID, so it only skips a file named \"a\\u2028\\u2028    b\\n\" at the project root in source scans; use \"a\\u2028\\u2028    b\\n/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2028\\u2028    b\\n\" is not a check or service ID, so it only skips a file named \"a\\u2028\\u2028    b\\n\" at the project root in source scans; use \"a\\u2028\\u2028    b\\n/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_bs_nel_header": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: while scanning a block scalar, did not find expected comment or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_bs_nel_more_indent": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085      b c\\n\" is not a check or service ID, so it only skips a file named \"a\\u0085      b c\\n\" at the project root in source scans; use \"a\\u0085      b c\\n/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085      b c\\n\" is not a check or service ID, so it only skips a file named \"a\\u0085      b c\\n\" at the project root in source scans; use \"a\\u0085      b c\\n/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_bs_ps_indent": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2029    b\\n\" is not a check or service ID, so it only skips a file named \"a\\u2029    b\\n\" at the project root in source scans; use \"a\\u2029    b\\n/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2029    b\\n\" is not a check or service ID, so it only skips a file named \"a\\u2029    b\\n\" at the project root in source scans; use \"a\\u2029    b\\n/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_cr_lf_mixed": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 5: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 5: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_cr_line_count": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_lfcr": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_ls_comment": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_ls_directive": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a directive, did not find expected comment or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a directive, did not find expected comment or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_ls_docstart": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"---\\u2028ignore\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"---\\u2028ignore\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_ls_line_count": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\u2028\\u2028bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\u2028\\u2028bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_ls_plain_block": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2028    b\" is not a check or service ID, so it only skips a file named \"a\\u2028    b\" at the project root in source scans; use \"a\\u2028    b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2028    b\" is not a check or service ID, so it only skips a file named \"a\\u2028    b\" at the project root in source scans; use \"a\\u2028    b/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_nel_after_flow_close": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 12: while parsing a block mapping, did not find expected key\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 12: while parsing a block mapping, did not find expected key\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_after_key": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_comment": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_nel_comment_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_directive": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a directive, did not find expected comment or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while scanning a directive, did not find expected comment or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_docend": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: simple key expected\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: simple key expected\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_docstart": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"---\\u0085ignore\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"---\\u0085ignore\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_in_key_ck": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_in_plain": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085b\" is not a check or service ID, so it only skips a file named \"a\\u0085b\" at the project root in source scans; use \"a\\u0085b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085b\" is not a check or service ID, so it only skips a file named \"a\\u0085b\" at the project root in source scans; use \"a\\u0085b/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_nel_key_in_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_line_count": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\u0085\\u0085bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\u0085\\u0085bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_plain_block": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085    b\" is not a check or service ID, so it only skips a file named \"a\\u0085    b\" at the project root in source scans; use \"a\\u0085    b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085    b\" is not a check or service ID, so it only skips a file named \"a\\u0085    b\" at the project root in source scans; use \"a\\u0085    b/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_nel_sep_key_value": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_seq_dash": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_nel_sq": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085b\" is not a check or service ID, so it only skips a file named \"a\\u0085b\" at the project root in source scans; use \"a\\u0085b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u0085b\" is not a check or service ID, so it only skips a file named \"a\\u0085b\" at the project root in source scans; use \"a\\u0085b/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_nel_tag": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: while scanning a tag, did not find expected whitespace or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: while scanning a tag, did not find expected whitespace or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_ps_comment": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_ps_line_count": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\u2029\\u2029bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\\u2029\\u2029bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_nl_ps_plain_blank": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2029\\u2029    b\" is not a check or service ID, so it only skips a file named \"a\\u2029\\u2029    b\" at the project root in source scans; use \"a\\u2029\\u2029    b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\\u2029\\u2029    b\" is not a check or service ID, so it only skips a file named \"a\\u2029\\u2029    b\" at the project root in source scans; use \"a\\u2029\\u2029    b/**\" to skip a directory\n"
+    }
+  },
+  "r2_nl_trailing_nel": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 12: while parsing a block mapping, did not find expected key\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 12: while parsing a block mapping, did not find expected key\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_backtick": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: unexpected character: ``'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: unexpected character: ``'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_colon_flow_comma": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_colon_flow_end": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_dash_nospace": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_flow_key_json": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping; line 1: each ignore entry must be a single value, got a mapping; line 1: each ignore entry must be a single value, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping; line 1: each ignore entry must be a single value, got a mapping; line 1: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_indicator_start": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: unexpected character: `@'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: unexpected character: `@'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_lowindent_cont": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 1: simple key expect ':'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 4 column 1: simple key expect ':'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_multiline_colon": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 6: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3 column 6: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_percent": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: unexpected character: `%'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: unexpected character: `%'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_percent_top": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: unexpected character: `%'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 5: unexpected character: `%'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_pl_q_start": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_pl_top_multiline": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_bom_middle_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: a byte order mark must not appear inside a document\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: a byte order mark must not appear inside a document\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_c0": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_c1_plain": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0080)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0080)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_ctl_08": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0008)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0008)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_ctl_0b": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+000B)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+000B)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_ctl_0c": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+000C)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+000C)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_ctl_1f": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+001F)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+001F)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_ctl_in_dq": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+001B)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+001B)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_del": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+007F)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+007F)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_f4_90": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 10 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 10 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_f5": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 10 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 10 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_ff": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_fffe_char": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFE)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFE)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_ffff_char": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFF)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFF)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_in_anchor": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_in_blockscalar": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: the file is not valid UTF-8 (byte 20 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: the file is not valid UTF-8 (byte 20 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_in_comment": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 15 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 15 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_in_directive": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 2 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 2 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_in_dq": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_in_key": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 1 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 1 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_in_tag": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_nul": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_nul_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: control characters are not allowed (U+0000)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: control characters are not allowed (U+0000)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_nul_in_comment": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_overlong3": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 10 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 10 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_surrogate_utf8": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_raw_trunc_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 11 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_after_longline": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_flow_key_multi_in_map": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_len_1023": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_len_1024": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_len_1024_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_len_1024_quoted": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_len_1025": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1026: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1026: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_len_1025_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_len_1025_quoted": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1026: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1026: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_len_multibyte": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_len_multibyte_1025": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1026: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 1026: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_multiline_flow_key": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 3: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 3: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_multiline_plain": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 2: mapping values are not allowed in this context\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 2: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_multiline_quoted": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 4: invalid trailing content after double-quoted scalar\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 4: invalid trailing content after double-quoted scalar\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_sk_nel_key": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\\u0085b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\\u0085b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_anchor_both_dup": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 19: while parsing a flow sequence, expected ',' or ']'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 19: while parsing a flow sequence, expected ',' or ']'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_anchor_order": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\nNote: ignore entry \"y\" is not a check or service ID, so it only skips a file named \"y\" at the project root in source scans; use \"y/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"x\" is not a check or service ID, so it only skips a file named \"x\" at the project root in source scans; use \"x/**\" to skip a directory\nNote: ignore entry \"y\" is not a check or service ID, so it only skips a file named \"y\" at the project root in source scans; use \"y/**\" to skip a directory\n"
+    }
+  },
+  "r2_tag_bangbang_empty": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, did not find expected tag URI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, did not find expected tag URI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_bangbangbang": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, did not find expected tag URI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, did not find expected tag URI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_bare_nospace": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "r2_tag_bool_bad": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!bool\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!bool\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_chars": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\n"
+    }
+  },
+  "r2_tag_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_float": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!float\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_flow_chars": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\nNote: ignore entry \"b\" is not a check or service ID, so it only skips a file named \"b\" at the project root in source scans; use \"b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\nNote: ignore entry \"b\" is not a check or service ID, so it only skips a file named \"b\" at the project root in source scans; use \"b/**\" to skip a directory\n"
+    }
+  },
+  "r2_tag_flow_chars2": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 16: while parsing a flow sequence, expected ',' or ']'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 16: while parsing a flow sequence, expected ',' or ']'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_multi_bang": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a tag, did not find expected whitespace or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a tag, did not find expected whitespace or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_null_nonempty": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!null\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!null\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_pct_bad": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, found an invalid escape sequence\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, found an invalid escape sequence\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_pct_badutf8": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, found an invalid escape sequence\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, found an invalid escape sequence\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_pct_trunc": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, found an invalid escape sequence\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, found an invalid escape sequence\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_timestamp": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!timestamp\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!timestamp\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_unicode": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a tag, did not find expected whitespace or line break\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a tag, did not find expected whitespace or line break\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_unknown_handle": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: the handle wasn't declared\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: the handle wasn't declared\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_verbatim_badpct": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, found an invalid escape sequence\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while parsing a tag, found an invalid escape sequence\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_verbatim_empty": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"a\" is not a check or service ID, so it only skips a file named \"a\" at the project root in source scans; use \"a/**\" to skip a directory\n"
+    }
+  },
+  "r2_tag_verbatim_int_bad": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `a` as a !!int\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `a` as a !!int\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_verbatim_nl": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a verbatim tag, did not find the expected '>'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a verbatim tag, did not find the expected '>'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r2_tag_verbatim_unclosed": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a verbatim tag, did not find the expected '>'\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: while scanning a verbatim tag, did not find the expected '>'\nRun 'preflight init' to create a configuration file.\n"
+    }
+  }
+}

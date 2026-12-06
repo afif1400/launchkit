@@ -1,0 +1,128 @@
+{
+ "r6_alias_key_multiline_reused": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: field a\nb not found in type config.ServiceConfig; line 4: field a\nb not found in type config.ServiceConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 3: field a\nb not found in type config.ServiceConfig; line 4: field a\nb not found in type config.ServiceConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &k \"a\\nb\"\nservices:\n  s1: {*k: true}\n  s2: {*k: true}\n"
+ },
+ "r6_alias_key_reused": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"zz\" at line 3; unknown key \"zz\" at line 4. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: unknown key \"zz\" at line 3; unknown key \"zz\" at line 4. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &k zz\nservices:\n  s1: {*k: true}\n  s2: {*k: true}\n"
+ },
+ "r6_alias_type_error_value": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!mapxyz into config.ServiceConfig; line 1: cannot unmarshal !!mapxyz into config.ServiceConfig\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!mapxyz into config.ServiceConfig; line 1: cannot unmarshal !!mapxyz into config.ServiceConfig\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "projectName: &a !!map xyz\nservices: {s0: *a, s1: *a}\n"
+ },
+ "r6_dup_key_cap": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr_bytes": 4345945,
+    "stderr_sha256": "5f67b5745545777dbb8b77e6315698d040d6b72a575c9704e9fbc34029be131b"
+   },
+   "local": {
+    "exit": 64,
+    "stderr_bytes": 4345998,
+    "stderr_sha256": "7ffa8d7b1804277a644ad1b23273872cbfdc98938803c14226f21d926ec2a4c2"
+   }
+  },
+  "recipe": [
+   {
+    "of": [
+     "a: b\n"
+    ],
+    "repeat": 400
+   }
+  ]
+ },
+ "r6_merge_alias_to_seq_of_maps": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\n"
+   },
+   "local": {
+    "exit": 64,
+    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'preflight init' to create a configuration file.\n"
+   }
+  },
+  "yaml": "checks:\n  healthEndpoint: {<<: &layers [{enabled: true}, {enabled: false}]}\n  seoMeta: {<<: *layers}\n"
+ },
+ "r6_note_cap": {
+  "go": {
+   "ci": {
+    "exit": 0,
+    "stderr_bytes": 5156670,
+    "stderr_sha256": "d37caa3c4ab819f12926c625f658c45b2dfa90e7c2552c76b2eb8fe2511233d1"
+   },
+   "local": {
+    "exit": 0,
+    "stderr_bytes": 5156670,
+    "stderr_sha256": "d37caa3c4ab819f12926c625f658c45b2dfa90e7c2552c76b2eb8fe2511233d1"
+   }
+  },
+  "recipe": [
+   "ignore: [",
+   {
+    "of": [
+     "zq",
+     {
+      "index": 0
+     },
+     ", "
+    ],
+    "repeat": 30000
+   },
+   "]\n"
+  ]
+ },
+ "r6_type_error_cap": {
+  "go": {
+   "ci": {
+    "exit": 64,
+    "stderr_bytes": 6900037,
+    "stderr_sha256": "ce1d1f9a6e96374c7ceda161486c4216c7f1ade46f40ae34d1f845d836ba4ed6"
+   },
+   "local": {
+    "exit": 64,
+    "stderr_bytes": 6900090,
+    "stderr_sha256": "348a131916b4a123a8c4471c41bea4032716236c1547829575bb3c71396c8d8f"
+   }
+  },
+  "recipe": [
+   "checks: {secrets: {allowlist: [",
+   {
+    "of": [
+     "1,"
+    ],
+    "repeat": 100000
+   },
+   "]}}\n"
+  ]
+ }
+}

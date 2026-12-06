@@ -1,0 +1,122 @@
+{
+  "finding_a1_bang_comma": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "finding_a1_tag_comma": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\nNote: ignore entry \"b\" is not a check or service ID, so it only skips a file named \"b\" at the project root in source scans; use \"b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\nNote: ignore entry \"b\" is not a check or service ID, so it only skips a file named \"b\" at the project root in source scans; use \"b/**\" to skip a directory\n"
+    }
+  },
+  "finding_a1_tag_comma_map": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "finding_a1_tag_comma_space": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\nNote: ignore entry \"b\" is not a check or service ID, so it only skips a file named \"b\" at the project root in source scans; use \"b/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"\" is not a check or service ID, so it only skips a file named \"\" at the project root in source scans; use \"/**\" to skip a directory\nNote: ignore entry \"b\" is not a check or service ID, so it only skips a file named \"b\" at the project root in source scans; use \"b/**\" to skip a directory\n"
+    }
+  },
+  "finding_a2_backslash_at_eof": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a quoted scalar, found unknown escape character\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a quoted scalar, found unknown escape character\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "finding_a3_colons_in_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "finding_a3_escaped_slash": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "finding_a3_question_in_flow_key": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: skipping undeclared service IDs this version does not know: \"a?b\" (a newer Preflight may support them).\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: skipping undeclared service IDs this version does not know: \"a?b\" (a newer Preflight may support them).\n"
+    }
+  },
+  "finding_a3_tag_with_bracket": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "finding_a4_bom_before_comment": {
+    "ci": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "local": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "finding_a4_bom_in_flow": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "finding_a6_depth_10001": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 259: recursion limit exceeded\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1 column 259: recursion limit exceeded\nRun 'preflight init' to create a configuration file.\n"
+    }
+  }
+}

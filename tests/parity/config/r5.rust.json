@@ -1,0 +1,122 @@
+{
+  "r5_alias_dup_keys_twice": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_alias_dup_merge_source_twice": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_alias_type_error_twice": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: urls.staging must be a single value, got a list\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: urls.staging must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_alias_unknown_key_thrice": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"declard\" under services.stripe (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"declard\" under services.stripe (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_binary_key_newline_invalid": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\\n\\xff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\\n\\xff\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_dup_in_bool_field": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_dup_in_list_field": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_dup_in_string_field": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_float_tag_uint": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!int `18446744073709551615` as a !!float\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!int `18446744073709551615` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_float_tag_uint_binary": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!int `0b1111111111111111111111111111111111111111111111111111111111111111` as a !!float\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!int `0b1111111111111111111111111111111111111111111111111111111111111111` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_float_tag_uint_octal": {
+    "ci": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!int `0o1777777777777777777777` as a !!float\n"
+    },
+    "local": {
+      "exit": 64,
+      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!int `0o1777777777777777777777` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+    }
+  },
+  "r5_ignore_repeated": {
+    "ci": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"foo\" is not a check or service ID, so it only skips a file named \"foo\" at the project root in source scans; use \"foo/**\" to skip a directory\nNote: ignore entry \"bar\" is not a check or service ID, so it only skips a file named \"bar\" at the project root in source scans; use \"bar/**\" to skip a directory\n"
+    },
+    "local": {
+      "exit": 0,
+      "stderr": "Note: ignore entry \"foo\" is not a check or service ID, so it only skips a file named \"foo\" at the project root in source scans; use \"foo/**\" to skip a directory\nNote: ignore entry \"bar\" is not a check or service ID, so it only skips a file named \"bar\" at the project root in source scans; use \"bar/**\" to skip a directory\n"
+    }
+  }
+}
