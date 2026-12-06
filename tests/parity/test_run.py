@@ -34,8 +34,16 @@ p = subprocess.run(cmd, capture_output=True)
 out, err, code = p.stdout, p.stderr, p.returncode
 if mode == "json-byte":
     out = out.replace(b'"cli_version": ', b'"cli_version": !', 1)
-if mode == "revision":
+if mode == "revision" and b'"engine_revision"' not in out:
     out = out.replace(b'{\n', b'{\n  "engine_revision": "0123abc",\n', 1)
+if mode in ("nested-a", "nested-b"):
+    out = out.replace(b'{\n', b'{\n  "nested": {\n  "cli_version": "' + mode[-1:].encode() + b'",\n  "n": 1},\n', 1)
+if mode == "nan":
+    out = b'{"checks": NaN}\n' if "--ci" in cmd else out
+if mode == "blank":
+    out = out if "--ci" in cmd else b"\n"
+if mode in ("usage", "usage-stray"):
+    out, err, code = b'  "cli_version": "x",\n' * (mode == "usage-stray" and "--ci" in cmd), b"", 64
 if mode == "exit":
     code = 1 if code == 0 else 0
 if mode == "stderr":
@@ -87,6 +95,19 @@ with TemporaryDirectory() as temp:
     check("both killed by a signal", False, row, go="crash", rust="crash")
     check("both exit 2 without a report", False, row, go="panic", rust="panic")
     check("timeout", False, row, rust="hang", seconds=2)
+    path, started = run.os.environ["PATH"], run.time.perf_counter()
+    run.os.environ["PATH"] = ""
+    try:
+        check("timeout without ps on PATH", False, row, rust="hang", seconds=2)
+    finally:
+        run.os.environ["PATH"] = path
+    if run.time.perf_counter() - started > 15:
+        failures.append("timeout without ps on PATH: the deadline was not enforced")
+    check("a cli_version inside a nested object", False, row, go="nested-a", rust="nested-b")
+    check("NaN in both JSON reports", False, row, go="nan", rust="nan")
+    check("blank human reports", False, row, go="blank", rust="blank")
+    check("a metadata line on a usage error", False,
+          lambda: run.compare("parity-clean", clean, only, usage=("json", "human")), go="usage", rust="usage-stray")
     check("over the RSS limit", False, row, mib=1)
     check("matching cancel transcripts", True, cancel, go="cancel", rust="cancel")
     check("cancel transcript with a stderr prefix", False, cancel, go="cancel", rust="cancel-junk")

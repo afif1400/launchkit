@@ -20,7 +20,7 @@ which runs first, and fails when Rust's median wall time or peak RSS is
 above Go's.
 """
 import argparse
-from json import loads
+from json import dumps, loads
 import os
 from pathlib import Path
 import re
@@ -65,7 +65,10 @@ if os.name == "nt":
         return counters.PeakWorkingSetSize / 2 ** 20
 else:
     def peak_mib(proc):
-        out = subprocess.run(["ps", "-o", "rss=", "-p", str(proc.pid)], capture_output=True, text=True).stdout.strip()
+        try:
+            out = subprocess.run(["ps", "-o", "rss=", "-p", str(proc.pid)], capture_output=True, text=True).stdout.strip()
+        except OSError:
+            return 0
         return int(out) / 1024 if out else 0
 
 
@@ -127,19 +130,35 @@ def problem(r, json, allowed):
         return f"{r.wall_ms:.0f} ms and {r.peak_mib:.0f} MiB, over the {LIMIT_S} s or {LIMIT_MIB} MiB limit"
     if r.code not in allowed:
         return f"unexpected exit {r.code}"
-    if r.code in REPORTED and not r.stdout:
+    if r.code in REPORTED and not r.stdout.strip():
         return f"exit {r.code} without a report"
     if r.code in REPORTED and json:
         try:
-            if not isinstance(loads(r.stdout), dict):
+            if not isinstance(report(r), dict):
                 return "the JSON report is not an object"
         except ValueError as e:
             return f"invalid JSON report: {e}"
     return None
 
 
+def reject_constant(name):
+    raise ValueError(f"{name} is not JSON")
+
+
+def report(r):
+    return loads(r.stdout, parse_constant=reject_constant)
+
+
 def outcome(r, json):
-    return r.code, METADATA.sub(b"", r.stdout) if json else r.stdout, r.stderr
+    if not json or r.code not in REPORTED:
+        return r.code, r.stdout, r.stderr
+    try:
+        doc = report(r)
+        for key in ("engine_revision", "cli_version"):
+            doc.pop(key, None)
+    except (ValueError, AttributeError):
+        doc = None
+    return r.code, METADATA.sub(b"", r.stdout), r.stderr, dumps(doc)
 
 
 def compare(name, path, only, usage=()):
