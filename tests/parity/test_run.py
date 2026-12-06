@@ -21,18 +21,21 @@ if mode == "hang":
     time.sleep(20)
 if mode in ("cancel", "cancel-junk"):
     def stop(*_):
-        sys.stderr.write("junk" * (mode == "cancel-junk") + "\nScan cancelled.\n")
-        sys.stderr.flush()
+        sys.stderr.buffer.write(b"junk" * (mode == "cancel-junk") + b"\nScan cancelled.\n")
+        sys.stderr.buffer.flush()
         os._exit(130)
     for name in ("SIGINT", "SIGBREAK"):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), stop)
-    time.sleep(20)
+    for _ in range(200):
+        time.sleep(0.1)
     sys.exit(0)
 p = subprocess.run(cmd, capture_output=True)
 out, err, code = p.stdout, p.stderr, p.returncode
 if mode == "json-byte":
     out = out.replace(b'"cli_version": ', b'"cli_version": !', 1)
+if mode == "revision":
+    out = out.replace(b'{\n', b'{\n  "engine_revision": "0123abc",\n', 1)
 if mode == "exit":
     code = 1 if code == 0 else 0
 if mode == "stderr":
@@ -77,6 +80,7 @@ with TemporaryDirectory() as temp:
         return run.cancel(clean, only, 0.5)
 
     check("real engines", True, row)
+    check("a revision only Go reports", True, row, go="revision")
     check("corrupted JSON metadata byte", False, row, rust="json-byte")
     check("changed exit code", False, row, rust="exit")
     check("different stderr", False, row, rust="stderr")

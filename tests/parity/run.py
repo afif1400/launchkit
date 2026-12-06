@@ -7,8 +7,9 @@ Run from the repository root after `make build`:
 Each corpus is scanned by both engines with `--only` set to the checks in
 src/engine/checks/mod.rs's PORTED table, twice: `--ci --format json` and
 the human report with NO_COLOR=1. The exit code, stdout and stderr must be
-byte-identical, except the values of the top-level engine_revision and
-cli_version strings in the JSON report. Exits 0 to 2 must carry a report
+byte-identical, except that the JSON report may carry or leave out the
+top-level engine_revision and cli_version strings (Go reads the revision
+from its build info; Rust leaves it out). Exits 0 to 2 must carry a report
 (valid JSON in JSON mode) and 64 counts only where the config golden
 expects it; any other exit, a signal death, or a run over 2 GiB RSS or 30 s
 is a DIFF. A Ctrl-C one second into a slow scan, and one while a large
@@ -40,7 +41,7 @@ import corpora  # noqa: E402
 BIN = corpora.REPO / "target" / "release"
 EXE = ".exe" if os.name == "nt" else ""
 ENGINES = {"go": [str(BIN / f"launchkit-engine{EXE}"), "scan"], "rust": [str(BIN / f"launchkit{EXE}"), "__scan"]}
-METADATA = re.compile(rb'^(  "(?:engine_revision|cli_version)": )"(?:[^"\\\n]|\\.)*"', re.M)
+METADATA = re.compile(rb'^  "(?:engine_revision|cli_version)": "(?:[^"\\\n]|\\.)*",\n', re.M)
 REPORTED = {0, 1, 2}
 CANCELLED = b"\nScan cancelled.\n"
 LIMIT_MIB, LIMIT_S = 2048, 30
@@ -138,7 +139,7 @@ def problem(r, json, allowed):
 
 
 def outcome(r, json):
-    return r.code, METADATA.sub(rb'\1""', r.stdout) if json else r.stdout, r.stderr
+    return r.code, METADATA.sub(b"", r.stdout) if json else r.stdout, r.stderr
 
 
 def compare(name, path, only, usage=()):
