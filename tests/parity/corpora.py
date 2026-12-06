@@ -34,7 +34,8 @@ def tree(root, files, config=CONFIG):
 
 
 def git(root, *args):
-    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                    "-c", "commit.gpgsign=false", "-c", f"core.hooksPath={os.devnull}", *args],
                    check=True, capture_output=True)
 
 
@@ -310,26 +311,34 @@ def build_self(root):
     path = root / "self-launchkit"
     subprocess.run(["git", "clone", "-q", "--no-hardlinks", str(REPO), str(path)], check=True)
     write(path, "preflight.yml", CONFIG)
-    sha = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    return {"self-launchkit": path}, sha
+    return {"self-launchkit": path}
 
 
 def build_config(root):
     known = {c for e in json.loads((HERE / "known_differences.json").read_text()) for c in e.get("cases", [])}
-    corpora, seen = {}, 0
+    corpora, usage, seen = {}, {}, 0
     for suite in sorted((HERE / "config").glob("*.json")):
         if suite.name.endswith(".rust.json"):
             continue
         for name, case in json.loads(suite.read_text()).items():
-            if name in known or "yaml" not in case:
+            go_fetches_urls = "urls" in case.get("yaml", "").lower()
+            if name in known or "yaml" not in case or go_fetches_urls:
                 continue
             # ponytail: every tenth case keeps make test quick; cargo test compares all of them with Go's goldens.
             seen += 1
             if seen % 10:
                 continue
             corpora[f"config-{name}"] = tree(root / f"config-{name}", {}, case["yaml"])
-    return corpora
+            usage[f"config-{name}"] = {mode for mode, run in (("json", "ci"), ("human", "local"))
+                                       if case["go"][run]["exit"] == 64}
+    return corpora, usage
 
 
 def build_slow(root):
     return tree(root / "slow", {f"src/f{i:02d}.js": "debugger\n" * 56000 for i in range(40)})
+
+
+def build_slow_config(root):
+    config = CONFIG + "ignore:\n" + "".join(f'  - "l{i}/**/*.{{a,b}}"\n' for i in range(400000))
+    config_read_limit = 8 << 20
+    return tree(root / "slow-config", {}, config[:config.rfind("\n", 0, config_read_limit - 1) + 1])
