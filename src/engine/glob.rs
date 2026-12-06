@@ -275,7 +275,7 @@ fn zero_length(pat: &[u8], work: &mut usize) -> Result<bool, BadPattern> {
 }
 
 /// doValidatePattern.
-fn valid(s: &[u8]) -> bool {
+pub fn valid(s: &[u8]) -> bool {
     let (mut depth, mut i) = (0, 0);
     while i < s.len() {
         match s[i] {

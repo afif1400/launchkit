@@ -1,5 +1,6 @@
 use super::catalog::{self, RenamedId};
 use super::fsutil::{self, ReadError};
+use super::glob;
 use super::yaml::Tree;
 use super::{go_quote, go_to_lower, go_trim_space, sanitize, sanitize_lines, GoString, TextCap};
 
@@ -437,52 +438,9 @@ pub fn looks_like_glob(s: &[u8]) -> bool {
     s.iter().any(|c| b"/*?[.".contains(c))
 }
 
-/// `doublestar.ValidatePattern(filepath.ToSlash(b))`. ValidatePattern
-/// v4.10.4 with `/` as the separator is ported from
-/// github.com/bmatcuk/doublestar, Copyright (c) 2014 Bob Matcuk, under the
-/// MIT License in LICENSE-doublestar at the repository root.
+/// `doublestar.ValidatePattern(filepath.ToSlash(b))`.
 fn valid_glob(b: &[u8]) -> bool {
-    let b = &fsutil::to_slash(b.to_vec())[..];
-    let mut alt_depth = 0usize;
-    let mut i = 0;
-    while i < b.len() {
-        match b[i] {
-            b'\\' => {
-                i += 1;
-                if i >= b.len() {
-                    return false;
-                }
-            }
-            b'[' => {
-                i += 1;
-                if i < b.len() && (b[i] == b'^' || b[i] == b'!') {
-                    i += 1;
-                }
-                if i >= b.len() || b[i] == b']' {
-                    return false;
-                }
-                loop {
-                    if i >= b.len() {
-                        return false;
-                    }
-                    if b[i] == b'\\' {
-                        i += 1;
-                    } else if b[i] == b']' {
-                        break;
-                    }
-                    i += 1;
-                }
-            }
-            b'{' => alt_depth += 1,
-            b'}' => match alt_depth.checked_sub(1) {
-                Some(depth) => alt_depth = depth,
-                None => return false,
-            },
-            _ => {}
-        }
-        i += 1;
-    }
-    alt_depth == 0
+    glob::valid(&fsutil::to_slash(b.to_vec()))
 }
 
 fn validate_project_paths(cfg: &PreflightConfig) -> Result<(), String> {
