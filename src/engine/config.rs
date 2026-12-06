@@ -437,11 +437,12 @@ pub fn looks_like_glob(s: &[u8]) -> bool {
     s.iter().any(|c| b"/*?[.".contains(c))
 }
 
-/// doublestar v4.10.4's `ValidatePattern` with `/` as the separator,
-/// ported from github.com/bmatcuk/doublestar, Copyright (c) 2014 Bob
-/// Matcuk, under the MIT License in LICENSE-doublestar at the repository
-/// root.
+/// `doublestar.ValidatePattern(filepath.ToSlash(b))`. ValidatePattern
+/// v4.10.4 with `/` as the separator is ported from
+/// github.com/bmatcuk/doublestar, Copyright (c) 2014 Bob Matcuk, under the
+/// MIT License in LICENSE-doublestar at the repository root.
 fn valid_glob(b: &[u8]) -> bool {
+    let b = &fsutil::to_slash(b.to_vec())[..];
     let mut alt_depth = 0usize;
     let mut i = 0;
     while i < b.len() {

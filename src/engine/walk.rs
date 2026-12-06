@@ -210,14 +210,7 @@ impl Policy<'_> {
             Ok(r) => r,
             Err(_) => full,
         };
-        let bytes = rel.as_os_str().as_encoded_bytes().to_vec();
-        if cfg!(windows) {
-            return bytes
-                .into_iter()
-                .map(|b| if b == b'\\' { b'/' } else { b })
-                .collect();
-        }
-        bytes
+        fsutil::to_slash(rel.as_os_str().as_encoded_bytes().to_vec())
     }
 
     pub fn skip_dir(&self, full: &Path) -> bool {

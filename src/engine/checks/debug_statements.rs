@@ -2,12 +2,12 @@
 //! and code-example detection.
 
 use super::{CheckResult, Context, FileCoverage, Severity};
-use crate::engine::glob;
 use crate::engine::text::{
     contains, go_lower, go_re, mask_code_strings, trim_left_blank, trim_space, CommentRes,
 };
 use crate::engine::walk::{self, looks_bundled, read_source_file, Policy};
 use crate::engine::GoString;
+use crate::engine::{fsutil, glob};
 use regex::bytes::Regex;
 use std::fs;
 use std::path::Path;
@@ -351,13 +351,17 @@ pub struct Scan {
 
 /// scanForDebugStatementsCtx, without the cancellation context.
 pub fn scan(res: &Res, root: &Path, ignore: &[GoString]) -> Scan {
+    let ignore: Vec<Vec<u8>> = ignore
+        .iter()
+        .map(|g| fsutil::to_slash(g.to_vec()))
+        .collect();
     let mut w = Walker {
         res,
         policy: Policy {
             root,
             tracked: walk::load_tracked(root),
         },
-        ignore,
+        ignore: &ignore,
         scan: Scan {
             coverage: FileCoverage {
                 size_limit: MAX_DEBUG_FILE_BYTES as usize,
@@ -381,7 +385,7 @@ pub fn scan(res: &Res, root: &Path, ignore: &[GoString]) -> Scan {
 struct Walker<'a> {
     res: &'a Res,
     policy: Policy<'a>,
-    ignore: &'a [GoString],
+    ignore: &'a [Vec<u8>],
     scan: Scan,
 }
 

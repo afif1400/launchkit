@@ -145,6 +145,26 @@ fn validates_values() {
     }
 }
 
+/// Go validates `filepath.ToSlash(glob)`: on Windows a trailing `\\` is a
+/// separator, elsewhere a dangling escape.
+#[test]
+fn validates_globs_with_windows_separators() {
+    let cases = [
+        (
+            "ignore: ['web/*\\']\n",
+            r#"invalid preflight.yml: invalid glob "web/*\\" in ignore"#,
+        ),
+        (
+            "checks:\n  secrets:\n    allowlist:\n      - path: 'web/*\\'\n        fingerprint: x\n",
+            r#"invalid preflight.yml: invalid secrets allowlist path "web/*\\""#,
+        ),
+    ];
+    for (body, want) in cases {
+        let got = load_body(body).err().map(|e| e.to_string());
+        assert_eq!(got.as_deref(), (!cfg!(windows)).then_some(want), "{body}");
+    }
+}
+
 #[test]
 fn normalizes_the_email_domain() {
     let cases = [

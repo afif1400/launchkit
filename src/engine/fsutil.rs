@@ -2,6 +2,18 @@ use std::fs::File;
 use std::io::{self, Read};
 use std::path::Path;
 
+/// filepath.ToSlash.
+pub fn to_slash(mut p: Vec<u8>) -> Vec<u8> {
+    if cfg!(windows) {
+        for b in &mut p {
+            if *b == b'\\' {
+                *b = b'/';
+            }
+        }
+    }
+    p
+}
+
 #[derive(Debug)]
 pub enum ReadError {
     NotFound,

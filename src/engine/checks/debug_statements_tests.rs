@@ -555,3 +555,18 @@ fn debug_guard_polarity_scope_and_strings() {
         assert_eq!(!findings(&root).is_empty(), found, "{name}");
     }
 }
+
+/// Go matches `filepath.ToSlash(glob)`, so on Windows `src\*.js` is
+/// `src/*.js`; elsewhere `\*` is a literal star.
+#[test]
+fn ignore_globs_use_windows_separators() {
+    let root = temp_dir();
+    write_fixture(&root, "src/app.js", "console.log(1)\n");
+    let found = scan(&Res::new(), &root, &[br"src\*.js"[..].into()]).findings;
+    let want: &[&[u8]] = if cfg!(windows) {
+        &[]
+    } else {
+        &[b"src/app.js:1 - console.log"]
+    };
+    assert_eq!(found.iter().map(|f| &f[..]).collect::<Vec<_>>(), want);
+}
