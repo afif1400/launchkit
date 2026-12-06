@@ -570,3 +570,16 @@ fn ignore_globs_use_windows_separators() {
     };
     assert_eq!(found.iter().map(|f| &f[..]).collect::<Vec<_>>(), want);
 }
+
+/// A statement's own line is read on the file's guard and then undone, so
+/// the brace it opens is counted once.
+#[test]
+fn statement_lines_leave_the_guard_unchanged() {
+    let root = temp_dir();
+    write_fixture(
+        &root,
+        "app.js",
+        "if (process.env.NODE_ENV === 'development') { console.log(1)\n}\nconsole.log(2)\n",
+    );
+    assert_eq!(findings(&root), ["app.js:3 - console.log"]);
+}

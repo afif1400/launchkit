@@ -528,8 +528,7 @@ pub fn findings_in_file(
                 guard.line(res, lines[replayed], None);
                 replayed += 1;
             }
-            let mut statement = guard.clone();
-            if statement.line(res, lines[line_num], Some(m.start()))
+            if guard.statement(res, lines[line_num], m.start())
                 || in_code_example(res, &lines, line_num, heredocs)
             {
                 continue;
@@ -541,18 +540,34 @@ pub fn findings_in_file(
     findings
 }
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 struct Frame {
     kind: String,
     dev: bool,
 }
 
-#[derive(Clone, Default, Debug)]
+/// A change `line` made while the guard keeps an undo log.
+#[derive(Debug)]
+enum Undo {
+    Push,
+    Remove(usize, Frame),
+    SetDev(usize, bool),
+    PopIndent((usize, bool)),
+}
+
+/// devGuardScanner. Go clones it for each statement; here a statement's
+/// line runs on the guard itself with an undo log, so a file deep in
+/// frames does not copy them per statement. `dev_frames` and `dev_indents`
+/// count the dev entries, for the same reason.
+#[derive(Default, Debug)]
 pub struct Guard {
     frames: Vec<Frame>,
     indents: Vec<(usize, bool)>,
     pending: bool,
     sticky: bool,
+    dev_frames: usize,
+    dev_indents: usize,
+    undo: Option<Vec<Undo>>,
 }
 
 fn is_ident_byte(b: u8) -> bool {
@@ -597,18 +612,68 @@ fn go_slice(s: &[u8], lo: usize, hi: usize) -> &[u8] {
 }
 
 impl Guard {
-    fn pop(&mut self, matches: impl Fn(&str) -> bool) {
-        if let Some(i) = self.frames.iter().rposition(|f| matches(&f.kind)) {
-            self.frames.remove(i);
+    fn log(&mut self, u: Undo) {
+        if let Some(log) = &mut self.undo {
+            log.push(u);
         }
     }
 
-    fn innermost(&mut self, family: &str) -> Option<&mut Frame> {
+    fn push(&mut self, kind: String, dev: bool) {
+        self.dev_frames += usize::from(dev);
+        self.frames.push(Frame { kind, dev });
+        self.log(Undo::Push);
+    }
+
+    fn pop(&mut self, matches: impl Fn(&str) -> bool) {
+        if let Some(i) = self.frames.iter().rposition(|f| matches(&f.kind)) {
+            let f = self.frames.remove(i);
+            self.dev_frames -= usize::from(f.dev);
+            self.log(Undo::Remove(i, f));
+        }
+    }
+
+    /// Sets the dev flag of the innermost frame of `family`.
+    fn set_innermost(&mut self, family: &str, dev: bool) {
         let prefix = format!("{family}:");
-        self.frames
-            .iter_mut()
-            .rev()
-            .find(|f| f.kind.starts_with(&prefix))
+        if let Some(i) = self
+            .frames
+            .iter()
+            .rposition(|f| f.kind.starts_with(&prefix))
+        {
+            let old = std::mem::replace(&mut self.frames[i].dev, dev);
+            self.dev_frames = self.dev_frames + usize::from(dev) - usize::from(old);
+            self.log(Undo::SetDev(i, old));
+        }
+    }
+
+    /// Whether the statement at `position` of `raw_line` is guarded, leaving
+    /// the guard as it was.
+    pub fn statement(&mut self, res: &Res, raw_line: &[u8], position: usize) -> bool {
+        let (pending, sticky) = (self.pending, self.sticky);
+        self.undo = Some(Vec::new());
+        let guarded = self.line(res, raw_line, Some(position));
+        for u in self.undo.take().unwrap().into_iter().rev() {
+            match u {
+                Undo::Push => {
+                    let f = self.frames.pop().unwrap();
+                    self.dev_frames -= usize::from(f.dev);
+                }
+                Undo::Remove(i, f) => {
+                    self.dev_frames += usize::from(f.dev);
+                    self.frames.insert(i, f);
+                }
+                Undo::SetDev(i, old) => {
+                    let dev = std::mem::replace(&mut self.frames[i].dev, old);
+                    self.dev_frames = self.dev_frames + usize::from(old) - usize::from(dev);
+                }
+                Undo::PopIndent(f) => {
+                    self.dev_indents += usize::from(f.1);
+                    self.indents.push(f);
+                }
+            }
+        }
+        (self.pending, self.sticky) = (pending, sticky);
+        guarded
     }
 
     /// devGuardScanner.line. With a position it is the statement's own line
@@ -622,7 +687,9 @@ impl Guard {
         }
         let indent = code.len() - trim_left_blank(&code).len();
         while self.indents.last().is_some_and(|f| f.0 >= indent) {
-            self.indents.pop();
+            let f = self.indents.pop().unwrap();
+            self.dev_indents -= usize::from(f.1);
+            self.log(Undo::PopIndent(f));
         }
         let limit = position.map_or(code.len(), |p| p.min(code.len()));
 
@@ -676,10 +743,7 @@ impl Guard {
                     } else if self.pending {
                         (dev, self.pending, self.sticky) = (true, false, false);
                     }
-                    self.frames.push(Frame {
-                        kind: "{".into(),
-                        dev,
-                    });
+                    self.push("{".into(), dev);
                     inline = false;
                 }
                 b'}' => {
@@ -697,8 +761,8 @@ impl Guard {
                 || (inline && cond_dev)
                 || guarded_operand(res, &raw, &code, limit)
                 || trailing_guard(res, &raw, &code, limit)
-                || self.frames.iter().any(|f| f.dev)
-                || self.indents.iter().any(|f| f.1);
+                || self.dev_frames > 0
+                || self.dev_indents > 0;
         }
         if let Some(end) = cond_end {
             if brace_cond && cond_dev && end <= code.len() && trim_space(&code[end..]).is_empty() {
@@ -709,6 +773,7 @@ impl Guard {
             self.pending = false;
         }
         if cond_found && cond_at_start && !code.contains(&b'{') {
+            self.dev_indents += usize::from(cond_dev);
             self.indents.push((indent, cond_dev));
         }
         false
@@ -783,30 +848,17 @@ impl Guard {
                 cond = [&b"environment("[..], &cond, b")"].concat();
             }
             let dev = dev_polarity(res, &cond) > 0;
-            self.frames.push(Frame {
-                kind: kind(&kw),
-                dev,
-            });
+            self.push(kind(&kw), dev);
         } else if kw == "unless" {
             let dev = dev_polarity(res, &cond) < 0;
-            self.frames.push(Frame {
-                kind: kind("unless"),
-                dev,
-            });
+            self.push(kind("unless"), dev);
         } else if ["production", "do", "range", "with", "define", "block"].contains(&kw.as_str()) {
-            self.frames.push(Frame {
-                kind: kind(&kw),
-                dev: false,
-            });
+            self.push(kind(&kw), false);
         } else if ["elseif", "elif", "elsif", "else if"].contains(&kw.as_str()) {
             let dev = dev_polarity(res, &cond) > 0;
-            if let Some(f) = self.innermost(family) {
-                f.dev = dev;
-            }
+            self.set_innermost(family, dev);
         } else if kw == "else" {
-            if let Some(f) = self.innermost(family) {
-                f.dev = false;
-            }
+            self.set_innermost(family, false);
         } else if kw == "end" {
             let prefix = format!("{family}:");
             self.pop(|f| f.starts_with(&prefix));
