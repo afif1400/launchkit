@@ -197,12 +197,22 @@ fn resolve_in_root(root: &Path, rel: &[u8]) -> Result<PathBuf, Resolve> {
             continue;
         }
         if !info.is_dir() {
-            return Err(Resolve::Fail("not a directory"));
+            return Err(not_a_directory());
         }
         if last {
             return Ok(here);
         }
         i += 1;
+    }
+}
+
+/// Go's os.Root on Windows reports a file used as a directory as
+/// ERROR_PATH_NOT_FOUND, which counts as a missing file.
+fn not_a_directory() -> Resolve {
+    if cfg!(windows) {
+        Resolve::Os(io::ErrorKind::NotFound.into())
+    } else {
+        Resolve::Fail("not a directory")
     }
 }
 
