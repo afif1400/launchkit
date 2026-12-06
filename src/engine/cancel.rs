@@ -34,3 +34,34 @@ pub fn watch() {
         SetConsoleCtrlHandler(Some(on_event), 1);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    /// PORT: second-signal in tests/parity/known_differences.json.
+    #[test]
+    #[cfg_attr(not(unix), ignore = "Unix signals only")]
+    fn a_second_signal_ends_the_scan_at_once() {
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::ExitStatusExt;
+            if std::env::var_os("LAUNCHKIT_TEST_IN_CHILD").is_some() {
+                super::watch();
+                unsafe {
+                    libc::raise(libc::SIGTERM);
+                    libc::raise(libc::SIGINT);
+                }
+                return;
+            }
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "engine::cancel::tests::a_second_signal_ends_the_scan_at_once",
+                ])
+                .env("LAUNCHKIT_TEST_IN_CHILD", "1")
+                .output()
+                .unwrap()
+                .status;
+            assert_eq!(status.signal(), Some(libc::SIGINT));
+        }
+    }
+}

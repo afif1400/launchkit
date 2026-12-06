@@ -1629,5 +1629,14 @@
     "tests": [
       "a_tracked_list_past_the_cap_is_not_used"
     ]
+  },
+  {
+    "id": "second-signal",
+    "reason": "A SIGTERM followed at once by a SIGINT cancels Go's scan (exit 130): both signals reach its NotifyContext channel before a goroutine restores the default handlers. Rust's handler restores the defaults inside the first signal, so the second one ends the process. Both engines end the scan; only the exit status differs.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_second_signal_ends_the_scan_at_once"
+    ]
   }
 ]
