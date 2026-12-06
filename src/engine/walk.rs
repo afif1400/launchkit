@@ -1,7 +1,6 @@
 //! source_walk.go, file_coverage.go and readfile.go: which directories and
 //! files the shipped-source walk reads, and the coverage it reports.
 
-use std::collections::HashSet;
 use std::fs;
 use std::io::Read;
 use std::path::Path;
@@ -12,9 +11,53 @@ use super::fsutil;
 
 pub const MAX_SOURCE_FILE_SIZE: u64 = 2 << 20;
 
+/// Paths from `git ls-files -z`, kept once in `buf` and sorted, so a
+/// directory lookup is a prefix search instead of a set of every parent.
 pub struct Tracked {
-    files: HashSet<Vec<u8>>,
-    dirs: HashSet<Vec<u8>>,
+    buf: Vec<u8>,
+    spans: Vec<(u32, u32)>,
+}
+
+impl Tracked {
+    fn from_ls_files(buf: Vec<u8>) -> Tracked {
+        let mut spans = Vec::new();
+        let mut start = 0;
+        for f in buf.split(|&b| b == 0) {
+            if !f.is_empty() {
+                spans.push((start as u32, f.len() as u32));
+            }
+            start += f.len() + 1;
+        }
+        let mut t = Tracked {
+            buf,
+            spans: Vec::new(),
+        };
+        spans.sort_unstable_by(|a, b| t.path(a).cmp(t.path(b)));
+        spans.dedup_by(|a, b| t.path(a) == t.path(b));
+        t.spans = spans;
+        t
+    }
+
+    fn path(&self, &(start, len): &(u32, u32)) -> &[u8] {
+        &self.buf[start as usize..(start + len) as usize]
+    }
+
+    fn has_file(&self, p: &[u8]) -> bool {
+        self.spans.binary_search_by(|s| self.path(s).cmp(p)).is_ok()
+    }
+
+    fn has_dir(&self, d: &[u8]) -> bool {
+        let key = [d, b"/"].concat();
+        let i = self.spans.partition_point(|s| self.path(s) < &key[..]);
+        self.spans
+            .get(i)
+            .is_some_and(|s| self.path(s).starts_with(&key))
+    }
+
+    #[cfg(test)]
+    fn len(&self) -> usize {
+        self.spans.len()
+    }
 }
 
 /// path.Dir for a clean slash-separated relative path.
@@ -114,19 +157,7 @@ fn load_tracked_upto(root: &Path, max_bytes: u64) -> Option<Tracked> {
     if !status.success() {
         return None;
     }
-    let mut t = Tracked {
-        files: HashSet::new(),
-        dirs: HashSet::new(),
-    };
-    for f in out.split(|&b| b == 0).filter(|f| !f.is_empty()) {
-        t.files.insert(f.to_vec());
-        let mut d = dir(f);
-        while d != b"." && !t.dirs.contains(d) {
-            t.dirs.insert(d.to_vec());
-            d = dir(d);
-        }
-    }
-    Some(t)
+    Some(Tracked::from_ls_files(out))
 }
 
 fn one_of(name: &[u8], set: &[&str]) -> bool {
@@ -258,7 +289,7 @@ impl Policy<'_> {
             return false;
         }
         if let Some(t) = &self.tracked {
-            return !t.dirs.contains(&rel);
+            return !t.has_dir(&rel);
         }
         at_project_root(&rel) || name == b"public" || name == b"static" || name == b"assets"
     }
@@ -266,7 +297,7 @@ impl Policy<'_> {
     pub fn skip_file(&self, full: &Path) -> bool {
         let Some(t) = &self.tracked else { return false };
         let rel = self.rel(full);
-        if t.files.contains(&rel) {
+        if t.has_file(&rel) {
             return false;
         }
         let mut d = dir(&rel);
@@ -303,7 +334,7 @@ pub fn read_source_file(path: &Path) -> Result<Vec<u8>, fsutil::ReadError> {
 
 #[cfg(test)]
 mod tests {
-    use super::load_tracked_upto;
+    use super::{load_tracked_upto, Tracked};
     use std::process::Command;
 
     #[test]
@@ -320,8 +351,18 @@ mod tests {
         git(&["init", "-q"]);
         std::fs::write(dir.path().join("a.js"), "").unwrap();
         git(&["add", "a.js"]);
-        let files = |max| load_tracked_upto(dir.path(), max).map(|t| t.files.len());
+        let files = |max| load_tracked_upto(dir.path(), max).map(|t| t.len());
         assert_eq!(files(5), Some(1));
         assert_eq!(files(4), None);
+    }
+
+    #[test]
+    fn finds_tracked_files_and_their_directories() {
+        let t = Tracked::from_ls_files(b"x.js\0a/bc.js\0a/b/c.js\0a/b/c.js\0".to_vec());
+        assert_eq!(t.len(), 3);
+        assert!(t.has_file(b"a/bc.js") && t.has_file(b"x.js"));
+        assert!(!t.has_file(b"a/b"));
+        assert!(t.has_dir(b"a") && t.has_dir(b"a/b"));
+        assert!(!t.has_dir(b"a/bc") && !t.has_dir(b"x") && !t.has_dir(b"a/b/c.js"));
     }
 }
