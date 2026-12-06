@@ -1611,5 +1611,14 @@
     "tests": [
       "refuses_checks_that_are_not_ported"
     ]
+  },
+  {
+    "id": "glob-work-budget",
+    "reason": "doublestar copies the pattern for every alternative it tries, so an ignore glob with deep or repeated {a,b} groups makes Go run for minutes or die with a stack overflow (8 MiB config: Go killed at 30 s or exit 2 at 1.1 GiB). Rust gives each match 4 KiB of work, the pattern's length plus 32 per call, and a match that runs out matches nothing. So a glob over 4 KiB, or one whose {a,b} groups expand more than about 60 times for one path, never ignores a file where Go might. No real ignore glob comes close: {a,b}/{c,d}/{e,f}/{g,h}/*.js spends under 2 KiB.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "bounds_the_work_of_alternatives"
+    ]
   }
 ]

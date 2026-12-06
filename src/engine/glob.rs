@@ -12,9 +12,30 @@ const MAX_RUNE: u32 = 0x10FFFF;
 
 struct BadPattern;
 
+/// ponytail: doublestar copies the pattern for each alternative it tries, so
+/// nested or repeated `{a,b}` groups cost length times alternatives, and Go
+/// spends minutes or overflows its stack on them. Each call here spends the
+/// pattern's length plus CALL_WORK from this budget, and a match that runs
+/// out is a bad pattern, so a pattern over 4 KiB never matches. The budget
+/// keeps one pattern under about 10 microseconds per file; matching
+/// alternatives without the copies would lift it.
+const MAX_WORK: usize = 1 << 12;
+const CALL_WORK: usize = 32;
+
 /// `ok, _ := doublestar.Match(pattern, name); ok`
 pub fn matches(pattern: &[u8], name: &[u8]) -> bool {
-    matches!(do_match(pattern, name, -1, -1, -1, -1, 0, 0), Ok(true))
+    let mut work = MAX_WORK;
+    matches!(
+        do_match(pattern, name, -1, -1, -1, -1, 0, 0, &mut work),
+        Ok(true)
+    )
+}
+
+fn spend(work: &mut usize, pattern: &[u8]) -> Result<(), BadPattern> {
+    *work = work
+        .checked_sub(pattern.len() + CALL_WORK)
+        .ok_or(BadPattern)?;
+    Ok(())
 }
 
 /// utf8.DecodeRuneInString: invalid input is (RuneError, 1).
@@ -43,7 +64,9 @@ fn do_match(
     mut star_name: isize,
     mut p: usize,
     mut n: usize,
+    work: &mut usize,
 ) -> Result<bool, BadPattern> {
+    spend(work, pattern)?;
     let plen = pattern.len();
     let mut start_of_segment = p == 0 || pattern[p - 1] == b'/';
     'outer: while n < name.len() {
@@ -154,8 +177,9 @@ fn do_match(
                             &pattern[close + 1..],
                         ]
                         .concat();
-                        let r =
-                            do_match(&alt, name, ds_pat, ds_name, star_pat, star_name, before, n);
+                        let r = do_match(
+                            &alt, name, ds_pat, ds_name, star_pat, star_name, before, n, work,
+                        );
                         if !matches!(r, Ok(false)) {
                             return r;
                         }
@@ -167,7 +191,9 @@ fn do_match(
                         &pattern[close + 1..],
                     ]
                     .concat();
-                    return do_match(&alt, name, ds_pat, ds_name, star_pat, star_name, before, n);
+                    return do_match(
+                        &alt, name, ds_pat, ds_name, star_pat, star_name, before, n, work,
+                    );
                 }
                 c => {
                     if c == b'\\' {
@@ -217,11 +243,12 @@ fn do_match(
         }
         return Ok(false);
     }
-    zero_length(&pattern[p..])
+    zero_length(&pattern[p..], work)
 }
 
 /// isZeroLengthPattern: whether what is left of the pattern matches "".
-fn zero_length(pat: &[u8]) -> Result<bool, BadPattern> {
+fn zero_length(pat: &[u8], work: &mut usize) -> Result<bool, BadPattern> {
+    spend(work, pat)?;
     if matches!(pat, b"" | b"*" | b"**" | b"/**" | b"**/" | b"/**/") {
         return Ok(true);
     }
@@ -233,13 +260,13 @@ fn zero_length(pat: &[u8]) -> Result<bool, BadPattern> {
         let mut p = 1;
         while let Some(comma) = index_next_alt(&pat[p..close]) {
             let comma = comma + p;
-            let r = zero_length(&[&pat[p..comma], &pat[close + 1..]].concat());
+            let r = zero_length(&[&pat[p..comma], &pat[close + 1..]].concat(), work);
             if !matches!(r, Ok(false)) {
                 return r;
             }
             p = comma + 1;
         }
-        return zero_length(&[&pat[p..close], &pat[close + 1..]].concat());
+        return zero_length(&[&pat[p..close], &pat[close + 1..]].concat(), work);
     }
     if !valid(pat) {
         return Err(BadPattern);
@@ -333,4 +360,34 @@ fn index_closing_alt(s: &[u8]) -> Option<usize> {
 
 fn index_next_alt(s: &[u8]) -> Option<usize> {
     scan_alts(s, true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::matches;
+
+    #[test]
+    fn bounds_the_work_of_alternatives() {
+        let nested = format!("{}x.js{}", "{".repeat(20_000), "}".repeat(20_000));
+        let long = "a".repeat(5000);
+        let cases = [
+            (
+                "{a,b}/{c,d}/{e,f}/{g,h}/*.js".to_string(),
+                "b/d/f/h/x.js",
+                true,
+            ),
+            (format!("{}x.js", "{,}".repeat(24)), "x.js", true),
+            (format!("{}x.js", "{,}".repeat(24)), "y.js", false),
+            (nested, "x.js", false),
+            (long.clone(), long.as_str(), false),
+        ];
+        for (pattern, name, want) in cases {
+            assert_eq!(
+                matches(pattern.as_bytes(), name.as_bytes()),
+                want,
+                "{}",
+                &pattern[..pattern.len().min(40)]
+            );
+        }
+    }
 }
