@@ -1,0 +1,426 @@
+use super::checks::{CheckResult, FileCoverage, Severity};
+use super::config::PreflightConfig;
+use super::report::{exit_code, go_json_string, summary, Summary};
+use super::select::{self, Flags};
+use super::*;
+use serde::Deserialize;
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+#[derive(Deserialize)]
+struct Case {
+    #[serde(default)]
+    files: BTreeMap<String, String>,
+    #[serde(default)]
+    sized: BTreeMap<String, usize>,
+    args: Vec<String>,
+    go: BTreeMap<String, Run>,
+}
+
+#[derive(Deserialize, Debug, PartialEq)]
+struct Run {
+    exit: u8,
+    stdout: String,
+    stderr: String,
+}
+
+fn build(project: &Path, case: &Case) {
+    let sized = case.sized.iter().map(|(rel, n)| (rel, vec![b'a'; *n]));
+    let files = case
+        .files
+        .iter()
+        .map(|(rel, text)| (rel, text.as_bytes().to_vec()));
+    for (rel, body) in files.chain(sized) {
+        let path = project.join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, body).unwrap();
+    }
+}
+
+fn run(project: &Path, args: &[&str]) -> Run {
+    let mut argv: Vec<OsString> = args.iter().map(OsString::from).collect();
+    argv.push(project.into());
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let exit = scan_command(&argv, &mut out, &mut err, false);
+    let shown = |b: Vec<u8>| {
+        String::from_utf8(b)
+            .unwrap()
+            .replace(project.to_str().unwrap(), "<project>")
+    };
+    let stdout = shown(out)
+        .split_inclusive('\n')
+        .filter(|l| !l.starts_with("  \"cli_version\": "))
+        .collect();
+    Run {
+        exit,
+        stdout,
+        stderr: shown(err),
+    }
+}
+
+/// The cases in tests/parity/scan, against the Go output
+/// tests/parity/capture_scan.py recorded.
+#[test]
+fn matches_go_on_scan_cases() {
+    let mut failures = Vec::new();
+    for entry in fs::read_dir("tests/parity/scan").unwrap() {
+        let text = fs::read_to_string(entry.unwrap().path()).unwrap();
+        let cases: BTreeMap<String, Case> = serde_json::from_str(&text).unwrap();
+        for (name, case) in cases {
+            let tmp = tempfile::tempdir().unwrap();
+            let project = tmp.path().join("project");
+            fs::create_dir(&project).unwrap();
+            build(&project, &case);
+            let args: Vec<&str> = case.args.iter().map(String::as_str).collect();
+            let json_args = [&["--ci", "--format", "json"], args.as_slice()].concat();
+            for (mode, args) in [("json", json_args.as_slice()), ("human", args.as_slice())] {
+                let rust = run(&project, args);
+                if rust != case.go[mode] {
+                    failures.push(format!(
+                        "{name} {mode}\n  go:   {:?}\n  rust: {rust:?}",
+                        case.go[mode]
+                    ));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Known difference scan-refuses-unported-checks: layout detection is not
+/// ported, so a run that could include an SEO check is refused.
+#[test]
+fn refuses_checks_that_are_not_ported() {
+    let tmp = tempfile::tempdir().unwrap();
+    fs::write(
+        tmp.path().join("preflight.yml"),
+        "projectName: demo\nstack: node\n",
+    )
+    .unwrap();
+    let got = run(tmp.path(), &["--only", "debug_statements,seo_meta"]);
+    assert_eq!(
+        got,
+        Run {
+            exit: 64,
+            stdout: String::new(),
+            stderr: "Error: check seo_meta is not ported to Rust yet; pass --only with ported checks (debug_statements)\n".into(),
+        }
+    );
+}
+
+#[test]
+fn reports_a_bad_path() {
+    let tmp = tempfile::tempdir().unwrap();
+    let file = tmp.path().join("file");
+    fs::write(&file, "").unwrap();
+    let missing = run(&tmp.path().join("nope"), &[]);
+    assert_eq!(
+        (missing.exit, missing.stderr.as_str()),
+        (64, "path does not exist: <project>\n")
+    );
+    let not_dir = run(&file, &[]);
+    assert_eq!(
+        (not_dir.exit, not_dir.stderr.as_str()),
+        (64, "path is not a directory: <project>\n")
+    );
+    let two = run(tmp.path(), &["extra"]);
+    assert_eq!(
+        (two.exit, two.stderr.as_str()),
+        (
+            64,
+            "Error: accepts at most 1 arg(s), received 2\nRun 'preflight --help' for usage.\n"
+        )
+    );
+}
+
+#[test]
+fn reads_flag_values_as_csv() {
+    let ids = |v: &str| {
+        read_csv(v.as_bytes()).map(|ids| {
+            ids.iter()
+                .map(|i| String::from_utf8_lossy(i).into_owned())
+                .collect::<Vec<_>>()
+        })
+    };
+    assert_eq!(ids("a,b"), Ok(vec!["a".into(), "b".into()]));
+    assert_eq!(ids(""), Ok(vec![]));
+    assert_eq!(ids("a,"), Ok(vec!["a".into(), "".into()]));
+    assert_eq!(ids("\n\na\nb"), Ok(vec!["a".into()]));
+    assert_eq!(ids("\"a,b\",c"), Ok(vec!["a,b".into(), "c".into()]));
+    assert_eq!(ids("\"a\"\"b\""), Ok(vec!["a\"b".into()]));
+    assert_eq!(ids("\"a\nb\""), Ok(vec!["a\nb".into()]));
+    assert_eq!(ids("a\r\n"), Ok(vec!["a".into()]));
+    assert_eq!(ids("\n"), Err("EOF".into()));
+    let err = |at: &str, what: &str| Err(format!("{at}{what}"));
+    assert_eq!(
+        ids("ab,c\"d"),
+        err("parse error on line 1, column 5: ", BARE_QUOTE)
+    );
+    assert_eq!(
+        ids("\n\nq\""),
+        err("parse error on line 3, column 2: ", BARE_QUOTE)
+    );
+    assert_eq!(
+        ids("\"a\"\"b\"x"),
+        err("parse error on line 1, column 6: ", QUOTE_ERROR)
+    );
+    assert_eq!(
+        ids("\"ab"),
+        err("parse error on line 1, column 4: ", QUOTE_ERROR)
+    );
+    assert_eq!(
+        ids("\"a\nbc"),
+        err(
+            "record on line 1; parse error on line 2, column 3: ",
+            QUOTE_ERROR
+        )
+    );
+    assert_eq!(
+        ids("\"a\n\"b"),
+        err(
+            "record on line 1; parse error on line 2, column 1: ",
+            QUOTE_ERROR
+        )
+    );
+}
+
+#[test]
+fn writes_strings_as_encoding_json_does() {
+    assert_eq!(go_json_string(b"a<b>&c"), r#""a\u003cb\u003e\u0026c""#);
+    assert_eq!(
+        go_json_string("\u{2028}\u{2029}".as_bytes()),
+        r#""\u2028\u2029""#
+    );
+    assert_eq!(
+        go_json_string(b"\x08\x0c\n\r\t\x01\x7f\"\\"),
+        "\"\\b\\f\\n\\r\\t\\u0001\x7f\\\"\\\\\""
+    );
+    assert_eq!(
+        go_json_string(b"a\xe2\x82b\xff"),
+        r#""a\ufffd\ufffdb\ufffd""#
+    );
+    assert_eq!(go_json_string("\u{fffd}".as_bytes()), "\"\u{fffd}\"");
+}
+
+fn result(passed: bool, severity: Severity) -> CheckResult {
+    CheckResult {
+        id: "debug_statements",
+        title: "Debug statements",
+        passed,
+        skipped: false,
+        inconclusive: false,
+        severity,
+        message: String::new(),
+        file_coverage: None,
+        suggestions: Vec::new(),
+    }
+}
+
+#[test]
+fn summarizes_and_exits_like_go() {
+    let ok = result(true, Severity::Info);
+    let warn = result(false, Severity::Warn);
+    let fail = result(false, Severity::Error);
+    let skipped = CheckResult {
+        skipped: true,
+        ..result(false, Severity::Info)
+    };
+    let unsure = CheckResult {
+        inconclusive: true,
+        ..warn.clone()
+    };
+    let unsure_fail = CheckResult {
+        inconclusive: true,
+        ..fail.clone()
+    };
+    let all = [
+        ok.clone(),
+        warn.clone(),
+        fail.clone(),
+        skipped.clone(),
+        unsure,
+        unsure_fail,
+    ];
+    assert_eq!(
+        summary(&all),
+        Summary {
+            ok: 1,
+            warn: 2,
+            fail: 2,
+            skipped: 1,
+            inconclusive: 2
+        }
+    );
+    assert_eq!(exit_code(&all), 2);
+    assert_eq!(exit_code(&[ok.clone(), warn]), 1);
+    assert_eq!(exit_code(&[ok, skipped.clone()]), 0);
+    assert_eq!(exit_code(&[skipped]), 1);
+    assert_eq!(exit_code(&[]), 1);
+}
+
+fn config(yaml: &str) -> PreflightConfig {
+    let tmp = tempfile::tempdir().unwrap();
+    fs::write(tmp.path().join("preflight.yml"), yaml).unwrap();
+    config::load(tmp.path()).unwrap()
+}
+
+#[test]
+fn enables_checks_in_go_order() {
+    let cfg = config(concat!(
+        "projectName: demo\nstack: node\n",
+        "urls:\n  production: https://example.com\n",
+        "services:\n  sentry:\n    declared: true\n  plausible:\n    declared: true\n  stripe:\n    declared: true\n",
+        "checks:\n  secrets:\n    enabled: true\n  license:\n    enabled: true\n  stripeWebhook:\n    enabled: true\n  envParity:\n    enabled: false\n",
+        "ignore: [plausible, sitemap]\n",
+    ));
+    assert_eq!(
+        select::enabled(&cfg, false, &Flags::default()),
+        Ok(vec![
+            "structured_data",
+            "ssl",
+            "www_redirect",
+            "secrets",
+            "health_endpoint",
+            "stripe",
+            "sentry",
+            "vulnerability",
+            "debug_statements",
+            "error_pages",
+            "image_optimization",
+            "legal_pages",
+            "favicon",
+            "robots_txt",
+            "llms_txt",
+            "license",
+        ])
+    );
+    let only = Flags::new(
+        &["sentry ".into(), " debug_statements".into()],
+        &["sentry".into()],
+    );
+    assert_eq!(
+        select::enabled(&cfg, true, &only),
+        Ok(vec!["debug_statements"])
+    );
+}
+
+#[test]
+fn explains_every_omitted_check() {
+    let cfg = config("projectName: demo\nstack: node\nignore: [lang]\n");
+    let flags = Flags::new(&[], &["favicon".into()]);
+    let coverage = select::core_coverage(&cfg, &flags, &[result(true, Severity::Info)]);
+    let got: Vec<(&str, &str, &str)> = coverage
+        .iter()
+        .map(|c| (c.id, c.status.as_str(), c.reason.as_str()))
+        .collect();
+    let seo = "No supported layout or site URL detected";
+    let disabled = "Optional check disabled in preflight.yml";
+    assert_eq!(
+        got,
+        [
+            ("seo_meta", "omitted", seo),
+            ("canonical", "omitted", seo),
+            (
+                "structured_data",
+                "omitted",
+                "Disabled by scan configuration"
+            ),
+            ("index_now", "omitted", disabled),
+            ("og_twitter", "omitted", seo),
+            ("viewport", "omitted", seo),
+            ("lang", "omitted", "Ignored in preflight.yml"),
+            ("security_headers", "omitted", disabled),
+            ("ssl", "omitted", "No production URL configured"),
+            ("www_redirect", "omitted", "No production URL configured"),
+            ("email_auth", "omitted", disabled),
+            ("secrets", "omitted", disabled),
+            ("env_parity", "omitted", disabled),
+            (
+                "health_endpoint",
+                "omitted",
+                "No production or staging URL configured"
+            ),
+            ("vulnerability", "omitted", "Disabled by scan configuration"),
+            ("debug_statements", "ran", ""),
+            ("error_pages", "omitted", "Disabled by scan configuration"),
+            (
+                "image_optimization",
+                "omitted",
+                "Disabled by scan configuration"
+            ),
+            ("legal_pages", "omitted", "Disabled by scan configuration"),
+            ("favicon", "omitted", "Excluded by --skip"),
+            ("robots_txt", "omitted", "Disabled by scan configuration"),
+            ("sitemap", "omitted", "Disabled by scan configuration"),
+            ("llms_txt", "omitted", "Disabled by scan configuration"),
+            ("ads_txt", "omitted", disabled),
+            ("humans_txt", "omitted", disabled),
+            ("license", "omitted", disabled),
+        ]
+    );
+}
+
+#[test]
+fn renders_services_and_useful_passed_messages() {
+    let license = CheckResult {
+        id: "license",
+        title: "License",
+        message: "MIT license".into(),
+        ..result(true, Severity::Info)
+    };
+    let quiet = CheckResult {
+        id: "sitemap",
+        title: "Sitemap",
+        message: "Sitemap found".into(),
+        ..result(true, Severity::Info)
+    };
+    let sentry = CheckResult {
+        id: "sentry",
+        title: "Sentry",
+        message: "Sentry.init not found".into(),
+        file_coverage: Some(FileCoverage {
+            examples: vec!["Not scanned: a\x1b.js (read failed)".into()],
+            ..FileCoverage::default()
+        }),
+        suggestions: vec!["Call Sentry.init".into()],
+        ..result(false, Severity::Error)
+    };
+    let text = human::render(
+        &"demo\u{7}".into(),
+        &[license, quiet, sentry],
+        &[],
+        false,
+        false,
+    );
+    let want = [
+        "",
+        " ✈  Preflight Scan Results",
+        "   Project: demo",
+        "",
+        "  📜  LICENSE    License                                       ✓ OK",
+        "                    └─ MIT license",
+        "  · · · · · · · · · · · · · · · · · · · · · · · · · · · ·",
+        "  📄  FILES      Sitemap                                       ✓ OK",
+        "  · · · · · · · · · · · · · · · · · · · · · · · · · · · ·",
+        "",
+        "  ────────────────────────────────────────────────────────",
+        "",
+        " 🔌 Checked Services",
+        "",
+        "  🐛  ERRORS     Sentry                                        ✗ FAIL",
+        "                    └─ Sentry.init not found",
+        "    Not scanned: a.js (read failed)",
+        "                       • Call Sentry.init",
+        "",
+        "  ────────────────────────────────────────────────────────",
+        "",
+        "  ✓ Passed:  2    ✗ Failed:  1",
+        "",
+        "  ✗ Not ready for launch",
+        "",
+        "",
+    ]
+    .join("\n");
+    assert_eq!(text, want);
+}

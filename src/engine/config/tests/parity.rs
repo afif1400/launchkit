@@ -158,6 +158,10 @@ fn rust_output(name: &str, case: &Case) -> Expected {
         .collect()
 }
 
+/// Goldens captured on Unix whose globs hold a `\`, which Go on Windows
+/// reads as a separator (config.go:228).
+const SLASH_CASES: &[&str] = &["adv_allow_backslash_path"];
+
 #[test]
 fn matches_the_go_engine_on_parity_cases() {
     let cases = cases();
@@ -171,7 +175,7 @@ fn matches_the_go_engine_on_parity_cases() {
     let mut expectations = rust_expectations();
     let mut failures = Vec::new();
     for (name, (_, case)) in &cases {
-        if cfg!(not(unix)) && case.symlink_to.is_some() {
+        if cfg!(not(unix)) && (case.symlink_to.is_some() || SLASH_CASES.contains(&name.as_str())) {
             continue;
         }
         let golden = &case.go;
@@ -247,7 +251,7 @@ fn run_case(name: &str, case: &Case, ci: bool) -> (i64, String) {
     let tmp = tempfile::tempdir().unwrap();
     let project = tmp.path().join(name);
     build(&project, case);
-    let (code, stderr) = match load_for_scan(&project, ci) {
+    let (code, stderr) = match load_for_scan(&project, ci, &[]) {
         Ok(cfg) => (0, render_notes(&cfg.notes)),
         Err(exit) => (i64::from(exit.code), exit.stderr),
     };

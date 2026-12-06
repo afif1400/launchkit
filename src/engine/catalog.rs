@@ -1,106 +1,252 @@
-pub const CHECK_IDS: &[&str] = &[
-    "seo_meta",
-    "canonical",
-    "structured_data",
-    "index_now",
-    "og_twitter",
-    "viewport",
-    "lang",
-    "security_headers",
-    "ssl",
-    "www_redirect",
-    "email_auth",
-    "secrets",
-    "env_parity",
-    "health_endpoint",
-    "vulnerability",
-    "debug_statements",
-    "error_pages",
-    "image_optimization",
-    "legal_pages",
-    "favicon",
-    "robots_txt",
-    "sitemap",
-    "llms_txt",
-    "ads_txt",
-    "humans_txt",
-    "license",
+/// A core check, as Go's `catalog.Checks` lists it.
+pub struct CoreCheck {
+    pub id: &'static str,
+    pub category: &'static str,
+    pub opt_in: bool,
+}
+
+/// Go's `catalog.Checks`, in its order, which `core_coverage` follows.
+pub const CHECKS: &[CoreCheck] = &[
+    CoreCheck {
+        id: "seo_meta",
+        category: "SEO",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "canonical",
+        category: "SEO",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "structured_data",
+        category: "SEO",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "index_now",
+        category: "INDEXNOW",
+        opt_in: true,
+    },
+    CoreCheck {
+        id: "og_twitter",
+        category: "SOCIAL",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "viewport",
+        category: "MOBILE",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "lang",
+        category: "LANG",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "security_headers",
+        category: "SECURITY",
+        opt_in: true,
+    },
+    CoreCheck {
+        id: "ssl",
+        category: "SSL",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "www_redirect",
+        category: "INFRA",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "email_auth",
+        category: "EMAIL",
+        opt_in: true,
+    },
+    CoreCheck {
+        id: "secrets",
+        category: "SECRETS",
+        opt_in: true,
+    },
+    CoreCheck {
+        id: "env_parity",
+        category: "ENV",
+        opt_in: true,
+    },
+    CoreCheck {
+        id: "health_endpoint",
+        category: "HEALTH",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "vulnerability",
+        category: "DEPS",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "debug_statements",
+        category: "DEBUG",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "error_pages",
+        category: "PAGES",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "image_optimization",
+        category: "PERF",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "legal_pages",
+        category: "LEGAL",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "favicon",
+        category: "ICONS",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "robots_txt",
+        category: "FILES",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "sitemap",
+        category: "FILES",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "llms_txt",
+        category: "FILES",
+        opt_in: false,
+    },
+    CoreCheck {
+        id: "ads_txt",
+        category: "FILES",
+        opt_in: true,
+    },
+    CoreCheck {
+        id: "humans_txt",
+        category: "FILES",
+        opt_in: true,
+    },
+    CoreCheck {
+        id: "license",
+        category: "LICENSE",
+        opt_in: true,
+    },
 ];
 
-pub const SERVICE_IDS: &[&str] = &[
-    "stripe",
-    "paypal",
-    "braintree",
-    "paddle",
-    "lemonsqueezy",
-    "sentry",
-    "bugsnag",
-    "rollbar",
-    "honeybadger",
-    "datadog",
-    "newrelic",
-    "logrocket",
-    "postmark",
-    "sendgrid",
-    "mailgun",
-    "aws_ses",
-    "resend",
-    "mailchimp",
-    "convertkit",
-    "beehiiv",
-    "aweber",
-    "activecampaign",
-    "campaignmonitor",
-    "drip",
-    "klaviyo",
-    "buttondown",
-    "plausible",
-    "fathom",
-    "umami",
-    "google_analytics",
-    "fullres",
-    "datafast",
-    "posthog",
-    "mixpanel",
-    "amplitude",
-    "segment",
-    "hotjar",
-    "auth0",
-    "clerk",
-    "workos",
-    "firebase",
-    "supabase",
-    "twilio",
-    "slack",
-    "discord",
-    "intercom",
-    "crisp",
-    "redis",
-    "sidekiq",
-    "rabbitmq",
-    "elasticsearch",
-    "convex",
-    "aws_s3",
-    "cloudinary",
-    "cloudflare",
-    "algolia",
-    "openai",
-    "anthropic",
-    "google_ai",
-    "mistral",
-    "cohere",
-    "replicate",
-    "huggingface",
-    "grok",
-    "perplexity",
-    "together_ai",
-    "indexnow",
-    "cookieconsent",
-    "cookiebot",
-    "onetrust",
-    "termly",
-    "cookieyes",
-    "iubenda",
+/// Go's `catalog.Services` as (ID, category), in detection and report order.
+pub const SERVICES: &[(&str, &str)] = &[
+    ("stripe", "PAYMENTS"),
+    ("paypal", "PAYMENTS"),
+    ("braintree", "PAYMENTS"),
+    ("paddle", "PAYMENTS"),
+    ("lemonsqueezy", "PAYMENTS"),
+    ("sentry", "ERRORS"),
+    ("bugsnag", "ERRORS"),
+    ("rollbar", "ERRORS"),
+    ("honeybadger", "ERRORS"),
+    ("datadog", "ERRORS"),
+    ("newrelic", "ERRORS"),
+    ("logrocket", "ERRORS"),
+    ("postmark", "EMAIL"),
+    ("sendgrid", "EMAIL"),
+    ("mailgun", "EMAIL"),
+    ("aws_ses", "EMAIL"),
+    ("resend", "EMAIL"),
+    ("mailchimp", "EMAIL"),
+    ("convertkit", "EMAIL"),
+    ("beehiiv", "EMAIL"),
+    ("aweber", "EMAIL"),
+    ("activecampaign", "EMAIL"),
+    ("campaignmonitor", "EMAIL"),
+    ("drip", "EMAIL"),
+    ("klaviyo", "EMAIL"),
+    ("buttondown", "EMAIL"),
+    ("plausible", "ANALYTICS"),
+    ("fathom", "ANALYTICS"),
+    ("umami", "ANALYTICS"),
+    ("google_analytics", "ANALYTICS"),
+    ("fullres", "ANALYTICS"),
+    ("datafast", "ANALYTICS"),
+    ("posthog", "ANALYTICS"),
+    ("mixpanel", "ANALYTICS"),
+    ("amplitude", "ANALYTICS"),
+    ("segment", "ANALYTICS"),
+    ("hotjar", "ANALYTICS"),
+    ("auth0", "AUTH"),
+    ("clerk", "AUTH"),
+    ("workos", "AUTH"),
+    ("firebase", "AUTH"),
+    ("supabase", "AUTH"),
+    ("twilio", "NOTIFY"),
+    ("slack", "NOTIFY"),
+    ("discord", "NOTIFY"),
+    ("intercom", "CHAT"),
+    ("crisp", "CHAT"),
+    ("redis", "INFRA"),
+    ("sidekiq", "JOBS"),
+    ("rabbitmq", "JOBS"),
+    ("elasticsearch", "SEARCH"),
+    ("convex", "INFRA"),
+    ("aws_s3", "STORAGE"),
+    ("cloudinary", "STORAGE"),
+    ("cloudflare", "INFRA"),
+    ("algolia", "SEARCH"),
+    ("openai", "AI"),
+    ("anthropic", "AI"),
+    ("google_ai", "AI"),
+    ("mistral", "AI"),
+    ("cohere", "AI"),
+    ("replicate", "AI"),
+    ("huggingface", "AI"),
+    ("grok", "AI"),
+    ("perplexity", "AI"),
+    ("together_ai", "AI"),
+    ("indexnow", "INDEXNOW"),
+    ("cookieconsent", "LEGAL"),
+    ("cookiebot", "LEGAL"),
+    ("onetrust", "LEGAL"),
+    ("termly", "LEGAL"),
+    ("cookieyes", "LEGAL"),
+    ("iubenda", "LEGAL"),
+];
+
+const CATEGORY_ICONS: &[(&str, &str)] = &[
+    ("ENV", "📋"),
+    ("HEALTH", "💓"),
+    ("PAYMENTS", "💳"),
+    ("ERRORS", "🐛"),
+    ("ANALYTICS", "📊"),
+    ("INFRA", "🔧"),
+    ("JOBS", "⚡"),
+    ("SEO", "🔍"),
+    ("SECURITY", "🔒"),
+    ("SECRETS", "🔑"),
+    ("AI", "🤖"),
+    ("EMAIL", "📧"),
+    ("AUTH", "🔐"),
+    ("STORAGE", "📦"),
+    ("SEARCH", "🔎"),
+    ("CHAT", "💬"),
+    ("NOTIFY", "🔔"),
+    ("SOCIAL", "📱"),
+    ("ICONS", "🎨"),
+    ("FILES", "📄"),
+    ("SSL", "🔐"),
+    ("LICENSE", "📜"),
+    ("DEPS", "📦"),
+    ("INDEXNOW", "🔗"),
+    ("MOBILE", "📱"),
+    ("LANG", "🌐"),
+    ("PAGES", "📃"),
+    ("DEBUG", "🐞"),
+    ("PERF", "⚡"),
+    ("LEGAL", "⚖️ "),
 ];
 
 const RENAMES: &[(&str, &str)] = &[
@@ -117,11 +263,32 @@ const RENAMES: &[(&str, &str)] = &[
 ];
 
 pub fn is_check(id: &str) -> bool {
-    CHECK_IDS.contains(&id)
+    CHECKS.iter().any(|c| c.id == id)
 }
 
 pub fn is_service(id: &str) -> bool {
-    SERVICE_IDS.contains(&id)
+    SERVICES.iter().any(|(s, _)| *s == id)
+}
+
+/// Go's `checks.KnownID`: a check or service ID, after `canonical`.
+pub fn is_known(id: &str) -> bool {
+    let id = canonical(id);
+    is_check(id) || is_service(id)
+}
+
+pub fn category(id: &str) -> Option<&'static str> {
+    CHECKS
+        .iter()
+        .find(|c| c.id == id)
+        .map(|c| c.category)
+        .or_else(|| SERVICES.iter().find(|(s, _)| *s == id).map(|(_, c)| *c))
+}
+
+pub fn icon(category: &str) -> &'static str {
+    CATEGORY_ICONS
+        .iter()
+        .find(|(c, _)| *c == category)
+        .map_or("•", |(_, icon)| icon)
 }
 
 pub fn canonical(id: &str) -> &str {
@@ -197,7 +364,13 @@ pub fn renamed_ids_message(ids: &[RenamedId]) -> String {
 const MAX_SUGGEST_EDITS: usize = 2;
 
 pub fn suggest(id: &[u8]) -> Option<&'static str> {
-    nearest(id, CHECK_IDS.iter().chain(SERVICE_IDS).copied())
+    nearest(
+        id,
+        CHECKS
+            .iter()
+            .map(|c| c.id)
+            .chain(SERVICES.iter().map(|(s, _)| *s)),
+    )
 }
 
 pub fn nearest<'a>(word: &[u8], candidates: impl IntoIterator<Item = &'a str>) -> Option<&'a str> {

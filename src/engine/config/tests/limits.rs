@@ -328,7 +328,7 @@ fn alias_uses_cost_the_same_whatever_the_value_size() {
 #[ignore]
 fn load_config_dir_from_env() {
     let dir = std::env::var_os("PREFLIGHT_CONFIG_DIR").expect("set PREFLIGHT_CONFIG_DIR");
-    let stderr = match load_for_scan(Path::new(&dir), true) {
+    let stderr = match load_for_scan(Path::new(&dir), true, &[]) {
         Ok(cfg) => render_notes(&cfg.notes),
         Err(exit) => exit.stderr,
     };
@@ -469,7 +469,7 @@ fn costs(input: &[u8]) -> (usize, usize) {
     let stderr = match load_bytes(input) {
         Ok(cfg) => render_notes(&cfg.notes).len(),
         Err(e) => [true, false]
-            .map(|ci| config_exit(&e, ci).stderr.len())
+            .map(|ci| config_exit(&e, ci, &[]).stderr.len())
             .into_iter()
             .max()
             .unwrap(),
