@@ -1620,5 +1620,14 @@
     "tests": [
       "bounds_the_work_of_alternatives"
     ]
+  },
+  {
+    "id": "tracked-list-cap",
+    "reason": "Go reads all of git ls-files into memory twice over. A fabricated 279 MB index of a million long paths took launchkit to 777 MiB. Rust reads at most 64 MiB of the list; past that it walks as Go does when git fails or times out, judging build-output directories by name and place instead of by what git tracks. Chromium's list is about 32 MB.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_tracked_list_past_the_cap_is_not_used"
+    ]
   }
 ]

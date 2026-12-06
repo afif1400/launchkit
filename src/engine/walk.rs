@@ -33,9 +33,20 @@ pub fn base(p: &[u8]) -> &[u8] {
     }
 }
 
+/// ponytail: Go reads all of `git ls-files`; a 279 MB index of a million
+/// long paths took both engines near 800 MiB. Output past this is treated
+/// as a failure, which walks without the tracked list. Chromium's list is
+/// about half of it.
+const MAX_TRACKED_BYTES: u64 = 64 << 20;
+
 /// loadTrackedFiles: `git ls-files -z` with gitutil.Command's hardening,
-/// killed after 5 seconds. None outside a work tree or on any failure.
+/// killed after 5 seconds. None outside a work tree, on any failure, or
+/// past MAX_TRACKED_BYTES.
 pub fn load_tracked(root: &Path) -> Option<Tracked> {
+    load_tracked_upto(root, MAX_TRACKED_BYTES)
+}
+
+fn load_tracked_upto(root: &Path, max_bytes: u64) -> Option<Tracked> {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(root);
     for c in [
@@ -67,12 +78,29 @@ pub fn load_tracked(root: &Path) -> Option<Tracked> {
         .stderr(Stdio::null())
         .spawn()
         .ok()?;
-    let mut stdout = child.stdout.take()?;
+    let stdout = child.stdout.take()?;
     let reader = std::thread::spawn(move || {
         let mut out = Vec::new();
-        stdout.read_to_end(&mut out).map(|_| out)
+        stdout
+            .take(max_bytes + 1)
+            .read_to_end(&mut out)
+            .map(|_| out)
     });
     let deadline = Instant::now() + Duration::from_secs(5);
+    while !reader.is_finished() {
+        if Instant::now() > deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    let out = reader.join().ok()?.ok()?;
+    if out.len() as u64 > max_bytes {
+        let _ = child.kill();
+        let _ = child.wait();
+        return None;
+    }
     let status = loop {
         if let Some(s) = child.try_wait().ok()? {
             break s;
@@ -84,7 +112,6 @@ pub fn load_tracked(root: &Path) -> Option<Tracked> {
         }
         std::thread::sleep(Duration::from_millis(1));
     };
-    let out = reader.join().ok()?.ok()?;
     if !status.success() {
         return None;
     }
@@ -273,4 +300,29 @@ pub fn looks_bundled(content: &[u8]) -> bool {
 /// readSourceFile: fsutil.ReadFile capped at MAX_SOURCE_FILE_SIZE.
 pub fn read_source_file(path: &Path) -> Result<Vec<u8>, fsutil::ReadError> {
     fsutil::read_file(path, MAX_SOURCE_FILE_SIZE)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::load_tracked_upto;
+    use std::process::Command;
+
+    #[test]
+    fn a_tracked_list_past_the_cap_is_not_used() {
+        let dir = tempfile::tempdir().unwrap();
+        let git = |args: &[&str]| {
+            let ok = Command::new("git")
+                .arg("-C")
+                .arg(dir.path())
+                .args(args)
+                .status();
+            assert!(ok.unwrap().success(), "git {args:?}");
+        };
+        git(&["init", "-q"]);
+        std::fs::write(dir.path().join("a.js"), "").unwrap();
+        git(&["add", "a.js"]);
+        let files = |max| load_tracked_upto(dir.path(), max).map(|t| t.files.len());
+        assert_eq!(files(5), Some(1));
+        assert_eq!(files(4), None);
+    }
 }
