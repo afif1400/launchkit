@@ -262,3 +262,59 @@ fn config_path_bytes_show_as_replacement_characters() {
     let res = check_bytes(&root, b".env", b".env\xff");
     assert_eq!(res.message, "No .env\u{FFFD} found (skipped)");
 }
+
+#[test]
+fn many_dot_parts_resolve_in_linear_time() {
+    let root = temp_dir();
+    write_fixture(&root, ".env", "A=1\n");
+    write_fixture(&root, ".env.example", "A=\n");
+    let env = "./".repeat(2 << 20) + ".env";
+    let start = std::time::Instant::now();
+    let res = check(&root, &env, ".env.example");
+    assert!(res.passed, "{res:?}");
+    assert!(
+        start.elapsed() < std::time::Duration::from_secs(1),
+        "{:?}",
+        start.elapsed()
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn unreadable_directory_on_the_path_is_inconclusive() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = temp_dir();
+    write_fixture(&root, "config/.env", "A=1\n");
+    write_fixture(&root, ".env.example", "A=\n");
+    let config = root.join("config");
+    std::fs::set_permissions(&config, std::fs::Permissions::from_mode(0o111)).unwrap();
+    let readable = std::fs::read_dir(&config).is_ok();
+    let res = check(&root, "config/.env", ".env.example");
+    std::fs::set_permissions(&config, std::fs::Permissions::from_mode(0o755)).unwrap();
+    if readable {
+        return;
+    }
+    assert!(res.inconclusive, "{res:?}");
+    assert_eq!(
+        res.message,
+        "Environment comparison incomplete: config/.env: permission denied"
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn drive_and_device_parts_stay_inside_the_project() {
+    let root = temp_dir();
+    write_fixture(&root, ".env.example", "A=\n");
+    for rel in [
+        "config/C:x/.env",
+        "config/C:/.env",
+        "a:b",
+        "config/NUL/.env",
+        "config/com1",
+    ] {
+        let res = check(&root, rel, ".env.example");
+        let want = format!("{rel}: path is outside the project");
+        assert!(res.message.ends_with(&want), "{rel}: {res:?}");
+    }
+}

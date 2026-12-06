@@ -307,6 +307,8 @@ ENV_PATHS = {
     "trailing-slash": (CONFIG_PAIR, "config/.env.local/", "config/.env.sample"),
     "under-file": ({"x": "", ".env.example": "A=\n"}, "x/.env", ".env.example"),
     "ignored-dir": ({"node_modules/.env": "A=1\n", ".env.example": "A=\nB=\n"}, "node_modules/.env", ".env.example"),
+    "drive-part": ({"config/.env": "A=1\n", ".env.example": "A=\n"}, "config/C:x/.env", ".env.example"),
+    "device-part": ({"config/.env": "A=1\n", ".env.example": "A=\n"}, "config/NUL/.env", ".env.example"),
 }
 ENV_LINKS = {
     "inside": ("conf", "config", "conf/.env"),
@@ -339,6 +341,9 @@ def build_env(root):
     corpora["env-fifo"] = special
     corpora["env-locked"] = tree(root / "env-locked", {".env.example": "A=\n"}, env_config("locked.env", ".env.example"))
     write(corpora["env-locked"], "locked.env", "A=1\n", 0o000)
+    corpora["env-exec-only-dir"] = tree(root / "env-exec-only-dir", {"config/.env": "A=1\n", ".env.example": "A=\n"},
+                                        env_config("config/.env", ".env.example"))
+    (corpora["env-exec-only-dir"] / "config").chmod(0o111)
     return corpora
 
 

@@ -75,6 +75,9 @@ pub fn open_regular_file_in(root: &Path, rel: &[u8]) -> Result<File, ReadError> 
 
 /// filepath.IsLocal.
 fn is_local(rel: &[u8]) -> bool {
+    if cfg!(windows) && (rel.contains(&b':') || rel.split(|&b| is_sep(b)).any(is_device_name)) {
+        return false;
+    }
     let path = path_of(rel);
     let mut depth = 0i32;
     !rel.is_empty()
@@ -114,20 +117,16 @@ fn split_in_root(
         return Err(ESCAPES);
     }
     let mut parts = prefix.to_vec();
-    parts.extend(
-        s.split(|&b| is_sep(b))
-            .filter(|p| !p.is_empty())
-            .map(<[u8]>::to_vec),
-    );
-    let ends_in_slash = s.last().is_some_and(|&b| is_sep(b));
-    let mut i = prefix.len();
-    while i < parts.len() {
-        if parts[i] == b"." && (i + 1 < parts.len() || !suffix.is_empty()) {
-            parts.remove(i);
-            continue;
+    let mut split = s.split(|&b| is_sep(b)).filter(|p| !p.is_empty()).peekable();
+    while let Some(part) = split.next() {
+        if cfg!(windows) && (part.contains(&b':') || is_device_name(part)) {
+            return Err(ESCAPES);
         }
-        i += 1;
+        if part != b"." || (split.peek().is_none() && suffix.is_empty()) {
+            parts.push(part.to_vec());
+        }
     }
+    let ends_in_slash = s.last().is_some_and(|&b| is_sep(b));
     parts.extend_from_slice(suffix);
     Ok((parts, ends_in_slash))
 }
@@ -202,8 +201,35 @@ fn resolve_in_root(root: &Path, rel: &[u8]) -> Result<PathBuf, Resolve> {
         if last {
             return Ok(here);
         }
+        #[cfg(unix)]
+        std::fs::read_dir(&here).map_err(Resolve::Os)?;
         i += 1;
     }
+}
+
+/// A Windows device name such as NUL or COM1, which opens the device in
+/// any directory. With an extension, Windows decides by version.
+fn is_device_name(part: &[u8]) -> bool {
+    let end = part
+        .iter()
+        .position(|&b| b == b'.' || b == b':')
+        .unwrap_or(part.len());
+    let mut base = &part[..end];
+    while let [rest @ .., b' '] = base {
+        base = rest;
+    }
+    let upper = base.to_ascii_uppercase();
+    let device = match upper.as_slice() {
+        b"CON" | b"PRN" | b"AUX" | b"NUL" | b"CONIN$" | b"CONOUT$" => true,
+        [b'C', b'O', b'M', num @ ..] | [b'L', b'P', b'T', num @ ..] => {
+            matches!(num, [b'1'..=b'9'] | [0xC2, 0xB2 | 0xB3 | 0xB9])
+        }
+        _ => false,
+    };
+    device
+        && (base.len() == part.len()
+            || std::path::absolute(path_of(part))
+                .is_ok_and(|p| p.as_os_str().as_encoded_bytes().starts_with(br"\\.\")))
 }
 
 /// Go's os.Root on Windows reports a file used as a directory as
