@@ -1,7 +1,8 @@
 # Local patches to saphyr-parser 0.4.1
 
 The previous commit holds the crates.io release's `Cargo.toml`, `LICENSE`,
-`README.md` and `src/` byte for byte; its tests, tools, justfile and
+`README.md` and `src/` byte for byte (the `.licenses/` texts that
+`LICENSE` links to were added unchanged later); its tests, tools, justfile and
 changelog are left out, so the manifest's `[[bin]]` and `[[test]]`
 targets have no files here (cargo builds only the library of a
 dependency). This commit
