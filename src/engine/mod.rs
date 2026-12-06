@@ -205,6 +205,7 @@ struct ScanArgs {
     ci: bool,
     format: GoString,
     verbose: bool,
+    help: bool,
     only: Vec<GoString>,
     skip: Vec<GoString>,
 }
@@ -233,6 +234,10 @@ fn scan(
 ) -> Result<u8, String> {
     let args = parse_scan_args(args)
         .map_err(|e| format!("Error: {e}\nRun 'preflight --help' for usage."))?;
+    if args.help {
+        let _ = stdout.write_all(SCAN_HELP.as_bytes());
+        return Ok(0);
+    }
     let json = match args.format.as_str() {
         Some("json") => true,
         Some("human") => false,
@@ -320,15 +325,38 @@ fn scan(
     Ok(report::exit_code(&results))
 }
 
-/// pflag's parsing of the `scan` flags. A flag may be given as `--name
-/// value` or `--name=value`, a bool as `--name` or `--name=<bool>`, and
-/// `--` ends the flags.
+/// Go's `preflight scan --help`, printed to stdout with exit 0.
+const SCAN_HELP: &str = "Run all enabled checks against your project and report results.
+If path is provided, scans that directory. Otherwise scans current directory.
+Exits 0 on success, 1 for warnings only (or when no check verified
+anything), 2 when checks find errors,
+64 when preflight could not run (bad path, unreadable config, unknown
+check ID, or a bad flag), and 130 when the scan is cancelled (Ctrl-C).
+
+Usage:
+  preflight scan [path] [flags]
+
+Flags:
+      --ci              Run in CI mode (no interactivity)
+      --format string   Output format: human or json (default \"human\")
+  -h, --help            help for scan
+      --only strings    Run only these check/service IDs (comma-separated; see 'preflight checks')
+      --publish         Publish results to your Preflight dashboard (requires 'preflight auth login')
+      --skip strings    Skip these check/service IDs for this run (comma-separated)
+  -v, --verbose         Show detailed information about each check
+";
+
+/// pflag's parsing of the `scan` flags, which cobra checks for `--help`
+/// before it counts the arguments. A flag may be given as `--name value` or
+/// `--name=value`, a bool as `--name` or `--name=<bool>`, shorthands group
+/// as in `-vh` or take `-v=<bool>`, and `--` ends the flags.
 fn parse_scan_args(args: &[OsString]) -> Result<ScanArgs, String> {
     let mut out = ScanArgs {
         path: None,
         ci: false,
         format: "human".into(),
         verbose: false,
+        help: false,
         only: Vec::new(),
         skip: Vec::new(),
     };
@@ -344,9 +372,49 @@ fn parse_scan_args(args: &[OsString]) -> Result<ScanArgs, String> {
             positional.push(arg.clone());
             continue;
         }
-        let (name, inline) = match bytes.iter().position(|&b| b == b'=') {
-            Some(i) => (&bytes[..i], Some(&bytes[i + 1..])),
-            None => (bytes, None),
+        let Some(long) = bytes.strip_prefix(b"--") else {
+            let mut shorthands = &bytes[1..];
+            if shorthands.starts_with(b"test.") {
+                continue;
+            }
+            while let Some(&c) = shorthands.first() {
+                let flag = match c {
+                    b'v' => &mut out.verbose,
+                    b'h' => &mut out.help,
+                    _ => {
+                        // pflag quotes rune(string(c)[0]): a byte over 0x7f
+                        // becomes the lead byte of its two-byte encoding.
+                        let r = if c < 0x80 { c } else { 0xc0 | (c >> 6) };
+                        return Err(format!(
+                            "unknown shorthand flag: {} in -{}",
+                            go_quote_rune(char::from(r)),
+                            String::from_utf8_lossy(shorthands)
+                        ));
+                    }
+                };
+                let name = if c == b'v' {
+                    "-v, --verbose"
+                } else {
+                    "-h, --help"
+                };
+                if shorthands.len() > 2 && shorthands[1] == b'=' {
+                    *flag = parse_bool(name, Some(&shorthands[2..]))?;
+                    break;
+                }
+                *flag = true;
+                shorthands = &shorthands[1..];
+            }
+            continue;
+        };
+        if long.is_empty() || long[0] == b'-' || long[0] == b'=' {
+            return Err(format!(
+                "bad flag syntax: {}",
+                String::from_utf8_lossy(bytes)
+            ));
+        }
+        let (name, inline) = match long.iter().position(|&b| b == b'=') {
+            Some(i) => (&long[..i], Some(&long[i + 1..])),
+            None => (long, None),
         };
         let name = String::from_utf8_lossy(name).into_owned();
         let mut value = || -> Result<GoString, String> {
@@ -355,30 +423,33 @@ fn parse_scan_args(args: &[OsString]) -> Result<ScanArgs, String> {
                 None => rest
                     .next()
                     .map(|v| v.as_encoded_bytes().into())
-                    .ok_or_else(|| format!("flag needs an argument: {name}")),
+                    .ok_or_else(|| format!("flag needs an argument: --{name}")),
             }
         };
         match name.as_str() {
-            "--ci" => out.ci = parse_bool(&name, inline)?,
-            "-v" | "--verbose" => out.verbose = parse_bool(&name, inline)?,
-            "--format" => out.format = value()?,
-            "--only" | "--skip" => {
+            "ci" => out.ci = parse_bool("--ci", inline)?,
+            "verbose" => out.verbose = parse_bool("-v, --verbose", inline)?,
+            "help" => out.help = parse_bool("-h, --help", inline)?,
+            "format" => out.format = value()?,
+            "only" | "skip" => {
                 let raw = value()?;
                 let ids = read_csv(&raw).map_err(|e| {
                     format!(
-                        "invalid argument {} for \"{name}\" flag: {e}",
+                        "invalid argument {} for \"--{name}\" flag: {e}",
                         go_quote(&raw)
                     )
                 })?;
-                if name == "--only" {
+                if name == "only" {
                     out.only.extend(ids)
                 } else {
                     out.skip.extend(ids)
                 }
             }
-            _ if name.starts_with("--") => return Err(format!("unknown flag: {name}")),
-            _ => return Err(format!("unknown shorthand flag: {name}")),
+            _ => return Err(format!("unknown flag: --{name}")),
         }
+    }
+    if out.help {
+        return Ok(out);
     }
     if positional.len() > 1 {
         return Err(format!(
@@ -390,6 +461,18 @@ fn parse_scan_args(args: &[OsString]) -> Result<ScanArgs, String> {
     Ok(out)
 }
 
+/// strconv.QuoteRune.
+fn go_quote_rune(c: char) -> String {
+    match c {
+        '\'' => r"'\''".into(),
+        '"' => "'\"'".into(),
+        _ => {
+            let q = go_quote(c.to_string().as_bytes());
+            format!("'{}'", &q[1..q.len() - 1])
+        }
+    }
+}
+
 /// strconv.ParseBool, for a bool flag's optional `=value`.
 fn parse_bool(name: &str, value: Option<&[u8]>) -> Result<bool, String> {
     match value {
@@ -397,7 +480,7 @@ fn parse_bool(name: &str, value: Option<&[u8]>) -> Result<bool, String> {
         Some(b"1" | b"t" | b"T" | b"TRUE" | b"true" | b"True") => Ok(true),
         Some(b"0" | b"f" | b"F" | b"FALSE" | b"false" | b"False") => Ok(false),
         Some(v) => Err(format!(
-            "invalid argument {} for {name} flag: strconv.ParseBool: parsing {}: invalid syntax",
+            "invalid argument {} for \"{name}\" flag: strconv.ParseBool: parsing {}: invalid syntax",
             go_quote(v),
             go_quote(v)
         )),

@@ -727,5 +727,163 @@
         "stderr": "Error: invalid preflight.yml: unknown service ID \"sentyr\" under services: (did you mean \"sentry\"?); run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
       }
     }
+  },
+  "flag_help": {
+    "files": {
+      "preflight.yml": "projectName: demo\nstack: node\n",
+      "src/app.js": "console.log(1)\n"
+    },
+    "args": [
+      "--only",
+      "debug_statements",
+      "--help"
+    ],
+    "go": {
+      "json": {
+        "exit": 0,
+        "stdout": "Run all enabled checks against your project and report results.\nIf path is provided, scans that directory. Otherwise scans current directory.\nExits 0 on success, 1 for warnings only (or when no check verified\nanything), 2 when checks find errors,\n64 when preflight could not run (bad path, unreadable config, unknown\ncheck ID, or a bad flag), and 130 when the scan is cancelled (Ctrl-C).\n\nUsage:\n  preflight scan [path] [flags]\n\nFlags:\n      --ci              Run in CI mode (no interactivity)\n      --format string   Output format: human or json (default \"human\")\n  -h, --help            help for scan\n      --only strings    Run only these check/service IDs (comma-separated; see 'preflight checks')\n      --publish         Publish results to your Preflight dashboard (requires 'preflight auth login')\n      --skip strings    Skip these check/service IDs for this run (comma-separated)\n  -v, --verbose         Show detailed information about each check\n",
+        "stderr": ""
+      },
+      "human": {
+        "exit": 0,
+        "stdout": "Run all enabled checks against your project and report results.\nIf path is provided, scans that directory. Otherwise scans current directory.\nExits 0 on success, 1 for warnings only (or when no check verified\nanything), 2 when checks find errors,\n64 when preflight could not run (bad path, unreadable config, unknown\ncheck ID, or a bad flag), and 130 when the scan is cancelled (Ctrl-C).\n\nUsage:\n  preflight scan [path] [flags]\n\nFlags:\n      --ci              Run in CI mode (no interactivity)\n      --format string   Output format: human or json (default \"human\")\n  -h, --help            help for scan\n      --only strings    Run only these check/service IDs (comma-separated; see 'preflight checks')\n      --publish         Publish results to your Preflight dashboard (requires 'preflight auth login')\n      --skip strings    Skip these check/service IDs for this run (comma-separated)\n  -v, --verbose         Show detailed information about each check\n",
+        "stderr": ""
+      }
+    }
+  },
+  "flag_help_grouped": {
+    "files": {
+      "preflight.yml": "projectName: demo\nstack: node\n",
+      "src/app.js": "console.log(1)\n"
+    },
+    "args": [
+      "-vh"
+    ],
+    "go": {
+      "json": {
+        "exit": 0,
+        "stdout": "Run all enabled checks against your project and report results.\nIf path is provided, scans that directory. Otherwise scans current directory.\nExits 0 on success, 1 for warnings only (or when no check verified\nanything), 2 when checks find errors,\n64 when preflight could not run (bad path, unreadable config, unknown\ncheck ID, or a bad flag), and 130 when the scan is cancelled (Ctrl-C).\n\nUsage:\n  preflight scan [path] [flags]\n\nFlags:\n      --ci              Run in CI mode (no interactivity)\n      --format string   Output format: human or json (default \"human\")\n  -h, --help            help for scan\n      --only strings    Run only these check/service IDs (comma-separated; see 'preflight checks')\n      --publish         Publish results to your Preflight dashboard (requires 'preflight auth login')\n      --skip strings    Skip these check/service IDs for this run (comma-separated)\n  -v, --verbose         Show detailed information about each check\n",
+        "stderr": ""
+      },
+      "human": {
+        "exit": 0,
+        "stdout": "Run all enabled checks against your project and report results.\nIf path is provided, scans that directory. Otherwise scans current directory.\nExits 0 on success, 1 for warnings only (or when no check verified\nanything), 2 when checks find errors,\n64 when preflight could not run (bad path, unreadable config, unknown\ncheck ID, or a bad flag), and 130 when the scan is cancelled (Ctrl-C).\n\nUsage:\n  preflight scan [path] [flags]\n\nFlags:\n      --ci              Run in CI mode (no interactivity)\n      --format string   Output format: human or json (default \"human\")\n  -h, --help            help for scan\n      --only strings    Run only these check/service IDs (comma-separated; see 'preflight checks')\n      --publish         Publish results to your Preflight dashboard (requires 'preflight auth login')\n      --skip strings    Skip these check/service IDs for this run (comma-separated)\n  -v, --verbose         Show detailed information about each check\n",
+        "stderr": ""
+      }
+    }
+  },
+  "flag_help_false": {
+    "files": {
+      "preflight.yml": "projectName: demo\nstack: node\n",
+      "src/app.js": "console.log(1)\n"
+    },
+    "args": [
+      "-h=false",
+      "--only",
+      "debug_statements"
+    ],
+    "go": {
+      "json": {
+        "exit": 1,
+        "stdout": "{\n  \"core_coverage\": [\n    {\n      \"id\": \"seo_meta\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"canonical\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"structured_data\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"index_now\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"og_twitter\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"viewport\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"lang\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"security_headers\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"ssl\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"www_redirect\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"email_auth\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"secrets\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"env_parity\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"health_endpoint\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"vulnerability\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"debug_statements\",\n      \"status\": \"ran\"\n    },\n    {\n      \"id\": \"error_pages\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"image_optimization\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"legal_pages\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"favicon\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"robots_txt\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"sitemap\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"llms_txt\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"ads_txt\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"humans_txt\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"license\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    }\n  ],\n  \"schema_version\": 2,\n  \"project\": \"demo\",\n  \"summary\": {\n    \"ok\": 0,\n    \"warn\": 1,\n    \"fail\": 0\n  },\n  \"checks\": [\n    {\n      \"id\": \"debug_statements\",\n      \"title\": \"Debug statements\",\n      \"passed\": false,\n      \"severity\": \"warn\",\n      \"message\": \"Found 1 debug statement(s). Scanned 1 source file(s)\",\n      \"file_coverage\": {\n        \"scanned\": 1,\n        \"oversized\": 0,\n        \"unreadable_paths\": 0,\n        \"size_limit_bytes\": 512000\n      },\n      \"suggestions\": [\n        \"src/app.js:1 - console.log\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "human": {
+        "exit": 1,
+        "stdout": "\n ✈  Preflight Scan Results\n   Project: demo\n\n  🐞  DEBUG      Debug statements                              ⚠ WARN\n                    └─ Found 1 debug statement(s). Scanned 1 source file(s)\n                       • src/app.js:1 - console.log\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  0    ⚠ Warnings: 1\n\n  ⚠ Review warnings before launch\n\nCore coverage: 1 of 26 checks produced a verdict.\n",
+        "stderr": ""
+      }
+    }
+  },
+  "flag_verbose_grouped": {
+    "files": {
+      "preflight.yml": "projectName: demo\nstack: node\n",
+      "src/app.js": "console.log(1)\n"
+    },
+    "args": [
+      "-vv",
+      "--only",
+      "debug_statements"
+    ],
+    "go": {
+      "json": {
+        "exit": 1,
+        "stdout": "{\n  \"core_coverage\": [\n    {\n      \"id\": \"seo_meta\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"canonical\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"structured_data\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"index_now\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"og_twitter\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"viewport\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"lang\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"security_headers\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"ssl\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"www_redirect\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"email_auth\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"secrets\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"env_parity\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"health_endpoint\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"vulnerability\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"debug_statements\",\n      \"status\": \"ran\"\n    },\n    {\n      \"id\": \"error_pages\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"image_optimization\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"legal_pages\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"favicon\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"robots_txt\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"sitemap\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"llms_txt\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"ads_txt\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"humans_txt\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    },\n    {\n      \"id\": \"license\",\n      \"status\": \"omitted\",\n      \"reason\": \"Outside --only selection\"\n    }\n  ],\n  \"schema_version\": 2,\n  \"project\": \"demo\",\n  \"summary\": {\n    \"ok\": 0,\n    \"warn\": 1,\n    \"fail\": 0\n  },\n  \"checks\": [\n    {\n      \"id\": \"debug_statements\",\n      \"title\": \"Debug statements\",\n      \"passed\": false,\n      \"severity\": \"warn\",\n      \"message\": \"Found 1 debug statement(s). Scanned 1 source file(s)\",\n      \"file_coverage\": {\n        \"scanned\": 1,\n        \"oversized\": 0,\n        \"unreadable_paths\": 0,\n        \"size_limit_bytes\": 512000\n      },\n      \"suggestions\": [\n        \"src/app.js:1 - console.log\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "human": {
+        "exit": 1,
+        "stdout": "\n ✈  Preflight Scan Results\n   Project: demo\n\n  🐞  DEBUG      Debug statements                              ⚠ WARN\n                    └─ Found 1 debug statement(s). Scanned 1 source file(s)\n                       • src/app.js:1 - console.log\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  0    ⚠ Warnings: 1\n\n  ⚠ Review warnings before launch\n\nCore coverage: 1 of 26 checks produced a verdict.\n  seo_meta: omitted Outside --only selection\n  canonical: omitted Outside --only selection\n  structured_data: omitted Outside --only selection\n  index_now: omitted Outside --only selection\n  og_twitter: omitted Outside --only selection\n  viewport: omitted Outside --only selection\n  lang: omitted Outside --only selection\n  security_headers: omitted Outside --only selection\n  ssl: omitted Outside --only selection\n  www_redirect: omitted Outside --only selection\n  email_auth: omitted Outside --only selection\n  secrets: omitted Outside --only selection\n  env_parity: omitted Outside --only selection\n  health_endpoint: omitted Outside --only selection\n  vulnerability: omitted Outside --only selection\n  debug_statements: ran \n  error_pages: omitted Outside --only selection\n  image_optimization: omitted Outside --only selection\n  legal_pages: omitted Outside --only selection\n  favicon: omitted Outside --only selection\n  robots_txt: omitted Outside --only selection\n  sitemap: omitted Outside --only selection\n  llms_txt: omitted Outside --only selection\n  ads_txt: omitted Outside --only selection\n  humans_txt: omitted Outside --only selection\n  license: omitted Outside --only selection\n",
+        "stderr": ""
+      }
+    }
+  },
+  "flag_shorthand_unknown": {
+    "files": {
+      "preflight.yml": "projectName: demo\nstack: node\n",
+      "src/app.js": "console.log(1)\n"
+    },
+    "args": [
+      "-vx",
+      "--only",
+      "debug_statements"
+    ],
+    "go": {
+      "json": {
+        "exit": 64,
+        "stdout": "",
+        "stderr": "Error: unknown shorthand flag: 'x' in -x\nRun 'preflight --help' for usage.\n"
+      },
+      "human": {
+        "exit": 64,
+        "stdout": "",
+        "stderr": "Error: unknown shorthand flag: 'x' in -x\nRun 'preflight --help' for usage.\n"
+      }
+    }
+  },
+  "flag_bool_invalid": {
+    "files": {
+      "preflight.yml": "projectName: demo\nstack: node\n",
+      "src/app.js": "console.log(1)\n"
+    },
+    "args": [
+      "--verbose=maybe",
+      "--only",
+      "debug_statements"
+    ],
+    "go": {
+      "json": {
+        "exit": 64,
+        "stdout": "",
+        "stderr": "Error: invalid argument \"maybe\" for \"-v, --verbose\" flag: strconv.ParseBool: parsing \"maybe\": invalid syntax\nRun 'preflight --help' for usage.\n"
+      },
+      "human": {
+        "exit": 64,
+        "stdout": "",
+        "stderr": "Error: invalid argument \"maybe\" for \"-v, --verbose\" flag: strconv.ParseBool: parsing \"maybe\": invalid syntax\nRun 'preflight --help' for usage.\n"
+      }
+    }
+  },
+  "flag_bad_syntax": {
+    "files": {
+      "preflight.yml": "projectName: demo\nstack: node\n",
+      "src/app.js": "console.log(1)\n"
+    },
+    "args": [
+      "---only",
+      "debug_statements"
+    ],
+    "go": {
+      "json": {
+        "exit": 64,
+        "stdout": "",
+        "stderr": "Error: bad flag syntax: ---only\nRun 'preflight --help' for usage.\n"
+      },
+      "human": {
+        "exit": 64,
+        "stdout": "",
+        "stderr": "Error: bad flag syntax: ---only\nRun 'preflight --help' for usage.\n"
+      }
+    }
   }
 }
