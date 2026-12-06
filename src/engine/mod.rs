@@ -6,6 +6,8 @@ mod glob;
 mod human;
 mod isprint;
 pub mod report;
+#[cfg(test)]
+mod scan_tests;
 pub mod select;
 mod text;
 mod walk;

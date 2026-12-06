@@ -1602,5 +1602,14 @@
       "r6_merge_alias_to_seq_of_maps"
     ],
     "tests": []
+  },
+  {
+    "id": "scan-refuses-unported-checks",
+    "reason": "launchkit __scan runs only ported checks and exits 64 when the selection holds any other. Layout detection (findMainLayout) is not ported either, so SEO checks count as enabled: --only debug_statements,seo_meta on a project with no layout and no URL exits 64 where Go runs debug_statements. Closes when the SEO checks are ported.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "refuses_checks_that_are_not_ported"
+    ]
   }
 ]
