@@ -315,10 +315,10 @@ impl Builder {
     }
 
     fn bracket_open_before(&self, text: &str, line: usize) -> Option<(usize, usize, char)> {
-        let span = self.open.iter().rev().find_map(|o| o.bracket)?;
-        let at = text.chars().nth(span.end.index().checked_sub(1)?)?;
-        (matches!(at, '[' | '{') && span.end.line() < line)
-            .then(|| (span.end.line(), span.end.col(), at))
+        let start = self.open.iter().rev().find_map(|o| o.bracket)?.start;
+        let at = text.chars().nth(start.index())?;
+        (matches!(at, '[' | '{') && start.line() < line)
+            .then(|| (start.line(), start.col() + 1, at))
     }
 }
 

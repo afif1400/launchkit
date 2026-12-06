@@ -27,6 +27,14 @@ fn points_at_a_bracket_left_open() {
 }
 
 #[test]
+fn points_at_a_bracket_left_open_before_a_comment() {
+    assert_eq!(
+        error("ignore: [  # build output\n  dist/**\nstack: node\n"),
+        "failed to parse preflight.yml: line 3 column 6: illegal placement of ':' indicator (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)"
+    );
+}
+
+#[test]
 fn says_a_quoted_value_is_never_closed() {
     assert_eq!(
         error("projectName: \"shop\nstack: nextjs\n"),
