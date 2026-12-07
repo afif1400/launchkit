@@ -378,7 +378,7 @@ pub fn same_site(a: &str, b: &str) -> bool {
     matches!((registrable_domain(&a), registrable_domain(&b)), (Some(x), Some(y)) if x == y)
 }
 
-fn registrable_domain(host: &str) -> Option<&str> {
+pub fn registrable_domain(host: &str) -> Option<&str> {
     if host.starts_with('.') || host.ends_with('.') || host.contains("..") {
         return None;
     }

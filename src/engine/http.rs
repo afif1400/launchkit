@@ -471,6 +471,14 @@ impl Client {
         }
     }
 
+    /// The same client, giving each request `timeout` in all.
+    pub fn with_timeout(&self, timeout: Duration) -> Client {
+        Client {
+            timeout,
+            ..self.clone()
+        }
+    }
+
     /// The same client, returning each redirect instead of following it.
     pub fn without_redirects(&self) -> Client {
         Client {

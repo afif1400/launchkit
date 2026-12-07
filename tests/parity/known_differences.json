@@ -1705,5 +1705,14 @@
     "tests": [
       "a_listing_past_the_cap_is_a_failure"
     ]
+  },
+  {
+    "id": "well-known-paths-share-one-timeout",
+    "reason": "A well-known file check gives each environment one 10 s request timeout across all the paths it asks for. A host that stalls every request costs one timeout per environment, not one per path: the sitemap check, which asks for four paths, finishes in 10 s instead of 40 s and reports the same \"prod: unreachable\". The other engine gives each path its own timeout. Output differs only when a path answers after an earlier path on the same host used up the time; no offline corpus case does that (src/engine/checks/wellknown.rs).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_host_that_stalls_every_path_costs_one_timeout"
+    ]
   }
 ]
