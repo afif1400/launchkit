@@ -279,6 +279,23 @@ fn a_redirect_from_the_configured_site_to_another_local_port_is_refused() {
 }
 
 #[test]
+fn a_redirect_chain_that_left_the_local_site_cannot_come_back_to_it() {
+    let local = ok_server();
+    let elsewhere = ok_server();
+    let client = client(&[local]);
+    let home = format!("http://{local}/");
+    assert_eq!(
+        body(&client.for_hop(&home).for_hop(&home), &home).unwrap(),
+        (200, "ok".to_string())
+    );
+    let returned = client
+        .for_hop(&home)
+        .for_hop(&format!("http://{elsewhere}/"))
+        .for_hop(&home);
+    assert_eq!(refused(body(&returned, &home)), "127.0.0.1");
+}
+
+#[test]
 fn a_redirect_within_the_configured_site_is_followed() {
     let addr = serve(|path, s| match path {
         "/start" => reply(s, "301 Moved Permanently", "Location: /end\r\n", ""),

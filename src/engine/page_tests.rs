@@ -10,7 +10,7 @@ use std::io::Write;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use ureq::http::HeaderMap;
 
 fn client(addr: SocketAddr) -> Client {
@@ -180,6 +180,16 @@ fn the_catch_all_probe_is_shared_per_scan() {
         cache.catch_all(&client, &format!("http://{addr}"));
     }
     assert_eq!(probes.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn a_catch_all_probe_cut_short_by_the_deadline_is_asked_again() {
+    let addr = serve(|_, s| reply(s, "200 OK", "Content-Type: text/plain\r\n", "shell"));
+    let base = format!("http://{addr}");
+    let cache = ProbeCache::default();
+    let late = client(addr).with_deadline(Instant::now());
+    assert!(!cache.catch_all(&late, &base).answers);
+    assert!(cache.catch_all(&client(addr), &base).answers);
 }
 
 #[test]

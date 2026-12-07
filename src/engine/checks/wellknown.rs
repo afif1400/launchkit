@@ -8,7 +8,7 @@ use std::io::Read;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use regex::bytes::Regex;
 
@@ -204,7 +204,7 @@ impl WellKnownFile {
         &self,
         ctx: &Context,
         site: &Site,
-        timeout: Duration,
+        deadline: Instant,
         base_url: &str,
         path: &str,
     ) -> Answer {
@@ -212,7 +212,7 @@ impl WellKnownFile {
         if base.is_empty() || ctx.host_unreachable(site, base) {
             return Answer::Unusable("unreachable".into());
         }
-        let client = site.client_for(base).with_timeout(timeout);
+        let client = site.client_for(base).with_deadline(deadline);
         let (result, url) = try_url(&client, &format!("{base}{path}"));
         let Ok(response) = result else {
             return Answer::Unusable("unreachable".into());
@@ -244,7 +244,7 @@ impl WellKnownFile {
         if self.weak_shape
             && site
                 .probes
-                .catch_all(site.client_for(base), base)
+                .catch_all(&client, base)
                 .serves_file(&page_digest(&body, path))
         {
             return wrong_shape();
@@ -253,18 +253,17 @@ impl WellKnownFile {
     }
 
     /// Tries each URL path on one base: the first that served the file, or
-    /// else a miss over an answer that could not be used. All the paths
-    /// share one request timeout, so a host that stalls every request
-    /// costs one timeout, not one per path.
+    /// else a miss over an answer that could not be used. The paths, the
+    /// protocol fallback and the catch-all probe share one deadline, so a
+    /// host that stalls every request costs one timeout in all.
     fn first_answer(&self, ctx: &Context, site: &Site, base_url: &str) -> Answer {
         let deadline = Instant::now() + TIMEOUT;
         let (mut miss, mut unusable) = (None, None);
         for path in self.url_paths {
-            let left = deadline.saturating_duration_since(Instant::now());
-            if left.is_zero() {
+            if Instant::now() >= deadline {
                 break;
             }
-            match self.fetch(ctx, site, left, base_url, path) {
+            match self.fetch(ctx, site, deadline, base_url, path) {
                 served @ Answer::Served { .. } => return served,
                 Answer::Miss(note) => {
                     miss.get_or_insert(note);

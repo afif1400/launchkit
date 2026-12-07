@@ -746,7 +746,7 @@ fn one_request_for_a_file_judges_the_body_not_the_status() {
         let project = Project::new(&[]).production(base);
         let ctx = project.ctx();
         let site = ctx.site();
-        match file.fetch(&ctx, &site, TIMEOUT, base, path) {
+        match file.fetch(&ctx, &site, Instant::now() + TIMEOUT, base, path) {
             Answer::Served { url, .. } => Ok(url),
             Answer::Miss(note) | Answer::Unusable(note) => Err(note),
         }
@@ -1120,10 +1120,46 @@ fn a_public_base_cannot_redirect_a_probe_to_the_local_site() {
         homepages: Homepages::default(),
         probes: ProbeCache::default(),
     };
-    let fetch = |base: &str| match ROBOTS_TXT.fetch(&ctx, &site, TIMEOUT, base, "/robots.txt") {
+    let fetch = |base: &str| match ROBOTS_TXT.fetch(
+        &ctx,
+        &site,
+        Instant::now() + TIMEOUT,
+        base,
+        "/robots.txt",
+    ) {
         Answer::Served { url, .. } => Ok(url),
         Answer::Miss(note) | Answer::Unusable(note) => Err(note),
     };
     assert_eq!(fetch(&url(public)), Err("unreachable".to_string()));
     assert_eq!(fetch(&url(local)), Ok(format!("{}/robots.txt", url(local))));
+}
+
+#[test]
+fn a_host_that_never_answers_costs_each_check_one_timeout() {
+    let runs: Vec<_> = ALL
+        .into_iter()
+        .map(|(id, run)| {
+            thread::spawn(move || {
+                let site = url(serve(|path, s| match path {
+                    "/" => reply(s, "200 OK", "Content-Type: text/html\r\n", "<html></html>"),
+                    "/llms.txt" => {
+                        thread::sleep(Duration::from_secs(3));
+                        reply(s, "200 OK", "Content-Type: text/plain\r\n", GOOD_LLMS);
+                    }
+                    _ => thread::sleep(Duration::from_secs(60)),
+                }));
+                let project = Project::new(&[]).production(&site);
+                let started = Instant::now();
+                let r = project.run(run);
+                (id, r.message, started.elapsed())
+            })
+        })
+        .collect();
+    for handle in runs {
+        let (id, message, took) = handle.join().unwrap();
+        assert!(
+            took > Duration::from_secs(9) && took < Duration::from_secs(12),
+            "{id} took {took:?}: {message}"
+        );
+    }
 }
