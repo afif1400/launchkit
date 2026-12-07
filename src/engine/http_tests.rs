@@ -1,7 +1,6 @@
 use super::{addr_from_url, is_local_url, is_private_ip, public_ips, Client, Dial, Error, Url};
 use std::io::{Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -480,6 +479,7 @@ fn no_connection_starts_once_the_deadline_has_passed() {
 fn a_cancelled_scan_opens_no_new_connection() {
     #[cfg(unix)]
     {
+        use std::sync::atomic::{AtomicUsize, Ordering};
         if std::env::var_os("LAUNCHKIT_TEST_IN_CHILD").is_some() {
             let hits = Arc::new(AtomicUsize::new(0));
             let counted = hits.clone();
