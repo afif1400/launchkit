@@ -69,6 +69,7 @@ impl FileCoverage {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct CheckResult {
     pub id: &'static str,
+    #[serde(serialize_with = "go_string")]
     pub title: &'static str,
     pub passed: bool,
     #[serde(skip_serializing_if = "is_false")]

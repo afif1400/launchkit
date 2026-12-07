@@ -14,6 +14,7 @@ use sha2::{Digest, Sha256};
 use ureq::http::HeaderMap;
 
 use super::cancel;
+use super::checks::blocked_status;
 use super::config::UrlConfig;
 use super::http::{addr_from_url, header, is_local_url, Client, Error, Response, Url, TIMEOUT};
 use super::GoString;
@@ -290,6 +291,17 @@ impl ProbeAnswer {
     /// A usable 2xx answer.
     pub fn ok(&self) -> bool {
         !self.failed && (200..300).contains(&self.status) && !self.off_site && !self.auth_wall
+    }
+
+    /// Whether the answer says anything about the path. A host that could
+    /// not be reached, refused the scanner, failed with a 5xx, or bounced
+    /// the request to a login page or another site has not answered.
+    pub fn conclusive(&self) -> bool {
+        !self.failed
+            && !self.off_site
+            && !self.auth_wall
+            && !blocked_status(self.status)
+            && self.status < 500
     }
 
     pub fn digest(&self, request_path: &str) -> [u8; 32] {
