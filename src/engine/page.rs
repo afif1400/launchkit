@@ -15,9 +15,7 @@ use ureq::http::HeaderMap;
 
 use super::cancel;
 use super::config::UrlConfig;
-use super::http::{
-    addr_from_url, header, is_local_url, Client, Error, Response, Url, MAX_RESPONSE_BODY, TIMEOUT,
-};
+use super::http::{addr_from_url, header, is_local_url, Client, Error, Response, Url, TIMEOUT};
 use super::GoString;
 
 /// How a homepage request went, apart from the body. The default value
@@ -127,11 +125,7 @@ pub fn fetch_page(client: &Client, raw_url: &str) -> Page {
             return None;
         }
         let mut body = Vec::new();
-        response
-            .into_body()
-            .take(MAX_RESPONSE_BODY)
-            .read_to_end(&mut body)
-            .ok()?;
+        response.into_body().read_to_end(&mut body).ok()?;
         if is_challenge_page(&fetch.headers, &body) {
             fetch.status = 403;
             return None;

@@ -250,10 +250,8 @@ impl Response {
         header(&self.headers, name)
     }
 
-    /// The body, still bounded by the client's timeout. Callers cap how
-    /// much they read.
     pub fn into_body(self) -> impl Read {
-        self.body.into_reader()
+        self.body.into_reader().take(MAX_RESPONSE_BODY)
     }
 }
 

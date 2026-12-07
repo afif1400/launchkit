@@ -364,6 +364,60 @@ fn never_follows_a_redirect_off_http() {
 }
 
 #[test]
+fn the_body_stops_at_the_response_cap() {
+    let addr = serve(|_, s| {
+        let _ = write!(s, "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n");
+        for _ in 0..96 {
+            if s.write_all(&[b'a'; 1 << 16]).is_err() {
+                return;
+            }
+        }
+    });
+    let mut body = Vec::new();
+    client(&[addr])
+        .get(&format!("http://{addr}/"))
+        .unwrap()
+        .into_body()
+        .read_to_end(&mut body)
+        .unwrap();
+    assert_eq!(body.len(), 5 << 20);
+}
+
+#[test]
+fn a_gzip_body_is_decoded_and_capped() {
+    use flate2::{write::GzEncoder, Compression};
+    let addr = serve(|path, s| {
+        let plain = if path == "/page" {
+            b"<title>Home</title>".to_vec()
+        } else {
+            vec![0; 6 << 20]
+        };
+        let mut gzip = GzEncoder::new(Vec::new(), Compression::default());
+        gzip.write_all(&plain).unwrap();
+        let gzip = gzip.finish().unwrap();
+        let _ = write!(
+            s,
+            "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: {}\r\n\r\n",
+            gzip.len()
+        );
+        let _ = s.write_all(&gzip);
+    });
+    let client = client(&[addr]);
+    assert_eq!(
+        body(&client, &format!("http://{addr}/page")).unwrap(),
+        (200, "<title>Home</title>".to_string())
+    );
+    let mut zeros = Vec::new();
+    client
+        .get(&format!("http://{addr}/zeros"))
+        .unwrap()
+        .into_body()
+        .read_to_end(&mut zeros)
+        .unwrap();
+    assert_eq!(zeros.len(), 5 << 20);
+}
+
+#[test]
 fn without_redirects_returns_the_redirect_itself() {
     let addr = redirect_server("/elsewhere".into());
     let response = client(&[addr])
