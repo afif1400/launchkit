@@ -3,7 +3,6 @@ mod shapes;
 use shapes::{find_secrets, Rules};
 
 use super::{CheckResult, Context, FileCoverage, Severity};
-use crate::engine::config::SecretAllowlistEntry;
 use crate::engine::git::{self, Status};
 use crate::engine::text::{contains, go_lower};
 use crate::engine::walk::{read_source_file, TOOLCHAIN_DIRS};
@@ -172,11 +171,16 @@ pub fn check(ctx: &Context, git: &Status) -> CheckResult {
         Some(c) => &c.allowlist[..],
         None => &[],
     };
+    let allowlist: Vec<(Vec<u8>, &[u8])> = allowlist
+        .iter()
+        .filter(|e| !e.path.is_empty())
+        .map(|e| (fsutil::to_slash(e.path.to_vec()), &e.fingerprint[..]))
+        .collect();
     let mut w = Walk {
         root_path: clean(ctx.root),
         git,
         ignore_rules: &ignore_rules,
-        allowlist,
+        allowlist: &allowlist,
         rules: Rules::new(),
         coverage: FileCoverage {
             size_limit: MAX_FILE_SIZE as usize,
@@ -205,7 +209,7 @@ struct Walk<'a> {
     root_path: Vec<u8>,
     git: &'a Status,
     ignore_rules: &'a [IgnoreRule],
-    allowlist: &'a [SecretAllowlistEntry],
+    allowlist: &'a [(Vec<u8>, &'a [u8])],
     rules: Rules,
     coverage: FileCoverage,
     skipped_source: Vec<Vec<u8>>,
@@ -390,11 +394,11 @@ impl State {
     }
 }
 
-fn allowlisted(entries: &[SecretAllowlistEntry], rel: &[u8], fingerprint: &str) -> bool {
-    entries.iter().any(|e| {
-        !e.path.is_empty()
-            && glob::matches(&fsutil::to_slash(e.path.to_vec()), rel)
-            && (e.fingerprint.is_empty() || &e.fingerprint[..] == fingerprint.as_bytes())
+/// `entries` holds each allowlist path in slash form with its fingerprint;
+/// the cheap fingerprint test runs before the glob.
+fn allowlisted(entries: &[(Vec<u8>, &[u8])], rel: &[u8], fingerprint: &str) -> bool {
+    entries.iter().any(|(path, want)| {
+        (want.is_empty() || *want == fingerprint.as_bytes()) && glob::matches(path, rel)
     })
 }
 
