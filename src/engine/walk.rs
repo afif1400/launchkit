@@ -2,63 +2,13 @@
 //! files the shipped-source walk reads, and the coverage it reports.
 
 use std::fs;
-use std::io::Read;
 use std::path::Path;
-use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::fsutil;
+use super::git::{self, Paths};
 
 pub const MAX_SOURCE_FILE_SIZE: u64 = 2 << 20;
-
-/// Paths from `git ls-files -z`, kept once in `buf` and sorted, so a
-/// directory lookup is a prefix search instead of a set of every parent.
-pub struct Tracked {
-    buf: Vec<u8>,
-    spans: Vec<(u32, u32)>,
-}
-
-impl Tracked {
-    fn from_ls_files(buf: Vec<u8>) -> Tracked {
-        let mut spans = Vec::new();
-        let mut start = 0;
-        for f in buf.split(|&b| b == 0) {
-            if !f.is_empty() {
-                spans.push((start as u32, f.len() as u32));
-            }
-            start += f.len() + 1;
-        }
-        let mut t = Tracked {
-            buf,
-            spans: Vec::new(),
-        };
-        spans.sort_unstable_by(|a, b| t.path(a).cmp(t.path(b)));
-        spans.dedup_by(|a, b| t.path(a) == t.path(b));
-        t.spans = spans;
-        t
-    }
-
-    fn path(&self, &(start, len): &(u32, u32)) -> &[u8] {
-        &self.buf[start as usize..(start + len) as usize]
-    }
-
-    fn has_file(&self, p: &[u8]) -> bool {
-        self.spans.binary_search_by(|s| self.path(s).cmp(p)).is_ok()
-    }
-
-    fn has_dir(&self, d: &[u8]) -> bool {
-        let key = [d, b"/"].concat();
-        let i = self.spans.partition_point(|s| self.path(s) < &key[..]);
-        self.spans
-            .get(i)
-            .is_some_and(|s| self.path(s).starts_with(&key))
-    }
-
-    #[cfg(test)]
-    fn len(&self) -> usize {
-        self.spans.len()
-    }
-}
 
 /// path.Dir for a clean slash-separated relative path.
 pub fn dir(p: &[u8]) -> &[u8] {
@@ -76,88 +26,14 @@ pub fn base(p: &[u8]) -> &[u8] {
     }
 }
 
-/// ponytail: Go reads all of `git ls-files`; a 279 MB index of a million
-/// long paths took launchkit to 777 MiB. Output past this is treated
-/// as a failure, which walks without the tracked list. Chromium's list is
-/// about half of it.
-const MAX_TRACKED_BYTES: u64 = 64 << 20;
-
-/// loadTrackedFiles: `git ls-files -z` with gitutil.Command's hardening,
-/// killed after 5 seconds. None outside a work tree or on any failure.
-pub fn load_tracked(root: &Path) -> Option<Tracked> {
-    load_tracked_upto(root, MAX_TRACKED_BYTES)
+pub fn load_tracked(root: &Path) -> Option<Paths> {
+    load_tracked_upto(root, git::MAX_LISTING_BYTES)
 }
 
-fn load_tracked_upto(root: &Path, max_bytes: u64) -> Option<Tracked> {
-    let mut cmd = Command::new("git");
-    cmd.arg("-C").arg(root);
-    for c in [
-        "core.fsmonitor=false",
-        "core.hooksPath=/dev/null",
-        "safe.bareRepository=explicit",
-        "protocol.allow=never",
-    ] {
-        cmd.args(["-c", c]);
-    }
-    cmd.args(["ls-files", "-z"]);
-    for v in [
-        "GIT_DIR",
-        "GIT_WORK_TREE",
-        "GIT_INDEX_FILE",
-        "GIT_COMMON_DIR",
-        "GIT_OBJECT_DIRECTORY",
-        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-        "GIT_NAMESPACE",
-    ] {
-        cmd.env_remove(v);
-    }
-    cmd.env("GIT_TERMINAL_PROMPT", "0")
-        .env("GIT_NO_LAZY_FETCH", "1")
-        .env("GIT_ALLOW_PROTOCOL", "");
-    let mut child = cmd
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
-    let stdout = child.stdout.take()?;
-    let reader = std::thread::spawn(move || {
-        let mut out = Vec::new();
-        stdout
-            .take(max_bytes + 1)
-            .read_to_end(&mut out)
-            .map(|_| out)
-    });
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while !reader.is_finished() {
-        if Instant::now() > deadline {
-            let _ = child.kill();
-            let _ = child.wait();
-            return None;
-        }
-        std::thread::sleep(Duration::from_millis(1));
-    }
-    let out = reader.join().ok()?.ok()?;
-    if out.len() as u64 > max_bytes {
-        let _ = child.kill();
-        let _ = child.wait();
-        return None;
-    }
-    let status = loop {
-        if let Some(s) = child.try_wait().ok()? {
-            break s;
-        }
-        if Instant::now() > deadline {
-            let _ = child.kill();
-            let _ = child.wait();
-            return None;
-        }
-        std::thread::sleep(Duration::from_millis(1));
-    };
-    if !status.success() {
-        return None;
-    }
-    Some(Tracked::from_ls_files(out))
+fn load_tracked_upto(root: &Path, max_bytes: u64) -> Option<Paths> {
+    git::output(root, &["ls-files", "-z"], Duration::from_secs(5), max_bytes)
+        .ok()
+        .map(Paths::from_nul_list)
 }
 
 fn one_of(name: &[u8], set: &[&str]) -> bool {
@@ -188,7 +64,7 @@ const DEPENDENCY_DIRS: &[&str] = &[
     ".agents",
 ];
 // checks.go toolchainDirs.
-const TOOLCHAIN_DIRS: &[&str] = &[
+pub const TOOLCHAIN_DIRS: &[&str] = &[
     "target",
     ".venv",
     "venv",
@@ -256,7 +132,7 @@ fn is_cms_extension_dir(rel: &[u8]) -> bool {
 /// walkPolicy with shipped=true, the only mode the debug scan uses.
 pub struct Policy<'a> {
     pub root: &'a Path,
-    pub tracked: Option<Tracked>,
+    pub tracked: Option<Paths>,
 }
 
 impl Policy<'_> {
@@ -289,7 +165,7 @@ impl Policy<'_> {
             return false;
         }
         if let Some(t) = &self.tracked {
-            return !t.has_dir(&rel);
+            return !t.has_under(&rel);
         }
         at_project_root(&rel) || name == b"public" || name == b"static" || name == b"assets"
     }
@@ -297,7 +173,7 @@ impl Policy<'_> {
     pub fn skip_file(&self, full: &Path) -> bool {
         let Some(t) = &self.tracked else { return false };
         let rel = self.rel(full);
-        if t.has_file(&rel) {
+        if t.has(&rel) {
             return false;
         }
         let mut d = dir(&rel);
@@ -334,7 +210,7 @@ pub fn read_source_file(path: &Path) -> Result<Vec<u8>, fsutil::ReadError> {
 
 #[cfg(test)]
 mod tests {
-    use super::{load_tracked_upto, Tracked};
+    use super::load_tracked_upto;
     use std::process::Command;
 
     #[test]
@@ -354,15 +230,5 @@ mod tests {
         let files = |max| load_tracked_upto(dir.path(), max).map(|t| t.len());
         assert_eq!(files(5), Some(1));
         assert_eq!(files(4), None);
-    }
-
-    #[test]
-    fn finds_tracked_files_and_their_directories() {
-        let t = Tracked::from_ls_files(b"x.js\0a/bc.js\0a/b/c.js\0a/b/c.js\0".to_vec());
-        assert_eq!(t.len(), 3);
-        assert!(t.has_file(b"a/bc.js") && t.has_file(b"x.js"));
-        assert!(!t.has_file(b"a/b"));
-        assert!(t.has_dir(b"a") && t.has_dir(b"a/b"));
-        assert!(!t.has_dir(b"a/bc") && !t.has_dir(b"x") && !t.has_dir(b"a/b/c.js"));
     }
 }

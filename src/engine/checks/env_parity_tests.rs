@@ -106,10 +106,10 @@ fn multiline_values_are_not_keys() {
     let root = temp_dir();
     let lines = [
         r#"APP_KEY=base64:abc="#,
-        r#"JWT_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----"#,
+        concat!(r#"JWT_PRIVATE_KEY="-----BEGIN PRIVATE"#, " KEY-----"),
         r#"MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7"#,
         r#"FAKElastlineOFtheKEYmaterial0123456789=="#,
-        r#"-----END PRIVATE KEY-----""#,
+        concat!("-----END PRIVATE", r#" KEY-----""#),
         r#"SINGLE='line one"#,
         r#"OTHER_LOOKING=value"#,
         r#"line three'"#,
@@ -160,7 +160,11 @@ fn files_stay_inside_the_project() {
     let root = base.join("project");
     write_fixture(&root, ".env.example", "APP_KEY=\n");
     write_fixture(&root, ".env", "APP_KEY=1\n");
-    write_fixture(&base, "outside-secret.cfg", "SECRET_KEY=hunter2\n");
+    write_fixture(
+        &base,
+        "outside-secret.cfg",
+        concat!("SECRET_KEY", "=hunter2\n"),
+    );
     write_fixture(&base, "elsewhere/.env", "OTHER_PROJECT_TOKEN=1\n");
     let outside = base.join("outside-secret.cfg");
     let mut cases = vec![

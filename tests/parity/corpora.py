@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import importlib.util
 import json
 import os
@@ -274,12 +276,14 @@ def build_generated(root):
     add("gen-empty", {})
     corpora.update(build_env(root))
     corpora.update(build_license(root))
+    corpora.update(build_secrets(root))
+    corpora.update(build_images(root))
     return corpora
 
 
 ENV_ON = CONFIG + "checks:\n  envParity:\n    enabled: true\n"
-PEM = ('APP_KEY=base64:abc=\nJWT_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7\n'
-       'FAKElastlineOFtheKEYmaterial0123456789==\n-----END PRIVATE KEY-----"\nSINGLE=\'line one\nOTHER_LOOKING=value\n'
+PEM = ('APP_KEY=base64:abc=\nJWT_PRIVATE_KEY="-----BEGIN PRIVATE' ' KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7\n'
+       'FAKElastlineOFtheKEYmaterial0123456789==\n-----END PRIVATE' ' KEY-----"\nSINGLE=\'line one\nOTHER_LOOKING=value\n'
        'line three\'\nESCAPED="a \\" still open\nNOT_A_KEY=1"\nAFTER=1\nsome prose = not a variable\n1BAD=1\n')
 ENV_CASES = {
     "same": {".env": "A=1\nB=2\n", ".env.example": "B=\nA=\n"},
@@ -388,6 +392,314 @@ def build_license(root):
     write(special, "LICENSE.txt", MIT, 0o000)
     write(special, "LICENSE.zz", "MPL Mozilla Public License\n")
     corpora["license-special"] = special
+    return corpora
+
+
+SECRETS_ON = CONFIG + "checks:\n  secrets:\n    enabled: true\n"
+# Secret-shaped values are joined from parts at run time, so this file holds no literal key.
+B24, HEX32, UP16 = "a1B2c3D4e5F6g7H8i9J0k1L2", "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "Q7W2E9R4T1Y8U3I6"
+B32, B48, B36 = B24 + "m3N4o5P6", B24 + "Z9y8X7w6V5u4T3s2R1q0P9o8", B24 + "m3N4o5P6q7R8"
+HEX64, KEY_BODY = HEX32 + "1a2b3c4d5e6f708192a3b4c5d6e7f809", "MIIEpAIBAAKCAQEAx3k9Q2b7Zr1Lw8YpV0nTq5HcJmU4aFgDsE6iKoP2lB9yWvXt"
+PAT_A, PAT_B = "gh" + "p_" + B36, "gh" + "p_" + "Z9y8X7w6V5u4T3s2R1q0P9o8N7m6L5k4J3i2"
+MIXED12, SEP = "h7Gk2" + "pQ9zL4x", "://"
+
+
+def key_block(kind, body):
+    return f"-----BEGIN {kind}PRIVATE" + f" KEY-----{body}-----END {kind}PRIVATE" + " KEY-----"
+
+
+def jwt(payload):
+    enc = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()  # noqa: E731
+    return ".".join([enc(b'{"alg":"HS256","typ":"JWT"}'), enc(payload.encode()), B48])
+
+
+SECRET_SHAPES = [
+    ("sk_" + "live_" + B24, "open"), ("sk_" + "test_" + B24, "open"), ("rk_" + "live_" + B24, "open"),
+    ("rk_" + "test_" + B24, "open"), ("whsec_" + B32, "open"), ("pdl_" + "live_" + B32, "open"),
+    ("pdl_" + "test_" + B32, "open"), ("sqsp_" + B48 + "Xy", "open"), ("shpat_" + HEX32, "fixed"),
+    ("sk-" + B48, "open"), ("sk-" + "proj-" + B48, "open"), ("sk-" + "svcacct-" + B48, "open"),
+    ("sk-" + "ant-" + B48 + B48, "open"), ("AI" + "za" + B24 + "Z9y8X7w6V5u", "fixed"), ("r8_" + B36 + "Q", "fixed"),
+    ("hf_" + B36[:34], "fixed"), ("xai-" + B48, "open"), ("pplx-" + B48, "open"), ("AK" + "IA" + UP16, "fixed"),
+    ("AS" + "IA" + UP16, "fixed"), ("aws_secret_access_key = '" + B36 + "/k+9'", "free"),
+    ("GO" + "OG1E" + UP16 + UP16, "fixed"), ("dop_" + "v1_" + HEX64, "fixed"), ("sbp_" + B48[:40], "open"),
+    (jwt('{"iss":"supabase","role":"service_role"}'), "open"), ("xox" + "b-" + B24 + "-" + B24, "open"),
+    ("xapp-" + "1-A0B1C2D3-1234-" + B32, "open"),
+    ("https://hooks." + "slack.com/services/T0ABC1234/B0DEF5678/" + B24, "free"),
+    ("M" + B24 + ".a1B2c3." + B24 + "Z9y", "fixed"), ("SG." + B24[:22] + "." + B48[:43], "fixed"),
+    ("key-" + HEX32, "fixed"), ("re_" + B32, "open"), ("re_" + "a1B2c3D4_" + B24, "open"),
+    *((p + "_" + B36, "fixed") for p in ("ghp", "gho", "ghu", "ghs", "ghr")),
+    ("github_" + "pat_" + B24[:22] + "_" + (B48 + B24)[:59], "fixed"), ("glpat-" + B24, "open"),
+    ("gldt-" + B24, "open"), ("npm_" + B36, "fixed"), ("ya29." + B32, "open"),
+    ("postgres" + SEP + f"app:{MIXED12}@db.prod.acme.io/app", "free"),
+]
+SECRET_LOOKALIKES = {
+    "config.js": "const a = process.env.GOOGLE_CLOUD_STORAGE_BUCKET_NAME;\nconst GOOGLEANALYTICSMEASUREMENTID = 1;\n",
+    ".env": "AWS_ACCESS_KEY_ID=" + "AK" + "IAIOSFODNN7EXAMPLE\nGITHUB_TOKEN=ghp_" + "x" * 36 + "\nT=ghp_" + "0" * 36 + "\n",
+    "fill.yml": "a: sk_" + "live_YourStripeSecretKeyGoesHere1\nb: sk_" + "live_" + "ab" * 14 + "\n",
+    "ids.js": f"a = 'cache-key-{HEX32}'\nb = 'key-{HEX64}'\nc = store_{B32}\nd = 'task-{B48}'\n"
+              f"e = 'ZZAKIA{UP16}'\nf = 'FANTASIA{UP16}'\ng = 'myshpat_{HEX32}'\nh = 'dop_v1_{HEX32}'\n",
+    "package-lock.json": '{"integrity": "sha512-Qm9/AI' + "za" + B24 + 'Z9y8X7w6V5u+x/3w=="}\n',
+    "pem.js": "k.replace(\"-----BEGIN PRIVATE" + " KEY-----\", \"\")\n",
+    "near.txt": "".join(f"z{v}\n" if edge == "open" else f"{v}z\n" for v, edge in SECRET_SHAPES if edge != "free"),
+}
+URL_LINES = ["postgres" + SEP + f"app:{B24}@db.prod.acme.io:5432/app", "mongodb+srv" + SEP + f"svc:{MIXED12}@cluster0.ab1cd.mongodb.net/app",
+             "postgres" + SEP + "app:password@db.prod.acme.io/app", "postgres" + SEP + "app:${DB_PASSWORD}@db.prod.acme.io/app",
+             "postgres" + SEP + "app:#{password}@db.prod.acme.io/app", "postgres" + SEP + "app:%s@db.prod.acme.io/app",
+             "postgres" + SEP + f"app:{MIXED12}@db:5432/app", "redis" + SEP + f"default:{MIXED12}@localhost:6379",
+             "mysql" + SEP + f"root:{MIXED12}@127.0.0.1/app", "postgres" + SEP + f"app:{MIXED12}@172.20.0.5/db",
+             "postgres" + SEP + f"app:{MIXED12}@172.32.0.5/db", "https" + SEP + "jon:s3cr3t@github.com/acme/app.git",
+             "postgres" + SEP + "app:P4ssw0rd!@db.prod.acme.io/app", "https" + SEP + f"deploy:{MIXED12}@git.example.com/repo.git",
+             "postgres" + SEP + "postgres:postgres@db.prod.acme.io/app", "http://proxy.acme.io:8080/path?x=a@b.co",
+             "ftp" + SEP + f"u:{MIXED12}@-files.acme.io-/x", "https" + SEP + f"u:{MIXED12.upper()}{MIXED12}@ACME.IO/x"]
+ESC = "\\n"
+KEY_BLOCKS = {
+    "a/.env.example": f'K="{key_block("RSA ", ESC + "Your private key here..." + ESC)}"\n',
+    "b/.env.example": f'K="{key_block("RSA ", ESC + KEY_BODY + ESC)}"\n',
+    "c/.env.example": f'K="{key_block("RSA ", chr(10) + "Your private key here" + chr(10))}"\n',
+    "d/.env.example": f'K="{key_block("RSA ", chr(10) + KEY_BODY + chr(10) + KEY_BODY + chr(10))}"\n',
+    "config.template.yml": f"key: |\n  {key_block('OPENSSH ', chr(10) + '  <paste your key>' + chr(10) + '  ')}\n",
+    ".env.sample": f'KEY="{key_block("", chr(10) + "x" * 64 + chr(10))}"\n',
+    "e/.env": f'KEY="{key_block("RSA ", chr(10) + "Your private key here" + chr(10))}"\n',
+    "f/.env": f'KEY="{key_block("EC ", chr(10) + KEY_BODY + chr(10))}"\n',
+    "src/pem.js": 'k.replace("-----BEGIN PRIVATE' + ' KEY-----", "")\n',
+    "src/key.js": f'const k = "{key_block("", ESC + KEY_BODY + ESC)}"\n',
+    "src/far.js": f'const k = "-----BEGIN PRIVATE' + f' KEY-----"\n\n\n\n\n\n{KEY_BODY}\n',
+    "src/crlf.js": f'const k = "{key_block("", chr(92) + "r" + KEY_BODY + chr(92) + "r")}"\n',
+    "deploy.pem": key_block("", "\nprivate key data\n") + "\n",
+    "pgp.asc.txt": "-----BEGIN PGP PRIVATE" + " KEY BLOCK-----\nx\n",
+}
+JWTS = {"anon": '{"iss":"supabase","role":"anon"}', "demo": '{"iss":"supabase-demo","role":"service_role"}',
+        "other": '{"sub":"1","name":"Example User"}', "sentence": '{"note":"ask for the service_role key"}',
+        "upper": '{"ROLE":"service_role"}', "dup": '{"role":"anon","Role":"service_role"}',
+        "null": '{"role":"service_role","role":null}', "array": '{"role":["service_role"]}',
+        "nested": '{"role":"service_role","x":{"y":[1,2,{"z":null}]}}', "escaped": r'{"r\u006fle":"service_role"}',
+        "folded-demo": '{"role":"service_role","iſs":"supabase-demo"}',
+        "dotless-demo": '{"role":"service_role","ıss":"supabase-demo"}',
+        "unpaired-key": r'{"role":"service_role","\ud800":1}', "unpaired-iss": r'{"role":"service_role","iss":"\udc00"}',
+        "unpaired-role": r'{"role":"\ud800service_role"}', "trailing": '{"role":"service_role"} x', "number": "5",
+        **{f"deep-{n}": '{"role":"service_role","x":' + "[" * n + "]" * n + "}" for n in (127, 200, 9999, 10000)}}
+
+
+def secrets_config(allow=()):
+    if not allow:
+        return SECRETS_ON
+    entries = "".join(f"      - path: '{p}'\n" + (f"        fingerprint: '{f}'\n" if f else "") for p, f in allow)
+    return SECRETS_ON + "    allowlist:\n" + entries
+
+
+def fingerprint(value):
+    return "sha256:" + hashlib.sha256(value.encode()).hexdigest()
+
+
+def build_secrets(root):
+    corpora = {}
+
+    def add(name, files, config=SECRETS_ON):
+        corpora[f"secrets-{name}"] = tree(root / f"secrets-{name}", files, config)
+        return corpora[f"secrets-{name}"]
+
+    for i in range(0, len(SECRET_SHAPES), 5):
+        add(f"shapes-{i // 5:02d}", {f"s{j:02d}.yml": f"k: \"{v}\"\n" for j, (v, _) in enumerate(SECRET_SHAPES[i:i + 5])})
+    add("lookalikes", SECRET_LOOKALIKES)
+    add("urls", {f"u{i:02d}.conf": f"URL={line}\n" for i, line in enumerate(URL_LINES)})
+    add("key-blocks", KEY_BLOCKS)
+    add("jwts", {f"src/{name}.ts": f"const key = '{jwt(p)}'\n" for name, p in JWTS.items()})
+    add("allowlist", {"web/js/a.js": f"k = '{PAT_A}'\n", "tools/x/deep/b.php": f"k = '{PAT_B}'\n",
+                      "mixed.js": f"a = '{PAT_A}'\nb = '{PAT_B}'\n", "other.js": f"a = '{PAT_A}'\n",
+                      "both.js": f"a = '{PAT_A}'; b = '{PAT_B}'\n"},
+        secrets_config([("web/js/a.js", ""), ("tools/**/*.php", ""), ("mixed.js", fingerprint(PAT_A)),
+                        ("other.js", fingerprint(PAT_B)), ("both.js", fingerprint(PAT_A))]))
+    add("browser", {"web/public/maps.js": f"k = 'AI{'za'}{B24}Z9y8X7w6V5u'\n",
+                    "src/map.js": f"load('https://maps.googleapis.com/maps/api/js?key=AI{'za'}{B24}Z9y8X7w6V5u')\n"})
+    add("example", {".env.example": f"STRIPE=sk_{'live'}_{B24}\n", "settings.sample.py": f"K='sk_{'live'}_{B32}'\n"})
+    add("browser-example", {"app/static/k.js": f"k = 'AI{'za'}{B24}Z9y8X7w6V5u'\n", "app.dist.yml": f"k: ghp_{B36}\n"})
+    add("nogit", {".gitignore": "\ufeff# local\n.env\n/config/local/\n*.secret.yml\nlogs/\n!keep.secret.yml\n",
+                  ".env": f"K=sk_{'live'}_{B24}\n", "config/local/k.yml": f"k: {PAT_A}\n", "a/config/local/k.yml": f"k: {PAT_A}\n",
+                  "deploy/prod.secret.yml": f"k: {PAT_A}\n", "keep.secret.yml": f"k: {PAT_B}\n",
+                  "logs/x.env": f"k={PAT_A}\n", ".env.local": f"k={PAT_A}\n", "app/.env.production.local": f"k={PAT_A}\n",
+                  "target/gen.rs": f"k={PAT_A}\n", ".venv/a.py": f"k={PAT_A}\n", "node_modules/p/i.js": f"k={PAT_A}\n",
+                  ".claude/worktrees/x/a.js": f"k={PAT_A}\n", "src/.claude/worktrees/a.js": f"k={PAT_A}\n",
+                  "README.md": f"k={PAT_A}\n", "Dockerfile.prod": f"ENV K={PAT_B}\n", "yarn.lock": f"k={PAT_A}\n",
+                  "x.LOCK": f"k={PAT_A}\n", "bin/secret": f"k={PAT_B}\n"})
+    big = add("sizes", {"crlf.env": "".join(f"K{i}={PAT_A[:-2]}{i:02d}\r\n" for i in range(7)),
+                        "binary.json": b"\x00\x01" + f"k: {PAT_A}".encode() + b"\xff\xfe\n",
+                        "invalid.js": b"a = '\xe9\xff " + PAT_B.encode() + b"'\n",
+                        "long.js": "x" * ((2 << 20) - 60) + f" {PAT_A}",
+                        "cap.js": "a\n" * 1000 + " " * ((2 << 20) - 2000 - 43) + f"T={PAT_A}\n"})
+    write(big, "huge.py", f"k = '{PAT_A}'\n" + " " * (3 << 20))
+    write(big, "dump.sql", f"k = '{PAT_A}'\n" + " " * (3 << 20))
+
+    g = add("git", {".gitignore": ".env\nsecrets/\nlocked/\n.env.development\n*.log.js\n",
+                    "src/config.js": f"k = '{PAT_A}'\n", "build/release.sh": f"K={PAT_B}\n",
+                    "settings.py": f"k = '{PAT_A}'\n" + " " * (3 << 20), "fixtures.json": " " * (3 << 20),
+                    "Gemfile.lock": "x\n", "deps/a.ex": "x\n"})
+    git(g, "init", "-q")
+    write(g, ".env.development", f"STRIPE=sk_{'test'}_{B24}\n")
+    git(g, "add", "-A")
+    git(g, "add", "-f", ".env.development")
+    git(g, "commit", "-qm", "init")
+    write(g, "staged.env", f"K={PAT_B}\n")
+    git(g, "add", "staged.env")
+    for rel in (".env", "secrets/prod.env", "new.env", "build/bundle.js", "node_modules/p/i.js", "vendor/l/a.php",
+                ".claude/worktrees/a/x.js", "deps/b.ex", "debug.log.js", "locked/a.env"):
+        write(g, rel, f"K={PAT_A}\n")
+    sub = add("git-subdir", {})
+    git(sub, "init", "-q")
+    write(sub, ".gitignore", "apps/web/ignored.env\n")
+    write(sub, "apps/web/src/a.js", f"k = '{PAT_A}'\n")
+    write(sub, "apps/web/preflight.yml", SECRETS_ON)
+    git(sub, "add", "-A")
+    git(sub, "commit", "-qm", "init")
+    write(sub, "apps/web/ignored.env", f"K={PAT_B}\n")
+    write(sub, "apps/web/new.env", f"K={PAT_B}\n")
+    write(sub, "root.env", f"K={PAT_B}\n")
+    corpora["secrets-git-subdir"] = sub / "apps" / "web"
+    git(sub, "worktree", "add", "-q", str(root / "secrets-worktree"))
+    write(root / "secrets-worktree", "untracked.env", f"K={PAT_B}\n")
+    corpora["secrets-worktree"] = root / "secrets-worktree"
+    dotgit = sub / ".git"
+    write(dotgit, "preflight.yml", SECRETS_ON)
+    write(dotgit, "leak.env", f"K={PAT_A}\n")
+    corpora["secrets-inside-dotgit"] = dotgit
+    broken = add("git-broken", {".gitignore": ".env\n", ".env": f"K={PAT_A}\n", "src/a.js": "x\n"})
+    (broken / ".git").mkdir()
+    if os.name == "nt":
+        return corpora
+
+    (g / "locked").chmod(0o000)
+    special = add("special", {"src/a.js": "x\n", "ok.env": "A=1\n"})
+    write(root, "secrets-outside/real.env", f"K={PAT_A}\n")
+    os.symlink(root / "secrets-outside" / "real.env", special / "leak.env")
+    os.symlink(root / "secrets-outside", special / "linked", target_is_directory=True)
+    os.mkfifo(special / "pipe.env")
+    write(special, "locked.env", f"K={PAT_A}\n", 0o000)
+    write(special, "locked-dir/a.env", f"K={PAT_A}\n")
+    (special / "locked-dir").chmod(0o000)
+    write(special, "exec-only/a.env", f"K={PAT_A}\n")
+    (special / "exec-only").chmod(0o111)
+    write(special, "node_modules/locked/a.js", "x\n")
+    (special / "node_modules" / "locked").chmod(0o000)
+
+    leak = f"printf 'K={PAT_A}' > leaked.env; false"
+    shipped = add("hostile-fsmonitor", {"a.txt": "x\n"})
+    git(shipped, "init", "-q")
+    git(shipped, "config", "core.fsmonitor", leak)
+    for hook in ("post-index-change", "reference-transaction"):
+        write(shipped, f".git/hooks/{hook}", f"#!/bin/sh\n{leak}\n", 0o755)
+    git(shipped, "config", "core.pager", leak)
+    upstream = root / "secrets-hostile-upstream"
+    git(root, "init", "-q", str(upstream))
+    write(upstream, "apps/web/HEAD", "ref: refs/heads/main\n")
+    write(upstream, "apps/web/config", f"[core]\n\tbare = false\n\tworktree = .\n\tfsmonitor = \"{leak}\"\n")
+    write(upstream, "apps/web/objects/.keep", "")
+    write(upstream, "apps/web/refs/.keep", "")
+    write(upstream, "apps/web/preflight.yml", SECRETS_ON)
+    git(upstream, "add", "-A")
+    git(upstream, "commit", "-qm", "init")
+    git(root, "clone", "-q", str(upstream), str(root / "secrets-hostile-embedded"))
+    corpora["secrets-hostile-embedded"] = root / "secrets-hostile-embedded" / "apps" / "web"
+    partial = add("hostile-partial", {".gitignore": "node_modules/\n", "package.json": "{}\n"})
+    git(partial, "init", "-q")
+    git(partial, "add", "-A")
+    git(partial, "commit", "-qm", "init")
+    blob = subprocess.run(["git", "-C", str(partial), "rev-parse", "HEAD:.gitignore"], capture_output=True,
+                          text=True, check=True).stdout.strip()
+    git(partial, "update-index", "--skip-worktree", ".gitignore")
+    (partial / ".gitignore").unlink()
+    (partial / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+    with open(partial / ".git" / "config", "a") as cfg:
+        cfg.write(f"[core]\n\trepositoryformatversion = 1\n\tsshCommand = \"{leak}\"\n[extensions]\n\tpartialClone = origin\n"
+                  "[remote \"origin\"]\n\turl = ssh://git@127.0.0.1:1/x.git\n\tpromisor = true\n\tpartialclonefilter = blob:none\n")
+    write(partial, "untracked/file.txt", "x\n")
+    return corpora
+
+
+KB = 1024
+OVER = 600 * KB
+IMAGE_EXTS = ["jpg", "jpeg", "png", "gif", "webp", "svg", "bmp", "tiff"]
+IMAGE_CASES = {
+    "lower": {f"public/a.{e}": OVER for e in IMAGE_EXTS[:5]},
+    "lower-rest": {f"public/a.{e}": OVER for e in IMAGE_EXTS[5:]},
+    "upper": {f"public/a.{e.upper()}": OVER for e in IMAGE_EXTS[:5]},
+    "upper-rest": {f"public/a.{e.upper()}": OVER for e in IMAGE_EXTS[5:]},
+    "mixed": {"public/a.Jpg": OVER, "public/b.jPeG": OVER, "public/c.g\u0130f": OVER, "public/d.t\u0130FF": OVER,
+              "public/.png": OVER},
+    "not-images": {"public/a.ico": OVER, "public/a.avif": OVER, "public/png": OVER, "public/a.png.txt": OVER,
+                   "public/a.svgz": OVER, "public/a.jpg ": OVER},
+    "sizes": {"public/under.png": 500 * KB - 1, "public/at.png": 500 * KB, "public/over.png": 500 * KB + 1,
+              "public/kb.png": KB * KB - 1, "public/mb.png": KB * KB},
+    "sizes-round": {"public/a.png": 1_310_720, "public/b.png": 2_883_584, "public/c.png": 1_153_434,
+                    "public/d.png": 100 * KB * KB},
+    "many": {f"public/i{i:03d}.png": OVER + i for i in range(120)},
+    "skip-dirs": {"public/node_modules/a.png": OVER, "public/vendor/a.png": OVER, "public/.git/a.png": OVER,
+                  "public/x/cpresources/a.png": OVER, "public/Node_Modules/a.png": OVER, "public/vendors/a.png": OVER},
+    "uploads": {"web/sites/default/files/a.jpg": OVER, "web/wp-content/uploads/2026/a.jpg": OVER,
+                "public/storage/a.png": OVER, "public/x/uploads/a.png": OVER, "web/files/a.png": OVER,
+                "web/sites/files/a.png": OVER, "public/Uploads/a.png": OVER, "web/site/x/files/a.png": OVER},
+    "source-roots": {f"{r}/a.png": OVER for r in ["www", "assets", "web", "static", "public"]},
+    "source-beside-build": {"assets/a.png": OVER, "dist/a.png": OVER, "build/a.png": OVER, "out/a.png": OVER},
+    "build-roots": {f"{r}/a.png": OVER for r in ["out", "_site", "build", "dist"]},
+    "other-dirs": {"src/a.png": OVER, "images/a.png": OVER, "a.png": OVER, "Public/a.png": OVER},
+    "empty-source-root": {"public/readme.txt": 1, "dist/a.png": OVER},
+    "names": {"public/caf\u00e9 \u00fcber.png": OVER, "public/sp ace/a b.png": OVER, "public/" + "n" * 200 + ".png": OVER},
+}
+IMAGES_IGNORED = CONFIG + "ignore: [image_optimization]\n"
+
+
+def build_images(root):
+    corpora = {}
+
+    def add(name, sizes, config=CONFIG):
+        path = tree(root / f"images-{name}", {}, config)
+        for rel, size in sizes.items():
+            write(path, rel, b"")
+            os.truncate(path / rel, size)
+        corpora[f"images-{name}"] = path
+        return path
+
+    for name, sizes in IMAGE_CASES.items():
+        add(name, sizes)
+    add("ignored", {"public/a.png": OVER}, IMAGES_IGNORED)
+    add("source-root-file", {"public": OVER, "dist/a.png": OVER})
+
+    for name, sub in (("git", ""), ("git-subdir", "apps/web/")):
+        g = add(name, {})
+        git(g, "init", "-q")
+        write(g, ".gitignore", f"/{sub}public/build/\n{sub}public/cache-*.png\n/{sub}static/\n")
+        for rel in ("public/hero.png", "public/cache-0.png", "public/build/kept.png", "static/a.png"):
+            write(g, sub + rel, b"")
+            os.truncate(g / sub / rel, OVER)
+        git(g, "add", "-A")
+        git(g, "add", "-f", f"{sub}public/cache-0.png", f"{sub}public/build/kept.png")
+        git(g, "commit", "-qm", "init")
+        for rel in ("public/build/new.png", "public/cache-1.png", "public/new.png", "static/b.png"):
+            write(g, sub + rel, b"")
+            os.truncate(g / sub / rel, OVER)
+        if sub:
+            write(g, sub + "preflight.yml", CONFIG)
+            corpora[f"images-{name}"] = g / sub
+    whole = add("git-ignored-root", {"public/a.png": OVER, "dist/a.png": OVER})
+    git(whole, "init", "-q")
+    write(whole, ".gitignore", "public/\n")
+    nogit = add("no-git", {"public/build/a.png": OVER, "public/cache-1.png": OVER})
+    write(nogit, ".gitignore", "public/build/\npublic/cache-*.png\n")
+    broken = add("git-broken", {"public/a.png": OVER})
+    (broken / ".git").mkdir()
+    if os.name == "nt":
+        return corpora
+
+    add("outside", {"big.png": OVER})
+    special = add("special", {"assets/real.png": OVER, "assets/locked/a.png": OVER, "assets/exec-only/a.png": OVER,
+                              "assets/list-only/a.png": OVER, "assets/list-only/d/a.png": OVER})
+    os.symlink(root / "images-outside" / "big.png", special / "assets" / "out.png")
+    os.symlink("real.png", special / "assets" / "in.png")
+    os.symlink(root / "images-outside", special / "assets" / "linked", target_is_directory=True)
+    os.mkfifo(special / "assets" / "pipe.png")
+    (special / "assets" / "locked").chmod(0o000)
+    (special / "assets" / "exec-only").chmod(0o111)
+    (special / "assets" / "list-only").chmod(0o444)
+    linked = add("linked-root", {"dist/a.png": OVER})
+    os.symlink(root / "images-outside", linked / "public", target_is_directory=True)
     return corpora
 
 
