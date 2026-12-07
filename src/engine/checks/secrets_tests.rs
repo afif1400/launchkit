@@ -1507,3 +1507,21 @@ fn many_keys_on_one_line_scan_in_linear_time() {
     );
     assert!(elapsed < std::time::Duration::from_secs(5), "{elapsed:?}");
 }
+
+#[test]
+fn many_rejected_key_headers_scan_in_linear_time() {
+    let pair = format!("x{}\n{}\n", begin(""), cat(&["ya29", ".a"]));
+    let body = pair.repeat((2 << 20) / pair.len());
+    let root = temp_dir();
+    for n in 0..1 {
+        write(&root, &format!("k{n}.js"), &body);
+    }
+    let start = std::time::Instant::now();
+    let r = scan(&root);
+    let elapsed = start.elapsed();
+    assert_eq!(
+        r.message,
+        "Potential secrets found in 58254 place(s) (Scanned 1 files)"
+    );
+    assert!(elapsed < std::time::Duration::from_secs(5), "{elapsed:?}");
+}

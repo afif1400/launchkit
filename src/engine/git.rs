@@ -99,7 +99,7 @@ fn output_in(
     vars: impl IntoIterator<Item = (OsString, OsString)>,
 ) -> Result<Vec<u8>, Failure> {
     let vars: Vec<_> = vars.into_iter().collect();
-    let git = find_git(&vars).ok_or(Failure::NotInstalled)?;
+    let git = find_git(&vars)?;
     let mut child = Command::new(git)
         .arg("-C")
         .arg(root)
@@ -165,10 +165,10 @@ fn output_in(
     Ok(out)
 }
 
-/// A relative PATH entry such as `.` would find a `git` planted in the
-/// scanned repository, and without PATH the system would fall back on its
-/// own default directories.
-fn find_git(vars: &[(OsString, OsString)]) -> Option<PathBuf> {
+/// The first executable `git` on PATH. One found through a relative entry
+/// such as `.` could be planted in the scanned repository, so it is refused
+/// rather than run; without PATH there is no git.
+fn find_git(vars: &[(OsString, OsString)]) -> Result<PathBuf, Failure> {
     let var = |name: &str| {
         vars.iter()
             .find(|(n, _)| {
@@ -192,10 +192,25 @@ fn find_git(vars: &[(OsString, OsString)]) -> Option<PathBuf> {
     } else {
         vec!["git".into()]
     };
-    std::env::split_paths(var("PATH")?)
-        .filter(|dir| dir.is_absolute())
-        .flat_map(|dir| names.iter().map(move |n| dir.join(n)))
-        .find(|p| is_executable(p))
+    let path = var("PATH")
+        .filter(|p| !p.is_empty())
+        .ok_or(Failure::NotInstalled)?;
+    for dir in std::env::split_paths(path) {
+        let dir = if dir.as_os_str().is_empty() {
+            PathBuf::from(".")
+        } else {
+            dir
+        };
+        if let Some(git) = names.iter().map(|n| dir.join(n)).find(|p| is_executable(p)) {
+            // A git found through a relative entry is refused, never run.
+            return if dir.is_absolute() {
+                Ok(git)
+            } else {
+                Err(Failure::Failed { stderr: Vec::new() })
+            };
+        }
+    }
+    Err(Failure::NotInstalled)
 }
 
 fn is_executable(path: &Path) -> bool {
@@ -204,8 +219,14 @@ fn is_executable(path: &Path) -> bool {
     };
     #[cfg(unix)]
     {
-        use std::os::unix::fs::PermissionsExt;
-        meta.is_file() && meta.permissions().mode() & 0o111 != 0
+        use std::os::unix::ffi::OsStrExt;
+        let Ok(c) = std::ffi::CString::new(path.as_os_str().as_bytes()) else {
+            return false;
+        };
+        // SAFETY: `c` is a valid NUL-terminated path for the call's duration.
+        meta.is_file()
+            && unsafe { libc::faccessat(libc::AT_FDCWD, c.as_ptr(), libc::X_OK, libc::AT_EACCESS) }
+                == 0
     }
     #[cfg(not(unix))]
     {
@@ -541,7 +562,7 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn a_git_in_a_relative_path_entry_never_runs() {
+    fn a_git_in_a_relative_path_entry_is_refused_without_running() {
         use std::os::unix::fs::PermissionsExt;
         let (h, base) = Hostile::new();
         let planted = base.join("bin/git");
@@ -570,6 +591,35 @@ mod tests {
             env,
         );
         assert!(!h.ran(), "the planted git ran");
+        assert_eq!(inside, Err(super::Failure::Failed { stderr: Vec::new() }));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_git_the_user_cannot_execute_is_skipped() {
+        use std::os::unix::fs::PermissionsExt;
+        if unsafe { libc::geteuid() } == 0 {
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let blocked = dir.path().join("bin/git");
+        write(&blocked, "");
+        std::fs::set_permissions(&blocked, std::fs::Permissions::from_mode(0o010)).unwrap();
+        git(dir.path(), &["init", "-q", "repo"]);
+        let real = std::env::var_os("PATH").unwrap();
+        let path = std::env::join_paths(
+            std::iter::once(dir.path().join("bin")).chain(std::env::split_paths(&real)),
+        )
+        .unwrap();
+        let mut env = without_path();
+        env.push(("PATH".into(), path));
+        let inside = output_in(
+            &dir.path().join("repo"),
+            &["rev-parse", "--is-inside-work-tree"],
+            Duration::from_secs(20),
+            MAX_LISTING_BYTES,
+            env,
+        );
         assert_eq!(inside, Ok(b"true\n".to_vec()));
     }
 

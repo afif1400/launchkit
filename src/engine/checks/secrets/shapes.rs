@@ -271,7 +271,7 @@ pub fn find_secrets(rules: &Rules, content: &[u8], name: &[u8], path: &[u8]) -> 
     let mut i = 0;
     hits.retain(|_| {
         i += 1;
-        !drop.contains(&(i - 1))
+        drop.binary_search(&(i - 1)).is_err()
     });
     hits
 }
