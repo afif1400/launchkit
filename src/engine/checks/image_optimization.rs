@@ -32,6 +32,8 @@ pub fn run(ctx: &Context) -> CheckResult {
         inconclusive: false,
         severity: Severity::Info,
         message: "No large images found".into(),
+        live_probe: None,
+        evidence_level: None,
         file_coverage: None,
         finding_ids: Vec::new(),
         suggestions: Vec::new(),

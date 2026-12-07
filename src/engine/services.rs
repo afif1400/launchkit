@@ -1,5 +1,5 @@
-//! The declared-service check. Its steps run in order and the first hit
-//! wins:
+//! The declared-service checks. Most follow one shape (`Shape::Standard`);
+//! its steps run in order and the first hit wins:
 //!
 //! 1. skip when preflight.yml does not declare the service
 //! 2. pass when a root env file sets or documents one of its env names
@@ -9,8 +9,10 @@
 //!    fetched homepage did not show it
 //! 6. warn: declared but nothing found
 //!
-//! Step 4 is one search of the project's manifests, layout files and
-//! source, shared by every declared service in a scan.
+//! The other shapes ask the same questions in another order, and some ask
+//! more (config files, a key named in a deploy file). The code question is
+//! one search of the project's manifests, layout files and source, shared
+//! by every declared service in a scan.
 
 use std::cell::OnceCell;
 use std::collections::{HashMap, HashSet};
@@ -21,8 +23,9 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 use regex_syntax::ast::{self, Ast};
+use serde::Serialize;
 
-use super::catalog_services::{EnvPrefix, ServiceEntry};
+use super::catalog_services::SERVICES;
 use super::checks::{CheckResult, FileCoverage, Severity};
 use super::config::PreflightConfig;
 use super::fsutil::ReadError;
@@ -30,6 +33,82 @@ use super::page::Homepages;
 use super::text::{go_re, trim_space, CommentRes};
 use super::walk::{self, read_source_file, Policy, MAX_SOURCE_FILE_SIZE};
 use super::{cancel, go_to_lower, GoString};
+
+/// An env-name prefix and the fields it usually configures. A name counts
+/// when it has the prefix or is one of the fields (DISCORD_BOT_TOKEN
+/// counts for DISCORD_ without being listed).
+pub struct EnvPrefix {
+    pub prefix: &'static str,
+    pub names: &'static [&'static str],
+}
+
+/// The homepage half of a check: patterns matched against the lowercased
+/// live page, and what to report either way.
+pub struct Live {
+    pub patterns: &'static [&'static str],
+    pub found: &'static str,
+    /// Reported when the code shows the service but the fetched page does
+    /// not.
+    pub missing: &'static str,
+    pub missing_suggestions: &'static [&'static str],
+}
+
+/// The order a check asks its questions in, beyond the standard one.
+pub enum Shape {
+    /// Env, live page, code, then the env names `launchkit init` uses.
+    Standard,
+    /// Env (its own names and init's), code, then a config or deploy file
+    /// that names the key: the secret lives in the deploy environment.
+    TransactionalEmail,
+    /// The live page first. Env and code pass only when no page was read,
+    /// and warn when one was read without the banner on it.
+    ConsentPlatform {
+        env_missing_suggestions: &'static [&'static str],
+    },
+    /// Code, then init's env names.
+    CodeFirst,
+    /// Code, then one of `files`, then init's env names.
+    CodeThenFiles {
+        files: &'static [&'static str],
+        found: &'static str,
+    },
+    /// One of `files`, then code, then init's env names.
+    FilesThenCode {
+        files: &'static [&'static str],
+        found: &'static str,
+    },
+    /// A framework config file (at the root or one level into a monorepo),
+    /// a `manifest` pattern in a dependency list, or an init call in
+    /// source; then env.
+    Sentry {
+        files: &'static [&'static str],
+        manifest: &'static [&'static str],
+    },
+}
+
+pub struct ServiceEntry {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub shape: Shape,
+    /// The check's own env prefixes.
+    pub env: &'static [EnvPrefix],
+    pub live: Option<Live>,
+    /// Source patterns: the check's own, then the ones `launchkit init`
+    /// declares the service from.
+    pub code: &'static [&'static str],
+    /// Dependency names, matched case-insensitively as substrings of a
+    /// manifest's dependency list only.
+    pub deps: &'static [&'static str],
+    /// Env prefixes `launchkit init` declares the service from.
+    pub signal_env: &'static [EnvPrefix],
+    pub code_found: &'static str,
+    pub not_found: &'static str,
+    pub not_found_suggestions: &'static [&'static str],
+}
+
+pub fn entry(id: &str) -> Option<&'static ServiceEntry> {
+    SERVICES.iter().find(|e| e.id == id)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Evidence {
@@ -47,6 +126,12 @@ impl Evidence {
             Evidence::ConfiguredLocally => "configured_locally",
             Evidence::Documented => "documented",
         }
+    }
+}
+
+impl Serialize for Evidence {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
     }
 }
 
@@ -69,11 +154,10 @@ impl LiveProbe {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Outcome {
-    pub result: CheckResult,
-    pub evidence: Option<Evidence>,
-    pub live_probe: Option<LiveProbe>,
+impl Serialize for LiveProbe {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
 }
 
 /// Where the project shows a service wired up.
@@ -97,7 +181,26 @@ pub struct ServiceScan<'a> {
 
 struct Found {
     matches: HashMap<&'static str, SearchMatch>,
+    /// Every file the search read, and the walk's files only, for a
+    /// source-only service.
     coverage: FileCoverage,
+    walk_coverage: FileCoverage,
+}
+
+impl Found {
+    fn coverage(&self, e: &ServiceEntry) -> FileCoverage {
+        if source_only(e) {
+            self.walk_coverage.clone()
+        } else {
+            self.coverage.clone()
+        }
+    }
+}
+
+/// A Sentry search reads the manifests itself, with patterns of its own,
+/// and leaves them and the layout files out of the shared search.
+fn source_only(e: &ServiceEntry) -> bool {
+    matches!(e.shape, Shape::Sentry { .. })
 }
 
 impl<'a> ServiceScan<'a> {
@@ -141,42 +244,148 @@ impl<'a> ServiceScan<'a> {
             .matches
             .get(entry.id)
             .cloned()
-            .ok_or_else(|| found.coverage.clone())
+            .ok_or_else(|| found.coverage(entry))
     }
 
     /// The check's result, with the search's file coverage attached when
     /// the search found nothing and the check did not pass.
-    pub fn run(&self, entry: &'static ServiceEntry) -> Outcome {
+    pub fn run(&self, entry: &'static ServiceEntry) -> CheckResult {
         let mut missing = None;
-        let mut out = self.check(entry, &mut missing);
-        let r = &mut out.result;
+        let mut r = self.check(entry, &mut missing);
         if let Some(coverage) = missing.filter(|_| !r.passed && !r.skipped) {
             if coverage.oversized + coverage.unreadable > 0 {
                 r.message += &format!(
                     ". Source search incomplete: {} oversized, {} unreadable path(s); {} source file(s) inspected",
                     coverage.oversized, coverage.unreadable, coverage.scanned
                 );
-                if out.live_probe != Some(LiveProbe::AbsentOnPage) && out.evidence.is_none() {
+                if r.live_probe != Some(LiveProbe::AbsentOnPage) && r.evidence_level.is_none() {
                     r.inconclusive = true;
                 }
             }
             r.file_coverage = Some(coverage);
         }
-        out
+        r
     }
 
-    fn check(&self, e: &'static ServiceEntry, missing: &mut Option<FileCoverage>) -> Outcome {
+    fn check(&self, e: &'static ServiceEntry, missing: &mut Option<FileCoverage>) -> CheckResult {
         if !self.declared(e.id) {
             let message = format!("{} not declared, skipping", e.title);
-            let mut out = outcome(e, false, &message, None, None, &[]);
-            out.result.severity = Severity::Info;
-            out.result.skipped = true;
-            return out;
+            let mut r = outcome(e, false, &message, None, None, &[]);
+            r.severity = Severity::Info;
+            r.skipped = true;
+            return r;
         }
-        if let Some(out) = self.env_pass(e, e.env) {
-            return out;
+        let mut code = || match self.code_match(e) {
+            Ok(_) => true,
+            Err(coverage) => {
+                *missing = Some(coverage);
+                false
+            }
+        };
+        let source = Some(Evidence::Source);
+        let passed = |message: &str| outcome(e, true, message, source, None, &[]);
+        let not_found = || outcome(e, false, e.not_found, None, None, e.not_found_suggestions);
+        let exists = |files: &[&str]| files.iter().any(|f| self.root.join(f).exists());
+        match &e.shape {
+            Shape::Standard => self.standard(e, &mut code),
+            Shape::TransactionalEmail => {
+                if let Some(r) = self.env_pass(e, with_signals(e)) {
+                    r
+                } else if code() {
+                    passed(e.code_found)
+                } else if let Some(file) = env_reference(self.root, e.env) {
+                    passed(&format!(
+                        "{} configured via env reference in {} (secret resolved from the deploy environment)",
+                        e.title,
+                        per_byte_lossy(&file)
+                    ))
+                } else {
+                    not_found()
+                }
+            }
+            Shape::ConsentPlatform {
+                env_missing_suggestions,
+            } => {
+                let live = e
+                    .live
+                    .as_ref()
+                    .expect("a consent platform has live patterns");
+                let (found, page_read) = self.live_page_shows(live.patterns);
+                let mut r = if found {
+                    outcome(e, true, live.found, Some(Evidence::Live), None, &[])
+                } else if let Some(r) = self.env_pass(e, with_signals(e)) {
+                    if page_read {
+                        let message = format!("{}; script not detected on live site", r.message);
+                        let evidence = r.evidence_level;
+                        outcome(e, false, &message, evidence, None, env_missing_suggestions)
+                    } else {
+                        r
+                    }
+                } else if code() {
+                    if page_read {
+                        outcome(
+                            e,
+                            false,
+                            live.missing,
+                            source,
+                            None,
+                            live.missing_suggestions,
+                        )
+                    } else {
+                        passed(e.code_found)
+                    }
+                } else {
+                    not_found()
+                };
+                r.live_probe = Some(self.live_probe(found, page_read));
+                r
+            }
+            Shape::CodeFirst => {
+                if code() {
+                    passed(e.code_found)
+                } else {
+                    self.env_pass(e, e.signal_env).unwrap_or_else(not_found)
+                }
+            }
+            Shape::CodeThenFiles { files, found } => {
+                if code() {
+                    passed(e.code_found)
+                } else if exists(files) {
+                    passed(found)
+                } else {
+                    self.env_pass(e, e.signal_env).unwrap_or_else(not_found)
+                }
+            }
+            Shape::FilesThenCode { files, found } => {
+                if exists(files) {
+                    passed(found)
+                } else if code() {
+                    passed(e.code_found)
+                } else {
+                    self.env_pass(e, e.signal_env).unwrap_or_else(not_found)
+                }
+            }
+            Shape::Sentry { files, manifest } => {
+                let in_monorepo = || {
+                    ["apps", "packages", "services"].iter().any(|dir| {
+                        subdirs(&self.root.join(dir))
+                            .iter()
+                            .any(|sub| files.iter().any(|f| sub.join(f).exists()))
+                    })
+                };
+                if exists(files) || in_monorepo() || manifest_names(self.root, manifest) || code() {
+                    passed(e.code_found)
+                } else {
+                    self.env_pass(e, with_signals(e)).unwrap_or_else(not_found)
+                }
+            }
         }
+    }
 
+    fn standard(&self, e: &'static ServiceEntry, code: &mut dyn FnMut() -> bool) -> CheckResult {
+        if let Some(r) = self.env_pass(e, e.env) {
+            return r;
+        }
         let mut probe = None;
         let mut inspected = None;
         if let Some(live) = &e.live {
@@ -187,27 +396,24 @@ impl<'a> ServiceScan<'a> {
             }
             inspected = page_read.then_some(live);
         }
-
         let source = Some(Evidence::Source);
-        match (self.code_match(e), inspected) {
-            (Ok(_), Some(live)) => {
-                return outcome(
+        if code() {
+            return match inspected {
+                Some(live) => outcome(
                     e,
                     false,
                     live.missing,
                     source,
                     probe,
                     live.missing_suggestions,
-                )
-            }
-            (Ok(_), None) => return outcome(e, true, e.code_found, source, probe, &[]),
-            (Err(coverage), _) => *missing = Some(coverage),
+                ),
+                None => outcome(e, true, e.code_found, source, probe, &[]),
+            };
         }
-
         if inspected.is_none() {
-            if let Some(mut out) = self.env_pass(e, e.signal_env) {
-                out.live_probe = probe;
-                return out;
+            if let Some(mut r) = self.env_pass(e, e.signal_env) {
+                r.live_probe = probe;
+                return r;
             }
         }
         outcome(e, false, e.not_found, None, probe, e.not_found_suggestions)
@@ -216,7 +422,11 @@ impl<'a> ServiceScan<'a> {
     /// envKeyPass: the strongest status any prefix gets from a root env
     /// file. A documented key passes as configured but unverified: in CI,
     /// .env.example is all there is.
-    fn env_pass(&self, e: &ServiceEntry, prefixes: &[EnvPrefix]) -> Option<Outcome> {
+    fn env_pass<'p>(
+        &self,
+        e: &ServiceEntry,
+        prefixes: impl IntoIterator<Item = &'p EnvPrefix>,
+    ) -> Option<CheckResult> {
         let mut best = (EnvKey::Missing, OsString::new());
         for prefix in prefixes {
             let (status, file) = env_key_lookup(self.root, prefix);
@@ -303,30 +513,145 @@ fn outcome(
     e: &ServiceEntry,
     passed: bool,
     message: &str,
-    evidence: Option<Evidence>,
+    evidence_level: Option<Evidence>,
     live_probe: Option<LiveProbe>,
     suggestions: &[&str],
-) -> Outcome {
-    Outcome {
-        result: CheckResult {
-            id: e.id,
-            title: e.title,
-            passed,
-            skipped: false,
-            inconclusive: false,
-            severity: if passed {
-                Severity::Info
-            } else {
-                Severity::Warn
-            },
-            message: message.to_string(),
-            file_coverage: None,
-            finding_ids: Vec::new(),
-            suggestions: suggestions.iter().map(|&s| s.into()).collect(),
+) -> CheckResult {
+    CheckResult {
+        id: e.id,
+        title: e.title,
+        passed,
+        skipped: false,
+        inconclusive: false,
+        severity: if passed {
+            Severity::Info
+        } else {
+            Severity::Warn
         },
-        evidence,
+        message: message.to_string(),
         live_probe,
+        file_coverage: None,
+        finding_ids: Vec::new(),
+        evidence_level,
+        suggestions: suggestions.iter().map(|&s| s.into()).collect(),
     }
+}
+
+/// The check's own env prefixes, then the ones `launchkit init` declares
+/// the service from that it does not already have.
+fn with_signals(e: &'static ServiceEntry) -> Vec<&'static EnvPrefix> {
+    let mut all: Vec<&EnvPrefix> = e.env.iter().collect();
+    for p in e.signal_env {
+        if !all.iter().any(|q| q.prefix == p.prefix) {
+            all.push(p);
+        }
+    }
+    all
+}
+
+/// The directories directly inside `dir` (symlinks are not followed), or
+/// none when it cannot be listed.
+fn subdirs(dir: &Path) -> Vec<PathBuf> {
+    let listed: Result<Vec<_>, _> = fs::read_dir(dir).and_then(|rd| rd.collect());
+    listed
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+        .map(|e| e.path())
+        .collect()
+}
+
+/// Whether a manifest's dependency list matches one of `patterns`.
+fn manifest_names(root: &Path, patterns: &[&str]) -> bool {
+    DEPENDENCY_MANIFESTS.iter().any(|name| {
+        read_source_file(&root.join(name)).is_ok_and(|content| {
+            let deps = manifest_dependencies(name, &content);
+            patterns.iter().any(|p| go_re(p).is_match(&deps))
+        })
+    })
+}
+
+/// Config and deploy files that name a secret by its env name
+/// (`apiKey: $AWS_SES_API_KEY`, `env('MAILGUN_SECRET')`) instead of holding
+/// its value.
+const ENV_REFERENCE_FILES: &[&str] = &[
+    "config/project/project.yaml",
+    "wp-config.php",
+    "config/services.yaml",
+    "config/packages/mailer.yaml",
+    "render.yaml",
+    "fly.toml",
+    "vercel.json",
+    "netlify.toml",
+    "app.yaml",
+    "app.json",
+    "Procfile",
+    "docker-compose.yml",
+    "docker-compose.yaml",
+];
+
+const ENV_REFERENCE_EXTENSIONS: &[&str] =
+    &[".php", ".yaml", ".yml", ".rb", ".env", ".toml", ".json"];
+
+/// Larger config files are not read for a reference.
+const MAX_ENV_REFERENCE_BYTES: u64 = 512 * 1024;
+
+/// The first config or deploy file that names one of `prefixes`, matched
+/// case-insensitively: the files above, then config/ in name order
+/// (vendor and node_modules left out). A service wired this way is
+/// configured; its secret lives in the deploy environment.
+fn env_reference(root: &Path, prefixes: &[EnvPrefix]) -> Option<Vec<u8>> {
+    let names = |path: &Path| {
+        fs::metadata(path).is_ok_and(|m| !m.is_dir() && m.len() <= MAX_ENV_REFERENCE_BYTES)
+            && read_source_file(path).is_ok_and(|content| {
+                let upper = go_upper(&content);
+                prefixes.iter().any(|p| {
+                    let p = p.prefix.as_bytes();
+                    upper.windows(p.len()).any(|w| w == p)
+                })
+            })
+    };
+    if let Some(rel) = ENV_REFERENCE_FILES
+        .iter()
+        .find(|rel| names(&root.join(rel)))
+    {
+        return Some(rel.as_bytes().to_vec());
+    }
+    let policy = Policy {
+        root,
+        tracked: None,
+    };
+    let mut stack = vec![root.join("config")];
+    while let Some(path) = stack.pop() {
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            continue;
+        };
+        let name = path.file_name().map_or(&b""[..], |n| n.as_encoded_bytes());
+        if meta.is_dir() {
+            if name == b"vendor" || name == b"node_modules" {
+                continue;
+            }
+            let Ok(dir) = fs::read_dir(&path) else {
+                continue;
+            };
+            let mut children: Vec<PathBuf> = dir.filter_map(Result::ok).map(|e| e.path()).collect();
+            children.sort_by(|a, b| {
+                b.as_os_str()
+                    .as_encoded_bytes()
+                    .cmp(a.as_os_str().as_encoded_bytes())
+            });
+            stack.extend(children);
+            continue;
+        }
+        let ext = name
+            .iter()
+            .rposition(|&b| b == b'.')
+            .map_or(String::new(), |i| go_to_lower(&name[i..]));
+        if ENV_REFERENCE_EXTENSIONS.contains(&ext.as_str()) && names(&path) {
+            return Some(policy.rel(&path));
+        }
+    }
+    None
 }
 
 /// The text of `s` with U+FFFD for each byte that is not valid UTF-8.
@@ -586,12 +911,19 @@ struct Group {
     id: &'static str,
     patterns: Vec<Pattern>,
     deps: Vec<Regex>,
+    /// Searches the walk only: no manifests, no layout files.
+    source_only: bool,
+    /// Strips `#` line comments only in Ruby and Python, where `#` starts
+    /// one; elsewhere an SDK call can sit on a line that starts with `#`.
+    hash_by_ext: bool,
 }
 
 impl Group {
     fn new(e: &ServiceEntry) -> Self {
         Group {
             id: e.id,
+            source_only: source_only(e),
+            hash_by_ext: source_only(e),
             patterns: e.code.iter().map(|&p| Pattern::new(p)).collect(),
             deps: e
                 .deps
@@ -944,6 +1276,24 @@ fn read(path: &Path) -> Read {
     }
 }
 
+fn record(coverage: &mut FileCoverage, got: &Read, rel: &[u8]) {
+    let reason = match got {
+        Read::Content(_) => {
+            coverage.scanned += 1;
+            return;
+        }
+        Read::TooLarge => {
+            coverage.oversized += 1;
+            "over file size limit"
+        }
+        Read::Missing | Read::Failed => {
+            coverage.unreadable += 1;
+            "read failed"
+        }
+    };
+    coverage.example(rel, reason);
+}
+
 /// One pass over the project for every group, recording the first match
 /// of each.
 struct Search<'a> {
@@ -951,6 +1301,7 @@ struct Search<'a> {
     groups: Vec<Group>,
     found: HashMap<&'static str, SearchMatch>,
     coverage: FileCoverage,
+    walk_coverage: FileCoverage,
     /// Manifests and layout files already counted, which the walk may
     /// reach again.
     probed: HashSet<PathBuf>,
@@ -974,6 +1325,10 @@ fn search<'e>(
             size_limit: MAX_SOURCE_FILE_SIZE as usize,
             ..Default::default()
         },
+        walk_coverage: FileCoverage {
+            size_limit: MAX_SOURCE_FILE_SIZE as usize,
+            ..Default::default()
+        },
         probed: HashSet::new(),
     };
     if !s.groups.is_empty() {
@@ -982,6 +1337,7 @@ fn search<'e>(
     Found {
         matches: s.found,
         coverage: s.coverage,
+        walk_coverage: s.walk_coverage,
     }
 }
 
@@ -998,7 +1354,7 @@ impl Search<'_> {
             };
             let deps = manifest_dependencies(name, &content);
             for g in &self.groups {
-                if self.found.contains_key(g.id) {
+                if self.found.contains_key(g.id) || g.source_only {
                     continue;
                 }
                 if g.patterns.iter().any(|p| p.re.is_match(&deps))
@@ -1018,7 +1374,7 @@ impl Search<'_> {
             }
             let path = root.join(file);
             if let Some(content) = self.read(&path, true) {
-                self.match_file(&path, &content);
+                self.match_file(&path, &content, true);
             }
         }
         self.policy.tracked = walk::load_tracked(root);
@@ -1033,47 +1389,41 @@ impl Search<'_> {
         if optional && matches!(got, Read::Missing) {
             return None;
         }
-        if self.probed.contains(path) {
-            return match got {
-                Read::Content(c) => Some(c),
-                _ => None,
-            };
+        let rel = self.policy.rel(path);
+        if !optional {
+            record(&mut self.walk_coverage, &got, &rel);
+        }
+        if !self.probed.contains(path) {
+            record(&mut self.coverage, &got, &rel);
         }
         if optional {
             self.probed.insert(path.to_path_buf());
         }
-        let reason = match got {
-            Read::Content(c) => {
-                self.coverage.scanned += 1;
-                return Some(c);
-            }
-            Read::TooLarge => {
-                self.coverage.oversized += 1;
-                "over file size limit"
-            }
-            Read::Missing | Read::Failed => {
-                self.coverage.unreadable += 1;
-                "read failed"
-            }
-        };
-        let rel = self.policy.rel(path);
-        self.coverage.example(&rel, reason);
-        None
+        match got {
+            Read::Content(c) => Some(c),
+            _ => None,
+        }
     }
 
-    fn match_file(&mut self, path: &Path, content: &[u8]) {
+    fn match_file(&mut self, path: &Path, content: &[u8], layout: bool) {
         let lower = go_to_lower(content);
-        let mut stripped = None;
+        let name = path.file_name().map_or(&b""[..], |n| n.as_encoded_bytes());
+        let ext = name.iter().rposition(|&b| b == b'.').map(|i| &name[i..]);
+        let hash_language = matches!(ext, Some(b".rb" | b".py"));
+        let (mut full, mut code) = (None, None);
         for g in &self.groups {
-            if self.found.contains_key(g.id) {
+            if self.found.contains_key(g.id) || (layout && g.source_only) {
                 continue;
             }
             for p in &g.patterns {
                 if !p.may_match(&lower) {
                     continue;
                 }
-                let text =
-                    stripped.get_or_insert_with(|| COMMENTS.strip_source_comments(content, true));
+                let text = if !g.hash_by_ext || hash_language {
+                    full.get_or_insert_with(|| COMMENTS.strip_source_comments(content, true))
+                } else {
+                    code.get_or_insert_with(|| COMMENTS.strip_source_comments(content, false))
+                };
                 if p.re.is_match(text) {
                     let m = SearchMatch {
                         file: self.policy.rel(path),
@@ -1087,9 +1437,11 @@ impl Search<'_> {
     }
 
     fn unreadable(&mut self, path: &Path) {
-        self.coverage.unreadable += 1;
         let rel = self.policy.rel(path);
-        self.coverage.example(&rel, "unreadable path");
+        for c in [&mut self.coverage, &mut self.walk_coverage] {
+            c.unreadable += 1;
+            c.example(&rel, "unreadable path");
+        }
     }
 
     /// The directory's entries in byte order of their names, with whether
@@ -1148,7 +1500,7 @@ impl Search<'_> {
                 continue;
             }
             if let Some(content) = self.read(&path, false) {
-                self.match_file(&path, &content);
+                self.match_file(&path, &content, false);
                 if self.done() {
                     return;
                 }

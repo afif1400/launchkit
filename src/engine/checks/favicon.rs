@@ -97,6 +97,8 @@ fn result(passed: bool, message: String, suggestions: Vec<&str>) -> CheckResult 
             Severity::Warn
         },
         message,
+        live_probe: None,
+        evidence_level: None,
         file_coverage: None,
         finding_ids: Vec::new(),
         suggestions: suggestions.into_iter().map(Into::into).collect(),
