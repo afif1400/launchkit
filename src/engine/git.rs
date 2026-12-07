@@ -165,9 +165,9 @@ fn output_in(
     Ok(out)
 }
 
-/// The first `git` in an absolute PATH entry. A relative entry such as `.`
-/// would find a `git` planted in the scanned repository, and without PATH
-/// the system would fall back on its own default directories.
+/// A relative PATH entry such as `.` would find a `git` planted in the
+/// scanned repository, and without PATH the system would fall back on its
+/// own default directories.
 fn find_git(vars: &[(OsString, OsString)]) -> Option<PathBuf> {
     let var = |name: &str| {
         vars.iter()
@@ -187,7 +187,7 @@ fn find_git(vars: &[(OsString, OsString)]) -> Option<PathBuf> {
             .unwrap_or_else(|| ".com;.exe;.bat;.cmd".into());
         exts.split(';')
             .filter(|e| !e.is_empty())
-            .map(|e| format!("git{}", e.to_ascii_lowercase()))
+            .map(|e| format!("git{e}"))
             .collect()
     } else {
         vec!["git".into()]
