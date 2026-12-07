@@ -1,6 +1,6 @@
 use std::ffi::{OsStr, OsString};
 use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -196,14 +196,18 @@ fn find_git(vars: &[(OsString, OsString)]) -> Result<PathBuf, Failure> {
         .filter(|p| !p.is_empty())
         .ok_or(Failure::NotInstalled)?;
     for dir in std::env::split_paths(path) {
-        let dir = if dir.as_os_str().is_empty() {
-            PathBuf::from(".")
-        } else {
-            dir
+        let dir = match dir.as_os_str().is_empty() {
+            false => dir,
+            true if cfg!(windows) => continue,
+            true => PathBuf::from("."),
         };
-        if let Some(git) = names.iter().map(|n| dir.join(n)).find(|p| is_executable(p)) {
+        let found = names
+            .iter()
+            .map(|n| lexical(&dir.join(n)))
+            .find(|p| is_executable(p));
+        if let Some(git) = found {
             // A git found through a relative entry is refused, never run.
-            return if dir.is_absolute() {
+            return if git.is_absolute() {
                 Ok(git)
             } else {
                 Err(Failure::Failed { stderr: Vec::new() })
@@ -211,6 +215,30 @@ fn find_git(vars: &[(OsString, OsString)]) -> Result<PathBuf, Failure> {
         }
     }
     Err(Failure::NotInstalled)
+}
+
+/// `p` with `.` parts dropped and `name/..` pairs folded by text alone, so
+/// `link/..` names the current directory even when `link` is a symlink.
+fn lexical(p: &Path) -> PathBuf {
+    let mut out: Vec<Component> = Vec::new();
+    for c in p.components() {
+        match c {
+            Component::CurDir => {}
+            Component::ParentDir => match out.last() {
+                Some(Component::Normal(_)) => {
+                    out.pop();
+                }
+                Some(Component::RootDir | Component::Prefix(_)) => {}
+                _ => out.push(c),
+            },
+            _ => out.push(c),
+        }
+    }
+    if out.is_empty() {
+        PathBuf::from(".")
+    } else {
+        out.iter().collect()
+    }
 }
 
 fn is_executable(path: &Path) -> bool {
@@ -223,10 +251,19 @@ fn is_executable(path: &Path) -> bool {
         let Ok(c) = std::ffi::CString::new(path.as_os_str().as_bytes()) else {
             return false;
         };
+        use std::os::unix::fs::PermissionsExt;
         // SAFETY: `c` is a valid NUL-terminated path for the call's duration.
-        meta.is_file()
-            && unsafe { libc::faccessat(libc::AT_FDCWD, c.as_ptr(), libc::X_OK, libc::AT_EACCESS) }
-                == 0
+        let rc =
+            unsafe { libc::faccessat(libc::AT_FDCWD, c.as_ptr(), libc::X_OK, libc::AT_EACCESS) };
+        // Some container sandboxes block the access check; fall back on the
+        // mode bits there.
+        let blocked = || {
+            matches!(
+                std::io::Error::last_os_error().raw_os_error(),
+                Some(libc::ENOSYS | libc::EPERM)
+            )
+        };
+        meta.is_file() && (rc == 0 || (blocked() && meta.permissions().mode() & 0o111 != 0))
     }
     #[cfg(not(unix))]
     {
@@ -592,6 +629,43 @@ mod tests {
         );
         assert!(!h.ran(), "the planted git ran");
         assert_eq!(inside, Err(super::Failure::Failed { stderr: Vec::new() }));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_path_entry_is_read_by_its_text_not_through_symlinks() {
+        let dir = tempfile::tempdir().unwrap();
+        let real_git = Command::new("sh")
+            .args(["-c", "command -v git"])
+            .output()
+            .unwrap()
+            .stdout;
+        let real_git = PathBuf::from(String::from_utf8(real_git).unwrap().trim());
+        std::fs::create_dir_all(dir.path().join("elsewhere/child")).unwrap();
+        std::os::unix::fs::symlink(&real_git, dir.path().join("elsewhere/git")).unwrap();
+        std::os::unix::fs::symlink(dir.path().join("elsewhere/child"), dir.path().join("link"))
+            .unwrap();
+        let cwd = std::env::current_dir().unwrap();
+        let up: PathBuf = cwd.components().skip(1).map(|_| "..").collect();
+        let link_up = up
+            .join(dir.path().strip_prefix("/").unwrap())
+            .join("link/..");
+        assert!(link_up.join("git").is_file());
+        git(dir.path(), &["init", "-q", "repo"]);
+        let real = std::env::var_os("PATH").unwrap();
+        let path =
+            std::env::join_paths(std::iter::once(link_up).chain(std::env::split_paths(&real)))
+                .unwrap();
+        let mut env = without_path();
+        env.push(("PATH".into(), path));
+        let inside = output_in(
+            &dir.path().join("repo"),
+            &["rev-parse", "--is-inside-work-tree"],
+            Duration::from_secs(20),
+            MAX_LISTING_BYTES,
+            env,
+        );
+        assert_eq!(inside, Ok(b"true\n".to_vec()));
     }
 
     #[cfg(unix)]
