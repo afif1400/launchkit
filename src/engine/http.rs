@@ -1,0 +1,563 @@
+//! Outbound HTTP for the checks that ask a deployed site. Every request
+//! refuses private, loopback, link-local and other internal addresses
+//! unless the operator configured that exact `host:port` as a local site.
+//! The check runs on the addresses the connection is then made to, on
+//! every redirect hop, so DNS cannot answer differently between the check
+//! and the connect.
+
+use std::collections::HashSet;
+use std::fmt;
+use std::io::{self, Read};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::time::Duration;
+
+use ureq::config::Config;
+use ureq::http::{HeaderMap, Uri};
+use ureq::unversioned::resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver};
+use ureq::unversioned::transport::{DefaultConnector, NextTimeout};
+
+pub const TIMEOUT: Duration = Duration::from_secs(10);
+
+pub const MAX_RESPONSE_BODY: u64 = 5 << 20;
+
+const MAX_REDIRECTS: u32 = 10;
+
+/// ureq parses the whole response head out of its input buffer, so
+/// `input_buffer_size` must be larger than this.
+const MAX_RESPONSE_HEADER: usize = 1 << 20;
+
+const USER_AGENT: &str = "Preflight/1.0";
+
+const PRIVATE_V4: [(Ipv4Addr, u8); 8] = [
+    (Ipv4Addr::new(0, 0, 0, 0), 8),
+    (Ipv4Addr::new(10, 0, 0, 0), 8),
+    (Ipv4Addr::new(100, 64, 0, 0), 10),
+    (Ipv4Addr::new(127, 0, 0, 0), 8),
+    (Ipv4Addr::new(169, 254, 0, 0), 16),
+    (Ipv4Addr::new(172, 16, 0, 0), 12),
+    (Ipv4Addr::new(192, 168, 0, 0), 16),
+    (Ipv4Addr::new(224, 0, 0, 0), 4),
+];
+
+const PRIVATE_V6: [(Ipv6Addr, u8); 5] = [
+    (Ipv6Addr::UNSPECIFIED, 128),
+    (Ipv6Addr::LOCALHOST, 128),
+    (Ipv6Addr::new(0xfc00, 0, 0, 0, 0, 0, 0, 0), 7),
+    (Ipv6Addr::new(0xfe80, 0, 0, 0, 0, 0, 0, 0), 10),
+    (Ipv6Addr::new(0xff00, 0, 0, 0, 0, 0, 0, 0), 8),
+];
+
+pub fn is_private_ip(ip: IpAddr) -> bool {
+    fn within(addr: u128, net: u128, bits: u8, width: u8) -> bool {
+        (addr ^ net) >> (width - bits) == 0
+    }
+    match ip.to_canonical() {
+        IpAddr::V4(v4) => PRIVATE_V4
+            .iter()
+            .any(|(net, bits)| within(u32::from(v4).into(), u32::from(*net).into(), *bits, 32)),
+        IpAddr::V6(v6) => PRIVATE_V6
+            .iter()
+            .any(|(net, bits)| within(v6.into(), (*net).into(), *bits, 128)),
+    }
+}
+
+/// Drops the private addresses from a host's resolved set and fails only
+/// when none are left, so a public host whose DNS also lists a stray
+/// link-local record still connects over its public address. The error is
+/// the first private address.
+pub fn public_ips(ips: &[IpAddr]) -> Result<Vec<IpAddr>, IpAddr> {
+    let (private, public): (Vec<IpAddr>, Vec<IpAddr>) =
+        ips.iter().partition(|ip| is_private_ip(**ip));
+    match private.first() {
+        Some(ip) if public.is_empty() => Err(*ip),
+        _ => Ok(public),
+    }
+}
+
+#[derive(Debug)]
+pub enum Error {
+    PrivateAddress(IpAddr),
+    Request(String),
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Error::PrivateAddress(ip) => {
+                write!(
+                    f,
+                    "refusing to connect to private or loopback address: {ip}"
+                )
+            }
+            Error::Request(msg) => f.write_str(msg),
+        }
+    }
+}
+
+/// Carries a refusal out of the resolver, through ureq's error type.
+#[derive(Debug)]
+struct Refused(IpAddr);
+
+impl fmt::Display for Refused {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        Error::PrivateAddress(self.0).fmt(f)
+    }
+}
+
+impl std::error::Error for Refused {}
+
+impl From<ureq::Error> for Error {
+    fn from(e: ureq::Error) -> Self {
+        if let ureq::Error::Io(io) = &e {
+            if let Some(Refused(ip)) = io.get_ref().and_then(|inner| inner.downcast_ref()) {
+                return Error::PrivateAddress(*ip);
+            }
+        }
+        Error::Request(e.to_string())
+    }
+}
+
+#[derive(Debug)]
+struct Guard {
+    exempt: HashSet<String>,
+}
+
+impl Resolver for Guard {
+    fn resolve(
+        &self,
+        uri: &Uri,
+        config: &Config,
+        timeout: NextTimeout,
+    ) -> Result<ResolvedSocketAddrs, ureq::Error> {
+        let resolved = DefaultResolver::default().resolve(uri, config, timeout)?;
+        let default_port = if uri.scheme_str() == Some("https") {
+            443
+        } else {
+            80
+        };
+        let host = uri
+            .host()
+            .unwrap_or_default()
+            .trim_start_matches('[')
+            .trim_end_matches(']');
+        let target = join_host_port(
+            &host.to_ascii_lowercase(),
+            &uri.port_u16().unwrap_or(default_port).to_string(),
+        );
+        if self.exempt.contains(&target) {
+            return Ok(resolved);
+        }
+        let ips: Vec<IpAddr> = resolved.iter().map(|a| a.ip()).collect();
+        let public =
+            public_ips(&ips).map_err(|ip| ureq::Error::Io(io::Error::other(Refused(ip))))?;
+        let mut out = self.empty();
+        for addr in resolved.iter().filter(|a| public.contains(&a.ip())) {
+            out.push(*addr);
+        }
+        Ok(out)
+    }
+}
+
+/// A blocking client for one scan. It never uses a proxy: through one, the
+/// address check would only ever see the proxy.
+#[derive(Clone)]
+pub struct Client {
+    agent: ureq::Agent,
+    follow_redirects: bool,
+}
+
+impl Client {
+    /// `exempt` lists the `host:port` targets (see [`addr_from_url`]) the
+    /// operator configured as local sites; only those may resolve to
+    /// private addresses.
+    pub fn new(timeout: Duration, exempt: &[String]) -> Client {
+        let config = ureq::Agent::config_builder()
+            .timeout_global(Some(timeout))
+            .http_status_as_error(false)
+            .proxy(None)
+            .max_redirects(MAX_REDIRECTS)
+            .max_idle_connections(0)
+            .max_response_header_size(MAX_RESPONSE_HEADER)
+            .input_buffer_size(MAX_RESPONSE_HEADER + (64 << 10))
+            .user_agent(USER_AGENT)
+            .build();
+        let guard = Guard {
+            exempt: exempt
+                .iter()
+                .filter(|a| !a.is_empty())
+                .map(|a| normalize_addr(a))
+                .collect(),
+        };
+        Client {
+            agent: ureq::Agent::with_parts(config, DefaultConnector::default(), guard),
+            follow_redirects: true,
+        }
+    }
+
+    /// The same client, returning each redirect instead of following it.
+    pub fn without_redirects(&self) -> Client {
+        Client {
+            follow_redirects: false,
+            ..self.clone()
+        }
+    }
+
+    pub fn get(&self, url: &str) -> Result<Response, Error> {
+        let mut request = self.agent.get(url);
+        if !self.follow_redirects {
+            request = request.config().max_redirects(0).build();
+        }
+        let response = request.call()?;
+        let (parts, body) = response.into_parts();
+        Ok(Response {
+            status: parts.status.as_u16(),
+            headers: parts.headers,
+            body,
+        })
+    }
+}
+
+pub struct Response {
+    pub status: u16,
+    pub headers: HeaderMap,
+    body: ureq::Body,
+}
+
+impl Response {
+    pub fn header(&self, name: &str) -> String {
+        header(&self.headers, name)
+    }
+
+    /// The body, still bounded by the client's timeout. Callers cap how
+    /// much they read.
+    pub fn into_body(self) -> impl Read {
+        self.body.into_reader()
+    }
+}
+
+/// The first value of a header, or "" when the response has none.
+pub fn header(headers: &HeaderMap, name: &str) -> String {
+    headers
+        .get(name)
+        .map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
+        .unwrap_or_default()
+}
+
+/// The `host:port` a URL connects to, with the scheme's default port
+/// filled in. A bare `localhost:3000` is read as http. "" when the URL has
+/// no host.
+pub fn addr_from_url(raw: &str) -> String {
+    let lower = raw.to_ascii_lowercase();
+    let candidate = if lower.starts_with("http://") || lower.starts_with("https://") {
+        raw.to_string()
+    } else {
+        format!("http://{raw}")
+    };
+    Url::parse(&candidate).map(|u| u.addr()).unwrap_or_default()
+}
+
+pub fn is_local_url(raw: &str) -> bool {
+    let candidate = if raw.starts_with("http://") || raw.starts_with("https://") {
+        raw.to_string()
+    } else {
+        format!("http://{raw}")
+    };
+    let Some(url) = Url::parse(&candidate) else {
+        return false;
+    };
+    let host = url.hostname().to_lowercase();
+    if host.is_empty() {
+        return false;
+    }
+    if matches!(host.as_str(), "localhost" | "127.0.0.1" | "0.0.0.0" | "::1") {
+        return true;
+    }
+    if let Ok(ip) = host.parse::<IpAddr>() {
+        return ip.to_canonical().is_loopback();
+    }
+    [".test", ".localhost", ".ddev.site", ".lndo.site"]
+        .iter()
+        .any(|tld| host.ends_with(tld))
+}
+
+fn join_host_port(host: &str, port: &str) -> String {
+    if host.contains(':') {
+        format!("[{host}]:{port}")
+    } else {
+        format!("{host}:{port}")
+    }
+}
+
+fn normalize_addr(addr: &str) -> String {
+    let lower = addr.to_ascii_lowercase();
+    match lower.rsplit_once(':') {
+        Some((host, port)) if !port.contains(']') => {
+            join_host_port(host.trim_start_matches('[').trim_end_matches(']'), port)
+        }
+        _ => lower,
+    }
+}
+
+/// A URL split the way RFC 3986 does: the path, query and fragment stay
+/// escaped as written.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Url {
+    pub scheme: String,
+    opaque: String,
+    pub user: Option<String>,
+    /// Host and port as written, IPv6 literals in brackets.
+    pub host: String,
+    pub path: String,
+    /// `Some("")` for a URL that ends in a bare `?`.
+    pub query: Option<String>,
+    pub fragment: Option<String>,
+}
+
+impl Url {
+    pub fn parse(raw: &str) -> Option<Url> {
+        if raw.bytes().any(|b| b < 0x20 || b == 0x7f) {
+            return None;
+        }
+        let (mut rest, fragment) = match raw.split_once('#') {
+            Some((r, f)) => (r, Some(f)),
+            None => (raw, None),
+        };
+        if !fragment.is_none_or(valid_escapes) {
+            return None;
+        }
+        let mut url = Url {
+            fragment: fragment.map(str::to_string),
+            ..Url::default()
+        };
+        if rest.starts_with(':') {
+            return None;
+        }
+        if let Some((scheme, after)) = split_scheme(rest) {
+            url.scheme = scheme.to_ascii_lowercase();
+            rest = after;
+        }
+        if rest.ends_with('?') && rest.matches('?').count() == 1 {
+            url.query = Some(String::new());
+            rest = &rest[..rest.len() - 1];
+        } else if let Some((before, query)) = rest.split_once('?') {
+            url.query = Some(query.to_string());
+            rest = before;
+        }
+        if !rest.starts_with('/') {
+            if !url.scheme.is_empty() {
+                url.opaque = rest.to_string();
+                return Some(url);
+            }
+            let first_segment = rest.split('/').next().unwrap_or_default();
+            if first_segment.contains(':') {
+                return None;
+            }
+        }
+        if (!url.scheme.is_empty() || !rest.starts_with("///")) && rest.starts_with("//") {
+            let after = &rest[2..];
+            let (authority, path) = after.split_at(after.find('/').unwrap_or(after.len()));
+            let host = match authority.rsplit_once('@') {
+                Some((user, host)) => {
+                    url.user = Some(user.to_string());
+                    host
+                }
+                None => authority,
+            };
+            url.host = parse_host(host)?.to_string();
+            rest = path;
+        }
+        if !valid_escapes(rest) {
+            return None;
+        }
+        url.path = rest.to_string();
+        Some(url)
+    }
+
+    /// The host without its port or IPv6 brackets.
+    pub fn hostname(&self) -> &str {
+        let host = split_host_port(&self.host).0;
+        host.strip_prefix('[')
+            .and_then(|h| h.strip_suffix(']'))
+            .unwrap_or(host)
+    }
+
+    pub fn port(&self) -> &str {
+        split_host_port(&self.host).1
+    }
+
+    fn addr(&self) -> String {
+        let host = self.hostname();
+        if host.is_empty() {
+            return String::new();
+        }
+        let port = match self.port() {
+            "" if self.scheme == "https" => "443",
+            "" => "80",
+            port => port,
+        };
+        join_host_port(&host.to_lowercase(), port)
+    }
+
+    pub fn resolve(&self, reference: &Url) -> Url {
+        let mut url = reference.clone();
+        if reference.scheme.is_empty() {
+            url.scheme = self.scheme.clone();
+        }
+        if !reference.scheme.is_empty() || !reference.host.is_empty() || reference.user.is_some() {
+            url.path = resolve_path(&reference.path, "");
+            return url;
+        }
+        if !reference.opaque.is_empty() {
+            url.user = None;
+            url.host.clear();
+            url.path.clear();
+            return url;
+        }
+        if reference.path.is_empty() && reference.query.is_none() {
+            url.query = self.query.clone();
+            if reference.fragment.is_none() {
+                url.fragment = self.fragment.clone();
+            }
+        }
+        url.host = self.host.clone();
+        url.user = self.user.clone();
+        url.path = resolve_path(&self.path, &reference.path);
+        url
+    }
+}
+
+impl fmt::Display for Url {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut out = String::new();
+        if !self.scheme.is_empty() {
+            out.push_str(&self.scheme);
+            out.push(':');
+        }
+        if !self.opaque.is_empty() {
+            out.push_str(&self.opaque);
+        } else {
+            if (!self.scheme.is_empty() || !self.host.is_empty() || self.user.is_some())
+                && (!self.host.is_empty() || !self.path.is_empty() || self.user.is_some())
+            {
+                out.push_str("//");
+                if let Some(user) = &self.user {
+                    out.push_str(user);
+                    out.push('@');
+                }
+                out.push_str(&self.host);
+            }
+            let path = escape_path(&self.path);
+            if !path.is_empty() && !path.starts_with('/') && !self.host.is_empty() {
+                out.push('/');
+            }
+            if out.is_empty() && path.split('/').next().unwrap_or_default().contains(':') {
+                out.push_str("./");
+            }
+            out.push_str(&path);
+        }
+        if let Some(query) = &self.query {
+            out.push('?');
+            out.push_str(query);
+        }
+        if let Some(fragment) = self.fragment.as_deref().filter(|f| !f.is_empty()) {
+            out.push('#');
+            out.push_str(&escape_path(fragment));
+        }
+        f.write_str(&out)
+    }
+}
+
+fn split_scheme(raw: &str) -> Option<(&str, &str)> {
+    for (i, c) in raw.bytes().enumerate() {
+        match c {
+            b'a'..=b'z' | b'A'..=b'Z' => {}
+            b'0'..=b'9' | b'+' | b'-' | b'.' if i > 0 => {}
+            b':' if i > 0 => return Some((&raw[..i], &raw[i + 1..])),
+            _ => return None,
+        }
+    }
+    None
+}
+
+fn parse_host(host: &str) -> Option<&str> {
+    let port = if host.starts_with('[') {
+        &host[host.rfind(']')? + 1..]
+    } else {
+        host.rfind(':').map_or("", |i| &host[i..])
+    };
+    let port_ok =
+        port.is_empty() || (port.starts_with(':') && port[1..].bytes().all(|b| b.is_ascii_digit()));
+    let chars_ok = host
+        .bytes()
+        .all(|b| b >= 0x80 || b.is_ascii_alphanumeric() || b"!$&'()*+,;=:[]<>\"-_.~%".contains(&b));
+    (port_ok && chars_ok && valid_escapes(host)).then_some(host)
+}
+
+fn split_host_port(host: &str) -> (&str, &str) {
+    match host.rfind(':') {
+        Some(i) if host[i + 1..].bytes().all(|b| b.is_ascii_digit()) => {
+            (&host[..i], &host[i + 1..])
+        }
+        _ => (host, ""),
+    }
+}
+
+fn valid_escapes(s: &str) -> bool {
+    let b = s.as_bytes();
+    (0..b.len())
+        .filter(|&i| b[i] == b'%')
+        .all(|i| b.len() > i + 2 && b[i + 1].is_ascii_hexdigit() && b[i + 2].is_ascii_hexdigit())
+}
+
+fn escape_path(path: &str) -> String {
+    let mut out = String::with_capacity(path.len());
+    for b in path.bytes() {
+        if b.is_ascii_alphanumeric() || b"-._~!$&'()*+,;=:@/%[]".contains(&b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// RFC 3986 merge and dot-segment removal.
+fn resolve_path(base: &str, reference: &str) -> String {
+    let full = if reference.is_empty() {
+        base.to_string()
+    } else if !reference.starts_with('/') {
+        format!(
+            "{}{}",
+            &base[..base.rfind('/').map_or(0, |i| i + 1)],
+            reference
+        )
+    } else {
+        reference.to_string()
+    };
+    if full.is_empty() {
+        return String::new();
+    }
+    let mut out: Vec<&str> = Vec::new();
+    let segments: Vec<&str> = full.split('/').collect();
+    for segment in &segments {
+        match *segment {
+            "." => {}
+            ".." => {
+                out.pop();
+            }
+            s => out.push(s),
+        }
+    }
+    if matches!(segments.last(), Some(&".") | Some(&"..")) {
+        out.push("");
+    }
+    let resolved = format!("/{}", out.join("/"));
+    match resolved.strip_prefix("//") {
+        Some(rest) => format!("/{rest}"),
+        None => resolved,
+    }
+}
+
+#[cfg(test)]
+#[path = "http_tests.rs"]
+pub(crate) mod tests;

@@ -1,0 +1,448 @@
+use super::{addr_from_url, is_local_url, is_private_ip, public_ips, Client, Error, Url};
+use std::io::{Read, Write};
+use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::sync::Arc;
+use std::thread;
+use std::time::{Duration, Instant};
+
+pub(crate) fn serve(respond: impl Fn(&str, &mut TcpStream) + Send + Sync + 'static) -> SocketAddr {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let respond = Arc::new(respond);
+    thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let respond = respond.clone();
+            thread::spawn(move || {
+                let mut head = Vec::new();
+                let mut byte = [0u8; 1];
+                while !head.ends_with(b"\r\n\r\n") && head.len() < 65536 {
+                    match stream.read(&mut byte) {
+                        Ok(1) if head.is_empty() && byte[0] == 0x16 => return,
+                        Ok(1) => head.push(byte[0]),
+                        _ => return,
+                    }
+                }
+                let head = String::from_utf8_lossy(&head);
+                let path = head.split(' ').nth(1).unwrap_or("/").to_string();
+                respond(&path, &mut stream);
+            });
+        }
+    });
+    addr
+}
+
+pub(crate) fn reply(stream: &mut TcpStream, status: &str, headers: &str, body: &str) {
+    let _ = write!(
+        stream,
+        "HTTP/1.1 {status}\r\n{headers}Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+}
+
+fn ok_server() -> SocketAddr {
+    serve(|_, s| reply(s, "200 OK", "", "ok"))
+}
+
+fn redirect_server(location: String) -> SocketAddr {
+    serve(move |_, s| reply(s, "302 Found", &format!("Location: {location}\r\n"), ""))
+}
+
+fn client(exempt: &[SocketAddr]) -> Client {
+    let exempt: Vec<String> = exempt.iter().map(|a| a.to_string()).collect();
+    Client::new(Duration::from_secs(2), &exempt)
+}
+
+fn body(client: &Client, url: &str) -> Result<(u16, String), Error> {
+    let response = client.get(url)?;
+    let status = response.status;
+    let mut text = String::new();
+    response.into_body().read_to_string(&mut text).unwrap();
+    Ok((status, text))
+}
+
+fn refused(result: Result<(u16, String), Error>) -> String {
+    match result {
+        Err(Error::PrivateAddress(ip)) => ip.to_string(),
+        other => panic!("want a private-address refusal, got {other:?}"),
+    }
+}
+
+#[test]
+fn private_address_rules() {
+    let private = [
+        "127.0.0.1",
+        "::1",
+        "10.0.0.1",
+        "172.16.0.1",
+        "192.168.1.1",
+        "169.254.169.254",
+        "169.254.0.1",
+        "fc00::1",
+        "fe80::1",
+        "0.0.0.0",
+        "::",
+        "224.0.0.1",
+        "ff02::1",
+        "0.0.0.1",
+        "0.255.255.255",
+        "100.64.0.1",
+        "100.127.255.254",
+        "::ffff:127.0.0.1",
+        "::ffff:10.1.2.3",
+        "::ffff:169.254.169.254",
+    ];
+    let public = [
+        "8.8.8.8",
+        "1.1.1.1",
+        "2606:4700:4700::1111",
+        "100.63.255.255",
+        "100.128.0.0",
+        "172.32.0.1",
+        "::ffff:8.8.8.8",
+        "::127.0.0.1",
+    ];
+    for ip in private {
+        assert!(is_private_ip(ip.parse().unwrap()), "{ip} should be private");
+    }
+    for ip in public {
+        assert!(!is_private_ip(ip.parse().unwrap()), "{ip} should be public");
+    }
+}
+
+#[test]
+fn a_host_with_one_public_address_keeps_only_that_address() {
+    let ips: Vec<IpAddr> = ["fe80::a423:90ff:fe66:bcdb", "157.245.130.183", "127.0.0.1"]
+        .iter()
+        .map(|s| s.parse().unwrap())
+        .collect();
+    assert_eq!(
+        public_ips(&ips).unwrap(),
+        vec!["157.245.130.183".parse::<IpAddr>().unwrap()]
+    );
+    let private: Vec<IpAddr> = vec![
+        "127.0.0.1".parse().unwrap(),
+        "169.254.169.254".parse().unwrap(),
+    ];
+    assert_eq!(public_ips(&private), Err("127.0.0.1".parse().unwrap()));
+}
+
+#[test]
+fn addr_from_url_fills_in_the_default_port() {
+    for (raw, want) in [
+        ("http://localhost:3000", "localhost:3000"),
+        ("https://example.com", "example.com:443"),
+        ("http://example.com", "example.com:80"),
+        ("https://example.com:8443/some/path", "example.com:8443"),
+        ("localhost:3000", "localhost:3000"),
+        ("HTTP://LocalHost:3000", "localhost:3000"),
+        ("http://[::1]:8080", "[::1]:8080"),
+        ("", ""),
+        ("http://", ""),
+    ] {
+        assert_eq!(addr_from_url(raw), want, "{raw}");
+    }
+}
+
+#[test]
+fn local_urls() {
+    for raw in [
+        "http://localhost:3000",
+        "localhost:8080",
+        "https://127.0.0.1",
+        "http://127.0.0.2:4000",
+        "http://[::1]:3000",
+        "http://0.0.0.0",
+        "myapp.test",
+        "https://shop.ddev.site",
+        "http://site.lndo.site",
+        "http://app.localhost",
+    ] {
+        assert!(is_local_url(raw), "{raw} should be local");
+    }
+    for raw in [
+        "https://example.com",
+        "http://10.0.0.1",
+        "",
+        "http://",
+        "example.com",
+    ] {
+        assert!(!is_local_url(raw), "{raw} should not be local");
+    }
+}
+
+#[test]
+fn refuses_a_loopback_site_nobody_configured() {
+    let addr = ok_server();
+    let err = client(&[]).get(&format!("http://{addr}/")).err().unwrap();
+    assert_eq!(
+        err.to_string(),
+        "refusing to connect to private or loopback address: 127.0.0.1"
+    );
+}
+
+#[test]
+fn refuses_a_name_that_resolves_to_loopback() {
+    let addr = ok_server();
+    let url = format!("http://localhost:{}/", addr.port());
+    assert!(matches!(
+        client(&[]).get(&url),
+        Err(Error::PrivateAddress(_))
+    ));
+    let exempt = Client::new(
+        Duration::from_secs(2),
+        &[format!("localhost:{}", addr.port())],
+    );
+    assert_eq!(body(&exempt, &url).unwrap(), (200, "ok".to_string()));
+}
+
+#[test]
+fn reaches_the_configured_local_site() {
+    let addr = ok_server();
+    assert_eq!(
+        body(&client(&[addr]), &format!("http://{addr}/")).unwrap(),
+        (200, "ok".to_string())
+    );
+}
+
+#[test]
+fn a_configured_local_site_does_not_unlock_other_local_ports() {
+    let configured = ok_server();
+    let internal = serve(|_, s| reply(s, "200 OK", "", "secret"));
+    assert_eq!(
+        refused(body(&client(&[configured]), &format!("http://{internal}/"))),
+        "127.0.0.1"
+    );
+}
+
+#[test]
+fn a_redirect_from_the_configured_site_to_another_local_port_is_refused() {
+    let internal = serve(|_, s| reply(s, "200 OK", "", "secret"));
+    let configured = redirect_server(format!("http://{internal}/"));
+    assert_eq!(
+        refused(body(
+            &client(&[configured]),
+            &format!("http://{configured}/")
+        )),
+        "127.0.0.1"
+    );
+}
+
+#[test]
+fn a_redirect_within_the_configured_site_is_followed() {
+    let addr = serve(|path, s| match path {
+        "/start" => reply(s, "301 Moved Permanently", "Location: /end\r\n", ""),
+        _ => reply(s, "200 OK", "", path),
+    });
+    assert_eq!(
+        body(&client(&[addr]), &format!("http://{addr}/start")).unwrap(),
+        (200, "/end".to_string())
+    );
+}
+
+#[test]
+fn a_redirect_to_the_metadata_address_is_refused() {
+    let configured = redirect_server("http://169.254.169.254/latest/meta-data/".into());
+    assert_eq!(
+        refused(body(
+            &client(&[configured]),
+            &format!("http://{configured}/")
+        )),
+        "169.254.169.254"
+    );
+}
+
+#[test]
+fn a_redirect_to_ipv6_loopback_is_refused() {
+    let configured = redirect_server("http://[::1]:9/".into());
+    assert_eq!(
+        refused(body(
+            &client(&[configured]),
+            &format!("http://{configured}/")
+        )),
+        "::1"
+    );
+}
+
+#[test]
+fn follows_ten_redirects_and_refuses_the_eleventh() {
+    let addr = serve(|path, s| {
+        let n: u32 = path.trim_start_matches('/').parse().unwrap_or(0);
+        if n == 0 {
+            reply(s, "200 OK", "", "landed");
+        } else {
+            reply(s, "302 Found", &format!("Location: /{}\r\n", n - 1), "");
+        }
+    });
+    let client = client(&[addr]);
+    assert_eq!(
+        body(&client, &format!("http://{addr}/10")).unwrap(),
+        (200, "landed".to_string())
+    );
+    assert!(matches!(
+        body(&client, &format!("http://{addr}/11")),
+        Err(Error::Request(_))
+    ));
+}
+
+#[test]
+fn a_redirect_loop_ends_in_an_error() {
+    let addr = serve(|_, s| reply(s, "302 Found", "Location: /\r\n", ""));
+    let start = Instant::now();
+    assert!(matches!(
+        body(&client(&[addr]), &format!("http://{addr}/")),
+        Err(Error::Request(_))
+    ));
+    assert!(start.elapsed() < Duration::from_secs(2));
+}
+
+#[test]
+fn never_follows_a_redirect_off_http() {
+    for location in [
+        "file:///etc/passwd",
+        "ftp://example.com/",
+        "gopher://127.0.0.1:70/",
+    ] {
+        let addr = redirect_server(location.into());
+        assert!(
+            matches!(
+                body(&client(&[addr]), &format!("http://{addr}/")),
+                Err(Error::Request(_))
+            ),
+            "{location} was followed"
+        );
+    }
+    assert!(matches!(
+        client(&[]).get("file:///etc/passwd"),
+        Err(Error::Request(_))
+    ));
+}
+
+#[test]
+fn without_redirects_returns_the_redirect_itself() {
+    let addr = redirect_server("/elsewhere".into());
+    let response = client(&[addr])
+        .without_redirects()
+        .get(&format!("http://{addr}/"))
+        .unwrap();
+    assert_eq!(response.status, 302);
+    assert_eq!(response.header("location"), "/elsewhere");
+}
+
+#[test]
+fn the_timeout_covers_a_body_that_never_finishes() {
+    let addr = serve(|_, s| {
+        let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n");
+        for _ in 0..100 {
+            if s.write_all(b"x").is_err() {
+                return;
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+    });
+    let client = Client::new(Duration::from_secs(1), &[addr.to_string()]);
+    let start = Instant::now();
+    let response = client.get(&format!("http://{addr}/")).unwrap();
+    let mut sink = Vec::new();
+    assert!(response.into_body().read_to_end(&mut sink).is_err());
+    let elapsed = start.elapsed();
+    assert!(elapsed < Duration::from_millis(1600), "took {elapsed:?}");
+}
+
+#[test]
+fn the_timeout_covers_a_server_that_never_answers() {
+    let addr = serve(|_, _| thread::sleep(Duration::from_secs(5)));
+    let client = Client::new(Duration::from_secs(1), &[addr.to_string()]);
+    let start = Instant::now();
+    assert!(matches!(
+        client.get(&format!("http://{addr}/")),
+        Err(Error::Request(_))
+    ));
+    let elapsed = start.elapsed();
+    assert!(elapsed < Duration::from_millis(1600), "took {elapsed:?}");
+}
+
+#[test]
+fn large_headers_are_read_and_endless_headers_are_refused() {
+    let addr = serve(|path, s| {
+        let size = if path == "/large" {
+            1000 << 10
+        } else {
+            64 << 20
+        };
+        let _ = write!(s, "HTTP/1.1 200 OK\r\nX-Big: ");
+        let chunk = vec![b'a'; 1 << 16];
+        for _ in 0..size / chunk.len() {
+            if s.write_all(&chunk).is_err() {
+                return;
+            }
+        }
+        let _ = write!(s, "\r\nContent-Length: 2\r\n\r\nok");
+    });
+    let client = client(&[addr]);
+    assert_eq!(
+        body(&client, &format!("http://{addr}/large")).unwrap(),
+        (200, "ok".to_string())
+    );
+    assert!(matches!(
+        body(&client, &format!("http://{addr}/endless")),
+        Err(Error::Request(_))
+    ));
+}
+
+#[test]
+fn never_uses_a_proxy() {
+    assert!(client(&[]).agent.config().proxy().is_none());
+}
+
+#[test]
+fn urls_resolve_like_rfc_3986() {
+    let base = Url::parse("http://a/b/c/d;p?q").unwrap();
+    for (reference, want) in [
+        ("g", "http://a/b/c/g"),
+        ("./g", "http://a/b/c/g"),
+        ("g/", "http://a/b/c/g/"),
+        ("/g", "http://a/g"),
+        ("//g", "http://g"),
+        ("?y", "http://a/b/c/d;p?y"),
+        ("g?y", "http://a/b/c/g?y"),
+        ("#s", "http://a/b/c/d;p?q#s"),
+        ("", "http://a/b/c/d;p?q"),
+        (".", "http://a/b/c/"),
+        ("..", "http://a/b/"),
+        ("../g", "http://a/b/g"),
+        ("../../../g", "http://a/g"),
+        ("/./g", "http://a/g"),
+        ("g;x=1/../y", "http://a/b/c/y"),
+        ("https://other.example/x/../y", "https://other.example/y"),
+        ("/a b", "http://a/a%20b"),
+    ] {
+        let resolved = base.resolve(&Url::parse(reference).unwrap());
+        assert_eq!(resolved.to_string(), want, "{reference}");
+    }
+}
+
+#[test]
+fn url_parsing() {
+    let url = Url::parse("HTTPS://user:pw@Example.com:8443/p?q#f").unwrap();
+    assert_eq!(
+        (
+            url.scheme.as_str(),
+            url.user.as_deref(),
+            url.hostname(),
+            url.port(),
+            url.path.as_str()
+        ),
+        ("https", Some("user:pw"), "Example.com", "8443", "/p")
+    );
+    assert_eq!(Url::parse("http://[::1]:80/").unwrap().hostname(), "::1");
+    for bad in [
+        ":nope",
+        "http://a b/",
+        "http://host:port/",
+        "http://x/%zz",
+        "1:2",
+        "http://x/\n",
+    ] {
+        assert_eq!(Url::parse(bad), None, "{bad}");
+    }
+}
