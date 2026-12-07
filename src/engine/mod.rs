@@ -21,6 +21,8 @@ mod scan_tests;
 pub mod select;
 #[allow(dead_code, reason = "no check runs a service entry yet")]
 pub mod services;
+#[cfg(test)]
+mod services_tests;
 mod text;
 mod walk;
 pub mod yaml;
