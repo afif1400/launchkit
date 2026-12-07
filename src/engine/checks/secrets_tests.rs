@@ -1229,7 +1229,6 @@ fn without_git_the_root_gitignore_decides() {
     );
 }
 
-#[cfg(unix)]
 fn without_git_on_path() -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
     let empty = temp_dir();
     std::env::vars_os()
@@ -1238,7 +1237,6 @@ fn without_git_on_path() -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
         .collect()
 }
 
-#[cfg(unix)]
 fn scan_with_status(root: &Path, st: &git::Status) -> CheckResult {
     super::secrets::check(
         &Context {
@@ -1249,9 +1247,6 @@ fn scan_with_status(root: &Path, st: &git::Status) -> CheckResult {
     )
 }
 
-// Windows looks for a program in the parent's PATH and its own system
-// directories too, so an empty PATH cannot hide git there.
-#[cfg(unix)]
 #[test]
 fn a_missing_git_makes_the_scan_inconclusive() {
     let line = format!("STRIPE_SECRET_KEY={}\n", stripe_live());

@@ -1,6 +1,6 @@
 use std::ffi::{OsStr, OsString};
 use std::io::Read;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -98,7 +98,9 @@ fn output_in(
     max_bytes: u64,
     vars: impl IntoIterator<Item = (OsString, OsString)>,
 ) -> Result<Vec<u8>, Failure> {
-    let mut child = Command::new("git")
+    let vars: Vec<_> = vars.into_iter().collect();
+    let git = find_git(&vars).ok_or(Failure::NotInstalled)?;
+    let mut child = Command::new(git)
         .arg("-C")
         .arg(root)
         .args(hardening())
@@ -161,6 +163,54 @@ fn output_in(
         return Err(too_large());
     }
     Ok(out)
+}
+
+/// The first `git` in an absolute PATH entry. A relative entry such as `.`
+/// would find a `git` planted in the scanned repository, and without PATH
+/// the system would fall back on its own default directories.
+fn find_git(vars: &[(OsString, OsString)]) -> Option<PathBuf> {
+    let var = |name: &str| {
+        vars.iter()
+            .find(|(n, _)| {
+                if cfg!(windows) {
+                    n.eq_ignore_ascii_case(name)
+                } else {
+                    n == name
+                }
+            })
+            .map(|(_, v)| v)
+    };
+    let names: Vec<String> = if cfg!(windows) {
+        let exts = var("PATHEXT")
+            .map(|e| e.to_string_lossy().into_owned())
+            .filter(|e| !e.is_empty())
+            .unwrap_or_else(|| ".com;.exe;.bat;.cmd".into());
+        exts.split(';')
+            .filter(|e| !e.is_empty())
+            .map(|e| format!("git{}", e.to_ascii_lowercase()))
+            .collect()
+    } else {
+        vec!["git".into()]
+    };
+    std::env::split_paths(var("PATH")?)
+        .filter(|dir| dir.is_absolute())
+        .flat_map(|dir| names.iter().map(move |n| dir.join(n)))
+        .find(|p| is_executable(p))
+}
+
+fn is_executable(path: &Path) -> bool {
+    let Ok(meta) = std::fs::metadata(path) else {
+        return false;
+    };
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        meta.is_file() && meta.permissions().mode() & 0o111 != 0
+    }
+    #[cfg(not(unix))]
+    {
+        meta.is_file()
+    }
 }
 
 /// Joins a pipe reader, giving up at `deadline` when something else still
@@ -471,6 +521,56 @@ mod tests {
         };
         assert_eq!(list(5), Ok(b"a.js\0".to_vec()));
         assert_eq!(list(4), Err(super::Failure::Failed { stderr: Vec::new() }));
+    }
+
+    fn without_path() -> Vec<(OsString, OsString)> {
+        let mut env = isolated(&[]);
+        env.retain(|(k, _)| !k.eq_ignore_ascii_case("PATH"));
+        env
+    }
+
+    #[test]
+    fn without_path_git_is_not_installed() {
+        let dir = tempfile::tempdir().unwrap();
+        git(dir.path(), &["init", "-q"]);
+        assert!(matches!(
+            status_in(dir.path(), without_path),
+            Status::Failed("git is not installed")
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_git_in_a_relative_path_entry_never_runs() {
+        use std::os::unix::fs::PermissionsExt;
+        let (h, base) = Hostile::new();
+        let planted = base.join("bin/git");
+        write(&planted, &format!("#!/bin/sh\n{}\n", h.command()));
+        std::fs::set_permissions(&planted, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let cwd = std::env::current_dir().unwrap();
+        let relative: PathBuf = cwd
+            .components()
+            .skip(1)
+            .map(|_| "..")
+            .collect::<PathBuf>()
+            .join(base.join("bin").strip_prefix("/").unwrap());
+        assert!(relative.is_relative() && relative.join("git").is_file());
+        let real = std::env::var_os("PATH").unwrap();
+        let path =
+            std::env::join_paths(std::iter::once(relative).chain(std::env::split_paths(&real)))
+                .unwrap();
+        git(&base, &["init", "-q", "repo"]);
+        let mut env = without_path();
+        env.push(("PATH".into(), path));
+        let inside = output_in(
+            &base.join("repo"),
+            &["rev-parse", "--is-inside-work-tree"],
+            Duration::from_secs(20),
+            MAX_LISTING_BYTES,
+            env,
+        );
+        assert!(!h.ran(), "the planted git ran");
+        assert_eq!(inside, Ok(b"true\n".to_vec()));
     }
 
     #[cfg(unix)]
