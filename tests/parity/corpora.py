@@ -272,6 +272,122 @@ def build_generated(root):
     add("gen-bundled-only", {"src/bundle.js": "x;" * 1200 + "\n"})
     add("gen-cfg-panic", {"src/lib.rs": "#[cfg(\n    debug_assertions\n)]\nfn f() {}\ndbg!(x);\n"})
     add("gen-empty", {})
+    corpora.update(build_env(root))
+    corpora.update(build_license(root))
+    return corpora
+
+
+ENV_ON = CONFIG + "checks:\n  envParity:\n    enabled: true\n"
+PEM = ('APP_KEY=base64:abc=\nJWT_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7\n'
+       'FAKElastlineOFtheKEYmaterial0123456789==\n-----END PRIVATE KEY-----"\nSINGLE=\'line one\nOTHER_LOOKING=value\n'
+       'line three\'\nESCAPED="a \\" still open\nNOT_A_KEY=1"\nAFTER=1\nsome prose = not a variable\n1BAD=1\n')
+ENV_CASES = {
+    "same": {".env": "A=1\nB=2\n", ".env.example": "B=\nA=\n"},
+    "both-ways": {".env": "ZED=1\nALPHA=1\nSHARED=1\n", ".env.example": "SHARED=\nMIKE=\nBRAVO=\n"},
+    "export": {".env": "export API_KEY=1\nexport  DB_URL=2\nexport\nexported=3\n", ".env.example": "API_KEY=\nDB_URL=\n"},
+    "multiline": {".env": PEM, ".env.example": "APP_KEY=\n"},
+    "commented": {".env.example": "APP_KEY=\n# Optional, see docs\n# SENTRY_DSN=\n#MAIL_HOST=smtp\n### DEEP=1\n",
+                  ".env": "APP_KEY=1\nSENTRY_DSN=x\nDEEP=1\n# GONE=1\n"},
+    "bom-crlf": {".env": "\ufeffAPP_KEY=1\r\nDB_URL=2\r\n", ".env.example": "\ufeffAPP_KEY=\nDB_URL=\n\ufeffLATE=\n"},
+    "names": {".env": " KEY = v\n\tTAB=1\n\u00a0NBSP=1\n=nokey\na.b-c=1\nbad key=1\n\u00e9t\u00e9=1\n_X=1\nQ='a\\'\nR=\"x\\\\\"\nS=1\n",
+              ".env.example": ""},
+    "empty": {".env": "", ".env.example": "\n\n"},
+    "no-example": {".env": "A=1\n"},
+    "example-only": {".env.example": "A=\nB=\n# C=\n"},
+    "env-dir": {".env/x": "A=1\n", ".env.example": "A=\n"},
+    "over-limit": {".env": "K=v\n" * (1 << 19) + "LAST=1\n", ".env.example": "K=\n"},
+    "long-line": {".env": "K=" + "v" * (2 << 20) + "\n", ".env.example": "K=\n"},
+    "last-line-at-limit": {".env": "K=" + "v" * ((2 << 20) - 3), ".env.example": "K=\n"},
+    "many-keys": {".env": "".join(f"K{i}=1\n" for i in range(20000)), ".env.example": "".join(f"K{i}=\n" for i in range(1, 20001, 2))},
+}
+CONFIG_PAIR = {"config/.env.local": "A=1\nB=1\n", "config/.env.sample": "A=\n"}
+ENV_PATHS = {
+    "paths": (CONFIG_PAIR, "config/.env.local", "config/.env.sample"),
+    "dot-parts": (CONFIG_PAIR, "./config//.env.local", "config/./.env.sample"),
+    "trailing-slash": (CONFIG_PAIR, "config/.env.local/", "config/.env.sample"),
+    "under-file": ({"x": "", ".env.example": "A=\n"}, "x/.env", ".env.example"),
+    "ignored-dir": ({"node_modules/.env": "A=1\n", ".env.example": "A=\nB=\n"}, "node_modules/.env", ".env.example"),
+}
+ENV_LINKS = {
+    "inside": ("conf", "config", "conf/.env"),
+    "absolute": ("abs", None, "abs/.env"),
+    "out": ("up", "../outside", "up/.env"),
+    "back-in": ("round", "../env-link-back-in/config", "round/.env"),
+    "final": ("final.env", "config/.env", "final.env"),
+    "loop": ("loop", "loop", "loop/.env"),
+    "dangling": ("gone", "missing", "gone/.env"),
+}
+
+
+def env_config(env, example):
+    return ENV_ON + f"    envFile: '{env}'\n    exampleFile: '{example}'\nignore:\n  - node_modules/**\n  - '.env*'\n"
+
+
+def build_env(root):
+    corpora = {f"env-{name}": tree(root / f"env-{name}", files, ENV_ON) for name, files in ENV_CASES.items()}
+    for name, (files, env, example) in ENV_PATHS.items():
+        corpora[f"env-{name}"] = tree(root / f"env-{name}", files, env_config(env, example))
+    if os.name == "nt":
+        return corpora
+    write(root, "outside/.env", "OUTSIDE_SECRET=1\n")
+    for name, (link, target, env) in ENV_LINKS.items():
+        path = tree(root / f"env-link-{name}", {"config/.env": "A=1\n", ".env.example": "A=\n"}, env_config(env, ".env.example"))
+        os.symlink(target or path / "config", path / link)
+        corpora[f"env-link-{name}"] = path
+    special = tree(root / "env-fifo", {".env.example": "A=\n"}, env_config("pipe.env", ".env.example"))
+    os.mkfifo(special / "pipe.env")
+    corpora["env-fifo"] = special
+    corpora["env-locked"] = tree(root / "env-locked", {".env.example": "A=\n"}, env_config("locked.env", ".env.example"))
+    write(corpora["env-locked"], "locked.env", "A=1\n", 0o000)
+    corpora["env-exec-only-dir"] = tree(root / "env-exec-only-dir", {"config/.env": "A=1\n", ".env.example": "A=\n"},
+                                        env_config("config/.env", ".env.example"))
+    (corpora["env-exec-only-dir"] / "config").chmod(0o111)
+    return corpora
+
+
+LICENSE_ON = CONFIG + "checks:\n  license:\n    enabled: true\n"
+MIT = "MIT License\n\nPermission is hereby granted, free of charge, to any person\n"
+LICENSE_TEXTS = {
+    "mit": "Permission is hereby granted, free of charge", "apache": "Apache License\nVersion 2.0, January 2004",
+    "apache-1": "Apache License Version 1.1", "agpl3": "GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3",
+    "agpl": "GNU Affero General Public License", "lgpl": "GNU LESSER GENERAL PUBLIC LICENSE\nVersion 3",
+    "gpl3": "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007", "gpl2": "GNU General Public License version 2",
+    "gpl": "GNU General Public License", "bsd3": "BSD 3-Clause License", "bsd2": "Two-clause BSD license",
+    "bsd": "bsd-style", "isc": "ISC License", "mpl": "Mozilla Public License Version 2.0",
+    "unlicense": "This is free and unencumbered software", "cc": "Creative Commons Attribution 4.0",
+    "proprietary": "Copyright 2024 Acme. All rights reserved.", "unknown": "Do what you like.",
+    "dotted-i": "M\u0130T L\u0130CENSE", "invalid-utf8": b"MIT\xff LICENSE\n", "nbsp-only": "\u00a0\n\t ",
+}
+LICENSE_NAMES = {
+    "absent": {"README.md": "hi\n"},
+    "names": {"License.md": MIT}, "licence": {"licence.txt": MIT}, "rst": {"LICENSE.rst": "ISC License"},
+    "dash": {"LICENSE-MIT": MIT}, "copying": {"COPYING": "GNU GENERAL PUBLIC LICENSE\nVersion 2"},
+    "lesser": {"COPYING.LESSER": "GNU LESSER GENERAL PUBLIC LICENSE\nVersion 3\n"},
+    "unlicense": {"UNLICENSE": "Unlicense"}, "unlicense-txt": {"Unlicense.txt": "public domain"},
+    "not-names": {"LICENSES.md": MIT, "licensing-notes.txt": MIT, "copyingfiles.txt": MIT, "src/LICENSE": MIT,
+                  "LICENSEMIT": MIT, "license_mit": MIT},
+    "order": {"LICENSE": " \n", "LICENSE-APACHE": "Apache License\nVersion 2.0", "LICENSE-MIT": MIT, "COPYING": "GPL"},
+    "dir": {"LICENSE/x": MIT, "LICENSE.md": "BSD 2-Clause"},
+    "oversized": {"LICENSE": MIT + " " * (2 << 20), "LICENSE.txt": "ISC License"},
+}
+
+
+def build_license(root):
+    corpora = {f"license-{k}": tree(root / f"license-{k}", files, LICENSE_ON) for k, files in LICENSE_NAMES.items()}
+    for kind, text in LICENSE_TEXTS.items():
+        corpora[f"license-text-{kind}"] = tree(root / f"license-text-{kind}", {"LICENSE": text}, LICENSE_ON)
+    repo = tree(root / "license-own-repo", {}, LICENSE_ON)
+    (repo / ".git").mkdir()
+    write(root, "LICENSE", MIT)
+    corpora["license-own-repo"] = repo
+    if os.name == "nt":
+        return corpora
+    special = tree(root / "license-special", {"real/LICENSE": MIT}, LICENSE_ON)
+    os.symlink("real/LICENSE", special / "LICENSE")
+    os.mkfifo(special / "LICENSE.md")
+    write(special, "LICENSE.txt", MIT, 0o000)
+    write(special, "LICENSE.zz", "MPL Mozilla Public License\n")
+    corpora["license-special"] = special
     return corpora
 
 

@@ -1,6 +1,12 @@
 pub mod debug_statements;
 #[cfg(test)]
 mod debug_statements_tests;
+pub mod env_parity;
+#[cfg(test)]
+mod env_parity_tests;
+pub mod license;
+#[cfg(test)]
+mod license_tests;
 
 use super::config::PreflightConfig;
 use super::report::{go_string, go_strings};
@@ -43,9 +49,7 @@ impl FileCoverage {
     }
 }
 
-/// Go's `checks.CheckResult`, in `output.JSONCheckResult` field order. It
-/// leaves out `live_probe`, `finding_ids`, `evidence_level` and `details`
-/// until a ported check sets them.
+/// Go's `checks.CheckResult`, in `output.JSONCheckResult` field order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct CheckResult {
     pub id: &'static str,
@@ -60,6 +64,8 @@ pub struct CheckResult {
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_coverage: Option<FileCoverage>,
+    #[serde(skip_serializing_if = "Vec::is_empty", serialize_with = "go_strings")]
+    pub finding_ids: Vec<GoString>,
     #[serde(skip_serializing_if = "Vec::is_empty", serialize_with = "go_strings")]
     pub suggestions: Vec<GoString>,
 }
@@ -84,11 +90,23 @@ pub struct Check {
 }
 
 /// The checks the Rust engine runs. Every other ID still needs the Go engine.
-const PORTED: &[Check] = &[Check {
-    id: "debug_statements",
-    title: "Debug statements",
-    run: debug_statements::run,
-}];
+const PORTED: &[Check] = &[
+    Check {
+        id: "debug_statements",
+        title: "Debug statements",
+        run: debug_statements::run,
+    },
+    Check {
+        id: "env_parity",
+        title: "Environment variables",
+        run: env_parity::run,
+    },
+    Check {
+        id: "license",
+        title: "LICENSE file",
+        run: license::run,
+    },
+];
 
 pub fn ported(id: &str) -> Option<&'static Check> {
     PORTED.iter().find(|c| c.id == id)
@@ -116,6 +134,7 @@ pub fn run_one(check: &Check, ctx: &Context) -> CheckResult {
             severity: Severity::Error,
             message: format!("Check failed: panic: {text}"),
             file_coverage: None,
+            finding_ids: Vec::new(),
             suggestions: Vec::new(),
         }
     })

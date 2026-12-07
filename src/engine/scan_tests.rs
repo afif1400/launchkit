@@ -213,6 +213,7 @@ fn result(passed: bool, severity: Severity) -> CheckResult {
         severity,
         message: String::new(),
         file_coverage: None,
+        finding_ids: Vec::new(),
         suggestions: Vec::new(),
     }
 }

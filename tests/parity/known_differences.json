@@ -1638,5 +1638,32 @@
     "tests": [
       "a_second_signal_ends_the_scan_at_once"
     ]
+  },
+  {
+    "id": "env-read-limit-counts-every-byte",
+    "reason": "Go's env_parity counts each line as its length without the \\r plus one, so a CRLF .env over 2 MiB was read cut short and compared as if whole (measured: Go passes a CRLF file just over 2 MiB whose last key it never read), while a file of exactly 2 MiB with no final newline counted one byte too many and came back inconclusive. Rust counts the bytes it read: the first case is inconclusive (.env: exceeds read limit) and the second is compared in full.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "read_limit_counts_every_byte"
+    ]
+  },
+  {
+    "id": "license-walk-from-the-absolute-project-path",
+    "reason": "Go's license check walks up from the project path as given, and filepath.Dir(\".\") is \".\", so `scan .` in apps/web of a monorepo never reached the repository root's LICENSE, while `scan` with no path (what launchkit review runs) found it (measured: \"No LICENSE file found\" against \"MIT license found (at ../../LICENSE)\"). Rust walks up from the absolute path, so both spellings find it, as license_image_test.go's monorepo case intends.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "relative_project_path_finds_the_repository_license"
+    ]
+  },
+  {
+    "id": "config-path-bytes-in-message",
+    "reason": "A !!binary envFile or exampleFile can hold bytes that are not UTF-8, and env_parity puts the path into its message. Go's JSON writes each such byte as the escape \\ufffd; Rust's message is text, so it writes the U+FFFD character itself. The decoded JSON and the human report are the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "config_path_bytes_show_as_replacement_characters"
+    ]
   }
 ]
