@@ -703,6 +703,159 @@ def build_images(root):
     return corpora
 
 
+WELL_KNOWN_ON = CONFIG + "checks:\n  adsTxt:\n    enabled: true\n  humansTxt:\n    enabled: true\n"
+GOOD = {
+    "robots.txt": "User-agent: *\nDisallow:\n",
+    "sitemap.xml": '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>',
+    "llms.txt": "# Example\n\n- [Docs](https://example.com/docs)\n",
+    "ads.txt": "example.com, pub-1, DIRECT\n",
+    "humans.txt": "/* TEAM */\nSomeone\n",
+}
+HTML_PAGE = "<!doctype html><html><body>Not a file</body></html>"
+WELL_KNOWN_STATIC = {
+    **{f"root-{r or 'top'}": {f"{r}/{n}".lstrip("/"): b for n, b in GOOD.items()}
+       for r in ("public", "static", "web", "www", "dist", "build", "_site", "out", "")},
+    "well-known-llms": {"public/.well-known/llms.txt": GOOD["llms.txt"]},
+    "monorepo": {f"apps/site/{d}/{n}": b for n, b in GOOD.items() for d in ("public",)}
+    | {"packages/web/static/.well-known/llms.txt": GOOD["llms.txt"], "services/x/web/ads.txt": GOOD["ads.txt"]},
+    "monorepo-order": {"apps/b/public/robots.txt": GOOD["robots.txt"], "apps/a/static/robots.txt": GOOD["robots.txt"],
+                       "packages/a/public/robots.txt": GOOD["robots.txt"]},
+    "rejected-html": {f"dist/{n}": HTML_PAGE for n in GOOD},
+    "rejected-then-found": {**{f"public/{n}": "Not Found" for n in GOOD}, **{f"dist/{n}": b for n, b in GOOD.items()}},
+    "rejected-json": {f"public/{n}": '{"error":"not found"}' for n in GOOD},
+    "comments-only": {"public/robots.txt": "# nothing to block\n", "public/ads.txt": "# no sellers\n\n# at all\n",
+                      "public/humans.txt": "# team\n", "public/llms.txt": "# Title\n", "public/sitemap.xml": "# x\n"},
+    "bom": {f"public/{n}": "\ufeff" + b for n, b in GOOD.items()},
+    "blank": {f"public/{n}": " \n\t\n" for n in GOOD},
+    "error-bodies": {"public/robots.txt": "404 page not found", "public/llms.txt": "Error: missing",
+                     "public/humans.txt": "Access Denied", "public/ads.txt": "forbidden, sorry, really",
+                     "public/sitemap.xml": "<html><body>404</body></html>"},
+    "ads-shapes": {"public/ads.txt": "contact = ads@example.com\njust words\n"},
+    "ads-variable": {"public/ads.txt": "subdomain=shop.example.com # ok\n"},
+    "llms-shapes": {"public/llms.txt": "no heading but a [link](https://example.com)\n", "public/humans.txt": "<p>hi</p>"},
+    "llms-long": {"public/llms.txt": "word " * 20},
+    "robots-directives": {"public/robots.txt": "  SITEMAP : https://example.com/s.xml\n"},
+    "robots-host-fold": {"public/robots.txt": "ho\u017ft: example.com\n"},
+    "sitemap-late-root": {"public/sitemap.xml": " " * 9000 + "<urlset></urlset>", "static/sitemap.xml": "<FEED></FEED>"},
+    "sitemap-gzip": {"public/sitemap.xml": b"\x1f\x8b rest"},
+    "json-deep": {"public/humans.txt": "[" * 10001 + "]" * 10001, "public/llms.txt": "[" * 200 + "]" * 200},
+    "json-strings": {"public/humans.txt": '{"a\\u00e9":[1,-2.5e3,true,null,"x"]}', "public/llms.txt": '"unterminated',
+                     "public/ads.txt": "01, 2, 3"},
+    "next-routes": {"app/robots.ts": "x", "src/app/sitemap.xml/route.ts": "x", "app/llms.txt/route.ts": "x"},
+    "route-dirs": {"src/routes/robots.txt/+server.ts": "x", "server/routes/sitemap.xml.get.js": "x",
+                   "src/routes/.well-known/llms.txt/+server.js": "x"},
+    "remix-eleventy": {"app/routes/robots[.]txt.tsx": "x", "sitemap.11ty.js": "x", "llms.txt.liquid": "x"},
+    "route-dir-not-file": {"app/robots.ts/keep": "x", "src/assets/sitemap.xml/keep": "x"},
+    "monorepo-next": {"apps/web/src/app/robots.tsx": "x", "packages/docs/app/sitemap.js": "x",
+                      "services/api/app/llms.txt/route.js": "x"},
+    "route-groups": {"app/(marketing)/robots.ts": "x", "src/pages/sitemap-index.xml.astro": "x",
+                     "server/routes/api/llms/route.mjs": "x"},
+    "walk-order": {"app/b/robots.ts": "x", "app/a/z/robots.js": "x", "app/a/robots.txt/route.ts": "x",
+                   "src/routes/(g)/sitemap.xml/+server.ts": "x", "pages/z/sitemap.xml.js": "x", "pages/a.sitemap.xml.js": "x"},
+    "walk-skips": {"app/node_modules/robots.ts": "x", "app/.git/sitemap.ts": "x", "app/x/.git/robots.ts": "x",
+                   "src/app/Node_Modules/llms/route.ts": "x"},
+    "walk-case": {"app/ROBOTS.TS": "x", "src/app/LLMS.TXT/Route.ts": "x", "pages/Sitemap.XML.TSX": "x"},
+    "walk-not-endpoints": {"src/pages/components/SitemapLink.tsx": "x", "src/routes/api/+server.ts": "x",
+                           "pages/about.js": "x", "pages/api/robots/handler.ts": "x"},
+    "backend-routes": {"app/controllers/sitemaps_controller.rb": "x", "routes/llms.ts": "x", "Controllers/SitemapController.cs": "x"},
+    "phoenix": {"lib/my_web/controllers/sitemap_controller.ex": "x", "lib/a.ex": "x"},
+    "phoenix-deep": {"lib/x/y/controllers/sitemap_controller.ex": "x"},
+    "view-dirs": {"app/views/sitemaps/index.xml.builder": "x"},
+    "django": {"config/urls.py": "from django.contrib.sitemaps.views import sitemap\n"},
+    "django-comment": {"urls.py": "# TODO: sitemap\nurlpatterns = []\n"},
+    "npm-dep": {"package.json": '{"devDependencies": {"next-sitemap": "^4"}}'},
+    "npm-description": {"package.json": '{"description": "TODO: add a sitemap", "dependencies": {}}'},
+    "npm-case": {"package.json": '{"DevDependencies": {"Next-Sitemap": "^4"}}'},
+    "npm-long-s": {"package.json": '{"dependencie\u017f": {"next-sitemap": "^4"}}'},
+    "npm-null-after": {"package.json": '{"dependencies": {"next-sitemap": "^4"}, "dependencies": null}'},
+    "npm-merge": {"package.json": '{"dependencies": {"next-sitemap": "^4"}, "Dependencies": {"react": "1"}}'},
+    "npm-wrong-type": {"package.json": '{"dependencies": {"next-sitemap": "^4"}, "devDependencies": []}'},
+    "npm-big-number-elsewhere": {"package.json": '{"version": 1e400, "dependencies": {"next-sitemap": "^4"}}'},
+    "npm-big-number-inside": {"package.json": '{"dependencies": {"next-sitemap": 1e400}}'},
+    "npm-invalid-utf8": {"package.json": b'{"x": "\xff", "dependencies": {"sitemap\xfe": "1"}}'},
+    "npm-broken": {"package.json": '{"dependencies": {"next-sitemap": "^4"}'},
+    "gem": {"Gemfile": "gem 'rails'\n  gem \"sitemap_generator\"\n"},
+    "gem-commented": {"Gemfile": "# gem 'sitemap_generator'\ngem 'rails'\n"},
+    "composer": {"composer.json": '{"require": {"spatie/laravel-sitemap": "^7"}}'},
+    "composer-craft": {"composer.json": '{"require": {"nystudio107/craft-seomatic": "^4"}, "require-dev": null}'},
+    "requirements": {"requirements.txt": "django==5.0\n  django-sitemap>=1.0\n-r base.txt\n"},
+    "requirements-marker": {"requirements.txt": "# sitemap later\nfoo-sitemap ; python_version>'3'\n"},
+    "wordpress": {"wp-content/plugins/wordpress-seo/x.php": "x"},
+    "craft-config": {"config/seomatic.php": "x"},
+    "hugo": {"hugo.toml": "x"},
+    "hugo-config-not-hugo": {"config.yaml": "x"},
+    "jekyll": {"_config.yml": "plugins:\n  - jekyll-sitemap\n"},
+    "gatsby-comment": {"gatsby-config.js": "// gatsby-plugin-sitemap\nmodule.exports = {}\n"},
+    "astro": {"astro.config.mjs": "import sitemap from '@astrojs/sitemap'\n"},
+    "nuxt-block-comment": {"nuxt.config.ts": "/* sitemap */ export default { url: 'https://x/sitemap' }\n"},
+    "svelte-eleventy": {"eleventy.config.cjs": "module.exports = (c) => c.addPlugin(require('sitemap'))\n"},
+    "ghost": {"content/themes/casper/index.hbs": "x"},
+    "drupal": {"modules/contrib/simple_sitemap/x.module": "x"},
+    "oversized": {"public/robots.txt": "User-agent: *\n" + "#" * (2 << 20), "dist/robots.txt": "#\n",
+                  "package.json": '{"dependencies": {"next-sitemap": "1"}, "x": "' + "y" * (2 << 20) + '"}'},
+}
+
+
+def build_well_known(root):
+    corpora = {f"wk-{name}": tree(root / f"wk-{name}", files, WELL_KNOWN_ON) for name, files in WELL_KNOWN_STATIC.items()}
+    corpora["wk-hugo-stack"] = tree(root / "wk-hugo-stack", {"config.toml": "x"}, WELL_KNOWN_ON.replace("stack: static", "stack: hugo"))
+    if os.name == "nt":
+        return corpora
+    special = tree(root / "wk-special", {"real/robots.txt": GOOD["robots.txt"], "dist/robots.txt": GOOD["robots.txt"],
+                                         "outside/robots.ts": "x", "elsewhere/app/sitemap.ts": "x",
+                                         "src/app/robots.ts": "x", "src/routes/locked/sitemap.ts": "x"}, WELL_KNOWN_ON)
+    for d in ("public", "static", "pages"):
+        (special / d).mkdir()
+    os.symlink("../real/robots.txt", special / "public" / "robots.txt")
+    os.mkfifo(special / "static" / "robots.txt")
+    write(special, "web/robots.txt", GOOD["robots.txt"], 0o000)
+    os.symlink(special / "elsewhere" / "app", special / "app", target_is_directory=True)
+    os.symlink("../../outside/robots.ts", special / "src" / "app" / "a.ts")
+    os.mkfifo(special / "pages" / "sitemap.xml.js")
+    (special / "src" / "routes" / "locked").chmod(0o000)
+    corpora["wk-special"] = special
+    linked = tree(root / "wk-linked-apps", {"elsewhere/web/public/robots.txt": GOOD["robots.txt"]}, WELL_KNOWN_ON)
+    (linked / "apps").mkdir()
+    os.symlink(linked / "elsewhere" / "web", linked / "apps" / "web", target_is_directory=True)
+    corpora["wk-linked-apps"] = linked
+    return corpora
+
+
+def site_config(production="", staging=""):
+    urls = "".join(f"  {k}: {v}\n" for k, v in (("staging", staging), ("production", production)) if v)
+    return WELL_KNOWN_ON + "urls:\n" + urls
+
+
+def build_site(root, site):
+    corpora = {f"site-{case}": tree(root / f"site-{case}", {}, site_config(site.url(case))) for case in site.cases}
+    pairs = {
+        "unreachable": ({}, site.dead_url, ""),
+        "trailing-slash": ({}, site.url("present") + "/", ""),
+        "staging-down-prod-up": ({}, site.url("present"), site.dead_url),
+        "staging-absent-prod-up": ({}, site.url("present"), site.url("absent")),
+        "staging-up-prod-absent": ({}, site.url("absent"), site.url("present")),
+        "staging-blocked-prod-absent": ({}, site.url("absent"), site.url("blocked")),
+        "staging-blocked-prod-errors": ({}, site.url("server-error-files"), site.url("unauthorized-files")),
+        "both-down": ({}, site.dead_url, site.dead_url + "/"),
+        "same-url-twice": ({}, site.url("absent"), site.url("absent") + "/"),
+        "staging-only": ({}, "", site.url("present")),
+        "static-not-served": ({"public/robots.txt": GOOD["robots.txt"], "dist/sitemap.xml": GOOD["sitemap.xml"],
+                               "public/.well-known/llms.txt": GOOD["llms.txt"], "ads.txt": GOOD["ads.txt"],
+                               "out/humans.txt": GOOD["humans.txt"]}, site.url("absent"), ""),
+        "static-site-blocked": ({f"public/{n}": b for n, b in GOOD.items()}, site.url("blocked"), ""),
+        "static-site-down": ({f"public/{n}": b for n, b in GOOD.items()}, site.dead_url, ""),
+        "static-site-catchall": ({f"public/{n}": b for n, b in GOOD.items()}, site.url("catchall-html"), ""),
+        "rejected-site-present": ({f"dist/{n}": HTML_PAGE for n in GOOD}, site.url("present"), ""),
+        "rejected-site-absent": ({f"dist/{n}": HTML_PAGE for n in GOOD}, site.url("absent"), ""),
+        "rejected-site-down": ({f"dist/{n}": HTML_PAGE for n in GOOD}, site.dead_url, ""),
+        "generated-site-absent": ({"app/robots.ts": "x", "app/sitemap.ts": "x", "app/llms.txt/route.ts": "x"}, site.url("absent"), ""),
+        "generated-site-blocked": ({"app/robots.ts": "x", "app/sitemap.ts": "x", "app/llms.txt/route.ts": "x"}, site.url("blocked"), ""),
+    }
+    for name, (files, production, staging) in pairs.items():
+        corpora[f"site-{name}"] = tree(root / f"site-{name}", files, site_config(production, staging))
+    return corpora
+
+
 def build_parity(root):
     spec = importlib.util.spec_from_file_location("parity", REPO / "benchmarks" / "parity.py")
     parity = importlib.util.module_from_spec(spec)

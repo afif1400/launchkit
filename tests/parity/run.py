@@ -15,11 +15,16 @@ expects it; any other exit, a signal death, or a run over 2 GiB RSS or 30 s
 is a DIFF. A Ctrl-C one second into a slow scan, and one while a large
 config loads, must print exactly `Scan cancelled.` and exit 130 in both.
 
+Corpora with a staging or production URL point it at site.py, a local
+fixture site run.py starts on 127.0.0.1 and stops at the end, so no scan
+reaches any other host.
+
 --runs N times both engines N times on each pinned repository, alternating
 which runs first, and fails when Rust's median wall time or peak RSS is
 above Go's.
 """
 import argparse
+import importlib.util
 from json import dumps, loads
 import os
 from pathlib import Path
@@ -37,6 +42,10 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import corpora  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("fixture_site", HERE / "site.py")
+fixture_site = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fixture_site)
 
 BIN = corpora.REPO / "target" / "release"
 EXE = ".exe" if os.name == "nt" else ""
@@ -225,9 +234,12 @@ def main():
     opts = parser.parse_args()
     only = ported()
 
+    site = fixture_site.start()
     with TemporaryDirectory() as temp:
         tmp = Path(temp).resolve()
         found = {**corpora.build_parity(tmp / "corpus"), **corpora.build_generated(tmp / "corpus")}
+        found.update(corpora.build_well_known(tmp / "corpus"))
+        found.update(corpora.build_site(tmp / "corpus", site))
         found.update(corpora.build_self(tmp))
         configs, usage = corpora.build_config(tmp / "config")
         found.update(configs)
@@ -237,6 +249,7 @@ def main():
         results.append(cancel(corpora.build_slow(tmp), only, 1.0))
         results.append(cancel(corpora.build_slow_config(tmp), only, 0.1))
         fast = perf(repos, only, opts.runs) if opts.runs and repos else True
+    site.close()
     print(f"identical: {sum(results)}/{len(results)}")
     sys.exit(0 if all(results) and fast else 1)
 
