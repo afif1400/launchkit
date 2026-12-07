@@ -1677,5 +1677,15 @@
       "six_to_four_addresses_are_judged_by_their_ipv4",
       "site_local_ipv6_is_refused"
     ]
+  },
+  {
+    "id": "http-response-head-limits",
+    "reason": "The HTTP client refuses a response whose head is over 1 MiB or carries more than 128 header lines. The other engine allows a 10 MiB head with any number of lines. A 10 MiB read buffer per connection costs memory on every request, and real sites send heads far under both limits. No offline corpus case serves such a head (src/engine/http.rs).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "large_headers_are_read_and_endless_headers_are_refused",
+      "a_response_with_more_than_128_headers_is_refused"
+    ]
   }
 ]

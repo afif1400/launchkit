@@ -643,6 +643,27 @@ fn large_headers_are_read_and_endless_headers_are_refused() {
 }
 
 #[test]
+fn a_response_with_more_than_128_headers_is_refused() {
+    let addr = serve(|path, s| {
+        let count: usize = path[1..].parse().unwrap();
+        let headers: String = (0..count).map(|i| format!("X-{i}: v\r\n")).collect();
+        reply(s, "200 OK", &headers, "ok");
+    });
+    let client = client(&[addr]);
+    assert_eq!(
+        body(&client, &format!("http://{addr}/126")).unwrap(),
+        (200, "ok".to_string())
+    );
+    assert_eq!(
+        body(&client, &format!("http://{addr}/127"))
+            .err()
+            .map(|e| e.to_string())
+            .as_deref(),
+        Some("protocol: http parse resulted in too many headers")
+    );
+}
+
+#[test]
 fn never_uses_a_proxy() {
     assert!(client(&[]).agent.config().proxy().is_none());
 }
