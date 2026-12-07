@@ -894,13 +894,18 @@ pub fn manifest_dependencies(name: &str, content: &[u8]) -> Vec<u8> {
             return text;
         }
     };
-    use serde_json::{Map, Value};
-    let Ok(doc) = serde_json::from_str::<Map<String, Value>>(&per_byte_lossy(content)) else {
+    use serde_json::{value::RawValue, Map, Value};
+    let text = per_byte_lossy(content);
+    let Ok(doc) = serde_json::from_str::<std::collections::HashMap<String, Box<RawValue>>>(&text)
+    else {
         return Vec::new();
     };
     let mut out = String::new();
     for &section in sections {
-        let Some(Value::Object(entries)) = doc.get(section) else {
+        let Some(Ok(entries)) = doc
+            .get(section)
+            .map(|raw| serde_json::from_str::<Map<String, Value>>(raw.get()))
+        else {
             continue;
         };
         let mut names: Vec<&String> = entries.keys().collect();

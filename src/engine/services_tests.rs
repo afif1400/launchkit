@@ -521,6 +521,20 @@ fn a_route_glob_does_not_hide_the_sdk_call() {
 }
 
 #[test]
+fn an_unusual_field_elsewhere_does_not_hide_dependencies() {
+    let deps = r#""dependencies":{"@paypal/checkout-server-sdk":"^1"}"#;
+    let deep = format!("{}{}", "[".repeat(300), "]".repeat(300));
+    for other in ["1e400".to_string(), format!("\"\\u{}\"", "D800"), deep] {
+        let pkg = format!(r#"{{"x":{other},{deps}}}"#);
+        assert_eq!(
+            String::from_utf8(manifest_dependencies("package.json", pkg.as_bytes())).unwrap(),
+            "\"@paypal/checkout-server-sdk\": \"^1\"\n",
+            "{other:.20}"
+        );
+    }
+}
+
+#[test]
 fn reads_only_dependency_names_from_manifests() {
     let pkg =
         br#"{"name":"stripe-notes","description":"notes about sendgrid","keywords":["mailgun"],
@@ -729,4 +743,15 @@ fn a_hostile_tree_is_searched_within_five_seconds() {
         c.scanned, c.oversized, c.unreadable
     );
     assert!(took < std::time::Duration::from_secs(5), "took {took:?}");
+}
+
+#[test]
+fn a_digit_class_matches_ascii_digits_only() {
+    use crate::engine::text::go_re;
+    for pattern in [r"gemini-\d", r"gemini-[\d]"] {
+        let re = go_re(pattern);
+        assert!(re.is_match(b"gemini-1"), "{pattern}");
+        assert!(!re.is_match("gemini-\u{661}".as_bytes()), "{pattern}");
+    }
+    assert!(go_re(r"gemini-[^\d]").is_match("gemini-\u{661}".as_bytes()));
 }
