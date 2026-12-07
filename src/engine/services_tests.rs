@@ -636,17 +636,24 @@ fn an_incomplete_search_says_what_it_missed() {
     )
     .unwrap();
     assert_eq!(unsafe { libc::mkfifo(fifo.as_ptr(), 0o644) }, 0);
-    write(root, "locked/a.js", "hi\n");
+    // Root reads a mode-000 directory, so only other users see it fail.
+    let unprivileged = unsafe { libc::geteuid() } != 0;
     use std::os::unix::fs::PermissionsExt;
     let locked = root.join("locked");
-    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+    if unprivileged {
+        write(root, "locked/a.js", "hi\n");
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+    }
 
     let cfg = config("static", &["paypal"]);
     let out = ServiceScan::new(root, &cfg, None, SERVICES).run(&SERVICES[0]);
-    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+    if unprivileged {
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
 
-    let msg = "PayPal is declared but SDK not found. Source search incomplete: 1 oversized, 3 unreadable path(s); 2 source file(s) inspected";
-    assert_eq!(summary(&out), (false, msg, None, None));
+    let unreadable = 2 + usize::from(unprivileged);
+    let msg = format!("PayPal is declared but SDK not found. Source search incomplete: 1 oversized, {unreadable} unreadable path(s); 2 source file(s) inspected");
+    assert_eq!(summary(&out), (false, msg.as_str(), None, None));
     assert!(out.result.inconclusive);
     let examples = [
         "Not scanned: locked (unreadable path)",
@@ -657,9 +664,12 @@ fn an_incomplete_search_says_what_it_missed() {
     let coverage = FileCoverage {
         scanned: 2,
         oversized: 1,
-        unreadable: 3,
+        unreadable,
         size_limit: 2 << 20,
-        examples: examples.iter().map(|&e| e.into()).collect(),
+        examples: examples[usize::from(!unprivileged)..]
+            .iter()
+            .map(|&e| e.into())
+            .collect(),
         ..Default::default()
     };
     assert_eq!(out.result.file_coverage, Some(coverage));
