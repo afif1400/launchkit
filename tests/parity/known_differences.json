@@ -1667,6 +1667,28 @@
     ]
   },
   {
+    "id": "ipv6-routes-to-ipv4-refused",
+    "reason": "The HTTP client judges an IPv6 address that reaches an IPv4 address by that IPv4 address: NAT64 64:ff9b::/96 and 6to4 2002::/16 (IPv4 in bits 16-47). It also refuses local-use NAT64 64:ff9b:1::/48 and deprecated site-local fec0::/10 outright. On a NAT64 network 64:ff9b::a00:1 reaches 10.0.0.1, so treating these as public would let a page or redirect reach an internal host. The other engine dials all four ranges. No offline corpus case resolves to these ranges (src/engine/http.rs).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "nat64_addresses_are_judged_by_their_ipv4",
+      "local_use_nat64_is_refused",
+      "six_to_four_addresses_are_judged_by_their_ipv4",
+      "site_local_ipv6_is_refused"
+    ]
+  },
+  {
+    "id": "http-response-head-limits",
+    "reason": "The HTTP client refuses a response whose head is over 1 MiB or carries more than 128 header lines. The other engine allows a 10 MiB head with any number of lines. A 10 MiB read buffer per connection costs memory on every request, and real sites send heads far under both limits. No offline corpus case serves such a head (src/engine/http.rs).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "large_headers_are_read_and_endless_headers_are_refused",
+      "a_response_with_more_than_128_headers_is_refused"
+    ]
+  },
+  {
     "id": "browser-dirs-inside-the-project",
     "reason": "The secrets check calls a Google API key browser-side (a warning, not an error) when its file sits in public/, static/, assets/, web/js/ or wwwroot/. Go tests the walked path, which starts with the project path as given, so `scan .` misses a top-level public/ (measured: error, exit 2) while `scan /abs/path` finds it (warning, exit 1), and a project that itself lives under a static/ directory turns every key into a browser key. Rust tests the path inside the project, so only the project's own directories count.",
     "changes_exit": true,

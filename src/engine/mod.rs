@@ -5,8 +5,14 @@ pub mod config;
 pub mod fsutil;
 mod git;
 mod glob;
+#[allow(dead_code, reason = "no check calls it yet")]
+pub mod html;
+#[allow(dead_code, reason = "no check calls it yet")]
+pub mod http;
 mod human;
 mod isprint;
+#[allow(dead_code, reason = "no check calls it yet")]
+pub mod page;
 pub mod report;
 #[cfg(test)]
 mod scan_tests;
