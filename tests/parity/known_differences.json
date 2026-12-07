@@ -1665,5 +1665,23 @@
     "tests": [
       "config_path_bytes_show_as_replacement_characters"
     ]
+  },
+  {
+    "id": "browser-dirs-inside-the-project",
+    "reason": "The secrets check calls a Google API key browser-side (a warning, not an error) when its file sits in public/, static/, assets/, web/js/ or wwwroot/. Go tests the walked path, which starts with the project path as given, so `scan .` misses a top-level public/ (measured: error, exit 2) while `scan /abs/path` finds it (warning, exit 1), and a project that itself lives under a static/ directory turns every key into a browser key. Rust tests the path inside the project, so only the project's own directories count.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_browser_key_counts_by_its_place_in_the_project"
+    ]
+  },
+  {
+    "id": "secrets-git-listing-cap",
+    "reason": "The secrets check reads git ls-files and the ignored-file listing whole in Go. Rust reads at most 64 MiB of each (MAX_LISTING_BYTES in src/engine/git.rs), as the debug walk does (tracked-list-cap); past that the scan reports git could not read the repository and is inconclusive instead of holding the list.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_listing_past_the_cap_is_a_failure"
+    ]
   }
 ]

@@ -7,6 +7,9 @@ mod env_parity_tests;
 pub mod license;
 #[cfg(test)]
 mod license_tests;
+pub mod secrets;
+#[cfg(test)]
+mod secrets_tests;
 
 use super::config::PreflightConfig;
 use super::report::{go_string, go_strings};
@@ -106,7 +109,16 @@ const PORTED: &[Check] = &[
         title: "LICENSE file",
         run: license::run,
     },
+    Check {
+        id: "secrets",
+        title: "Secrets scan",
+        run: secrets::run,
+    },
 ];
+
+pub fn ported_ids() -> Vec<&'static str> {
+    PORTED.iter().map(|c| c.id).collect()
+}
 
 pub fn ported(id: &str) -> Option<&'static Check> {
     PORTED.iter().find(|c| c.id == id)
