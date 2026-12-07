@@ -32,7 +32,7 @@ fn reads_head_signals_whatever_the_markup_style() {
     assert_eq!(doc.meta_name["description"], "hi");
     assert_eq!(doc.link_href("icon"), "/favicon.ico");
     assert_eq!(doc.link_href("canonical"), "https://x.test/");
-    assert_eq!(doc.link_rels["alternate"], vec!["/feed.xml"]);
+    assert_eq!(doc.link_href("alternate"), "/feed.xml");
     assert!(!doc.has_link_rel("manifest"));
     assert!(doc.has_json_ld);
     assert!(!doc.has_meta("og:url"));
@@ -85,6 +85,14 @@ fn the_page_title_is_the_first_non_empty_one_in_the_head() {
     assert_eq!(doc.title, "");
     let doc = parse_rendered_html(b"<head><title/>Not a title</title></head>");
     assert_eq!(doc.title, "");
+}
+
+#[test]
+fn the_first_non_empty_href_wins_per_rel() {
+    let doc = parse_rendered_html(
+        b"<link rel=icon href=' '><link rel='icon icon' href=' /a.ico '><link rel=icon href=/b.ico>",
+    );
+    assert_eq!(doc.link_href("ICON"), "/a.ico");
 }
 
 #[test]
@@ -142,4 +150,21 @@ fn hostile_markup_finishes_quickly() {
         format!("<meta name=d content=\"{}\">", "a".repeat(4 << 20)).as_bytes(),
     );
     assert_eq!(giant.meta("d").len(), 4 << 20);
+}
+
+#[test]
+fn many_rel_tokens_share_one_href() {
+    let rels: Vec<String> = (0..200_000).map(|i| format!("r{i}")).collect();
+    let href = "h".repeat(1 << 20);
+    let page = format!("<link rel=\"{} icon\" href=\"{href}\">", rels.join(" "));
+    let start = Instant::now();
+    let doc = parse_rendered_html(page.as_bytes());
+    assert!(
+        start.elapsed() < Duration::from_secs(5),
+        "took {:?}",
+        start.elapsed()
+    );
+    assert_eq!(doc.link_href("icon"), href);
+    assert_eq!(doc.link_href("r199999"), href);
+    assert_eq!(doc.link_href("manifest"), "");
 }

@@ -3,6 +3,7 @@
 //! not matter.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use html5gum::emitters::callback::{CallbackEmitter, CallbackEvent};
 use html5gum::{Span, State, Tokenizer};
@@ -15,8 +16,9 @@ pub struct RenderedDoc {
     pub meta_property: HashMap<String, String>,
     /// `<meta http-equiv=K content=V>`, keys lowercased.
     pub http_equiv: HashMap<String, String>,
-    /// rel token, lowercased, to every href carrying it.
-    pub link_rels: HashMap<String, Vec<String>>,
+    /// rel token, lowercased, to the first non-empty href carrying it,
+    /// trimmed. The tokens of one tag share their href.
+    pub link_rels: HashMap<String, Arc<str>>,
     /// Trimmed text of the first non-empty `<title>` in the head.
     pub title: String,
     pub html_lang: String,
@@ -129,11 +131,13 @@ pub fn parse_rendered_html(doc: &[u8]) -> RenderedDoc {
                         }
                     }
                     b"link" => {
-                        for rel in attr("rel").to_lowercase().split_whitespace() {
-                            d.link_rels
-                                .entry(rel.to_string())
-                                .or_default()
-                                .push(attr("href").to_string());
+                        let href: Arc<str> = attr("href").trim().into();
+                        if !href.is_empty() {
+                            for rel in attr("rel").to_lowercase().split_whitespace() {
+                                if !d.link_rels.contains_key(rel) {
+                                    d.link_rels.insert(rel.to_string(), href.clone());
+                                }
+                            }
                         }
                     }
                     b"html" if d.html_lang.is_empty() => {
@@ -192,13 +196,7 @@ impl RenderedDoc {
 
     /// The first non-empty href of a `<link>` with the given rel token.
     pub fn link_href(&self, rel: &str) -> &str {
-        self.link_rels
-            .get(&rel.to_lowercase())
-            .into_iter()
-            .flatten()
-            .map(|h| h.trim())
-            .find(|h| !h.is_empty())
-            .unwrap_or_default()
+        self.link_rels.get(&rel.to_lowercase()).map_or("", |h| h)
     }
 
     pub fn has_link_rel(&self, rel: &str) -> bool {
