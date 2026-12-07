@@ -1,11 +1,10 @@
 //! Every secret-shaped value is assembled at run time from parts, so this
 //! file holds no literal key.
 
-use super::secrets::{check, gitignored, load_root_gitignore, run};
+use super::secrets::{gitignored, load_root_gitignore, run};
 use super::{CheckResult, Context, Severity};
 use crate::engine::config::{OptIn, PreflightConfig, SecretAllowlistEntry, SecretsConfig};
-use crate::engine::git::{self, Status};
-use std::ffi::OsString;
+use crate::engine::git;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -1230,7 +1229,8 @@ fn without_git_the_root_gitignore_decides() {
     );
 }
 
-fn without_git_on_path() -> Vec<(OsString, OsString)> {
+#[cfg(unix)]
+fn without_git_on_path() -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
     let empty = temp_dir();
     std::env::vars_os()
         .filter(|(k, _)| !k.eq_ignore_ascii_case("PATH"))
@@ -1238,8 +1238,9 @@ fn without_git_on_path() -> Vec<(OsString, OsString)> {
         .collect()
 }
 
-fn scan_with_status(root: &Path, st: &Status) -> CheckResult {
-    check(
+#[cfg(unix)]
+fn scan_with_status(root: &Path, st: &git::Status) -> CheckResult {
+    super::secrets::check(
         &Context {
             root,
             config: &config(&[]),
@@ -1248,8 +1249,11 @@ fn scan_with_status(root: &Path, st: &Status) -> CheckResult {
     )
 }
 
+// Windows looks for a program in the parent's PATH and its own system
+// directories too, so an empty PATH cannot hide git there.
+#[cfg(unix)]
 #[test]
-fn a_repository_git_cannot_read_makes_the_scan_inconclusive() {
+fn a_missing_git_makes_the_scan_inconclusive() {
     let line = format!("STRIPE_SECRET_KEY={}\n", stripe_live());
 
     let root = temp_dir();
@@ -1285,6 +1289,18 @@ fn a_repository_git_cannot_read_makes_the_scan_inconclusive() {
     assert_eq!(places(&r), ["src/app.js:1 (Stripe live key)"]);
 
     let root = temp_dir();
+    write(&root, "src/app.js", "export {}\n");
+    let st = git::status_in(&root, without_git_on_path);
+    let r = scan_with_status(&root, &st);
+    assert_eq!(
+        (r.passed, r.inconclusive, r.message.as_str()),
+        (true, false, "No secrets detected. Scanned 1 files")
+    );
+}
+
+#[test]
+fn a_broken_repository_makes_the_scan_inconclusive() {
+    let root = temp_dir();
     std::fs::create_dir(root.join(".git")).unwrap();
     write(&root, "src/app.js", "export {}\n");
     let r = scan(&root);
@@ -1295,15 +1311,6 @@ fn a_repository_git_cannot_read_makes_the_scan_inconclusive() {
             true,
             "Secret scan incomplete: Scanned 1 files, git could not read this repository so committed files could not be told from ignored ones"
         )
-    );
-
-    let root = temp_dir();
-    write(&root, "src/app.js", "export {}\n");
-    let st = git::status_in(&root, without_git_on_path);
-    let r = scan_with_status(&root, &st);
-    assert_eq!(
-        (r.passed, r.inconclusive, r.message.as_str()),
-        (true, false, "No secrets detected. Scanned 1 files")
     );
 }
 
