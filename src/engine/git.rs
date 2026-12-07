@@ -228,7 +228,7 @@ fn lexical(p: &Path) -> PathBuf {
                 Some(Component::Normal(_)) => {
                     out.pop();
                 }
-                Some(Component::RootDir | Component::Prefix(_)) => {}
+                Some(Component::RootDir) => {}
                 _ => out.push(c),
             },
             _ => out.push(c),
@@ -251,7 +251,6 @@ fn is_executable(path: &Path) -> bool {
         let Ok(c) = std::ffi::CString::new(path.as_os_str().as_bytes()) else {
             return false;
         };
-        use std::os::unix::fs::PermissionsExt;
         // SAFETY: `c` is a valid NUL-terminated path for the call's duration.
         let rc =
             unsafe { libc::faccessat(libc::AT_FDCWD, c.as_ptr(), libc::X_OK, libc::AT_EACCESS) };
@@ -263,12 +262,41 @@ fn is_executable(path: &Path) -> bool {
                 Some(libc::ENOSYS | libc::EPERM)
             )
         };
-        meta.is_file() && (rc == 0 || (blocked() && meta.permissions().mode() & 0o111 != 0))
+        meta.is_file() && (rc == 0 || (blocked() && runnable_by_me(&meta)))
     }
     #[cfg(not(unix))]
     {
         meta.is_file()
     }
+}
+
+/// Whether the effective user may execute a file with `meta`, read from its
+/// owner, group and mode bits; root may run anything with an execute bit.
+#[cfg(unix)]
+fn runnable_by_me(meta: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let mode = meta.mode();
+    // SAFETY: these calls read process credentials and cannot fail.
+    let (uid, gid) = unsafe { (libc::geteuid(), libc::getegid()) };
+    if uid == 0 {
+        return mode & 0o111 != 0;
+    }
+    if meta.uid() == uid {
+        return mode & 0o100 != 0;
+    }
+    let in_group = meta.gid() == gid || {
+        // SAFETY: a null buffer with size 0 returns the group count.
+        let n = unsafe { libc::getgroups(0, std::ptr::null_mut()) };
+        let mut groups = vec![0; n.max(0) as usize];
+        // SAFETY: `groups` has room for `n` entries.
+        let n = unsafe { libc::getgroups(n, groups.as_mut_ptr()) };
+        groups.truncate(n.max(0) as usize);
+        groups.contains(&meta.gid())
+    };
+    if in_group {
+        return mode & 0o010 != 0;
+    }
+    mode & 0o001 != 0
 }
 
 /// Joins a pipe reader, giving up at `deadline` when something else still
@@ -666,6 +694,39 @@ mod tests {
             env,
         );
         assert_eq!(inside, Ok(b"true\n".to_vec()));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_mode_fallback_reads_the_owner_bits_for_the_owner() {
+        use std::os::unix::fs::PermissionsExt;
+        if unsafe { libc::geteuid() } == 0 {
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("git");
+        write(&file, "");
+        let runnable = |mode| {
+            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(mode)).unwrap();
+            super::runnable_by_me(&std::fs::metadata(&file).unwrap())
+        };
+        assert_eq!(
+            [0o100, 0o010, 0o001, 0o700, 0o077].map(runnable),
+            [true, false, false, true, false]
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_parent_after_a_drive_is_kept() {
+        assert_eq!(
+            super::lexical(std::path::Path::new(r"C:..\tools\git.exe")),
+            std::path::PathBuf::from(r"C:..\tools\git.exe")
+        );
+        assert_eq!(
+            super::lexical(std::path::Path::new(r"C:\..\tools\git.exe")),
+            std::path::PathBuf::from(r"C:\tools\git.exe")
+        );
     }
 
     #[cfg(unix)]
