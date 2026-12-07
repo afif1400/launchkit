@@ -39,26 +39,48 @@ const PRIVATE_V4: [(Ipv4Addr, u8); 8] = [
     (Ipv4Addr::new(224, 0, 0, 0), 4),
 ];
 
-const PRIVATE_V6: [(Ipv6Addr, u8); 5] = [
+/// fec0::/10 is deprecated site-local. 64:ff9b:1::/48 is local-use NAT64,
+/// whose translation to IPv4 is network-specific.
+const PRIVATE_V6: [(Ipv6Addr, u8); 7] = [
     (Ipv6Addr::UNSPECIFIED, 128),
     (Ipv6Addr::LOCALHOST, 128),
+    (Ipv6Addr::new(0x64, 0xff9b, 1, 0, 0, 0, 0, 0), 48),
     (Ipv6Addr::new(0xfc00, 0, 0, 0, 0, 0, 0, 0), 7),
     (Ipv6Addr::new(0xfe80, 0, 0, 0, 0, 0, 0, 0), 10),
+    (Ipv6Addr::new(0xfec0, 0, 0, 0, 0, 0, 0, 0), 10),
     (Ipv6Addr::new(0xff00, 0, 0, 0, 0, 0, 0, 0), 8),
 ];
+
+/// The IPv4 address an IPv6 address reaches: IPv4-mapped, NAT64
+/// (64:ff9b::/96) or 6to4 (2002::/16, the IPv4 in bits 16-47).
+fn embedded_v4(v6: Ipv6Addr) -> Option<Ipv4Addr> {
+    let [a, b, c, d, e, f, ..] = v6.segments();
+    let o = v6.octets();
+    match (a, b, c, d, e, f) {
+        (0x64, 0xff9b, 0, 0, 0, 0) => Some(Ipv4Addr::new(o[12], o[13], o[14], o[15])),
+        (0x2002, ..) => Some(Ipv4Addr::new(o[2], o[3], o[4], o[5])),
+        _ => v6.to_ipv4_mapped(),
+    }
+}
 
 pub fn is_private_ip(ip: IpAddr) -> bool {
     fn within(addr: u128, net: u128, bits: u8, width: u8) -> bool {
         (addr ^ net) >> (width - bits) == 0
     }
-    match ip.to_canonical() {
-        IpAddr::V4(v4) => PRIVATE_V4
-            .iter()
-            .any(|(net, bits)| within(u32::from(v4).into(), u32::from(*net).into(), *bits, 32)),
-        IpAddr::V6(v6) => PRIVATE_V6
-            .iter()
-            .any(|(net, bits)| within(v6.into(), (*net).into(), *bits, 128)),
-    }
+    let v4 = match ip {
+        IpAddr::V4(v4) => v4,
+        IpAddr::V6(v6) => match embedded_v4(v6) {
+            Some(v4) => v4,
+            None => {
+                return PRIVATE_V6
+                    .iter()
+                    .any(|(net, bits)| within(v6.into(), (*net).into(), *bits, 128))
+            }
+        },
+    };
+    PRIVATE_V4
+        .iter()
+        .any(|(net, bits)| within(u32::from(v4).into(), u32::from(*net).into(), *bits, 32))
 }
 
 /// Drops the private addresses from a host's resolved set and fails only

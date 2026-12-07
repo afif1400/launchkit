@@ -110,6 +110,52 @@ fn private_address_rules() {
 }
 
 #[test]
+fn nat64_addresses_are_judged_by_their_ipv4() {
+    for (ip, want) in [
+        ("64:ff9b::a00:1", true),
+        ("64:ff9b::7f00:1", true),
+        ("64:ff9b::a9fe:a9fe", true),
+        ("64:ff9b::808:808", false),
+    ] {
+        assert_eq!(is_private_ip(ip.parse().unwrap()), want, "{ip}");
+    }
+}
+
+#[test]
+fn local_use_nat64_is_refused() {
+    for (ip, want) in [
+        ("64:ff9b:1::1", true),
+        ("64:ff9b:1:ffff:ffff:ffff:808:808", true),
+        ("64:ff9b:2::1", false),
+    ] {
+        assert_eq!(is_private_ip(ip.parse().unwrap()), want, "{ip}");
+    }
+}
+
+#[test]
+fn six_to_four_addresses_are_judged_by_their_ipv4() {
+    for (ip, want) in [
+        ("2002:a00:1::1", true),
+        ("2002:7f00:1::", true),
+        ("2002:c0a8:101::1", true),
+        ("2002:808:808::1", false),
+    ] {
+        assert_eq!(is_private_ip(ip.parse().unwrap()), want, "{ip}");
+    }
+}
+
+#[test]
+fn site_local_ipv6_is_refused() {
+    for (ip, want) in [
+        ("fec0::1", true),
+        ("feff:ffff::1", true),
+        ("fe7f::1", false),
+    ] {
+        assert_eq!(is_private_ip(ip.parse().unwrap()), want, "{ip}");
+    }
+}
+
+#[test]
 fn a_host_with_one_public_address_keeps_only_that_address() {
     let ips: Vec<IpAddr> = ["fe80::a423:90ff:fe66:bcdb", "157.245.130.183", "127.0.0.1"]
         .iter()

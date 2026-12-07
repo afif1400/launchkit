@@ -1665,5 +1665,17 @@
     "tests": [
       "config_path_bytes_show_as_replacement_characters"
     ]
+  },
+  {
+    "id": "ipv6-routes-to-ipv4-refused",
+    "reason": "The HTTP client judges an IPv6 address that reaches an IPv4 address by that IPv4 address: NAT64 64:ff9b::/96 and 6to4 2002::/16 (IPv4 in bits 16-47). It also refuses local-use NAT64 64:ff9b:1::/48 and deprecated site-local fec0::/10 outright. On a NAT64 network 64:ff9b::a00:1 reaches 10.0.0.1, so treating these as public would let a page or redirect reach an internal host. The other engine dials all four ranges. No offline corpus case resolves to these ranges (src/engine/http.rs).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "nat64_addresses_are_judged_by_their_ipv4",
+      "local_use_nat64_is_refused",
+      "six_to_four_addresses_are_judged_by_their_ipv4",
+      "site_local_ipv6_is_refused"
+    ]
   }
 ]
