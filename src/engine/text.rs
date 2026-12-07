@@ -19,6 +19,7 @@ pub fn go_re(pat: &str) -> Regex {
             '\\' => {
                 let n = it.next().expect("dangling escape");
                 match n {
+                    'd' => out.push_str("[0-9]"),
                     'w' => out.push_str("[0-9A-Za-z_]"),
                     's' => out.push_str(r"[\t\n\f\r ]"),
                     'b' => out.push_str(r"(?-u:\b)"),
@@ -40,6 +41,7 @@ pub fn go_re(pat: &str) -> Regex {
                     match c {
                         ']' => break,
                         '\\' => match it.next().expect("dangling escape") {
+                            'd' => body.push_str("0-9"),
                             'w' => body.push_str("0-9A-Za-z_"),
                             's' => body.push_str(r"\t\n\f\r "),
                             n => {
