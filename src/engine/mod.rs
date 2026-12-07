@@ -3,6 +3,7 @@ pub mod catalog;
 pub mod checks;
 pub mod config;
 pub mod fsutil;
+mod git;
 mod glob;
 mod human;
 mod isprint;
