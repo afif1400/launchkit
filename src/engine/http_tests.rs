@@ -1,9 +1,12 @@
-use super::{addr_from_url, is_local_url, is_private_ip, public_ips, Client, Error, Url};
+use super::{addr_from_url, is_local_url, is_private_ip, public_ips, Client, Dial, Error, Url};
 use std::io::{Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
+use ureq::unversioned::resolver::{DefaultResolver, Resolver};
+use ureq::unversioned::transport::{time, ConnectionDetails, Connector, NextTimeout, Transport};
 
 pub(crate) fn serve(respond: impl Fn(&str, &mut TcpStream) + Send + Sync + 'static) -> SocketAddr {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -361,6 +364,108 @@ fn never_follows_a_redirect_off_http() {
         client(&[]).get("file:///etc/passwd"),
         Err(Error::Request(_))
     ));
+}
+
+#[test]
+fn a_proxy_scheme_cannot_reach_a_port_the_exemption_does_not_name() {
+    let redirect = redirect_server("socks5://127.0.0.1/".into());
+    let client = Client::new(
+        Duration::from_secs(2),
+        &["127.0.0.1:80".into(), redirect.to_string()],
+    );
+    for url in [
+        "socks5://127.0.0.1/".to_string(),
+        format!("http://{redirect}/"),
+    ] {
+        assert_eq!(
+            client.get(&url).err().map(|e| e.to_string()).as_deref(),
+            Some("bad uri: unsupported protocol scheme: socks5://127.0.0.1/"),
+            "{url}"
+        );
+    }
+}
+
+#[test]
+fn no_connection_starts_once_the_deadline_has_passed() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let uri = format!("http://{}/", listener.local_addr().unwrap())
+        .parse()
+        .unwrap();
+    let config = ureq::Agent::config_builder().build();
+    let resolver = DefaultResolver::default();
+    let mut addrs = resolver.empty();
+    addrs.push(listener.local_addr().unwrap());
+    let details = ConnectionDetails {
+        uri: &uri,
+        addrs,
+        config: &config,
+        request_level: false,
+        resolver: &resolver,
+        now: time::Instant::now(),
+        timeout: NextTimeout {
+            after: Duration::ZERO.into(),
+            ..NextTimeout::default()
+        },
+        current_time: Arc::new(time::Instant::now),
+        run_connector: Arc::new(
+            |_: &ConnectionDetails| -> Result<Box<dyn Transport>, ureq::Error> { unreachable!() },
+        ),
+        register_shutdown: Arc::new(|_| Ok(())),
+    };
+    assert_eq!(
+        Dial::default()
+            .connect(&details, None)
+            .err()
+            .map(|e| e.to_string())
+            .as_deref(),
+        Some("timeout: global")
+    );
+    assert_eq!(
+        listener.accept().err().map(|e| e.kind()),
+        Some(std::io::ErrorKind::WouldBlock)
+    );
+}
+
+#[test]
+#[cfg_attr(not(unix), ignore = "Unix signals only")]
+fn a_cancelled_scan_opens_no_new_connection() {
+    #[cfg(unix)]
+    {
+        if std::env::var_os("LAUNCHKIT_TEST_IN_CHILD").is_some() {
+            let hits = Arc::new(AtomicUsize::new(0));
+            let counted = hits.clone();
+            let addr = serve(move |_, s| {
+                counted.fetch_add(1, Ordering::SeqCst);
+                reply(s, "200 OK", "", "ok");
+            });
+            super::cancel::watch();
+            unsafe { libc::raise(libc::SIGINT) };
+            assert_eq!(
+                client(&[addr])
+                    .get(&format!("http://{addr}/"))
+                    .err()
+                    .map(|e| e.to_string())
+                    .as_deref(),
+                Some("io: scan cancelled")
+            );
+            assert_eq!(hits.load(Ordering::SeqCst), 0);
+            return;
+        }
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "engine::http::tests::a_cancelled_scan_opens_no_new_connection",
+            ])
+            .env("LAUNCHKIT_TEST_IN_CHILD", "1")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+    }
 }
 
 #[test]

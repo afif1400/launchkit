@@ -9,18 +9,25 @@ use std::collections::HashSet;
 use std::fmt;
 use std::io::{self, Read};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use ureq::config::Config;
 use ureq::http::{HeaderMap, Uri};
 use ureq::unversioned::resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver};
-use ureq::unversioned::transport::{DefaultConnector, NextTimeout};
+use ureq::unversioned::transport::{
+    time, ConnectionDetails, Connector, DefaultConnector, NextTimeout, Transport,
+};
+
+use super::cancel;
 
 pub const TIMEOUT: Duration = Duration::from_secs(10);
 
 pub const MAX_RESPONSE_BODY: u64 = 5 << 20;
 
 const MAX_REDIRECTS: u32 = 10;
+
+/// ureq's shortest connect attempt; less than this left counts as none.
+const MIN_DIAL: Duration = Duration::from_millis(10);
 
 /// ureq parses the whole response head out of its input buffer, so
 /// `input_buffer_size` must be larger than this.
@@ -151,21 +158,19 @@ impl Resolver for Guard {
         config: &Config,
         timeout: NextTimeout,
     ) -> Result<ResolvedSocketAddrs, ureq::Error> {
+        if !matches!(uri.scheme_str(), Some("http" | "https")) {
+            return Err(ureq::Error::BadUri(format!(
+                "unsupported protocol scheme: {uri}"
+            )));
+        }
         let resolved = DefaultResolver::default().resolve(uri, config, timeout)?;
-        let default_port = if uri.scheme_str() == Some("https") {
-            443
-        } else {
-            80
-        };
         let host = uri
             .host()
             .unwrap_or_default()
             .trim_start_matches('[')
             .trim_end_matches(']');
-        let target = join_host_port(
-            &host.to_ascii_lowercase(),
-            &uri.port_u16().unwrap_or(default_port).to_string(),
-        );
+        let port = resolved.first().map_or(0, |a| a.port());
+        let target = join_host_port(&host.to_ascii_lowercase(), &port.to_string());
         if self.exempt.contains(&target) {
             return Ok(resolved);
         }
@@ -178,6 +183,63 @@ impl Resolver for Guard {
         }
         Ok(out)
     }
+}
+
+#[derive(Debug, Default)]
+struct Dial(DefaultConnector);
+
+impl Connector for Dial {
+    type Out = Box<dyn Transport>;
+
+    fn connect(
+        &self,
+        details: &ConnectionDetails,
+        _: Option<()>,
+    ) -> Result<Option<Self::Out>, ureq::Error> {
+        let deadline = Instant::now() + *details.timeout.after;
+        let mut last = ureq::Error::Timeout(details.timeout.reason);
+        for (i, addr) in details.addrs.iter().enumerate() {
+            if cancel::requested() {
+                return Err(ureq::Error::Io(io::Error::new(
+                    io::ErrorKind::Interrupted,
+                    "scan cancelled",
+                )));
+            }
+            let left = deadline.saturating_duration_since(Instant::now());
+            if left < MIN_DIAL {
+                return Err(ureq::Error::Timeout(details.timeout.reason));
+            }
+            let share = halving_share(left, details.addrs.len() - i);
+            let mut addrs = details.resolver.empty();
+            addrs.push(*addr);
+            let attempt = ConnectionDetails {
+                uri: details.uri,
+                addrs,
+                config: details.config,
+                request_level: details.request_level,
+                resolver: details.resolver,
+                now: time::Instant::now(),
+                timeout: NextTimeout {
+                    after: share.into(),
+                    ..details.timeout
+                },
+                current_time: details.current_time.clone(),
+                run_connector: details.run_connector.clone(),
+                register_shutdown: details.register_shutdown.clone(),
+            };
+            match self.0.connect(&attempt, None) {
+                Err(e @ (ureq::Error::Timeout(_) | ureq::Error::Io(_))) => last = e,
+                done => return done,
+            }
+        }
+        Err(last)
+    }
+}
+
+/// The first of `count` attempts' slices of `left` when each slice is half
+/// the one before and together they add up to `left`.
+fn halving_share(left: Duration, count: usize) -> Duration {
+    left.mul_f64(0.5 / (1.0 - 0.5f64.powi(count as i32)))
 }
 
 /// A blocking client for one scan. It never uses a proxy: through one, the
@@ -211,7 +273,7 @@ impl Client {
                 .collect(),
         };
         Client {
-            agent: ureq::Agent::with_parts(config, DefaultConnector::default(), guard),
+            agent: ureq::Agent::with_parts(config, Dial::default(), guard),
             follow_redirects: true,
         }
     }
