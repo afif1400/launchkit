@@ -1,6 +1,5 @@
 mod cancel;
 pub mod catalog;
-#[allow(dead_code, reason = "no check runs a service entry yet")]
 pub mod catalog_services;
 pub mod checks;
 pub mod config;
@@ -13,13 +12,12 @@ pub mod html;
 pub mod http;
 mod human;
 mod isprint;
-#[allow(dead_code, reason = "no check calls it yet")]
+#[allow(dead_code, reason = "no check uses the site probes yet")]
 pub mod page;
 pub mod report;
 #[cfg(test)]
 mod scan_tests;
 pub mod select;
-#[allow(dead_code, reason = "no check runs a service entry yet")]
 pub mod services;
 #[cfg(test)]
 mod services_tests;
@@ -214,6 +212,12 @@ fn is_terminal_control(c: char) -> bool {
 const EXIT_USAGE: u8 = config::EXIT_USAGE;
 const EXIT_CANCELED: u8 = 130;
 
+/// A check the scan runs: a core check, or a declared service's.
+enum Job {
+    Core(&'static checks::Check),
+    Service(&'static services::ServiceEntry),
+}
+
 /// What `launchkit __scan` was asked to do: Go's `scan` flags.
 struct ScanArgs {
     path: Option<OsString>,
@@ -305,9 +309,10 @@ fn scan(
     let enabled = select::enabled(&cfg, seo_default, &flags)?;
     let mut list = Vec::new();
     for id in enabled {
-        match checks::ported(id) {
-            Some(check) => list.push(check),
-            None => {
+        match (checks::ported(id), services::entry(id)) {
+            (Some(check), _) => list.push(Job::Core(check)),
+            (None, Some(entry)) => list.push(Job::Service(entry)),
+            (None, None) => {
                 return Err(format!(
                 "Error: check {id} is not ported to Rust yet; pass --only with ported checks ({})",
                 checks::ported_ids().join(", ")
@@ -319,10 +324,19 @@ fn scan(
         root: &root,
         config: &cfg,
     };
+    let urls = &cfg.urls;
+    let any_url = !urls.production.is_empty() || !urls.staging.is_empty();
+    let homepages = (any_url && list.iter().any(|j| matches!(j, Job::Service(_))))
+        .then(|| page::prefetch_homepages(urls, &page::scan_client(urls)));
+    let service_scan =
+        services::ServiceScan::new(&root, &cfg, homepages.as_ref(), catalog_services::SERVICES);
     let results: Vec<_> = list
         .into_iter()
         .take_while(|_| !cancel::requested())
-        .map(|c| checks::run_one(c, &ctx))
+        .map(|job| match job {
+            Job::Core(c) => checks::run_one(c, &ctx),
+            Job::Service(e) => checks::guarded(e.id, e.title, || service_scan.run(e)),
+        })
         .collect();
     if cancel::requested() {
         let _ = writeln!(stderr, "\nScan cancelled.");

@@ -2,6 +2,7 @@ use super::checks::{CheckResult, FileCoverage, Severity};
 use super::config::PreflightConfig;
 use super::report::{exit_code, go_json_string, summary, Summary};
 use super::select::{self, Flags};
+use super::services::{Evidence, LiveProbe};
 use super::*;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -212,6 +213,8 @@ fn result(passed: bool, severity: Severity) -> CheckResult {
         inconclusive: false,
         severity,
         message: String::new(),
+        live_probe: None,
+        evidence_level: None,
         file_coverage: None,
         finding_ids: Vec::new(),
         suggestions: Vec::new(),
@@ -380,6 +383,8 @@ fn renders_services_and_useful_passed_messages() {
         id: "sentry",
         title: "Sentry",
         message: "Sentry.init not found".into(),
+        live_probe: Some(LiveProbe::AbsentOnPage),
+        evidence_level: Some(Evidence::ConfiguredLocally),
         file_coverage: Some(FileCoverage {
             examples: vec!["Not scanned: a\x1b.js (read failed)".into()],
             ..FileCoverage::default()
@@ -410,6 +415,8 @@ fn renders_services_and_useful_passed_messages() {
         " 🔌 Checked Services",
         "",
         "  🐛  ERRORS     Sentry                                        ✗ FAIL",
+        "    Evidence: configured locally",
+        "    Live page: absent on page",
         "                    └─ Sentry.init not found",
         "    Not scanned: a.js (read failed)",
         "                       • Call Sentry.init",
@@ -424,4 +431,34 @@ fn renders_services_and_useful_passed_messages() {
     ]
     .join("\n");
     assert_eq!(text, want);
+}
+
+#[test]
+fn a_service_result_carries_its_live_probe_and_evidence_in_report_order() {
+    let r = CheckResult {
+        id: "cookiebot",
+        title: "Cookiebot",
+        message: "Cookiebot code found but not detected on live site".into(),
+        live_probe: Some(LiveProbe::AbsentOnPage),
+        evidence_level: Some(Evidence::Source),
+        suggestions: vec!["Ensure the Cookiebot script is loading in production".into()],
+        ..result(false, Severity::Warn)
+    };
+    let doc = report::json(&"demo".into(), "0.1.0", &[], &[r]);
+    let check = &doc[doc.find("\"checks\"").unwrap()..];
+    let want = r#""checks": [
+    {
+      "id": "cookiebot",
+      "title": "Cookiebot",
+      "passed": false,
+      "severity": "warn",
+      "message": "Cookiebot code found but not detected on live site",
+      "live_probe": "absent_on_page",
+      "evidence_level": "source",
+      "suggestions": [
+        "Ensure the Cookiebot script is loading in production"
+      ]
+    }
+  ]"#;
+    assert!(check.starts_with(want), "{check}");
 }
