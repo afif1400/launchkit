@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 use ureq::config::Config;
 use ureq::http::{HeaderMap, Uri};
+use ureq::tls::{RootCerts, TlsConfig};
 use ureq::unversioned::resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver};
 use ureq::unversioned::transport::{
     time, ConnectionDetails, Connector, DefaultConnector, NextTimeout, Transport,
@@ -267,6 +268,11 @@ impl Client {
             .max_response_header_size(MAX_RESPONSE_HEADER)
             .input_buffer_size(MAX_RESPONSE_HEADER + (64 << 10))
             .user_agent(USER_AGENT)
+            .tls_config(
+                TlsConfig::builder()
+                    .root_certs(RootCerts::PlatformVerifier)
+                    .build(),
+            )
             .build();
         let guard = Guard {
             exempt: exempt

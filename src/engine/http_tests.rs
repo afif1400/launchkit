@@ -722,3 +722,96 @@ fn url_parsing() {
         assert_eq!(Url::parse(bad), None, "{bad}");
     }
 }
+
+#[test]
+#[cfg(target_os = "linux")]
+fn a_certificate_from_a_ca_the_system_trusts_is_accepted() {
+    if let Some(addr) = std::env::var_os("LAUNCHKIT_TEST_TLS_ADDR") {
+        let addr = addr.into_string().unwrap();
+        let client = Client::new(Duration::from_secs(5), std::slice::from_ref(&addr));
+        let outcome = match body(&client, &format!("https://{addr}/")) {
+            Ok((status, text)) => format!("{status} {text}"),
+            Err(e) => e.to_string(),
+        };
+        assert_eq!(outcome, std::env::var("LAUNCHKIT_TEST_EXPECT").unwrap());
+        return;
+    }
+    let new_ca = |name: &str| {
+        let mut params = rcgen::CertificateParams::new(Vec::new()).unwrap();
+        params
+            .distinguished_name
+            .push(rcgen::DnType::CommonName, name);
+        params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
+        let key = rcgen::KeyPair::generate().unwrap();
+        let cert = params.self_signed(&key).unwrap();
+        (cert, rcgen::Issuer::new(params, key))
+    };
+    let (ca, issuer) = new_ca("Local site CA");
+    let (other_ca, _) = new_ca("Some other CA");
+    let server_key = rcgen::KeyPair::generate().unwrap();
+    let server_cert = rcgen::CertificateParams::new(vec!["127.0.0.1".into()])
+        .unwrap()
+        .signed_by(&server_key, &issuer)
+        .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let trusted = dir.path().join("trusted.pem");
+    let other = dir.path().join("other.pem");
+    std::fs::write(&trusted, ca.pem()).unwrap();
+    std::fs::write(&other, other_ca.pem()).unwrap();
+
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let config = Arc::new(
+        rustls::ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(
+                vec![server_cert.der().clone()],
+                rustls::pki_types::PrivateKeyDer::Pkcs8(server_key.serialize_der().into()),
+            )
+            .unwrap(),
+    );
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let config = config.clone();
+            thread::spawn(move || {
+                let conn = rustls::ServerConnection::new(config).unwrap();
+                let mut tls = rustls::StreamOwned::new(conn, stream);
+                let mut head = Vec::new();
+                let mut byte = [0u8; 1];
+                while !head.ends_with(b"\r\n\r\n") {
+                    if tls.read(&mut byte).unwrap_or(0) == 0 {
+                        return;
+                    }
+                    head.push(byte[0]);
+                }
+                let _ = tls.write_all(
+                    b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+                );
+            });
+        }
+    });
+
+    for (ca_file, expect) in [
+        (&trusted, "200 ok"),
+        (&other, "io: invalid peer certificate: UnknownIssuer"),
+    ] {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "engine::http::tests::a_certificate_from_a_ca_the_system_trusts_is_accepted",
+            ])
+            .env("LAUNCHKIT_TEST_TLS_ADDR", addr.to_string())
+            .env("LAUNCHKIT_TEST_EXPECT", expect)
+            .env("SSL_CERT_FILE", ca_file)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+    }
+}
