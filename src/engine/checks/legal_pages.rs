@@ -11,14 +11,13 @@ use std::time::Instant;
 use regex::bytes::Regex;
 
 use super::error_pages::words;
-use super::favicon::main_layout;
+use super::favicon::{main_layout, read_project_file};
 use super::wellknown::{project_rel, walk_tree};
 use super::{trim_slash, CheckResult, Context, Severity};
 use crate::engine::cancel;
 use crate::engine::http::{Client, Url, TIMEOUT};
 use crate::engine::page::{fetch_on_site, CatchAll, ProbeAnswer};
 use crate::engine::text::{contains, go_lower, go_re, CommentRes};
-use crate::engine::walk::read_source_file;
 use crate::engine::{go_to_lower, go_trim_space};
 
 const ID: &str = "legal_pages";
@@ -576,7 +575,7 @@ fn find_links(ctx: &Context, found: &mut Finds) {
             break;
         }
         let Some(content) =
-            project_rel(&file).and_then(|rel| read_source_file(&ctx.root.join(rel)).ok())
+            project_rel(&file).and_then(|rel| read_project_file(ctx.root, rel.as_bytes()))
         else {
             continue;
         };
@@ -683,7 +682,7 @@ pub fn layout_chrome(root: &Path, main_layout: &str) -> Vec<String> {
         }
         let mut next = Vec::new();
         for file in &queue {
-            let Ok(content) = read_source_file(&root.join(file)) else {
+            let Some(content) = read_project_file(root, file.as_bytes()) else {
                 continue;
             };
             let from_dir = file.rsplit_once('/').map_or(".", |(dir, _)| dir);

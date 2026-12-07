@@ -340,7 +340,7 @@ pub(super) fn main_layout<'a>(ctx: &Context<'a>) -> &'a [u8] {
 
 /// A file named in preflight.yml, read only if it is a regular file inside
 /// the project.
-fn read_project_file(root: &Path, rel: &[u8]) -> Option<Vec<u8>> {
+pub(super) fn read_project_file(root: &Path, rel: &[u8]) -> Option<Vec<u8>> {
     let file = open_regular_file_in(root, rel).ok()?;
     let mut data = Vec::new();
     file.take(MAX_SOURCE_FILE_SIZE + 1)
@@ -358,7 +358,7 @@ fn declares_favicon(ctx: &Context) -> bool {
     let configured = (!layout.is_empty())
         .then(|| project_rel(&layout))
         .flatten()
-        .map(|rel| ctx.root.join(rel));
+        .and_then(|rel| read_project_file(ctx.root, rel.as_bytes()));
     let fixed = LAYOUT_TEMPLATES
         .iter()
         .chain(&[
@@ -372,9 +372,11 @@ fn declares_favicon(ctx: &Context) -> bool {
         .map(|rel| ctx.root.join(rel));
     configured
         .into_iter()
-        .chain(fixed)
-        .chain(monorepo_app_files(ctx.root, &["layout.tsx", "layout.js"]))
-        .filter_map(|p| read_source_file(&p).ok())
+        .chain(
+            fixed
+                .chain(monorepo_app_files(ctx.root, &["layout.tsx", "layout.js"]))
+                .filter_map(|p| read_source_file(&p).ok()),
+        )
         .any(|content| {
             let text = COMMENTS.strip_code_comments(&content);
             FAVICON_LINK.is_match(&text)

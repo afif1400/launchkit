@@ -554,7 +554,9 @@ pub(super) struct TreeEntry {
 }
 
 /// `find_in_tree` that skips the directories named in `skip` and hands
-/// `visit` each entry, stopping at the first it accepts.
+/// `visit` each entry, stopping at the first it accepts whose path can be
+/// looked up. A name listed in a directory without search permission, or
+/// one past the path length limit, does not count.
 pub(super) fn walk_tree(
     root: &Path,
     dirs: &[&str],
@@ -563,7 +565,7 @@ pub(super) fn walk_tree(
 ) -> Option<String> {
     enum Item {
         Dir(PathBuf, String),
-        Leaf(TreeEntry),
+        Leaf(PathBuf, TreeEntry),
     }
     for dir in dirs {
         let top = root.join(dir);
@@ -573,8 +575,8 @@ pub(super) fn walk_tree(
         let mut stack = vec![Item::Dir(top, dir.to_string())];
         while let Some(item) = stack.pop() {
             let (path, rel) = match item {
-                Item::Leaf(entry) => {
-                    if visit(&entry) {
+                Item::Leaf(path, entry) => {
+                    if visit(&entry) && path.symlink_metadata().is_ok() {
                         return Some(entry.rel);
                     }
                     continue;
@@ -600,12 +602,15 @@ pub(super) fn walk_tree(
                         stack.push(Item::Dir(path.join(os_name), child));
                     }
                 } else {
-                    stack.push(Item::Leaf(TreeEntry {
-                        name: go_to_lower(&name),
-                        parent: parent.clone(),
-                        rel: child,
-                        regular: kind.is_file(),
-                    }));
+                    stack.push(Item::Leaf(
+                        path.join(os_name),
+                        TreeEntry {
+                            name: go_to_lower(&name),
+                            parent: parent.clone(),
+                            rel: child,
+                            regular: kind.is_file(),
+                        },
+                    ));
                 }
             }
         }
@@ -618,8 +623,18 @@ pub(super) fn walk_tree(
 /// project. A leading slash is a path inside the project, not an absolute
 /// one.
 pub(super) fn project_rel(rel: &str) -> Option<String> {
+    project_rel_on(rel, cfg!(windows))
+}
+
+/// `project_rel` with Windows path rules when `windows`: a backslash
+/// separates parts, and a drive (`C:\x`, `C:x`) or a leading backslash
+/// names a path outside the project.
+pub(super) fn project_rel_on(rel: &str, windows: bool) -> Option<String> {
+    if windows && (rel.contains(':') || rel.starts_with('\\')) {
+        return None;
+    }
     let mut parts: Vec<&str> = Vec::new();
-    for part in rel.split('/') {
+    for part in rel.split(|c| c == '/' || (windows && c == '\\')) {
         match part {
             "" | "." => {}
             ".." => {

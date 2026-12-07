@@ -1,5 +1,6 @@
 use super::error_pages_tests::{dead_site, site, suggestions, summary, url, Files, Project};
 use super::legal_pages::{self, layout_chrome, resolve_template};
+use super::wellknown::project_rel_on;
 use super::Severity;
 use crate::engine::http::tests::{reply, serve};
 use std::io::Write;
@@ -457,4 +458,42 @@ fn bytes_that_are_not_utf8_in_a_linked_href_show_as_replacement_characters() {
         r.message,
         "Found privacy at /%70rivacy-center (linked from the homepage), terms at /x/terms\u{FFFD} (linked from the homepage)"
     );
+}
+
+#[test]
+fn a_windows_layout_path_that_names_a_drive_or_its_root_is_refused() {
+    for rel in [
+        r"C:\x",
+        "C:x",
+        r"C:\proj\templates\_layout.twig",
+        r"\x",
+        r"\\host\share\x",
+    ] {
+        assert_eq!(project_rel_on(rel, true), None, "{rel}");
+    }
+}
+
+#[test]
+fn a_windows_layout_written_with_backslashes_becomes_a_slash_separated_project_path() {
+    assert_eq!(
+        project_rel_on(r"templates\layouts\_base.twig", true).as_deref(),
+        Some("templates/layouts/_base.twig")
+    );
+    assert_eq!(
+        project_rel_on(r"templates\_base.twig", false).as_deref(),
+        Some(r"templates\_base.twig")
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_layout_reached_through_a_link_out_of_the_project_is_not_read() {
+    let outside = Project::new("craft", &[("views/_layout.twig", KOBO_FOOTER)]);
+    let project = Project::new("craft", &[]).main_layout("theme/_layout.twig");
+    std::os::unix::fs::symlink(
+        outside.dir.path().join("views"),
+        project.dir.path().join("theme"),
+    )
+    .unwrap();
+    assert_eq!(project.run(legal_pages::run).message, BOTH_MISSING);
 }

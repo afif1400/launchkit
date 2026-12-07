@@ -187,3 +187,28 @@ fn a_blocked_site_leaves_what_the_source_lacks_unverified() {
         )
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn an_icon_listed_in_a_directory_that_cannot_be_searched_does_not_count() {
+    use std::os::unix::fs::PermissionsExt;
+    if unsafe { libc::geteuid() } == 0 {
+        return;
+    }
+    let project = Project::new(
+        "next",
+        &[
+            ("app/locked/icon.tsx", "x"),
+            ("app/locked/apple-icon.tsx", "x"),
+            ("app/locked/manifest.ts", "x"),
+        ],
+    );
+    let locked = project.dir.path().join("app/locked");
+    std::fs::set_permissions(&locked, PermissionsExt::from_mode(0o400)).unwrap();
+    let result = project.run(favicon::run);
+    std::fs::set_permissions(&locked, PermissionsExt::from_mode(0o755)).unwrap();
+    assert_eq!(
+        result.message,
+        "Missing: favicon, apple-touch-icon, web manifest"
+    );
+}
