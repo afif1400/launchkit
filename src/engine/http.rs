@@ -266,7 +266,14 @@ fn os_roots() -> Vec<Certificate<'static>> {
     let read = |domain| {
         let certs = TrustSettings::new(domain).iter().into_iter().flatten();
         certs
-            .map(|cert| (cert.to_der(), macos::trust_settings(&cert, domain)))
+            .map(|cert| {
+                let self_issued = cert.subject() == cert.issuer();
+                (
+                    cert.to_der(),
+                    self_issued,
+                    macos::trust_settings(&cert, domain),
+                )
+            })
             .collect()
     };
     tls_roots(
@@ -293,7 +300,7 @@ struct TrustSetting {
 struct Unreadable;
 
 #[cfg(any(target_os = "macos", test))]
-type DomainSettings = Vec<(Vec<u8>, Result<Vec<TrustSetting>, Unreadable>)>;
+type DomainSettings = Vec<(Vec<u8>, bool, Result<Vec<TrustSetting>, Unreadable>)>;
 
 #[cfg(any(target_os = "macos", test))]
 fn tls_roots(user: DomainSettings, admin: DomainSettings, system: DomainSettings) -> Vec<Vec<u8>> {
@@ -301,29 +308,36 @@ fn tls_roots(user: DomainSettings, admin: DomainSettings, system: DomainSettings
     [user, admin, system]
         .into_iter()
         .flatten()
-        .filter(|(der, _)| seen.insert(der.clone()))
-        .filter(|(_, settings)| settings.as_deref().is_ok_and(trusted_for_tls))
-        .map(|(der, _)| der)
+        .filter(|(der, _, _)| seen.insert(der.clone()))
+        .filter(|(_, self_issued, settings)| {
+            settings
+                .as_deref()
+                .is_ok_and(|entries| trusted_for_tls(entries, *self_issued))
+        })
+        .map(|(der, _, _)| der)
         .collect()
 }
 
-/// Apple's trust settings rules: an empty array means "always trust", and an
-/// entry without a result means TrustRoot.
+/// Apple's trust settings rules: an empty array means "always trust", an
+/// entry without a result means TrustRoot, and TrustRoot only anchors a
+/// self-issued certificate (any other needs TrustAsRoot).
 #[cfg(any(target_os = "macos", test))]
-fn trusted_for_tls(entries: &[TrustSetting]) -> bool {
+fn trusted_for_tls(entries: &[TrustSetting], self_issued: bool) -> bool {
     const TRUST_ROOT: i64 = 1;
     const TRUST_AS_ROOT: i64 = 2;
     const SSL_POLICY_OID: &str = "1.2.840.113635.100.1.3";
-    entries.iter().all(|e| {
-        !e.constrained
-            && e.policy_name
-                .as_deref()
-                .is_none_or(|name| name == "sslServer")
-            && e.policy_oid
-                .as_deref()
-                .is_none_or(|oid| oid == SSL_POLICY_OID)
-            && matches!(e.result.unwrap_or(TRUST_ROOT), TRUST_ROOT | TRUST_AS_ROOT)
-    })
+    let anchors = |result| result == TRUST_AS_ROOT || (result == TRUST_ROOT && self_issued);
+    (!entries.is_empty() || self_issued)
+        && entries.iter().all(|e| {
+            !e.constrained
+                && e.policy_name
+                    .as_deref()
+                    .is_none_or(|name| name == "sslServer")
+                && e.policy_oid
+                    .as_deref()
+                    .is_none_or(|oid| oid == SSL_POLICY_OID)
+                && anchors(e.result.unwrap_or(TRUST_ROOT))
+        })
 }
 
 #[cfg(target_os = "macos")]

@@ -1002,7 +1002,32 @@ fn macos_trust_settings_make_a_tls_root_only_when_every_entry_is_clean_tls_trust
             false,
         ),
     ] {
-        assert_eq!(trusted_for_tls(&entries), expect, "{name}");
+        assert_eq!(trusted_for_tls(&entries, true), expect, "{name}");
+    }
+}
+
+#[test]
+fn macos_trust_root_anchors_only_a_self_issued_certificate() {
+    for (name, entries, expect) in [
+        ("empty array", vec![], false),
+        ("TrustRoot", vec![entry(None, None, Some(1))], false),
+        (
+            "no result",
+            vec![entry(Some("sslServer"), None, None)],
+            false,
+        ),
+        (
+            "TrustAsRoot",
+            vec![entry(Some("sslServer"), None, Some(2))],
+            true,
+        ),
+        (
+            "TrustAsRoot, then TrustRoot",
+            vec![entry(None, None, Some(2)), entry(None, None, Some(1))],
+            false,
+        ),
+    ] {
+        assert_eq!(trusted_for_tls(&entries, false), expect, "{name}");
     }
 }
 
@@ -1012,17 +1037,17 @@ fn macos_user_trust_settings_override_admin_and_system() {
     let deny = Ok(vec![entry(Some("sslServer"), None, Some(3))]);
     let always = Ok(vec![]);
     let user = vec![
-        (b"user EAP-only".to_vec(), eap_only.clone()),
-        (b"user deny".to_vec(), deny),
-        (b"user unreadable".to_vec(), Err(Unreadable)),
+        (b"user EAP-only".to_vec(), true, eap_only.clone()),
+        (b"user deny".to_vec(), true, deny),
+        (b"user unreadable".to_vec(), true, Err(Unreadable)),
     ];
-    let admin = vec![(b"admin trusted".to_vec(), always.clone())];
+    let admin = vec![(b"admin trusted".to_vec(), true, always.clone())];
     let system = vec![
-        (b"user EAP-only".to_vec(), always.clone()),
-        (b"user deny".to_vec(), always.clone()),
-        (b"user unreadable".to_vec(), always.clone()),
-        (b"admin trusted".to_vec(), eap_only),
-        (b"system only".to_vec(), always),
+        (b"user EAP-only".to_vec(), true, always.clone()),
+        (b"user deny".to_vec(), true, always.clone()),
+        (b"user unreadable".to_vec(), true, always.clone()),
+        (b"admin trusted".to_vec(), true, eap_only),
+        (b"system only".to_vec(), true, always),
     ];
     assert_eq!(
         tls_roots(user, admin, system),
