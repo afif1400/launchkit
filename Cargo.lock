@@ -446,6 +446,7 @@ dependencies = [
  "psl",
  "rcgen",
  "regex",
+ "regex-syntax",
  "rustls",
  "rustls-native-certs",
  "saphyr-parser",

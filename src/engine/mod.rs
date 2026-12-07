@@ -1,5 +1,7 @@
 mod cancel;
 pub mod catalog;
+#[allow(dead_code, reason = "no check runs a service entry yet")]
+pub mod catalog_services;
 pub mod checks;
 pub mod config;
 pub mod fsutil;
@@ -17,6 +19,8 @@ pub mod report;
 #[cfg(test)]
 mod scan_tests;
 pub mod select;
+#[allow(dead_code, reason = "no check runs a service entry yet")]
+pub mod services;
 mod text;
 mod walk;
 pub mod yaml;

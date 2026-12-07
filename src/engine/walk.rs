@@ -129,7 +129,10 @@ fn is_cms_extension_dir(rel: &[u8]) -> bool {
         || (name == b"libraries" && (parent == b"web" || parent == b"docroot"))
 }
 
-/// walkPolicy with shipped=true, the only mode the debug scan uses.
+/// walkPolicy. `skip_dir` is the shipped-code walk the debug scan uses;
+/// `skip_search_dir` is the service search's, which keeps tests, scripts
+/// and CMS plugins, since a plugin's directory is often the only sign of
+/// an integration.
 pub struct Policy<'a> {
     pub root: &'a Path,
     pub tracked: Option<Paths>,
@@ -147,6 +150,14 @@ impl Policy<'_> {
     }
 
     pub fn skip_dir(&self, full: &Path) -> bool {
+        self.skips_dir(full, true)
+    }
+
+    pub fn skip_search_dir(&self, full: &Path) -> bool {
+        self.skips_dir(full, false)
+    }
+
+    fn skips_dir(&self, full: &Path, shipped: bool) -> bool {
         let rel = self.rel(full);
         let name = base(&rel);
         if one_of(name, DEPENDENCY_DIRS)
@@ -155,10 +166,10 @@ impl Policy<'_> {
         {
             return true;
         }
-        if one_of(name, TEST_DIRS) || is_cms_extension_dir(&rel) {
+        if shipped && (one_of(name, TEST_DIRS) || is_cms_extension_dir(&rel)) {
             return true;
         }
-        if (name == b"scripts" || name == b"bin") && at_project_root(&rel) {
+        if shipped && (name == b"scripts" || name == b"bin") && at_project_root(&rel) {
             return true;
         }
         if !is_output_dir(&rel) {
@@ -167,7 +178,15 @@ impl Policy<'_> {
         if let Some(t) = &self.tracked {
             return !t.has_under(&rel);
         }
-        at_project_root(&rel) || name == b"public" || name == b"static" || name == b"assets"
+        if shipped {
+            return at_project_root(&rel)
+                || name == b"public"
+                || name == b"static"
+                || name == b"assets";
+        }
+        // An untracked web root is still searched: a script tag in
+        // public/index.html is the integration.
+        at_project_root(&rel) && !one_of(name, &["public", "static", "out", "assets"])
     }
 
     pub fn skip_file(&self, full: &Path) -> bool {
