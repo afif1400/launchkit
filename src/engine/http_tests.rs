@@ -181,6 +181,7 @@ fn a_host_with_one_public_address_keeps_only_that_address() {
 fn addr_from_url_fills_in_the_default_port() {
     for (raw, want) in [
         ("http://localhost:3000", "localhost:3000"),
+        ("http://localhost:03000", "localhost:3000"),
         ("https://example.com", "example.com:443"),
         ("http://example.com", "example.com:80"),
         ("https://example.com:8443/some/path", "example.com:8443"),

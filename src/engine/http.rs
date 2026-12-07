@@ -486,9 +486,11 @@ impl Client {
         }
     }
 
-    /// Whether this client's deadline has passed.
+    /// Whether too little of this client's deadline is left to open a
+    /// connection.
     pub fn expired(&self) -> bool {
-        self.deadline.is_some_and(|d| Instant::now() >= d)
+        self.deadline
+            .is_some_and(|d| Instant::now() + MIN_DIAL >= d)
     }
 
     /// The client for the next hop of a redirect chain, at `url`. A chain
@@ -732,11 +734,13 @@ impl Url {
             return String::new();
         }
         let port = match self.port() {
-            "" if self.scheme == "https" => "443",
-            "" => "80",
-            port => port,
+            "" if self.scheme == "https" => "443".to_string(),
+            "" => "80".to_string(),
+            port => port
+                .parse::<u16>()
+                .map_or(port.to_string(), |n| n.to_string()),
         };
-        join_host_port(&host.to_lowercase(), port)
+        join_host_port(&host.to_lowercase(), &port)
     }
 
     pub fn resolve(&self, reference: &Url) -> Url {
