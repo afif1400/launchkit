@@ -896,77 +896,111 @@ fn a_self_signed_certificate_is_refused() {
     );
 }
 
-fn entry(policy: Option<&str>, result: Option<i64>) -> TrustSetting {
+const SSL_OID: &str = "1.2.840.113635.100.1.3";
+const BASIC_X509_OID: &str = "1.2.840.113635.100.1.2";
+
+fn entry(name: Option<&str>, oid: Option<&str>, result: Option<i64>) -> TrustSetting {
     TrustSetting {
-        policy: policy.map(str::to_owned),
+        policy_name: name.map(str::to_owned),
+        policy_oid: oid.map(str::to_owned),
         result,
-        narrowed: false,
+        constrained: false,
+    }
+}
+
+fn constrained(setting: TrustSetting) -> TrustSetting {
+    TrustSetting {
+        constrained: true,
+        ..setting
     }
 }
 
 #[test]
-fn macos_trust_settings_make_a_tls_root_only_when_they_cover_tls() {
-    let narrowed = TrustSetting {
-        narrowed: true,
-        ..entry(Some("sslServer"), Some(1))
-    };
+fn macos_trust_settings_make_a_tls_root_only_when_every_entry_is_clean_tls_trust() {
+    let ssl_root = entry(Some("sslServer"), None, Some(1));
+    let any_root = entry(None, None, Some(1));
     for (name, entries, expect) in [
         ("empty array", vec![], true),
-        (
-            "sslServer TrustRoot",
-            vec![entry(Some("sslServer"), Some(1))],
-            true,
-        ),
+        ("sslServer TrustRoot", vec![ssl_root.clone()], true),
         (
             "sslServer TrustAsRoot",
-            vec![entry(Some("sslServer"), Some(2))],
+            vec![entry(Some("sslServer"), None, Some(2))],
             true,
         ),
         (
             "sslServer no result",
-            vec![entry(Some("sslServer"), None)],
+            vec![entry(Some("sslServer"), None, None)],
             true,
         ),
-        ("no policy TrustRoot", vec![entry(None, Some(1))], true),
+        ("no policy TrustRoot", vec![any_root.clone()], true),
         (
-            "EAP-only TrustRoot",
-            vec![entry(Some("eapServer"), Some(1))],
+            "sslServer by OID only",
+            vec![entry(None, Some(SSL_OID), Some(1))],
+            true,
+        ),
+        (
+            "sslServer by name and OID",
+            vec![entry(Some("sslServer"), Some(SSL_OID), Some(1))],
+            true,
+        ),
+        (
+            "two clean entries",
+            vec![ssl_root.clone(), any_root.clone()],
+            true,
+        ),
+        (
+            "Basic X.509 OID without name, then TrustRoot",
+            vec![entry(None, Some(BASIC_X509_OID), Some(1)), any_root.clone()],
             false,
         ),
         (
-            "EAP and basicX509 TrustAsRoot",
+            "host-scoped Deny, then TrustRoot",
             vec![
-                entry(Some("eapServer"), Some(2)),
-                entry(Some("basicX509"), Some(2)),
+                constrained(entry(Some("sslServer"), None, Some(3))),
+                any_root.clone(),
             ],
             false,
         ),
         (
-            "basicX509-only",
-            vec![entry(Some("basicX509"), Some(1))],
+            "Unspecified, then TrustRoot",
+            vec![entry(None, None, Some(4)), ssl_root.clone()],
+            false,
+        ),
+        (
+            "sslServer name with another OID",
+            vec![entry(Some("sslServer"), Some(BASIC_X509_OID), Some(1))],
+            false,
+        ),
+        (
+            "sslServer TrustRoot for one host",
+            vec![constrained(ssl_root.clone())],
+            false,
+        ),
+        (
+            "EAP-only",
+            vec![entry(Some("eapServer"), None, Some(1))],
             false,
         ),
         (
             "sslServer Deny",
-            vec![entry(Some("sslServer"), Some(3))],
+            vec![entry(Some("sslServer"), None, Some(3))],
             false,
         ),
         (
             "sslServer Unspecified",
-            vec![entry(Some("sslServer"), Some(4))],
+            vec![entry(Some("sslServer"), None, Some(4))],
             false,
         ),
         (
-            "Unspecified then TrustRoot",
-            vec![entry(None, Some(4)), entry(Some("sslServer"), Some(1))],
-            true,
-        ),
-        (
-            "Deny then TrustRoot",
-            vec![entry(Some("sslServer"), Some(3)), entry(None, Some(1))],
+            "sslServer Invalid",
+            vec![entry(Some("sslServer"), None, Some(0))],
             false,
         ),
-        ("one host only", vec![narrowed], false),
+        (
+            "clean entry, then EAP",
+            vec![ssl_root, entry(Some("eapServer"), None, Some(1))],
+            false,
+        ),
     ] {
         assert_eq!(trusted_for_tls(&entries), expect, "{name}");
     }
@@ -974,8 +1008,8 @@ fn macos_trust_settings_make_a_tls_root_only_when_they_cover_tls() {
 
 #[test]
 fn macos_user_trust_settings_override_admin_and_system() {
-    let eap_only = Ok(vec![entry(Some("eapServer"), Some(1))]);
-    let deny = Ok(vec![entry(Some("sslServer"), Some(3))]);
+    let eap_only = Ok(vec![entry(Some("eapServer"), None, Some(1))]);
+    let deny = Ok(vec![entry(Some("sslServer"), None, Some(3))]);
     let always = Ok(vec![]);
     let user = vec![
         (b"user EAP-only".to_vec(), eap_only.clone()),

@@ -282,9 +282,10 @@ fn os_roots() -> Vec<Certificate<'static>> {
 #[cfg(any(target_os = "macos", test))]
 #[derive(Clone)]
 struct TrustSetting {
-    policy: Option<String>,
+    policy_name: Option<String>,
+    policy_oid: Option<String>,
     result: Option<i64>,
-    narrowed: bool,
+    constrained: bool,
 }
 
 #[cfg(any(target_os = "macos", test))]
@@ -312,19 +313,17 @@ fn tls_roots(user: DomainSettings, admin: DomainSettings, system: DomainSettings
 fn trusted_for_tls(entries: &[TrustSetting]) -> bool {
     const TRUST_ROOT: i64 = 1;
     const TRUST_AS_ROOT: i64 = 2;
-    const DENY: i64 = 3;
-    if entries.is_empty() {
-        return true;
-    }
-    entries
-        .iter()
-        .filter(|e| !e.narrowed && e.policy.as_deref().is_none_or(|p| p == "sslServer"))
-        .find_map(|e| match e.result.unwrap_or(TRUST_ROOT) {
-            TRUST_ROOT | TRUST_AS_ROOT => Some(true),
-            DENY => Some(false),
-            _ => None,
-        })
-        .unwrap_or(false)
+    const SSL_POLICY_OID: &str = "1.2.840.113635.100.1.3";
+    entries.iter().all(|e| {
+        !e.constrained
+            && e.policy_name
+                .as_deref()
+                .is_none_or(|name| name == "sslServer")
+            && e.policy_oid
+                .as_deref()
+                .is_none_or(|oid| oid == SSL_POLICY_OID)
+            && matches!(e.result.unwrap_or(TRUST_ROOT), TRUST_ROOT | TRUST_AS_ROOT)
+    })
 }
 
 #[cfg(target_os = "macos")]
@@ -333,11 +332,13 @@ mod macos {
 
     use core_foundation::array::{CFArray, CFArrayRef};
     use core_foundation::base::{CFType, TCFType};
-    use core_foundation::dictionary::CFDictionary;
+    use core_foundation::dictionary::{CFDictionary, CFDictionaryRef};
     use core_foundation::number::CFNumber;
-    use core_foundation::string::CFString;
+    use core_foundation::string::{CFString, CFStringRef};
     use security_framework::certificate::SecCertificate;
+    use security_framework::policy::SecPolicy;
     use security_framework::trust_settings::Domain;
+    use security_framework_sys::base::SecPolicyRef;
     use security_framework_sys::trust_settings::SecTrustSettingsCopyTrustSettings;
 
     use super::{TrustSetting, Unreadable};
@@ -364,26 +365,47 @@ mod macos {
                     let key = CFString::from_static_string(key);
                     dict.find(key.as_CFTypeRef()).map(|value| cf(*value))
                 };
+                let known = [
+                    "kSecTrustSettingsPolicyName",
+                    "kSecTrustSettingsPolicy",
+                    "kSecTrustSettingsResult",
+                ];
                 Some(TrustSetting {
-                    policy: match get("kSecTrustSettingsPolicyName") {
+                    policy_name: match get("kSecTrustSettingsPolicyName") {
                         Some(name) => Some(name.downcast::<CFString>()?.to_string()),
+                        None => None,
+                    },
+                    policy_oid: match get("kSecTrustSettingsPolicy") {
+                        Some(policy) => Some(policy_oid(&policy.downcast::<SecPolicy>()?)?),
                         None => None,
                     },
                     result: match get("kSecTrustSettingsResult") {
                         Some(result) => Some(result.downcast::<CFNumber>()?.to_i64()?),
                         None => None,
                     },
-                    narrowed: [
-                        "kSecTrustSettingsPolicyString",
-                        "kSecTrustSettingsApplication",
-                        "kSecTrustSettingsKeyUsage",
-                    ]
-                    .into_iter()
-                    .any(|key| get(key).is_some()),
+                    constrained: dict.len()
+                        > known.into_iter().filter(|&k| get(k).is_some()).count(),
                 })
             })
             .collect::<Option<_>>()
             .ok_or(Unreadable)
+    }
+
+    fn policy_oid(policy: &SecPolicy) -> Option<String> {
+        let properties = unsafe { SecPolicyCopyProperties(policy.as_concrete_TypeRef()) };
+        if properties.is_null() {
+            return None;
+        }
+        // SAFETY: a Copy function hands the caller ownership (create rule).
+        let properties: CFDictionary = unsafe { CFDictionary::wrap_under_create_rule(properties) };
+        let oid = properties.find(unsafe { kSecPolicyOid }.cast())?;
+        Some(cf(*oid).downcast::<CFString>()?.to_string())
+    }
+
+    #[link(name = "Security", kind = "framework")]
+    extern "C" {
+        static kSecPolicyOid: CFStringRef;
+        fn SecPolicyCopyProperties(policy: SecPolicyRef) -> CFDictionaryRef;
     }
 
     fn cf(value: *const c_void) -> CFType {
