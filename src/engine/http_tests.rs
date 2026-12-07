@@ -312,7 +312,7 @@ fn a_redirect_to_ipv6_loopback_is_refused() {
 }
 
 #[test]
-fn follows_ten_redirects_and_refuses_the_eleventh() {
+fn follows_nine_redirects_and_refuses_the_tenth() {
     let addr = serve(|path, s| {
         let n: u32 = path.trim_start_matches('/').parse().unwrap_or(0);
         if n == 0 {
@@ -323,13 +323,15 @@ fn follows_ten_redirects_and_refuses_the_eleventh() {
     });
     let client = client(&[addr]);
     assert_eq!(
-        body(&client, &format!("http://{addr}/10")).unwrap(),
+        body(&client, &format!("http://{addr}/9")).unwrap(),
         (200, "landed".to_string())
     );
-    assert!(matches!(
-        body(&client, &format!("http://{addr}/11")),
-        Err(Error::Request(_))
-    ));
+    assert_eq!(
+        body(&client, &format!("http://{addr}/10"))
+            .unwrap_err()
+            .to_string(),
+        "too many redirects"
+    );
 }
 
 #[test]

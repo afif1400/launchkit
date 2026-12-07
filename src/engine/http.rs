@@ -24,7 +24,7 @@ pub const TIMEOUT: Duration = Duration::from_secs(10);
 
 pub const MAX_RESPONSE_BODY: u64 = 5 << 20;
 
-const MAX_REDIRECTS: u32 = 10;
+const MAX_REDIRECTS: u32 = 9;
 
 const REDIRECT_STATUSES: [u16; 5] = [301, 302, 303, 307, 308];
 
