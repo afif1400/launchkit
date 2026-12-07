@@ -248,12 +248,148 @@ fn halving_share(left: Duration, count: usize) -> Duration {
 
 /// Checked by rustls, not the OS: the OS may fetch issuers and revocation
 /// data from URLs in the server's certificate, past the address guard.
+#[cfg(not(target_os = "macos"))]
 fn os_roots() -> Vec<Certificate<'static>> {
     rustls_native_certs::load_native_certs()
         .certs
         .iter()
         .map(|der| Certificate::from_der(der).to_owned())
         .collect()
+}
+
+/// Checked by rustls, not the OS: the OS may fetch issuers and revocation
+/// data from URLs in the server's certificate, past the address guard.
+#[cfg(target_os = "macos")]
+fn os_roots() -> Vec<Certificate<'static>> {
+    use security_framework::trust_settings::{Domain, TrustSettings};
+
+    let read = |domain| {
+        let certs = TrustSettings::new(domain).iter().into_iter().flatten();
+        certs
+            .map(|cert| (cert.to_der(), macos::trust_settings(&cert, domain)))
+            .collect()
+    };
+    tls_roots(
+        read(Domain::User),
+        read(Domain::Admin),
+        read(Domain::System),
+    )
+    .iter()
+    .map(|der| Certificate::from_der(der).to_owned())
+    .collect()
+}
+
+#[cfg(any(target_os = "macos", test))]
+#[derive(Clone)]
+struct TrustSetting {
+    policy: Option<String>,
+    result: Option<i64>,
+    narrowed: bool,
+}
+
+#[cfg(any(target_os = "macos", test))]
+#[derive(Clone)]
+struct Unreadable;
+
+#[cfg(any(target_os = "macos", test))]
+type DomainSettings = Vec<(Vec<u8>, Result<Vec<TrustSetting>, Unreadable>)>;
+
+#[cfg(any(target_os = "macos", test))]
+fn tls_roots(user: DomainSettings, admin: DomainSettings, system: DomainSettings) -> Vec<Vec<u8>> {
+    let mut seen = HashSet::new();
+    [user, admin, system]
+        .into_iter()
+        .flatten()
+        .filter(|(der, _)| seen.insert(der.clone()))
+        .filter(|(_, settings)| settings.as_deref().is_ok_and(trusted_for_tls))
+        .map(|(der, _)| der)
+        .collect()
+}
+
+/// Apple's trust settings rules: an empty array means "always trust", and an
+/// entry without a result means TrustRoot.
+#[cfg(any(target_os = "macos", test))]
+fn trusted_for_tls(entries: &[TrustSetting]) -> bool {
+    const TRUST_ROOT: i64 = 1;
+    const TRUST_AS_ROOT: i64 = 2;
+    const DENY: i64 = 3;
+    if entries.is_empty() {
+        return true;
+    }
+    entries
+        .iter()
+        .filter(|e| !e.narrowed && e.policy.as_deref().is_none_or(|p| p == "sslServer"))
+        .find_map(|e| match e.result.unwrap_or(TRUST_ROOT) {
+            TRUST_ROOT | TRUST_AS_ROOT => Some(true),
+            DENY => Some(false),
+            _ => None,
+        })
+        .unwrap_or(false)
+}
+
+#[cfg(target_os = "macos")]
+mod macos {
+    use std::ffi::c_void;
+
+    use core_foundation::array::{CFArray, CFArrayRef};
+    use core_foundation::base::{CFType, TCFType};
+    use core_foundation::dictionary::CFDictionary;
+    use core_foundation::number::CFNumber;
+    use core_foundation::string::CFString;
+    use security_framework::certificate::SecCertificate;
+    use security_framework::trust_settings::Domain;
+    use security_framework_sys::trust_settings::SecTrustSettingsCopyTrustSettings;
+
+    use super::{TrustSetting, Unreadable};
+
+    pub fn trust_settings(
+        cert: &SecCertificate,
+        domain: Domain,
+    ) -> Result<Vec<TrustSetting>, Unreadable> {
+        let mut array: CFArrayRef = std::ptr::null();
+        let status = unsafe {
+            SecTrustSettingsCopyTrustSettings(cert.as_concrete_TypeRef(), domain.into(), &mut array)
+        };
+        if status != 0 || array.is_null() {
+            return Err(Unreadable);
+        }
+        // SAFETY: a Copy function hands the caller ownership (create rule).
+        let array: CFArray = unsafe { CFArray::wrap_under_create_rule(array) };
+        array
+            .get_all_values()
+            .into_iter()
+            .map(|item| {
+                let dict = cf(item).downcast::<CFDictionary>()?;
+                let get = |key| {
+                    let key = CFString::from_static_string(key);
+                    dict.find(key.as_CFTypeRef()).map(|value| cf(*value))
+                };
+                Some(TrustSetting {
+                    policy: match get("kSecTrustSettingsPolicyName") {
+                        Some(name) => Some(name.downcast::<CFString>()?.to_string()),
+                        None => None,
+                    },
+                    result: match get("kSecTrustSettingsResult") {
+                        Some(result) => Some(result.downcast::<CFNumber>()?.to_i64()?),
+                        None => None,
+                    },
+                    narrowed: [
+                        "kSecTrustSettingsPolicyString",
+                        "kSecTrustSettingsApplication",
+                        "kSecTrustSettingsKeyUsage",
+                    ]
+                    .into_iter()
+                    .any(|key| get(key).is_some()),
+                })
+            })
+            .collect::<Option<_>>()
+            .ok_or(Unreadable)
+    }
+
+    fn cf(value: *const c_void) -> CFType {
+        // SAFETY: CF containers hold non-null CF objects; the get rule retains it.
+        unsafe { CFType::wrap_under_get_rule(value) }
+    }
 }
 
 /// A blocking client for one scan. It never uses a proxy: through one, the

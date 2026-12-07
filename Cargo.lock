@@ -438,6 +438,7 @@ name = "launchkit"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "core-foundation",
  "dirs",
  "flate2",
  "html5gum",
@@ -448,6 +449,8 @@ dependencies = [
  "rustls",
  "rustls-native-certs",
  "saphyr-parser",
+ "security-framework",
+ "security-framework-sys",
  "serde",
  "serde_json",
  "sha2",

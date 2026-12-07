@@ -1,4 +1,7 @@
-use super::{addr_from_url, is_local_url, is_private_ip, public_ips, Client, Dial, Error, Url};
+use super::{
+    addr_from_url, is_local_url, is_private_ip, public_ips, tls_roots, trusted_for_tls, Client,
+    Dial, Error, TrustSetting, Unreadable, Url,
+};
 use std::io::{Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::sync::Arc;
@@ -891,4 +894,110 @@ fn a_self_signed_certificate_is_refused() {
         outcome.unwrap_err().to_string(),
         "io: invalid peer certificate: UnknownIssuer"
     );
+}
+
+fn entry(policy: Option<&str>, result: Option<i64>) -> TrustSetting {
+    TrustSetting {
+        policy: policy.map(str::to_owned),
+        result,
+        narrowed: false,
+    }
+}
+
+#[test]
+fn macos_trust_settings_make_a_tls_root_only_when_they_cover_tls() {
+    let narrowed = TrustSetting {
+        narrowed: true,
+        ..entry(Some("sslServer"), Some(1))
+    };
+    for (name, entries, expect) in [
+        ("empty array", vec![], true),
+        (
+            "sslServer TrustRoot",
+            vec![entry(Some("sslServer"), Some(1))],
+            true,
+        ),
+        (
+            "sslServer TrustAsRoot",
+            vec![entry(Some("sslServer"), Some(2))],
+            true,
+        ),
+        (
+            "sslServer no result",
+            vec![entry(Some("sslServer"), None)],
+            true,
+        ),
+        ("no policy TrustRoot", vec![entry(None, Some(1))], true),
+        (
+            "EAP-only TrustRoot",
+            vec![entry(Some("eapServer"), Some(1))],
+            false,
+        ),
+        (
+            "EAP and basicX509 TrustAsRoot",
+            vec![
+                entry(Some("eapServer"), Some(2)),
+                entry(Some("basicX509"), Some(2)),
+            ],
+            false,
+        ),
+        (
+            "basicX509-only",
+            vec![entry(Some("basicX509"), Some(1))],
+            false,
+        ),
+        (
+            "sslServer Deny",
+            vec![entry(Some("sslServer"), Some(3))],
+            false,
+        ),
+        (
+            "sslServer Unspecified",
+            vec![entry(Some("sslServer"), Some(4))],
+            false,
+        ),
+        (
+            "Unspecified then TrustRoot",
+            vec![entry(None, Some(4)), entry(Some("sslServer"), Some(1))],
+            true,
+        ),
+        (
+            "Deny then TrustRoot",
+            vec![entry(Some("sslServer"), Some(3)), entry(None, Some(1))],
+            false,
+        ),
+        ("one host only", vec![narrowed], false),
+    ] {
+        assert_eq!(trusted_for_tls(&entries), expect, "{name}");
+    }
+}
+
+#[test]
+fn macos_user_trust_settings_override_admin_and_system() {
+    let eap_only = Ok(vec![entry(Some("eapServer"), Some(1))]);
+    let deny = Ok(vec![entry(Some("sslServer"), Some(3))]);
+    let always = Ok(vec![]);
+    let user = vec![
+        (b"user EAP-only".to_vec(), eap_only.clone()),
+        (b"user deny".to_vec(), deny),
+        (b"user unreadable".to_vec(), Err(Unreadable)),
+    ];
+    let admin = vec![(b"admin trusted".to_vec(), always.clone())];
+    let system = vec![
+        (b"user EAP-only".to_vec(), always.clone()),
+        (b"user deny".to_vec(), always.clone()),
+        (b"user unreadable".to_vec(), always.clone()),
+        (b"admin trusted".to_vec(), eap_only),
+        (b"system only".to_vec(), always),
+    ];
+    assert_eq!(
+        tls_roots(user, admin, system),
+        vec![b"admin trusted".to_vec(), b"system only".to_vec()]
+    );
+}
+
+#[test]
+#[cfg(target_os = "macos")]
+fn macos_system_roots_load() {
+    assert!(!super::os_roots().is_empty());
 }
