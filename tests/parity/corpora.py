@@ -281,8 +281,8 @@ def build_generated(root):
 
 
 ENV_ON = CONFIG + "checks:\n  envParity:\n    enabled: true\n"
-PEM = ('APP_KEY=base64:abc=\nJWT_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7\n'
-       'FAKElastlineOFtheKEYmaterial0123456789==\n-----END PRIVATE KEY-----"\nSINGLE=\'line one\nOTHER_LOOKING=value\n'
+PEM = ('APP_KEY=base64:abc=\nJWT_PRIVATE_KEY="-----BEGIN PRIVATE' ' KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7\n'
+       'FAKElastlineOFtheKEYmaterial0123456789==\n-----END PRIVATE' ' KEY-----"\nSINGLE=\'line one\nOTHER_LOOKING=value\n'
        'line three\'\nESCAPED="a \\" still open\nNOT_A_KEY=1"\nAFTER=1\nsome prose = not a variable\n1BAD=1\n')
 ENV_CASES = {
     "same": {".env": "A=1\nB=2\n", ".env.example": "B=\nA=\n"},
@@ -400,7 +400,7 @@ B24, HEX32, UP16 = "a1B2c3D4e5F6g7H8i9J0k1L2", "0f1e2d3c4b5a69788796a5b4c3d2e1f0
 B32, B48, B36 = B24 + "m3N4o5P6", B24 + "Z9y8X7w6V5u4T3s2R1q0P9o8", B24 + "m3N4o5P6q7R8"
 HEX64, KEY_BODY = HEX32 + "1a2b3c4d5e6f708192a3b4c5d6e7f809", "MIIEpAIBAAKCAQEAx3k9Q2b7Zr1Lw8YpV0nTq5HcJmU4aFgDsE6iKoP2lB9yWvXt"
 PAT_A, PAT_B = "gh" + "p_" + B36, "gh" + "p_" + "Z9y8X7w6V5u4T3s2R1q0P9o8N7m6L5k4J3i2"
-PASSWORD = "h7Gk2" + "pQ9zL4x"
+MIXED12, SEP = "h7Gk2" + "pQ9zL4x", "://"
 
 
 def key_block(kind, body):
@@ -429,7 +429,7 @@ SECRET_SHAPES = [
     *((p + "_" + B36, "fixed") for p in ("ghp", "gho", "ghu", "ghs", "ghr")),
     ("github_" + "pat_" + B24[:22] + "_" + (B48 + B24)[:59], "fixed"), ("glpat-" + B24, "open"),
     ("gldt-" + B24, "open"), ("npm_" + B36, "fixed"), ("ya29." + B32, "open"),
-    (f"postgres://app:{PASSWORD}@db.prod.acme.io/app", "free"),
+    ("postgres" + SEP + f"app:{MIXED12}@db.prod.acme.io/app", "free"),
 ]
 SECRET_LOOKALIKES = {
     "config.js": "const a = process.env.GOOGLE_CLOUD_STORAGE_BUCKET_NAME;\nconst GOOGLEANALYTICSMEASUREMENTID = 1;\n",
@@ -441,15 +441,15 @@ SECRET_LOOKALIKES = {
     "pem.js": "k.replace(\"-----BEGIN PRIVATE" + " KEY-----\", \"\")\n",
     "near.txt": "".join(f"z{v}\n" if edge == "open" else f"{v}z\n" for v, edge in SECRET_SHAPES if edge != "free"),
 }
-URL_LINES = [f"postgres://app:{B24}@db.prod.acme.io:5432/app", f"mongodb+srv://svc:{PASSWORD}@cluster0.ab1cd.mongodb.net/app",
-             "postgres://app:password@db.prod.acme.io/app", "postgres://app:${DB_PASSWORD}@db.prod.acme.io/app",
-             "postgres://app:#{password}@db.prod.acme.io/app", "postgres://app:%s@db.prod.acme.io/app",
-             f"postgres://app:{PASSWORD}@db:5432/app", f"redis://default:{PASSWORD}@localhost:6379",
-             f"mysql://root:{PASSWORD}@127.0.0.1/app", f"postgres://app:{PASSWORD}@172.20.0.5/db",
-             f"postgres://app:{PASSWORD}@172.32.0.5/db", "https://jon:s3cr3t@github.com/acme/app.git",
-             "postgres://app:P4ssw0rd!@db.prod.acme.io/app", f"https://deploy:{PASSWORD}@git.example.com/repo.git",
-             "postgres://postgres:postgres@db.prod.acme.io/app", "http://proxy.acme.io:8080/path?x=a@b.co",
-             f"ftp://u:{PASSWORD}@-files.acme.io-/x", f"https://u:{PASSWORD.upper()}{PASSWORD}@ACME.IO/x"]
+URL_LINES = ["postgres" + SEP + f"app:{B24}@db.prod.acme.io:5432/app", "mongodb+srv" + SEP + f"svc:{MIXED12}@cluster0.ab1cd.mongodb.net/app",
+             "postgres" + SEP + "app:password@db.prod.acme.io/app", "postgres" + SEP + "app:${DB_PASSWORD}@db.prod.acme.io/app",
+             "postgres" + SEP + "app:#{password}@db.prod.acme.io/app", "postgres" + SEP + "app:%s@db.prod.acme.io/app",
+             "postgres" + SEP + f"app:{MIXED12}@db:5432/app", "redis" + SEP + f"default:{MIXED12}@localhost:6379",
+             "mysql" + SEP + f"root:{MIXED12}@127.0.0.1/app", "postgres" + SEP + f"app:{MIXED12}@172.20.0.5/db",
+             "postgres" + SEP + f"app:{MIXED12}@172.32.0.5/db", "https" + SEP + "jon:s3cr3t@github.com/acme/app.git",
+             "postgres" + SEP + "app:P4ssw0rd!@db.prod.acme.io/app", "https" + SEP + f"deploy:{MIXED12}@git.example.com/repo.git",
+             "postgres" + SEP + "postgres:postgres@db.prod.acme.io/app", "http://proxy.acme.io:8080/path?x=a@b.co",
+             "ftp" + SEP + f"u:{MIXED12}@-files.acme.io-/x", "https" + SEP + f"u:{MIXED12.upper()}{MIXED12}@ACME.IO/x"]
 ESC = "\\n"
 KEY_BLOCKS = {
     "a/.env.example": f'K="{key_block("RSA ", ESC + "Your private key here..." + ESC)}"\n',

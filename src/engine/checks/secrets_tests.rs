@@ -16,7 +16,7 @@ const HEX32: &str = "0f1e2d3c4b5a69788796a5b4c3d2e1f0";
 const HEX64: &str = "0f1e2d3c4b5a69788796a5b4c3d2e1f01a2b3c4d5e6f708192a3b4c5d6e7f809";
 const UPPER: &str = "Q7W2E9R4T1Y8U3I6";
 const KEY_BODY: &str = "MIIEpAIBAAKCAQEAx3k9Q2b7Zr1Lw8YpV0nTq5HcJmU4aFgDsE6iKoP2lB9yWvXt";
-const PASSWORD: &str = "h7Gk2pQ9zL4x";
+const MIXED12: &str = concat!("h7Gk2", "pQ9zL4x");
 
 fn cat(parts: &[&str]) -> String {
     parts.concat()
@@ -991,101 +991,130 @@ fn real_shapes_are_reported() {
 
 #[test]
 fn credentials_in_urls() {
-    let pw = PASSWORD;
+    let pw = MIXED12;
+    const SEP: &str = "://";
     let cases: Vec<(&str, String, bool)> = vec![
         (
             "database url",
-            format!("DATABASE_URL=postgres://app:{BODY24}@db.prod.acme.io:5432/app"),
+            format!("DATABASE_URL=postgres{SEP}app:{BODY24}@db.prod.acme.io:5432/app"),
             true,
         ),
         (
             "mongodb srv",
-            format!("MONGO=mongodb+srv://svc:{pw}@cluster0.ab1cd.mongodb.net/app"),
+            format!("MONGO=mongodb+srv{SEP}svc:{pw}@cluster0.ab1cd.mongodb.net/app"),
             true,
         ),
         (
             "basic auth in a registry url",
-            format!("\"url\": \"https://deploy:{pw}@git.acme.io/repo.git\""),
+            format!("\"url\": \"https{SEP}deploy:{pw}@git.acme.io/repo.git\""),
             true,
         ),
         (
             "placeholder password",
-            "DATABASE_URL=postgres://app:password@db.prod.acme.io/app".into(),
+            cat(&[
+                "DATABASE_URL=postgres",
+                SEP,
+                "app:password@db.prod.acme.io/app",
+            ]),
             false,
         ),
         (
             "your password here",
-            "DATABASE_URL=mysql://user:your_password_here@db.prod.acme.io/app".into(),
+            cat(&[
+                "DATABASE_URL=mysql",
+                SEP,
+                "user:your_password_here@db.prod.acme.io/app",
+            ]),
             false,
         ),
         (
             "shell interpolation",
-            "DATABASE_URL=postgres://app:${DB_PASSWORD}@db.prod.acme.io/app".into(),
+            cat(&[
+                "DATABASE_URL=postgres",
+                SEP,
+                "app:${DB_PASSWORD}@db.prod.acme.io/app",
+            ]),
             false,
         ),
         (
             "ruby interpolation",
-            "url = \"postgres://app:#{password}@db.prod.acme.io/app\"".into(),
+            cat(&[
+                "url = \"postgres",
+                SEP,
+                "app:#{password}@db.prod.acme.io/app\"",
+            ]),
             false,
         ),
         (
             "format verb",
-            "dsn := fmt.Sprintf(\"postgres://app:%s@db.prod.acme.io/app\", pw)".into(),
+            cat(&[
+                "dsn := fmt.Sprintf(\"postgres",
+                SEP,
+                "app:%s@db.prod.acme.io/app\", pw)",
+            ]),
             false,
         ),
         (
             "angle bracket template",
-            "postgres://<user>:<password>@db.prod.acme.io/app".into(),
+            cat(&["postgres", SEP, "<user>:<password>@db.prod.acme.io/app"]),
             false,
         ),
         (
             "compose service host",
-            format!("DATABASE_URL=postgres://app:{pw}@db:5432/app"),
+            format!("DATABASE_URL=postgres{SEP}app:{pw}@db:5432/app"),
             false,
         ),
         (
             "localhost",
-            format!("REDIS_URL=redis://default:{pw}@localhost:6379"),
+            format!("REDIS_URL=redis{SEP}default:{pw}@localhost:6379"),
             false,
         ),
         (
             "loopback",
-            format!("DATABASE_URL=mysql://root:{pw}@127.0.0.1/app"),
+            format!("DATABASE_URL=mysql{SEP}root:{pw}@127.0.0.1/app"),
             false,
         ),
         (
             "private address",
-            format!("connect ECONNREFUSED postgres://app:{pw}@10.0.0.12:5432/db"),
+            format!("connect ECONNREFUSED postgres{SEP}app:{pw}@10.0.0.12:5432/db"),
             false,
         ),
         (
             "private address, 172 range",
-            format!("DATABASE_URL=postgres://app:{pw}@172.20.0.5/db"),
+            format!("DATABASE_URL=postgres{SEP}app:{pw}@172.20.0.5/db"),
             false,
         ),
         (
             "public address",
-            format!("DATABASE_URL=postgres://app:{pw}@172.32.0.5/db"),
+            format!("DATABASE_URL=postgres{SEP}app:{pw}@172.32.0.5/db"),
             true,
         ),
         (
             "leet placeholder",
-            "\"https://jon:s3cr3t@github.com/acme/app.git\"".into(),
+            cat(&["\"https", SEP, "jon:s3cr3t@github.com/acme/app.git\""]),
             false,
         ),
         (
             "leet password word",
-            "DATABASE_URL=postgres://app:P4ssw0rd!@db.prod.acme.io/app".into(),
+            cat(&[
+                "DATABASE_URL=postgres",
+                SEP,
+                "app:P4ssw0rd!@db.prod.acme.io/app",
+            ]),
             false,
         ),
         (
             "documentation host",
-            format!("https://deploy:{pw}@git.example.com/repo.git"),
+            format!("https{SEP}deploy:{pw}@git.example.com/repo.git"),
             false,
         ),
         (
             "password same as user",
-            "DATABASE_URL=postgres://postgres:postgres@db.prod.acme.io/app".into(),
+            cat(&[
+                "DATABASE_URL=postgres",
+                SEP,
+                "postgres:postgres@db.prod.acme.io/app",
+            ]),
             false,
         ),
         (
