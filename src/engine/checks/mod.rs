@@ -4,6 +4,9 @@ mod debug_statements_tests;
 pub mod env_parity;
 #[cfg(test)]
 mod env_parity_tests;
+pub mod image_optimization;
+#[cfg(test)]
+mod image_optimization_tests;
 pub mod license;
 #[cfg(test)]
 mod license_tests;
@@ -103,6 +106,11 @@ const PORTED: &[Check] = &[
         id: "env_parity",
         title: "Environment variables",
         run: env_parity::run,
+    },
+    Check {
+        id: "image_optimization",
+        title: "Image optimization",
+        run: image_optimization::run,
     },
     Check {
         id: "license",
