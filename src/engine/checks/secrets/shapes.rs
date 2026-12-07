@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use super::is_example_file;
 use crate::engine::go_trim_space;
 use crate::engine::text::{contains, go_lower, go_re};
@@ -228,7 +230,8 @@ pub fn find_secrets(rules: &Rules, content: &[u8], name: &[u8], path: &[u8]) -> 
     let example = is_example_file(name);
     let mut hits = Vec::new();
     let mut headers = Vec::new();
-    let mut seen: (usize, Vec<String>) = (usize::MAX, Vec::new());
+    let mut seen = (usize::MAX, HashSet::new());
+    let mut browser_line = (usize::MAX, false);
     for (line, i, s, e) in raw {
         let m = &content[s..e];
         if !plausible(&RULES[i], content, s, e) {
@@ -236,12 +239,11 @@ pub fn find_secrets(rules: &Rules, content: &[u8], name: &[u8], path: &[u8]) -> 
         }
         let fingerprint = fingerprint(m);
         if seen.0 != line {
-            seen = (line, Vec::new());
+            seen = (line, HashSet::new());
         }
-        if seen.1.contains(&fingerprint) {
+        if !seen.1.insert(fingerprint.clone()) {
             continue;
         }
-        seen.1.push(fingerprint.clone());
         let start = lines.start(line);
         if m.starts_with(b"-----BEGIN")
             && (example || !go_trim_space(&content[start..s]).is_empty())
@@ -253,7 +255,12 @@ pub fn find_secrets(rules: &Rules, content: &[u8], name: &[u8], path: &[u8]) -> 
             line: line + 1,
             label,
             fingerprint,
-            browser: label == GOOGLE_API_KEY && is_browser_key(path, lines.text(line)),
+            browser: label == GOOGLE_API_KEY && {
+                if browser_line.0 != line {
+                    browser_line = (line, is_browser_key(path, lines.text(line)));
+                }
+                browser_line.1
+            },
         });
     }
     let drop: Vec<usize> = headers

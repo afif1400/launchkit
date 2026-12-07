@@ -1454,3 +1454,27 @@ fn crlf_lines_and_more_than_five_findings() {
         ]
     );
 }
+
+#[test]
+fn many_keys_on_one_line_scan_in_linear_time() {
+    const DIGITS: &[u8] = b"BCDFGHJKLMNPQRSTVWZbcdfghjklmnpqrstvwz23456789";
+    let key = |mut n: usize| {
+        let mut tail = String::new();
+        for _ in 0..4 {
+            tail.push(DIGITS[n % DIGITS.len()] as char);
+            n /= DIGITS.len();
+        }
+        cat(&["AIza", "Sy9_bC8-dF7gH6jK5mN4pQ3rS2tVwXz", &tail])
+    };
+    let keys: Vec<String> = (0..45_000).map(|n| format!("\"{}\"", key(n))).collect();
+    let root = temp_dir();
+    write(&root, "app.js", &format!("const k=[{}];\n", keys.join(",")));
+    let start = std::time::Instant::now();
+    let r = scan(&root);
+    let elapsed = start.elapsed();
+    assert_eq!(
+        r.message,
+        "Potential secrets found in 45000 place(s) (Scanned 1 files)"
+    );
+    assert!(elapsed < std::time::Duration::from_secs(5), "{elapsed:?}");
+}
