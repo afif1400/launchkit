@@ -497,3 +497,24 @@ fn a_layout_reached_through_a_link_out_of_the_project_is_not_read() {
     .unwrap();
     assert_eq!(project.run(legal_pages::run).message, BOTH_MISSING);
 }
+
+#[cfg(unix)]
+#[test]
+fn pages_in_a_directory_that_cannot_be_searched_do_not_count() {
+    use std::os::unix::fs::PermissionsExt;
+    if unsafe { libc::geteuid() } == 0 {
+        return;
+    }
+    let project = Project::new(
+        "unknown",
+        &[
+            ("src/locked/privacy.tsx", "x"),
+            ("src/locked/terms.tsx", "x"),
+        ],
+    );
+    let locked = project.dir.path().join("src/locked");
+    std::fs::set_permissions(&locked, PermissionsExt::from_mode(0o400)).unwrap();
+    let result = project.run(legal_pages::run);
+    std::fs::set_permissions(&locked, PermissionsExt::from_mode(0o755)).unwrap();
+    assert_eq!(result.message, BOTH_MISSING);
+}

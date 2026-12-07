@@ -576,7 +576,7 @@ pub(super) fn walk_tree(
         while let Some(item) = stack.pop() {
             let (path, rel) = match item {
                 Item::Leaf(path, entry) => {
-                    if visit(&entry) && path.symlink_metadata().is_ok() {
+                    if path.symlink_metadata().is_ok() && visit(&entry) {
                         return Some(entry.rel);
                     }
                     continue;
