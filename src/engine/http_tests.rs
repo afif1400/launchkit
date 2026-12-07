@@ -386,6 +386,54 @@ fn a_proxy_scheme_cannot_reach_a_port_the_exemption_does_not_name() {
 }
 
 #[test]
+fn redirects_resolve_against_the_request_and_need_a_location() {
+    let addr = serve(|path, s| match path {
+        "/a/b?x=1" => reply(s, "302 Found", "Location: ?y=2\r\n", ""),
+        "/none" => reply(s, "302 Found", "", ""),
+        "/empty" => reply(s, "302 Found", "Location: \r\n", ""),
+        "/choices" => reply(s, "300 Multiple Choices", "Location: /landed\r\n", ""),
+        "/endless" => {
+            let _ = write!(
+                s,
+                "HTTP/1.1 302 Found\r\nLocation: /landed\r\nConnection: close\r\n\r\n"
+            );
+            while s.write_all(&[b'x'; 1 << 16]).is_ok() {}
+        }
+        other => reply(s, "200 OK", "", other),
+    });
+    let client = client(&[addr]);
+    let get = |path: &str| body(&client, &format!("http://{addr}{path}")).unwrap();
+    assert_eq!(get("/a/b?x=1"), (200, "/a/b?y=2".to_string()));
+    assert_eq!(get("/none"), (302, String::new()));
+    assert_eq!(get("/empty"), (302, String::new()));
+    assert_eq!(get("/choices"), (300, String::new()));
+    let start = Instant::now();
+    assert_eq!(get("/endless"), (200, "/landed".to_string()));
+    assert!(start.elapsed() < Duration::from_secs(1));
+}
+
+#[test]
+fn one_deadline_covers_every_redirect_hop() {
+    let addr = serve(|path, s| {
+        thread::sleep(Duration::from_millis(400));
+        let n: u32 = path.trim_start_matches('/').parse().unwrap_or(0);
+        reply(s, "302 Found", &format!("Location: /{}\r\n", n + 1), "");
+    });
+    let client = Client::new(Duration::from_secs(1), &[addr.to_string()]);
+    let start = Instant::now();
+    assert_eq!(
+        client
+            .get(&format!("http://{addr}/0"))
+            .err()
+            .map(|e| e.to_string())
+            .as_deref(),
+        Some("timeout: global")
+    );
+    let elapsed = start.elapsed();
+    assert!(elapsed < Duration::from_millis(1600), "took {elapsed:?}");
+}
+
+#[test]
 fn no_connection_starts_once_the_deadline_has_passed() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();

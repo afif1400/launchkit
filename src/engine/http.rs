@@ -26,6 +26,8 @@ pub const MAX_RESPONSE_BODY: u64 = 5 << 20;
 
 const MAX_REDIRECTS: u32 = 10;
 
+const REDIRECT_STATUSES: [u16; 5] = [301, 302, 303, 307, 308];
+
 /// ureq's shortest connect attempt; less than this left counts as none.
 const MIN_DIAL: Duration = Duration::from_millis(10);
 
@@ -247,6 +249,7 @@ fn halving_share(left: Duration, count: usize) -> Duration {
 #[derive(Clone)]
 pub struct Client {
     agent: ureq::Agent,
+    timeout: Duration,
     follow_redirects: bool,
 }
 
@@ -259,7 +262,7 @@ impl Client {
             .timeout_global(Some(timeout))
             .http_status_as_error(false)
             .proxy(None)
-            .max_redirects(MAX_REDIRECTS)
+            .max_redirects(0)
             .max_idle_connections(0)
             .max_response_header_size(MAX_RESPONSE_HEADER)
             .input_buffer_size(MAX_RESPONSE_HEADER + (64 << 10))
@@ -274,6 +277,7 @@ impl Client {
         };
         Client {
             agent: ureq::Agent::with_parts(config, Dial::default(), guard),
+            timeout,
             follow_redirects: true,
         }
     }
@@ -287,17 +291,45 @@ impl Client {
     }
 
     pub fn get(&self, url: &str) -> Result<Response, Error> {
-        let mut request = self.agent.get(url);
-        if !self.follow_redirects {
-            request = request.config().max_redirects(0).build();
+        let deadline = Instant::now() + self.timeout;
+        let mut url = url.to_string();
+        let mut redirects = 0;
+        loop {
+            let left = deadline.saturating_duration_since(Instant::now());
+            let response = self
+                .agent
+                .get(&url)
+                .config()
+                .timeout_global(Some(left))
+                .build()
+                .call()?;
+            let (parts, body) = response.into_parts();
+            let response = Response {
+                status: parts.status.as_u16(),
+                headers: parts.headers,
+                body,
+            };
+            let location = response.header("location");
+            let location = location.trim();
+            if !self.follow_redirects
+                || !REDIRECT_STATUSES.contains(&response.status)
+                || location.is_empty()
+            {
+                return Ok(response);
+            }
+            if redirects == MAX_REDIRECTS {
+                return Err(Error::Request("too many redirects".into()));
+            }
+            redirects += 1;
+            let mut next = Url::parse(&url)
+                .zip(Url::parse(location))
+                .map(|(base, reference)| base.resolve(&reference))
+                .ok_or_else(|| {
+                    Error::Request(format!("failed to parse Location header {location:?}"))
+                })?;
+            next.fragment = None;
+            url = next.to_string();
         }
-        let response = request.call()?;
-        let (parts, body) = response.into_parts();
-        Ok(Response {
-            status: parts.status.as_u16(),
-            headers: parts.headers,
-            body,
-        })
     }
 }
 
