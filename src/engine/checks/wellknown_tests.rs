@@ -11,7 +11,7 @@ use crate::engine::http::tests::{reply, serve};
 use crate::engine::http::{Client, TIMEOUT};
 use crate::engine::page::{Homepages, Page, PageFetch, ProbeCache};
 use std::io::Write;
-use std::net::{SocketAddr, TcpListener};
+use std::net::SocketAddr;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
@@ -113,12 +113,10 @@ fn status_server(status: &'static str) -> String {
     }))
 }
 
+/// A host that closes every connection without answering. It keeps its
+/// port, so a server another test starts cannot take it over.
 fn dead_server() -> String {
-    let addr = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap();
-    url(addr)
+    url(serve(|_, _| {}))
 }
 
 fn url(addr: SocketAddr) -> String {
