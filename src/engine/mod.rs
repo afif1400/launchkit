@@ -3,6 +3,7 @@ pub mod catalog;
 pub mod checks;
 pub mod config;
 pub mod fsutil;
+mod git;
 mod glob;
 mod human;
 mod isprint;
@@ -296,8 +297,9 @@ fn scan(
             Some(check) => list.push(check),
             None => {
                 return Err(format!(
-                    "Error: check {id} is not ported to Rust yet; pass --only with ported checks (debug_statements)"
-                ))
+                "Error: check {id} is not ported to Rust yet; pass --only with ported checks ({})",
+                checks::ported_ids().join(", ")
+            ))
             }
         }
     }
