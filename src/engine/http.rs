@@ -9,11 +9,12 @@ use std::collections::HashSet;
 use std::fmt;
 use std::io::{self, Read};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ureq::config::Config;
 use ureq::http::{HeaderMap, Uri};
-use ureq::tls::{RootCerts, TlsConfig};
+use ureq::tls::{Certificate, RootCerts, TlsConfig};
 use ureq::unversioned::resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver};
 use ureq::unversioned::transport::{
     time, ConnectionDetails, Connector, DefaultConnector, NextTimeout, Transport,
@@ -245,6 +246,16 @@ fn halving_share(left: Duration, count: usize) -> Duration {
     left.mul_f64(0.5 / (1.0 - 0.5f64.powi(count as i32)))
 }
 
+/// Checked by rustls, not the OS: the OS may fetch issuers and revocation
+/// data from URLs in the server's certificate, past the address guard.
+fn os_roots() -> Vec<Certificate<'static>> {
+    rustls_native_certs::load_native_certs()
+        .certs
+        .iter()
+        .map(|der| Certificate::from_der(der).to_owned())
+        .collect()
+}
+
 /// A blocking client for one scan. It never uses a proxy: through one, the
 /// address check would only ever see the proxy.
 #[derive(Clone)]
@@ -270,7 +281,7 @@ impl Client {
             .user_agent(USER_AGENT)
             .tls_config(
                 TlsConfig::builder()
-                    .root_certs(RootCerts::PlatformVerifier)
+                    .root_certs(RootCerts::Specific(Arc::new(os_roots())))
                     .build(),
             )
             .build();

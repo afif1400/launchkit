@@ -723,42 +723,27 @@ fn url_parsing() {
     }
 }
 
-#[test]
-#[cfg(target_os = "linux")]
-fn a_certificate_from_a_ca_the_system_trusts_is_accepted() {
-    if let Some(addr) = std::env::var_os("LAUNCHKIT_TEST_TLS_ADDR") {
-        let addr = addr.into_string().unwrap();
-        let client = Client::new(Duration::from_secs(5), std::slice::from_ref(&addr));
-        let outcome = match body(&client, &format!("https://{addr}/")) {
-            Ok((status, text)) => format!("{status} {text}"),
-            Err(e) => e.to_string(),
-        };
-        assert_eq!(outcome, std::env::var("LAUNCHKIT_TEST_EXPECT").unwrap());
-        return;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn new_ca(
+    name: &str,
+    parent: Option<&rcgen::Issuer<'static, rcgen::KeyPair>>,
+) -> (rcgen::Certificate, rcgen::Issuer<'static, rcgen::KeyPair>) {
+    let mut params = rcgen::CertificateParams::new(Vec::new()).unwrap();
+    params
+        .distinguished_name
+        .push(rcgen::DnType::CommonName, name);
+    params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
+    let key = rcgen::KeyPair::generate().unwrap();
+    let cert = match parent {
+        Some(parent) => params.signed_by(&key, parent),
+        None => params.self_signed(&key),
     }
-    let new_ca = |name: &str| {
-        let mut params = rcgen::CertificateParams::new(Vec::new()).unwrap();
-        params
-            .distinguished_name
-            .push(rcgen::DnType::CommonName, name);
-        params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
-        let key = rcgen::KeyPair::generate().unwrap();
-        let cert = params.self_signed(&key).unwrap();
-        (cert, rcgen::Issuer::new(params, key))
-    };
-    let (ca, issuer) = new_ca("Local site CA");
-    let (other_ca, _) = new_ca("Some other CA");
-    let server_key = rcgen::KeyPair::generate().unwrap();
-    let server_cert = rcgen::CertificateParams::new(vec!["127.0.0.1".into()])
-        .unwrap()
-        .signed_by(&server_key, &issuer)
-        .unwrap();
-    let dir = tempfile::tempdir().unwrap();
-    let trusted = dir.path().join("trusted.pem");
-    let other = dir.path().join("other.pem");
-    std::fs::write(&trusted, ca.pem()).unwrap();
-    std::fs::write(&other, other_ca.pem()).unwrap();
+    .unwrap();
+    (cert, rcgen::Issuer::new(params, key))
+}
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn serve_without_chain(cert: &rcgen::Certificate, key: &rcgen::KeyPair) -> SocketAddr {
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = Arc::new(
         rustls::ServerConfig::builder_with_provider(provider)
@@ -766,8 +751,8 @@ fn a_certificate_from_a_ca_the_system_trusts_is_accepted() {
             .unwrap()
             .with_no_client_auth()
             .with_single_cert(
-                vec![server_cert.der().clone()],
-                rustls::pki_types::PrivateKeyDer::Pkcs8(server_key.serialize_der().into()),
+                vec![cert.der().clone()],
+                rustls::pki_types::PrivateKeyDer::Pkcs8(key.serialize_der().into()),
             )
             .unwrap(),
     );
@@ -793,6 +778,35 @@ fn a_certificate_from_a_ca_the_system_trusts_is_accepted() {
             });
         }
     });
+    addr
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+fn a_certificate_from_a_ca_the_system_trusts_is_accepted() {
+    if let Some(addr) = std::env::var_os("LAUNCHKIT_TEST_TLS_ADDR") {
+        let addr = addr.into_string().unwrap();
+        let client = Client::new(Duration::from_secs(5), std::slice::from_ref(&addr));
+        let outcome = match body(&client, &format!("https://{addr}/")) {
+            Ok((status, text)) => format!("{status} {text}"),
+            Err(e) => e.to_string(),
+        };
+        assert_eq!(outcome, std::env::var("LAUNCHKIT_TEST_EXPECT").unwrap());
+        return;
+    }
+    let (ca, issuer) = new_ca("Local site CA", None);
+    let (other_ca, _) = new_ca("Some other CA", None);
+    let server_key = rcgen::KeyPair::generate().unwrap();
+    let server_cert = rcgen::CertificateParams::new(vec!["127.0.0.1".into()])
+        .unwrap()
+        .signed_by(&server_key, &issuer)
+        .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let trusted = dir.path().join("trusted.pem");
+    let other = dir.path().join("other.pem");
+    std::fs::write(&trusted, ca.pem()).unwrap();
+    std::fs::write(&other, other_ca.pem()).unwrap();
+    let addr = serve_without_chain(&server_cert, &server_key);
 
     for (ca_file, expect) in [
         (&trusted, "200 ok"),
@@ -814,4 +828,67 @@ fn a_certificate_from_a_ca_the_system_trusts_is_accepted() {
             String::from_utf8_lossy(&output.stdout)
         );
     }
+}
+
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn a_certificate_cannot_make_the_client_fetch_its_issuer_or_revocation() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let recorder = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", recorder.local_addr().unwrap());
+    let hits = Arc::new(AtomicUsize::new(0));
+    let counted = hits.clone();
+    thread::spawn(move || {
+        for _ in recorder.incoming() {
+            counted.fetch_add(1, Ordering::SeqCst);
+        }
+    });
+
+    let der = |tag: u8, body: &[u8]| [&[tag, u8::try_from(body.len()).unwrap()], body].concat();
+    let access = |method: u8, url: String| {
+        let oid = der(0x06, &[0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, method]);
+        der(0x30, &[oid, der(0x86, url.as_bytes())].concat())
+    };
+    let ca_issuers = access(2, format!("{base}/issuer.cer"));
+    let ocsp = access(1, format!("{base}/ocsp"));
+    let authority_info_access = der(0x30, &[ca_issuers, ocsp].concat());
+
+    let (_, root) = new_ca("Unknown root CA", None);
+    let (_, intermediate) = new_ca("Missing intermediate CA", Some(&root));
+    let leaf_key = rcgen::KeyPair::generate().unwrap();
+    let mut leaf = rcgen::CertificateParams::new(vec!["127.0.0.1".into()]).unwrap();
+    leaf.custom_extensions
+        .push(rcgen::CustomExtension::from_oid_content(
+            &[1, 3, 6, 1, 5, 5, 7, 1, 1],
+            authority_info_access,
+        ));
+    leaf.crl_distribution_points = vec![rcgen::CrlDistributionPoint {
+        uris: vec![format!("{base}/crl")],
+    }];
+    let leaf = leaf.signed_by(&leaf_key, &intermediate).unwrap();
+    let addr = serve_without_chain(&leaf, &leaf_key);
+
+    let outcome = body(&client(&[addr]), &format!("https://{addr}/"));
+    assert_eq!(
+        outcome.unwrap_err().to_string(),
+        "io: invalid peer certificate: UnknownIssuer"
+    );
+    assert_eq!(hits.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn a_self_signed_certificate_is_refused() {
+    let key = rcgen::KeyPair::generate().unwrap();
+    let cert = rcgen::CertificateParams::new(vec!["127.0.0.1".into()])
+        .unwrap()
+        .self_signed(&key)
+        .unwrap();
+    let addr = serve_without_chain(&cert, &key);
+    let outcome = body(&client(&[addr]), &format!("https://{addr}/"));
+    assert_eq!(
+        outcome.unwrap_err().to_string(),
+        "io: invalid peer certificate: UnknownIssuer"
+    );
 }
