@@ -1726,5 +1726,32 @@
       "a_public_base_cannot_redirect_a_probe_to_the_local_site",
       "a_redirect_chain_that_left_the_local_site_cannot_come_back_to_it"
     ]
+  },
+  {
+    "id": "site-page-probes-share-one-timeout",
+    "reason": "The error page and legal page checks give each environment one 10 s deadline, shared by the catch-all probe and every candidate path. Go gives each request its own 10 s timeout, so on a host that stalls every request its legal page check waits out the catch-all probe and then seven batches of candidate paths, over 70 s per environment. A host that answers gets the same verdict; one that answers only after the deadline reads as not answering.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_host_that_stalls_every_path_costs_each_check_one_timeout"
+    ]
+  },
+  {
+    "id": "site-page-probes-exempt-only-the-local-site",
+    "reason": "The error page and legal page checks use the scan client, which may reach the configured local sites, only for a base that is one of those sites, and a redirect chain keeps that exemption only while every hop stays on one. Go uses the scan client for every base, so a public host could redirect its probe to the local site.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_public_base_cannot_redirect_the_404_probe_to_the_local_site"
+    ]
+  },
+  {
+    "id": "homepage-link-bytes-in-message",
+    "reason": "A homepage link's href can hold bytes that are not UTF-8, and legal_pages puts the href into its message. Go's JSON writes each such byte as the escape \\ufffd; Rust's message is text, so it writes the U+FFFD character itself. The decoded JSON and the human report are the same (see config-path-bytes-in-message).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "bytes_that_are_not_utf8_in_a_linked_href_show_as_replacement_characters"
+    ]
   }
 ]
