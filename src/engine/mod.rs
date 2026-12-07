@@ -8,6 +8,8 @@ mod glob;
 pub mod http;
 mod human;
 mod isprint;
+#[allow(dead_code, reason = "no check calls it yet")]
+pub mod page;
 pub mod report;
 #[cfg(test)]
 mod scan_tests;
