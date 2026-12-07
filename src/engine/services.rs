@@ -452,8 +452,8 @@ fn env_assignment(line: &[u8]) -> Option<(Vec<u8>, &[u8])> {
     (!name.is_empty()).then_some((name, value))
 }
 
-/// Go's `strings.ToUpper`: each character's simple uppercase, and U+FFFD
-/// for each byte that is not valid UTF-8.
+/// Each character's simple uppercase, and U+FFFD for each byte that is not
+/// valid UTF-8.
 fn go_upper(s: &[u8]) -> Vec<u8> {
     if s.is_ascii() {
         return s.to_ascii_uppercase();
