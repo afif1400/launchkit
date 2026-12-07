@@ -23,7 +23,7 @@ pub struct Image {
 }
 
 pub fn run(ctx: &Context) -> CheckResult {
-    let images = large_images(ctx.root, THRESHOLD);
+    let (count, images) = large_images(ctx.root, THRESHOLD);
     let mut result = CheckResult {
         id: "image_optimization",
         title: "Image optimization",
@@ -36,29 +36,29 @@ pub fn run(ctx: &Context) -> CheckResult {
         finding_ids: Vec::new(),
         suggestions: Vec::new(),
     };
-    if images.is_empty() {
+    if count == 0 {
         return result;
     }
     result.passed = false;
     result.severity = Severity::Warn;
-    result.message = format!("Found {} large image(s) over 500KB", images.len());
+    result.message = format!("Found {count} large image(s) over 500KB");
     result.suggestions = images
         .iter()
-        .take(SHOWN)
         .map(|i| {
             [&i.rel[..], b" (", format_size(i.size).as_bytes(), b")"]
                 .concat()
                 .into()
         })
         .collect();
-    if images.len() > SHOWN {
-        let more = format!("... and {} more", images.len() - SHOWN);
+    if count > SHOWN {
+        let more = format!("... and {} more", count - SHOWN);
         result.suggestions.push(more.into_bytes().into());
     }
     result
 }
 
-pub fn large_images(root: &Path, threshold: u64) -> Vec<Image> {
+/// The number of images over `threshold` and the first `SHOWN` of them in walk order.
+pub fn large_images(root: &Path, threshold: u64) -> (usize, Vec<Image>) {
     let top = without_leading_dot_that_eats_path_length(root);
     let is_dir = |r: &&str| fs::metadata(top.join(r)).is_ok_and(|m| m.is_dir());
     let sources: Vec<&str> = SOURCE_ROOTS.iter().copied().filter(is_dir).collect();
@@ -73,22 +73,24 @@ pub fn large_images(root: &Path, threshold: u64) -> Vec<Image> {
         .filter(|r| fs::symlink_metadata(top.join(r)).is_ok_and(|m| m.is_dir()))
         .collect();
     if walked.is_empty() {
-        return Vec::new();
+        return (0, Vec::new());
     }
     let mut w = Walk {
         git: git::status(root),
         threshold,
+        count: 0,
         images: Vec::new(),
     };
     for r in walked {
         w.dir(&top.join(r), r.as_bytes().to_vec());
     }
-    w.images
+    (w.count, w.images)
 }
 
 struct Walk {
     git: Status,
     threshold: u64,
+    count: usize,
     images: Vec<Image>,
 }
 
@@ -135,7 +137,10 @@ impl Walk {
             return;
         };
         if m.len() > self.threshold {
-            self.images.push(Image { rel, size: m.len() });
+            self.count += 1;
+            if self.images.len() < SHOWN {
+                self.images.push(Image { rel, size: m.len() });
+            }
         }
     }
 }
