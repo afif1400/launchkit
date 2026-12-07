@@ -5,11 +5,11 @@ use super::wellknown::{
     parent_base_urls, valid_ads_txt, valid_llms_txt, valid_plain_text, valid_robots_txt,
     valid_sitemap, Answer, Live, LiveFile, ADS_TXT, LLMS_TXT, ROBOTS_TXT, SITEMAP,
 };
-use super::{llms_txt, robots_txt, sitemap, CheckResult, Context, Severity};
+use super::{llms_txt, robots_txt, sitemap, CheckResult, Context, Severity, Site};
 use crate::engine::config::{AdsTxtConfig, HumansTxtConfig, OptIn, PreflightConfig};
 use crate::engine::http::tests::{reply, serve};
-use crate::engine::http::TIMEOUT;
-use crate::engine::page::{Page, PageFetch};
+use crate::engine::http::{Client, TIMEOUT};
+use crate::engine::page::{Homepages, Page, PageFetch, ProbeCache};
 use std::io::Write;
 use std::net::{SocketAddr, TcpListener};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -746,7 +746,7 @@ fn one_request_for_a_file_judges_the_body_not_the_status() {
         let project = Project::new(&[]).production(base);
         let ctx = project.ctx();
         let site = ctx.site();
-        match file.fetch(&ctx, &site, &site.client, base, path) {
+        match file.fetch(&ctx, &site, TIMEOUT, base, path) {
             Answer::Served { url, .. } => Ok(url),
             Answer::Miss(note) | Answer::Unusable(note) => Err(note),
         }
@@ -1100,4 +1100,30 @@ fn a_host_that_stalls_every_path_costs_one_timeout() {
         )
     );
     assert!(took < TIMEOUT + Duration::from_secs(5), "took {took:?}");
+}
+
+#[test]
+fn a_public_base_cannot_redirect_a_probe_to_the_local_site() {
+    let local = serve(|_, s| reply(s, "200 OK", "Content-Type: text/plain\r\n", GOOD_ROBOTS));
+    let target = url(local);
+    let public =
+        serve(move |path, s| reply(s, "302 Found", &format!("Location: {target}{path}\r\n"), ""));
+    let (local_addr, public_addr) = (local.to_string(), public.to_string());
+    let project = Project::new(&[]).production(&url(local));
+    let ctx = project.ctx();
+    // The public client may reach the redirecting host, standing in for a
+    // host on the internet; only the scan client may reach the local site.
+    let site = Site {
+        client: Client::new(TIMEOUT, &[local_addr, public_addr.clone()]),
+        public: Client::new(TIMEOUT, &[public_addr]),
+        local: vec![url(local)],
+        homepages: Homepages::default(),
+        probes: ProbeCache::default(),
+    };
+    let fetch = |base: &str| match ROBOTS_TXT.fetch(&ctx, &site, TIMEOUT, base, "/robots.txt") {
+        Answer::Served { url, .. } => Ok(url),
+        Answer::Miss(note) | Answer::Unusable(note) => Err(note),
+    };
+    assert_eq!(fetch(&url(public)), Err("unreachable".to_string()));
+    assert_eq!(fetch(&url(local)), Ok(format!("{}/robots.txt", url(local))));
 }

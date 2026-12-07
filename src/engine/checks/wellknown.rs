@@ -8,7 +8,7 @@ use std::io::Read;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use regex::bytes::Regex;
 
@@ -17,7 +17,7 @@ use super::{
     Site,
 };
 use crate::engine::config::OptIn;
-use crate::engine::http::{Client, Url, TIMEOUT};
+use crate::engine::http::{Url, TIMEOUT};
 use crate::engine::page::{looks_like_html, page_digest, registrable_domain, try_url};
 use crate::engine::text::{contains, go_lower, go_re};
 use crate::engine::walk::read_source_file;
@@ -204,7 +204,7 @@ impl WellKnownFile {
         &self,
         ctx: &Context,
         site: &Site,
-        client: &Client,
+        timeout: Duration,
         base_url: &str,
         path: &str,
     ) -> Answer {
@@ -212,7 +212,8 @@ impl WellKnownFile {
         if base.is_empty() || ctx.host_unreachable(site, base) {
             return Answer::Unusable("unreachable".into());
         }
-        let (result, url) = try_url(client, &format!("{base}{path}"));
+        let client = site.client_for(base).with_timeout(timeout);
+        let (result, url) = try_url(&client, &format!("{base}{path}"));
         let Ok(response) = result else {
             return Answer::Unusable("unreachable".into());
         };
@@ -243,7 +244,7 @@ impl WellKnownFile {
         if self.weak_shape
             && site
                 .probes
-                .catch_all(&site.client, base)
+                .catch_all(site.client_for(base), base)
                 .serves_file(&page_digest(&body, path))
         {
             return wrong_shape();
@@ -263,8 +264,7 @@ impl WellKnownFile {
             if left.is_zero() {
                 break;
             }
-            let client = site.client.with_timeout(left);
-            match self.fetch(ctx, site, &client, base_url, path) {
+            match self.fetch(ctx, site, left, base_url, path) {
                 served @ Answer::Served { .. } => return served,
                 Answer::Miss(note) => {
                     miss.get_or_insert(note);

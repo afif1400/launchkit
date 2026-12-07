@@ -21,7 +21,7 @@ pub mod wellknown;
 mod wellknown_tests;
 
 use super::config::PreflightConfig;
-use super::http::Client;
+use super::http::{is_local_url, Client, TIMEOUT};
 use super::page::{prefetch_homepages, scan_client, Homepages, PageFetch, ProbeCache};
 use super::report::{go_string, go_strings};
 use super::GoString;
@@ -99,12 +99,29 @@ pub struct Context<'a> {
     pub config: &'a PreflightConfig,
 }
 
-/// The deployed site the checks ask: the scan's client, each homepage
+/// The deployed site the checks ask: the scan's clients, each homepage
 /// fetched once, and what each host serves for a path that cannot exist.
 pub struct Site {
+    /// The scan client, which may reach the configured local sites.
     pub client: Client,
+    /// A client with no exemptions, for every other base.
+    pub public: Client,
+    /// The configured URLs that are local sites, without a trailing slash.
+    pub local: Vec<String>,
     pub homepages: Homepages,
     pub probes: ProbeCache,
+}
+
+impl Site {
+    /// The client for requests to `base`. Only a configured local site gets
+    /// the scan client, so a public host cannot redirect a probe to it.
+    pub fn client_for(&self, base: &str) -> &Client {
+        if self.local.iter().any(|l| l == trim_slash(base)) {
+            &self.client
+        } else {
+            &self.public
+        }
+    }
 }
 
 type SiteKey = (GoString, GoString);
@@ -128,8 +145,16 @@ impl Context<'_> {
         cell.get_or_init(|| {
             let client = scan_client(urls);
             let homepages = prefetch_homepages(urls, &client);
+            let local = [&urls.staging, &urls.production]
+                .into_iter()
+                .map(|u| String::from_utf8_lossy(u))
+                .filter(|u| !u.is_empty() && is_local_url(u))
+                .map(|u| trim_slash(&u).to_string())
+                .collect();
             Arc::new(Site {
                 client,
+                public: Client::new(TIMEOUT, &[]),
+                local,
                 homepages,
                 probes: ProbeCache::default(),
             })

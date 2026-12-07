@@ -1714,5 +1714,14 @@
     "tests": [
       "a_host_that_stalls_every_path_costs_one_timeout"
     ]
+  },
+  {
+    "id": "well-known-probes-exempt-only-the-local-site",
+    "reason": "The well-known file checks use the scan client, which may reach the configured local sites, only for a base that is one of those sites. Every other base, a public staging or production URL or a parent domain, and its catch-all probe use a client with no exemptions, so a public host cannot redirect a probe to the local site. The other engine uses the exempting client for every base. Every corpus site is local, so no case changes (src/engine/checks/mod.rs Site::client_for).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_public_base_cannot_redirect_a_probe_to_the_local_site"
+    ]
   }
 ]
