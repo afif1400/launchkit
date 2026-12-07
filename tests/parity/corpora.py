@@ -277,6 +277,7 @@ def build_generated(root):
     corpora.update(build_env(root))
     corpora.update(build_license(root))
     corpora.update(build_secrets(root))
+    corpora.update(build_images(root))
     return corpora
 
 
@@ -610,6 +611,95 @@ def build_secrets(root):
         cfg.write(f"[core]\n\trepositoryformatversion = 1\n\tsshCommand = \"{leak}\"\n[extensions]\n\tpartialClone = origin\n"
                   "[remote \"origin\"]\n\turl = ssh://git@127.0.0.1:1/x.git\n\tpromisor = true\n\tpartialclonefilter = blob:none\n")
     write(partial, "untracked/file.txt", "x\n")
+    return corpora
+
+
+KB = 1024
+OVER = 600 * KB
+IMAGE_EXTS = ["jpg", "jpeg", "png", "gif", "webp", "svg", "bmp", "tiff"]
+IMAGE_CASES = {
+    "lower": {f"public/a.{e}": OVER for e in IMAGE_EXTS[:5]},
+    "lower-rest": {f"public/a.{e}": OVER for e in IMAGE_EXTS[5:]},
+    "upper": {f"public/a.{e.upper()}": OVER for e in IMAGE_EXTS[:5]},
+    "upper-rest": {f"public/a.{e.upper()}": OVER for e in IMAGE_EXTS[5:]},
+    "mixed": {"public/a.Jpg": OVER, "public/b.jPeG": OVER, "public/c.g\u0130f": OVER, "public/d.t\u0130FF": OVER,
+              "public/.png": OVER},
+    "not-images": {"public/a.ico": OVER, "public/a.avif": OVER, "public/png": OVER, "public/a.png.txt": OVER,
+                   "public/a.svgz": OVER, "public/a.jpg ": OVER},
+    "sizes": {"public/under.png": 500 * KB - 1, "public/at.png": 500 * KB, "public/over.png": 500 * KB + 1,
+              "public/kb.png": KB * KB - 1, "public/mb.png": KB * KB},
+    "sizes-round": {"public/a.png": 1_310_720, "public/b.png": 2_883_584, "public/c.png": 1_153_434,
+                    "public/d.png": 100 * KB * KB},
+    "many": {f"public/i{i:03d}.png": OVER + i for i in range(120)},
+    "skip-dirs": {"public/node_modules/a.png": OVER, "public/vendor/a.png": OVER, "public/.git/a.png": OVER,
+                  "public/x/cpresources/a.png": OVER, "public/Node_Modules/a.png": OVER, "public/vendors/a.png": OVER},
+    "uploads": {"web/sites/default/files/a.jpg": OVER, "web/wp-content/uploads/2026/a.jpg": OVER,
+                "public/storage/a.png": OVER, "public/x/uploads/a.png": OVER, "web/files/a.png": OVER,
+                "web/sites/files/a.png": OVER, "public/Uploads/a.png": OVER, "web/site/x/files/a.png": OVER},
+    "source-roots": {f"{r}/a.png": OVER for r in ["www", "assets", "web", "static", "public"]},
+    "source-beside-build": {"assets/a.png": OVER, "dist/a.png": OVER, "build/a.png": OVER, "out/a.png": OVER},
+    "build-roots": {f"{r}/a.png": OVER for r in ["out", "_site", "build", "dist"]},
+    "other-dirs": {"src/a.png": OVER, "images/a.png": OVER, "a.png": OVER, "Public/a.png": OVER},
+    "empty-source-root": {"public/readme.txt": 1, "dist/a.png": OVER},
+    "names": {"public/caf\u00e9 \u00fcber.png": OVER, "public/sp ace/a b.png": OVER, "public/" + "n" * 200 + ".png": OVER},
+}
+IMAGES_IGNORED = CONFIG + "ignore: [image_optimization]\n"
+
+
+def build_images(root):
+    corpora = {}
+
+    def add(name, sizes, config=CONFIG):
+        path = tree(root / f"images-{name}", {}, config)
+        for rel, size in sizes.items():
+            write(path, rel, b"")
+            os.truncate(path / rel, size)
+        corpora[f"images-{name}"] = path
+        return path
+
+    for name, sizes in IMAGE_CASES.items():
+        add(name, sizes)
+    add("ignored", {"public/a.png": OVER}, IMAGES_IGNORED)
+    add("source-root-file", {"public": OVER, "dist/a.png": OVER})
+
+    for name, sub in (("git", ""), ("git-subdir", "apps/web/")):
+        g = add(name, {})
+        git(g, "init", "-q")
+        write(g, ".gitignore", f"/{sub}public/build/\n{sub}public/cache-*.png\n/{sub}static/\n")
+        for rel in ("public/hero.png", "public/cache-0.png", "public/build/kept.png", "static/a.png"):
+            write(g, sub + rel, b"")
+            os.truncate(g / sub / rel, OVER)
+        git(g, "add", "-A")
+        git(g, "add", "-f", f"{sub}public/cache-0.png", f"{sub}public/build/kept.png")
+        git(g, "commit", "-qm", "init")
+        for rel in ("public/build/new.png", "public/cache-1.png", "public/new.png", "static/b.png"):
+            write(g, sub + rel, b"")
+            os.truncate(g / sub / rel, OVER)
+        if sub:
+            write(g, sub + "preflight.yml", CONFIG)
+            corpora[f"images-{name}"] = g / sub
+    whole = add("git-ignored-root", {"public/a.png": OVER, "dist/a.png": OVER})
+    git(whole, "init", "-q")
+    write(whole, ".gitignore", "public/\n")
+    nogit = add("no-git", {"public/build/a.png": OVER, "public/cache-1.png": OVER})
+    write(nogit, ".gitignore", "public/build/\npublic/cache-*.png\n")
+    broken = add("git-broken", {"public/a.png": OVER})
+    (broken / ".git").mkdir()
+    if os.name == "nt":
+        return corpora
+
+    add("outside", {"big.png": OVER})
+    special = add("special", {"assets/real.png": OVER, "assets/locked/a.png": OVER, "assets/exec-only/a.png": OVER,
+                              "assets/list-only/a.png": OVER, "assets/list-only/d/a.png": OVER})
+    os.symlink(root / "images-outside" / "big.png", special / "assets" / "out.png")
+    os.symlink("real.png", special / "assets" / "in.png")
+    os.symlink(root / "images-outside", special / "assets" / "linked", target_is_directory=True)
+    os.mkfifo(special / "assets" / "pipe.png")
+    (special / "assets" / "locked").chmod(0o000)
+    (special / "assets" / "exec-only").chmod(0o111)
+    (special / "assets" / "list-only").chmod(0o444)
+    linked = add("linked-root", {"dist/a.png": OVER})
+    os.symlink(root / "images-outside", linked / "public", target_is_directory=True)
     return corpora
 
 
