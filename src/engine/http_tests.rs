@@ -563,7 +563,8 @@ fn the_body_stops_at_the_response_cap() {
 fn a_gzip_body_is_decoded_and_capped() {
     use flate2::{write::GzEncoder, Compression};
     let addr = serve(|path, s| {
-        let plain = if path == "/page" {
+        let (name, encoding) = path[1..].split_once('/').unwrap_or_default();
+        let plain = if name == "page" {
             b"<title>Home</title>".to_vec()
         } else {
             vec![0; 6 << 20]
@@ -573,24 +574,27 @@ fn a_gzip_body_is_decoded_and_capped() {
         let gzip = gzip.finish().unwrap();
         let _ = write!(
             s,
-            "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: {}\r\n\r\n",
+            "HTTP/1.1 200 OK\r\nContent-Encoding: {encoding}\r\nContent-Length: {}\r\n\r\n",
             gzip.len()
         );
         let _ = s.write_all(&gzip);
     });
     let client = client(&[addr]);
-    assert_eq!(
-        body(&client, &format!("http://{addr}/page")).unwrap(),
-        (200, "<title>Home</title>".to_string())
-    );
-    let mut zeros = Vec::new();
-    client
-        .get(&format!("http://{addr}/zeros"))
-        .unwrap()
-        .into_body()
-        .read_to_end(&mut zeros)
-        .unwrap();
-    assert_eq!(zeros.len(), 5 << 20);
+    for encoding in ["gzip", "GZip"] {
+        assert_eq!(
+            body(&client, &format!("http://{addr}/page/{encoding}")).unwrap(),
+            (200, "<title>Home</title>".to_string()),
+            "{encoding}"
+        );
+        let mut zeros = Vec::new();
+        client
+            .get(&format!("http://{addr}/zeros/{encoding}"))
+            .unwrap()
+            .into_body()
+            .read_to_end(&mut zeros)
+            .unwrap();
+        assert_eq!(zeros.len(), 5 << 20, "{encoding}");
+    }
 }
 
 #[test]

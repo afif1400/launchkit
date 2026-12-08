@@ -8,6 +8,7 @@ rust-version = "1.87"
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 dirs = "6"
+flate2 = "=1.1.11"
 html5gum = "=0.9.2"
 psl = "=2.1.256"
 regex = "1"
@@ -18,9 +19,6 @@ serde_json = { version = "1", features = ["raw_value"] }
 sha2 = "0.10"
 tempfile = "3"
 ureq = { version = "=3.5.2", default-features = false, features = ["rustls", "gzip"] }
-
-[dev-dependencies]
-flate2 = "=1.1.11"
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dev-dependencies]
 rcgen = { version = "=0.14.10", default-features = false, features = ["crypto", "pem", "ring"] }

@@ -574,7 +574,15 @@ impl Response {
     }
 
     pub fn into_body(self) -> impl Read {
-        self.body.into_reader().take(MAX_RESPONSE_BODY)
+        let encoding = self.header("content-encoding");
+        let reader = self.body.into_reader();
+        let reader: Box<dyn Read + Send> =
+            if encoding != "gzip" && encoding.eq_ignore_ascii_case("gzip") {
+                Box::new(flate2::read::MultiGzDecoder::new(reader))
+            } else {
+                Box::new(reader)
+            };
+        reader.take(MAX_RESPONSE_BODY)
     }
 }
 
