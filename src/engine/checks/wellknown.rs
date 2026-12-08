@@ -486,7 +486,7 @@ const MONOREPO_ROOTS: [&str; 3] = ["apps", "packages", "services"];
 
 /// Every `<root>/<app>/<pattern>` path in a monorepo's apps, packages and
 /// services, with its project-relative form.
-fn monorepo_paths(root: &Path, patterns: &[String]) -> Vec<(PathBuf, String)> {
+pub(super) fn monorepo_paths(root: &Path, patterns: &[String]) -> Vec<(PathBuf, String)> {
     let mut paths = Vec::new();
     for mono in MONOREPO_ROOTS {
         for app in sorted_dirs(&root.join(mono)).unwrap_or_default() {
@@ -537,13 +537,35 @@ pub(super) fn find_in_tree(
     dirs: &[&str],
     matches: impl Fn(&str, &str) -> bool,
 ) -> Option<String> {
+    walk_tree(root, dirs, &["node_modules", ".git"], |e| {
+        matches(&e.name, &e.parent)
+    })
+}
+
+/// An entry `walk_tree` found that is not a directory.
+pub(super) struct TreeEntry {
+    /// The lowercased name.
+    pub name: String,
+    /// The lowercased name of the directory holding it.
+    pub parent: String,
+    /// The project-relative path.
+    pub rel: String,
+    pub regular: bool,
+}
+
+/// `find_in_tree` that skips the directories named in `skip` and hands
+/// `visit` each entry, stopping at the first it accepts whose path can be
+/// looked up. A name listed in a directory without search permission, or
+/// one past the path length limit, does not count.
+pub(super) fn walk_tree(
+    root: &Path,
+    dirs: &[&str],
+    skip: &[&str],
+    mut visit: impl FnMut(&TreeEntry) -> bool,
+) -> Option<String> {
     enum Item {
         Dir(PathBuf, String),
-        Leaf {
-            name: String,
-            parent: String,
-            rel: String,
-        },
+        Leaf(PathBuf, TreeEntry),
     }
     for dir in dirs {
         let top = root.join(dir);
@@ -553,9 +575,9 @@ pub(super) fn find_in_tree(
         let mut stack = vec![Item::Dir(top, dir.to_string())];
         while let Some(item) = stack.pop() {
             let (path, rel) = match item {
-                Item::Leaf { name, parent, rel } => {
-                    if matches(&name, &parent) {
-                        return Some(rel);
+                Item::Leaf(path, entry) => {
+                    if path.symlink_metadata().is_ok() && visit(&entry) {
+                        return Some(entry.rel);
                     }
                     continue;
                 }
@@ -576,20 +598,56 @@ pub(super) fn find_in_tree(
                 let name = String::from_utf8_lossy(os_name.as_encoded_bytes()).into_owned();
                 let child = format!("{rel}/{name}");
                 if kind.is_dir() {
-                    if name != "node_modules" && name != ".git" {
+                    if !skip.contains(&name.as_str()) {
                         stack.push(Item::Dir(path.join(os_name), child));
                     }
                 } else {
-                    stack.push(Item::Leaf {
-                        name: go_to_lower(&name),
-                        parent: parent.clone(),
-                        rel: child,
-                    });
+                    stack.push(Item::Leaf(
+                        path.join(os_name),
+                        TreeEntry {
+                            name: go_to_lower(&name),
+                            parent: parent.clone(),
+                            rel: child,
+                            regular: kind.is_file(),
+                        },
+                    ));
                 }
             }
         }
     }
     None
+}
+
+/// `rel` joined onto the project root and cleaned the way a path join
+/// does, as a slash-separated relative path; None when it leaves the
+/// project. A leading slash is a path inside the project, not an absolute
+/// one.
+pub(super) fn project_rel(rel: &str) -> Option<String> {
+    project_rel_on(rel, cfg!(windows))
+}
+
+/// `project_rel` with Windows path rules when `windows`: a backslash
+/// separates parts, and a drive (`C:\x`, `C:x`) or a leading backslash
+/// names a path outside the project.
+pub(super) fn project_rel_on(rel: &str, windows: bool) -> Option<String> {
+    if windows && (rel.contains(':') || rel.starts_with('\\')) {
+        return None;
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    for part in rel.split(|c| c == '/' || (windows && c == '\\')) {
+        match part {
+            "" | "." => {}
+            ".." => {
+                parts.pop()?;
+            }
+            _ => parts.push(part),
+        }
+    }
+    Some(if parts.is_empty() {
+        ".".into()
+    } else {
+        parts.join("/")
+    })
 }
 
 fn trim_bom(body: &[u8]) -> &[u8] {

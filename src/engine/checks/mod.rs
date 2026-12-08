@@ -4,9 +4,18 @@ mod debug_statements_tests;
 pub mod env_parity;
 #[cfg(test)]
 mod env_parity_tests;
+pub mod error_pages;
+#[cfg(test)]
+mod error_pages_tests;
+pub mod favicon;
+#[cfg(test)]
+mod favicon_tests;
 pub mod image_optimization;
 #[cfg(test)]
 mod image_optimization_tests;
+pub mod legal_pages;
+#[cfg(test)]
+mod legal_pages_tests;
 pub mod license;
 #[cfg(test)]
 mod license_tests;
@@ -69,6 +78,7 @@ impl FileCoverage {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct CheckResult {
     pub id: &'static str,
+    #[serde(serialize_with = "go_string")]
     pub title: &'static str,
     pub passed: bool,
     #[serde(skip_serializing_if = "is_false")]
@@ -322,6 +332,16 @@ const PORTED: &[Check] = &[
         run: env_parity::run,
     },
     Check {
+        id: "error_pages",
+        title: "Error pages (404, 500)",
+        run: error_pages::run,
+    },
+    Check {
+        id: "favicon",
+        title: "Favicon and app icons",
+        run: favicon::run,
+    },
+    Check {
         id: "humans_txt",
         title: "humans.txt",
         run: wellknown::humans_txt,
@@ -330,6 +350,11 @@ const PORTED: &[Check] = &[
         id: "image_optimization",
         title: "Image optimization",
         run: image_optimization::run,
+    },
+    Check {
+        id: "legal_pages",
+        title: "Privacy & Terms pages",
+        run: legal_pages::run,
     },
     Check {
         id: "license",

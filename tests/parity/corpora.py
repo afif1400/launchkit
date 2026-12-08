@@ -821,6 +821,133 @@ def build_well_known(root):
     return corpora
 
 
+KOBO_FOOTER = ('<ul>\n  <li><a href="https://www.kobo.com/termsofuse?style=onestore&amp;store=CA">Terms of Use</a></li>\n'
+               '  <li><a href="https://authorize.kobo.com/terms/privacypolicy">Privacy Policy</a></li>\n</ul>')
+LEGAL_FILES = {"app/privacy/page.tsx": "export default function P() {}", "app/terms/page.tsx": "export default function T() {}"}
+ICON_LINKS = '<head><link rel="icon" href="/brand/mark.svg"><link rel="apple-touch-icon" href="/a.png"></head>'
+
+
+def stack_config(stack, extra=""):
+    return CONFIG.replace("stack: static", f"stack: {stack}") + extra
+
+
+MAIN_LAYOUT = "checks:\n  seoMeta:\n    mainLayout: {}\n"
+
+# (files, stack, extra config) for the favicon, error page and legal page
+# checks, read from the project alone.
+PAGES_STATIC = {
+    "fav-public-ico": ({"public/favicon.ico": "x"}, "static", ""),
+    "fav-full-set": ({"public/favicon.ico": "x", "public/apple-touch-icon.png": "x", "public/site.webmanifest": "{}"}, "static", ""),
+    "fav-icon-dirs": ({"static/assets/images/favicon.png": "x", "web/favicons/apple-icon.webp": "x",
+                       "dist/favicon/manifest.json": "{}"}, "static", ""),
+    "fav-root-files": ({"icon.svg": "x", "apple-touch-icon.jpg": "x", "manifest.json": "{}"}, "static", ""),
+    "fav-root-manifest-ts": ({"manifest.ts": "x", "src/favicon.ico": "x"}, "angular", ""),
+    "fav-next-generated": ({"app/(site)/icon.tsx": "x", "app/apple-icon.v2.jsx": "x", "src/app/m/Manifest.TSX": "x"}, "next", ""),
+    "fav-next-not-generated": ({"app/icons.tsx": "x", "app/apple-icon.png.bak": "x", "app/node_modules/x/icon.tsx": "x",
+                                "app/manifest.json.ts.map": "x"}, "next", ""),
+    "fav-next-metadata": ({"app/layout.tsx": "export const metadata = { icons: { icon: '/b.svg', apple: '/a.png' } }\n",
+                           "app/manifest.ts": "x"}, "next", ""),
+    "fav-next-metadata-string": ({"src/app/layout.jsx": "export const metadata = { icons: ['/b.png'] }\n"}, "next", ""),
+    "fav-next-metadata-commented": ({"app/layout.tsx": "// icons: { icon: '/x', apple: '/y' }\n/* icons: '/z' */\n"}, "next", ""),
+    "fav-declared-link": ({"templates/_layout.twig": '<link href="/brand/mark.svg" rel="icon shortcut">\n{# apple-touch-icon #}'}, "craft", ""),
+    "fav-declared-commented": ({"src/index.html": '<html><head><!-- <link rel="icon" href="favicon.ico"> --></head></html>'}, "angular", ""),
+    "fav-rails-tag": ({"app/views/layouts/application.html.erb": "<head><%= favicon_link_tag 'x.png' %>"
+                       "<link rel=\"apple-touch-icon\" href=\"/a.png\"></head>"}, "rails", ""),
+    "fav-sveltekit": ({"src/app.html": '<head><link rel="icon" href="%sveltekit.assets%/brand.png" /></head>'}, "svelte", ""),
+    "fav-monorepo": ({"apps/web/app/favicon.ico": "x", "packages/ui/src/app/layout.tsx": "export const metadata = { icons: { apple: '/a' } }",
+                      "services/api/app/manifest.js": "x"}, "next", ""),
+    "fav-monorepo-layout": ({"apps/site/src/app/layout.js": "<link rel='shortcut icon' href='/x'>"}, "next", ""),
+    "fav-main-layout": ({"views/base.html": ICON_LINKS}, "node", MAIN_LAYOUT.format("views/base.html")),
+    "fav-main-layout-missing": ({}, "node", MAIN_LAYOUT.format("views/none.html")),
+    "err-rails": ({"public/404.html": "x", "public/422.html": "x"}, "rails", ""),
+    "err-laravel-404-only": ({"resources/views/errors/404.blade.php": "x"}, "laravel", ""),
+    "err-next-app": ({"app/not-found.tsx": "x", "app/global-error.jsx": "x"}, "next", ""),
+    "err-next-monorepo": ({"apps/web/src/app/not-found.tsx": "x", "packages/a/pages/_error.js": "x",
+                           "services/b/app/global-error.ts": "x"}, "next", ""),
+    "err-react-monorepo": ({"apps/web/src/pages/404.jsx": "x"}, "react", ""),
+    "err-static-monorepo": ({"apps/web/src/pages/404.jsx": "x"}, "static", ""),
+    "err-remix": ({"app/routes/$.tsx": "x"}, "remix", ""),
+    "err-nuxt": ({"error.vue": "x"}, "nuxt", ""),
+    "err-svelte": ({"src/routes/+error.svelte": "x"}, "svelte", ""),
+    "err-wordpress": ({"404.php": "x"}, "wordpress", ""),
+    "err-django-none": ({"templates/500.html": "x"}, "django", ""),
+    "err-craft": ({"templates/errors/404.html": "x", "templates/500.twig": "x"}, "craft", ""),
+    "err-hugo": ({"layouts/404.html": "x"}, "hugo", ""),
+    "err-jekyll": ({"_pages/404.md": "x"}, "jekyll", ""),
+    "err-eleventy": ({"src/404.njk": "x"}, "eleventy", ""),
+    "err-gatsby": ({"src/pages/404.tsx": "x"}, "gatsby", ""),
+    "err-astro": ({"src/pages/404.md": "x", "src/pages/500.astro": "x"}, "astro", ""),
+    "err-ghost": ({"content/themes/casper/error-404.hbs": "x"}, "ghost", ""),
+    "err-drupal": ({"web/themes/custom/theme/templates/page--404.html.twig": "x"}, "drupal", ""),
+    "err-php-500-only": ({"public/errors/500.php": "x"}, "php", ""),
+    "err-node-templates": ({"templates/404.html": "x", "static/500.html": "x"}, "node", ""),
+    "err-web-root-errors-dir": ({"web/errors/404.twig": "x", "build/500.erb": "x"}, "unknown", ""),
+    "err-top-level": ({"404.htm": "x"}, "static", ""),
+    "err-vite-none": ({}, "vite", ""),
+    "err-react-none": ({}, "react", ""),
+    "err-angular-none": ({}, "angular", ""),
+    "legal-app-router": (LEGAL_FILES, "next", ""),
+    "legal-path-files": ({"src/pages/privacy.tsx": "x", "pages/terms-of-service.vue": "x"}, "next", ""),
+    "legal-ext-variants": ({"resources/views/privacy-policy.blade.php": "x", "public_html/legal/tos.html.erb": "x"}, "laravel", ""),
+    "legal-walked": ({"content/blog/legal/Privacy-Policy.md": "x", "src/routes/(legal)/tos/page.svelte": "x"}, "svelte", ""),
+    "legal-walk-skips": ({"src/vendor/privacy.html": "x", "app/node_modules/terms.js": "x", "views/dist/privacy.md": "x",
+                          "templates/build/eula.twig": "x", "src/hooks/usePrivacy.ts": "x", "app/privacy-settings.tsx": "x"}, "next", ""),
+    "legal-page-dirs": ({"app/(marketing)/our-privacy/page.mdx": "x", "src/app/eula/page.js": "x"}, "next", ""),
+    "legal-craft-include": ({"templates/_layout.twig": "<body>{% block content %}{% endblock %}{% include 'globals/_footer' %}</body>",
+                             "templates/globals/_footer.twig": KOBO_FOOTER}, "craft", MAIN_LAYOUT.format("templates/_layout.twig")),
+    "legal-conventional-layout": ({"templates/_layout.twig": '{% include "globals/_footer.twig" with { site: 1 } %}',
+                                   "templates/globals/_footer.twig": KOBO_FOOTER}, "craft", ""),
+    "legal-blade-dotted": ({"resources/views/layouts/app.blade.php": "<body>@include('partials.footer')</body>",
+                            "resources/views/partials/footer.blade.php": '<a href="/privacy-policy">P</a><a href="/terms">T</a>'},
+                           "laravel", MAIN_LAYOUT.format("resources/views/layouts/app.blade.php")),
+    "legal-rails-render": ({"app/views/layouts/application.html.erb": "<%= render 'shared/footer' %>",
+                            "app/views/shared/_footer.html.erb": '<a href="/terms.html">T</a><a href="/privacy.php">P</a>'}, "rails", ""),
+    "legal-three-hops": ({"templates/_layout.twig": "{% include 'a' %}", "templates/a.twig": "{% include 'b' %}",
+                          "templates/b.twig": "{% include 'c' %}", "templates/c.twig": '<a href="/privacy">P</a><a href="/terms">T</a>'},
+                         "craft", ""),
+    "legal-four-hops": ({"templates/_layout.twig": "{% include 'a' %}", "templates/a.twig": "{% include 'b' %}",
+                         "templates/b.twig": "{% include 'c' %}", "templates/c.twig": "{% include 'd' %}",
+                         "templates/d.twig": '<a href="/privacy">P</a><a href="/terms">T</a>'}, "craft", ""),
+    "legal-dynamic-include": ({"templates/_layout.twig": '{% include "globals/" ~ handle ~ "_footer" %}{% include partialName %}'
+                                                         "{% include '../../../etc/passwd' %}{% include '*' %}"}, "craft", ""),
+    "legal-include-cap": ({"templates/_layout.twig": "".join(f"{{% include 'p{i}' %}}" for i in range(70)) + "{% include 'zz' %}",
+                           **{f"templates/p{i}.twig": "x" for i in range(70)},
+                           "templates/zz.twig": '<a href="/privacy">P</a><a href="/terms">T</a>'}, "craft", ""),
+    "legal-file-cap": ({"templates/_layout.twig": "".join(f"{{% include 'p{i}' %}}" for i in range(45)),
+                        **{f"templates/p{i}.twig": "x" for i in range(39)},
+                        "templates/p39.twig": '<a href="/privacy">P</a>', "templates/p40.twig": '<a href="/terms">T</a>'}, "craft", ""),
+    "legal-footer-partial": ({"footer.php": '<a href="/privacy">P</a>\n  # <a href="/terms">T</a>\n// <a href="/terms">T</a>'}, "php", ""),
+    "legal-hash-brace": ({"footer.php": '#{ "/terms" }\n<a href="/privacy">P</a>'}, "php", ""),
+    "legal-index-html": ({"public/index.html": "<footer><a href='/legal/privacy-policy'>x</a> <a href='/terms-of-service'>y</a></footer>"},
+                         "vite", ""),
+    "legal-one-of-two": ({"app/privacy/page.tsx": "x"}, "next", ""),
+}
+
+
+def build_pages(root):
+    corpora = {f"pg-{name}": tree(root / f"pg-{name}", files, stack_config(stack, extra))
+               for name, (files, stack, extra) in PAGES_STATIC.items()}
+    if os.name == "nt":
+        return corpora
+    special = tree(root / "pg-special", {"elsewhere/web/app/favicon.ico": "x", "real/privacy.tsx": "x",
+                                         "app/locked/icon.tsx": "x", "real/404.html": "x"}, stack_config("next"))
+    (special / "apps").mkdir()
+    os.symlink(special / "elsewhere" / "web", special / "apps" / "web", target_is_directory=True)
+    os.symlink("../real/privacy.tsx", special / "app" / "privacy.tsx")
+    os.symlink("real/404.html", special / "404.html")
+    (special / "src" / "pages").mkdir(parents=True)
+    os.mkfifo(special / "src" / "pages" / "terms.tsx")
+    (special / "app" / "locked").chmod(0o000)
+    corpora["pg-special"] = special
+    walked = tree(root / "pg-walk-symlinks", {"outside/terms.md": "x", "outside/sub/apple-icon.tsx": "x"}, stack_config("next"))
+    (walked / "content").mkdir()
+    os.symlink("../outside/terms.md", walked / "content" / "terms.md")
+    os.symlink(walked / "outside" / "sub", walked / "content" / "sub", target_is_directory=True)
+    os.symlink(walked / "outside" / "sub", walked / "app", target_is_directory=True)
+    corpora["pg-walk-symlinks"] = walked
+    return corpora
+
+
 def site_config(production="", staging=""):
     urls = "".join(f"  {k}: {v}\n" for k, v in (("staging", staging), ("production", production)) if v)
     return WELL_KNOWN_ON + "urls:\n" + urls
@@ -850,6 +977,21 @@ def build_site(root, site):
         "rejected-site-down": ({f"dist/{n}": HTML_PAGE for n in GOOD}, site.dead_url, ""),
         "generated-site-absent": ({"app/robots.ts": "x", "app/sitemap.ts": "x", "app/llms.txt/route.ts": "x"}, site.url("absent"), ""),
         "generated-site-blocked": ({"app/robots.ts": "x", "app/sitemap.ts": "x", "app/llms.txt/route.ts": "x"}, site.url("blocked"), ""),
+        "legal-source-site-absent": (LEGAL_FILES, site.url("absent"), ""),
+        "legal-source-site-blocked": (LEGAL_FILES, site.url("blocked"), ""),
+        "legal-source-site-down": (LEGAL_FILES, site.dead_url, ""),
+        "legal-source-site-varying": (LEGAL_FILES, site.url("varying-html-real-files"), ""),
+        "legal-half-site-half-source": ({"app/terms/page.tsx": "x"}, site.url("legal-one-page"), ""),
+        "legal-staging-privacy-prod-terms": ({}, site.url("legal-one-page"), site.url("legal-late-batch")),
+        "legal-linked-site-blocked": ({"footer.html": '<a href="/privacy">P</a><a href="/terms">T</a>'}, site.url("blocked"), ""),
+        "fav-static-site-blocked": ({"public/favicon.ico": "x"}, site.url("blocked"), ""),
+        "fav-static-site-down": ({"public/favicon.ico": "x"}, site.dead_url, ""),
+        "fav-static-site-home": ({"public/favicon.ico": "x"}, site.url("icon-only-home"), ""),
+        "fav-staging-down-prod-icons": ({}, site.url("icons-home"), site.dead_url),
+        "err-static-site-down": ({"404.html": "x"}, site.dead_url, ""),
+        "err-500-only-site-custom": ({"500.html": "x"}, site.url("html-404"), ""),
+        "err-staging-blocked-prod-stock": ({}, site.url("error-stock-nginx"), site.url("blocked")),
+        "err-staging-stock-prod-custom": ({}, site.url("html-404"), site.url("error-stock-bare")),
     }
     for name, (files, production, staging) in pairs.items():
         corpora[f"site-{name}"] = tree(root / f"site-{name}", files, site_config(production, staging))

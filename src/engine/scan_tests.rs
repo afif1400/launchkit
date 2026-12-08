@@ -104,7 +104,7 @@ fn refuses_checks_that_are_not_ported() {
         Run {
             exit: 64,
             stdout: String::new(),
-            stderr: "Error: check seo_meta is not ported to Rust yet; pass --only with ported checks (ads_txt, debug_statements, env_parity, humans_txt, image_optimization, license, llms_txt, robots_txt, secrets, sitemap)\n".into(),
+            stderr: "Error: check seo_meta is not ported to Rust yet; pass --only with ported checks (ads_txt, debug_statements, env_parity, error_pages, favicon, humans_txt, image_optimization, legal_pages, license, llms_txt, robots_txt, secrets, sitemap)\n".into(),
         }
     );
 }
