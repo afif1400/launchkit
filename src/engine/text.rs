@@ -19,6 +19,7 @@ pub fn go_re(pat: &str) -> Regex {
             '\\' => {
                 let n = it.next().expect("dangling escape");
                 match n {
+                    'd' => out.push_str("[0-9]"),
                     'w' => out.push_str("[0-9A-Za-z_]"),
                     's' => out.push_str(r"[\t\n\f\r ]"),
                     'b' => out.push_str(r"(?-u:\b)"),
@@ -40,6 +41,7 @@ pub fn go_re(pat: &str) -> Regex {
                     match c {
                         ']' => break,
                         '\\' => match it.next().expect("dangling escape") {
+                            'd' => body.push_str("0-9"),
                             'w' => body.push_str("0-9A-Za-z_"),
                             's' => body.push_str(r"\t\n\f\r "),
                             n => {
@@ -150,6 +152,8 @@ pub struct CommentRes {
     erb: Regex,
     protocol_relative: Regex,
     leading_block: Regex,
+    same_line_block: Regex,
+    hash_line: Regex,
 }
 
 impl CommentRes {
@@ -162,6 +166,8 @@ impl CommentRes {
             erb: go_re(r"(?s)<%#.*?%>"),
             protocol_relative: go_re(r#"([="'])//"#),
             leading_block: go_re(r"(?ms)^[ \t]*/\*.*?\*/"),
+            same_line_block: go_re(r"/\*\s[^\n]*?\*/"),
+            hash_line: go_re(r"(?m)^\s*#[^{].*$"),
         }
     }
 
@@ -187,6 +193,34 @@ impl CommentRes {
             c = re.replace_all(&c, &b""[..]).into_owned();
         }
         restore_url_slashes(&c)
+    }
+
+    /// stripComments (checks.go): code comments, then `#` line comments.
+    pub fn strip_comments(&self, content: &[u8]) -> Vec<u8> {
+        let c = self.strip_code_comments(content);
+        self.hash_line.replace_all(&c, &b""[..]).into_owned()
+    }
+
+    /// stripSourceComments (service_scan.go). A `/*` counts as a comment
+    /// only when it opens a line or closes on the line it opened, so the
+    /// glob in `route('/api/*')` does not blank the rest of the file.
+    pub fn strip_source_comments(&self, content: &[u8], hash: bool) -> Vec<u8> {
+        let mut c = self.protect_url_slashes(content);
+        for re in [
+            &self.leading_block,
+            &self.same_line_block,
+            &self.single_line,
+            &self.html,
+            &self.twig,
+            &self.erb,
+        ] {
+            c = re.replace_all(&c, &b""[..]).into_owned();
+        }
+        c = restore_url_slashes(&c);
+        if hash {
+            c = self.hash_line.replace_all(&c, &b""[..]).into_owned();
+        }
+        c
     }
 
     /// blankBlockComments (checks.go): blank block comments, keep newlines.
