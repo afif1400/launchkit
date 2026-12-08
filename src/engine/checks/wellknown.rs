@@ -151,6 +151,8 @@ impl WellKnownFile {
                 Severity::Warn
             },
             message,
+            live_probe: None,
+            evidence_level: None,
             file_coverage: None,
             finding_ids: Vec::new(),
             suggestions: suggestions.iter().map(|&s| s.into()).collect(),

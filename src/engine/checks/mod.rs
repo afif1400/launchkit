@@ -33,6 +33,7 @@ use super::config::PreflightConfig;
 use super::http::{is_local_url, Client, TIMEOUT};
 use super::page::{prefetch_homepages, scan_client, Homepages, PageFetch, ProbeCache};
 use super::report::{go_string, go_strings};
+use super::services::{Evidence, LiveProbe};
 use super::GoString;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -88,10 +89,16 @@ pub struct CheckResult {
     pub severity: Severity,
     #[serde(skip_serializing_if = "String::is_empty", serialize_with = "go_string")]
     pub message: String,
+    /// What a service check saw on the live homepage.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub live_probe: Option<LiveProbe>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_coverage: Option<FileCoverage>,
     #[serde(skip_serializing_if = "Vec::is_empty", serialize_with = "go_strings")]
     pub finding_ids: Vec<GoString>,
+    /// What a service check's verdict rests on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub evidence_level: Option<Evidence>,
     #[serde(skip_serializing_if = "Vec::is_empty", serialize_with = "go_strings")]
     pub suggestions: Vec<GoString>,
 }
@@ -299,6 +306,8 @@ pub fn inconclusive_result(
         inconclusive: true,
         severity: Severity::Warn,
         message: format!("Could not verify {subject}: {reason}"),
+        live_probe: None,
+        evidence_level: None,
         file_coverage: None,
         finding_ids: Vec::new(),
         suggestions: vec![
@@ -394,9 +403,18 @@ pub fn ported(id: &str) -> Option<&'static Check> {
 /// Go's `runOneCheck`: a panicking check reports itself as failed instead
 /// of taking the scan down.
 pub fn run_one(check: &Check, ctx: &Context) -> CheckResult {
+    guarded(check.id, check.title, || (check.run)(ctx))
+}
+
+/// Runs `run`, turning a panic into a failed result for the check `id`.
+pub fn guarded(
+    id: &'static str,
+    title: &'static str,
+    run: impl FnOnce() -> CheckResult,
+) -> CheckResult {
     let hook = panic::take_hook();
     panic::set_hook(Box::new(|_| {}));
-    let outcome = panic::catch_unwind(AssertUnwindSafe(|| (check.run)(ctx)));
+    let outcome = panic::catch_unwind(AssertUnwindSafe(run));
     panic::set_hook(hook);
     outcome.unwrap_or_else(|payload| {
         let text = payload
@@ -405,13 +423,15 @@ pub fn run_one(check: &Check, ctx: &Context) -> CheckResult {
             .or_else(|| payload.downcast_ref::<&str>().map(|s| s.to_string()))
             .unwrap_or_default();
         CheckResult {
-            id: check.id,
-            title: check.title,
+            id,
+            title,
             passed: false,
             skipped: false,
             inconclusive: false,
             severity: Severity::Error,
             message: format!("Check failed: panic: {text}"),
+            live_probe: None,
+            evidence_level: None,
             file_coverage: None,
             finding_ids: Vec::new(),
             suggestions: Vec::new(),

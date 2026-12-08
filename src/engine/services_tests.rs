@@ -1,11 +1,14 @@
 //! The service check: step order, the live page, the shared source search,
 //! its file coverage and the env-file messages.
 
-use super::catalog_services::{EnvPrefix, Live, ServiceEntry, SERVICES};
+use super::catalog_services::SERVICES;
+use super::checks::CheckResult;
 use super::checks::{FileCoverage, Severity};
 use super::config::{PreflightConfig, ServiceConfig, UrlConfig};
 use super::page::{Homepages, Page, PageFetch};
-use super::services::{manifest_dependencies, Evidence, LiveProbe, Outcome, ServiceScan};
+use super::services::{
+    manifest_dependencies, EnvPrefix, Evidence, Live, LiveProbe, ServiceEntry, ServiceScan, Shape,
+};
 use super::GoString;
 use std::path::Path;
 
@@ -27,6 +30,7 @@ fn config(stack: &str, declared: &[&str]) -> PreflightConfig {
 }
 
 static ACME: &[ServiceEntry] = &[ServiceEntry {
+    shape: Shape::Standard,
     id: "acme",
     title: "Acme",
     env: &[EnvPrefix {
@@ -84,7 +88,7 @@ const SVC: Svc = Svc {
     pages: None,
 };
 
-fn run_acme(o: Svc) -> Outcome {
+fn run_acme(o: Svc) -> CheckResult {
     let tmp = tempfile::tempdir().unwrap();
     if !o.env.is_empty() {
         write(tmp.path(), ".env", o.env);
@@ -97,13 +101,8 @@ fn run_acme(o: Svc) -> Outcome {
     ServiceScan::new(tmp.path(), &cfg, o.pages.as_ref(), ACME).run(&ACME[0])
 }
 
-fn summary(o: &Outcome) -> (bool, &str, Option<Evidence>, Option<LiveProbe>) {
-    (
-        o.result.passed,
-        o.result.message.as_str(),
-        o.evidence,
-        o.live_probe,
-    )
+fn summary(o: &CheckResult) -> (bool, &str, Option<Evidence>, Option<LiveProbe>) {
+    (o.passed, o.message.as_str(), o.evidence_level, o.live_probe)
 }
 
 #[test]
@@ -116,8 +115,8 @@ fn steps_run_in_order() {
         summary(&skip),
         (false, "Acme not declared, skipping", None, None)
     );
-    assert!(skip.result.skipped);
-    assert_eq!(skip.result.severity, Severity::Info);
+    assert!(skip.skipped);
+    assert_eq!(skip.severity, Severity::Info);
 
     let env = run_acme(Svc {
         env: "ACME_KEY=x\n",
@@ -172,16 +171,16 @@ fn steps_run_in_order() {
         Some(LiveProbe::AbsentOnPage),
     );
     assert_eq!(summary(&not_live), missing);
-    assert_eq!(not_live.result.suggestions, vec![GoString::from("ship it")]);
-    assert_eq!(not_live.result.file_coverage, None);
+    assert_eq!(not_live.suggestions, vec![GoString::from("ship it")]);
+    assert_eq!(not_live.file_coverage, None);
 
     let nothing = run_acme(SVC);
     assert_eq!(
         summary(&nothing),
         (false, "not-found", None, Some(LiveProbe::NoUrl))
     );
-    assert_eq!(nothing.result.severity, Severity::Warn);
-    assert_eq!(nothing.result.suggestions, vec![GoString::from("add it")]);
+    assert_eq!(nothing.severity, Severity::Warn);
+    assert_eq!(nothing.suggestions, vec![GoString::from("add it")]);
 
     let live_alone = run_acme(Svc {
         prod_url: url,
@@ -279,6 +278,7 @@ fn a_signal_env_name_passes_last_unless_the_page_was_read() {
 #[test]
 fn env_messages_name_the_file() {
     static KEYED: &[ServiceEntry] = &[ServiceEntry {
+        shape: Shape::Standard,
         id: "acme",
         title: "Acme",
         env: &[EnvPrefix {
@@ -335,7 +335,7 @@ fn env_messages_name_the_file() {
         (".env.test/x", "ACME_KEY=x\n"),
         (".env.Sample", "ACME_KEY=x\n"),
     ]);
-    assert_eq!(sample_dir.evidence, Some(Evidence::Documented));
+    assert_eq!(sample_dir.evidence_level, Some(Evidence::Documented));
 }
 
 #[test]
@@ -370,6 +370,7 @@ const fn searched(
     deps: &'static [&'static str],
 ) -> ServiceEntry {
     ServiceEntry {
+        shape: Shape::Standard,
         id,
         title: id,
         env: &[],
@@ -625,13 +626,13 @@ fn a_full_search_reports_its_file_coverage() {
         summary(&out),
         (false, "PayPal is declared but SDK not found", None, None)
     );
-    assert!(!out.result.inconclusive);
+    assert!(!out.inconclusive);
     let complete = FileCoverage {
         scanned: 1,
         size_limit: 2 << 20,
         ..Default::default()
     };
-    assert_eq!(out.result.file_coverage, Some(complete));
+    assert_eq!(out.file_coverage, Some(complete));
 }
 
 #[cfg(unix)]
@@ -668,7 +669,7 @@ fn an_incomplete_search_says_what_it_missed() {
     let unreadable = 2 + usize::from(unprivileged);
     let msg = format!("PayPal is declared but SDK not found. Source search incomplete: 1 oversized, {unreadable} unreadable path(s); 2 source file(s) inspected");
     assert_eq!(summary(&out), (false, msg.as_str(), None, None));
-    assert!(out.result.inconclusive);
+    assert!(out.inconclusive);
     let examples = [
         "Not scanned: locked (unreadable path)",
         "Not scanned: src/big.js (over file size limit)",
@@ -686,7 +687,7 @@ fn an_incomplete_search_says_what_it_missed() {
             .collect(),
         ..Default::default()
     };
-    assert_eq!(out.result.file_coverage, Some(coverage));
+    assert_eq!(out.file_coverage, Some(coverage));
 }
 
 #[test]
@@ -696,7 +697,7 @@ fn paypal_passes_on_what_declares_it() {
         write(tmp.path(), file, body);
         let cfg = config("", &["paypal"]);
         let out = ServiceScan::new(tmp.path(), &cfg, None, SERVICES).run(&SERVICES[0]);
-        (out.result.passed, out.result.message, out.evidence)
+        (out.passed, out.message, out.evidence_level)
     };
     let documented =
         "PayPal key documented in .env.example (no value set locally, so it is not verified)";
@@ -737,7 +738,7 @@ fn a_hostile_tree_is_searched_within_five_seconds() {
     let start = std::time::Instant::now();
     let out = ServiceScan::new(Path::new(&root), &cfg, None, SERVICES).run(&SERVICES[0]);
     let took = start.elapsed();
-    let c = out.result.file_coverage.unwrap_or_default();
+    let c = out.file_coverage.unwrap_or_default();
     eprintln!(
         "search took {took:?}: scanned {}, oversized {}, unreadable {}",
         c.scanned, c.oversized, c.unreadable
@@ -754,4 +755,695 @@ fn a_digit_class_matches_ascii_digits_only() {
         assert!(!re.is_match("gemini-\u{661}".as_bytes()), "{pattern}");
     }
     assert!(go_re(r"gemini-[^\d]").is_match("gemini-\u{661}".as_bytes()));
+}
+
+fn service(id: &str) -> &'static ServiceEntry {
+    super::services::entry(id).unwrap_or_else(|| panic!("no service {id}"))
+}
+
+/// Runs one declared service over `files`, with `pages` as the fetched
+/// homepages of a production URL when given.
+fn run_service(id: &str, files: &[(&str, &str)], pages: Option<Homepages>) -> CheckResult {
+    let tmp = tempfile::tempdir().unwrap();
+    for (rel, body) in files {
+        write(tmp.path(), rel, body);
+    }
+    let mut cfg = config("static", &[id]);
+    if pages.is_some() {
+        cfg.urls.production = "https://acme.test".into();
+    }
+    ServiceScan::new(tmp.path(), &cfg, pages.as_ref(), SERVICES).run(service(id))
+}
+
+fn verdict(r: &CheckResult) -> (bool, &str, Option<Evidence>, Option<LiveProbe>, Vec<String>) {
+    let suggestions = r
+        .suggestions
+        .iter()
+        .map(|s| String::from_utf8_lossy(s).into_owned())
+        .collect();
+    (
+        r.passed,
+        r.message.as_str(),
+        r.evidence_level,
+        r.live_probe,
+        suggestions,
+    )
+}
+
+#[test]
+fn every_catalog_service_has_a_check_except_stripe_and_indexnow() {
+    let catalog: Vec<&str> = super::catalog::SERVICES
+        .iter()
+        .map(|(id, _)| *id)
+        .filter(|id| !matches!(*id, "stripe" | "indexnow"))
+        .collect();
+    let checked: Vec<&str> = SERVICES.iter().map(|e| e.id).collect();
+    assert_eq!(checked, catalog);
+    assert_eq!(checked.len(), 71);
+    for e in SERVICES {
+        let live = e.live.iter().flat_map(|l| l.patterns.iter());
+        let manifest = match &e.shape {
+            Shape::Sentry { manifest, .. } => manifest.iter(),
+            _ => [].iter(),
+        };
+        for p in e.code.iter().chain(live).chain(manifest) {
+            super::text::go_re(p);
+        }
+        if matches!(e.shape, Shape::ConsentPlatform { .. }) {
+            assert!(e.live.is_some(), "{} reads the live page", e.id);
+        }
+    }
+}
+
+/// One env name per service, as a project writes it.
+const ENV_NAMES: &[(&str, &str)] = &[
+    ("paypal", "PAYPAL_CLIENT_ID"),
+    ("braintree", "BRAINTREE_MERCHANT_ID"),
+    ("paddle", "PADDLE_API_KEY"),
+    ("lemonsqueezy", "LEMON_SQUEEZY_API_KEY"),
+    ("sentry", "SENTRY_DSN"),
+    ("bugsnag", "BUGSNAG_API_KEY"),
+    ("rollbar", "ROLLBAR_ACCESS_TOKEN"),
+    ("honeybadger", "HONEYBADGER_API_KEY"),
+    ("datadog", "DATADOG_API_KEY"),
+    ("newrelic", "NEWRELIC_KEY"),
+    ("logrocket", "LOGROCKET_APP_ID"),
+    ("postmark", "POSTMARK_API_TOKEN"),
+    ("sendgrid", "SENDGRID_API_KEY"),
+    ("mailgun", "MAILGUN_DOMAIN"),
+    ("aws_ses", "AWS_SES_REGION"),
+    ("resend", "RESEND_API_KEY"),
+    ("mailchimp", "MAILCHIMP_API_KEY"),
+    ("convertkit", "KIT_API_KEY"),
+    ("beehiiv", "BEEHIIV_API_KEY"),
+    ("aweber", "AWEBER_CLIENT_ID"),
+    ("activecampaign", "ACTIVECAMPAIGN_URL"),
+    ("campaignmonitor", "CREATESEND_API_KEY"),
+    ("drip", "DRIP_API_TOKEN"),
+    ("klaviyo", "KLAVIYO_API_KEY"),
+    ("buttondown", "BUTTONDOWN_API_KEY"),
+    ("plausible", "PLAUSIBLE_DOMAIN"),
+    ("fathom", "NEXT_PUBLIC_FATHOM_ID"),
+    ("umami", "NEXT_PUBLIC_UMAMI_ID"),
+    ("google_analytics", "GA_MEASUREMENT_ID"),
+    ("fullres", "FULLRES_ID"),
+    ("datafast", "DATAFAST_ID"),
+    ("posthog", "NEXT_PUBLIC_POSTHOG_KEY"),
+    ("mixpanel", "MIXPANEL_TOKEN"),
+    ("amplitude", "AMPLITUDE_API_KEY"),
+    ("segment", "SEGMENT_WRITE_KEY"),
+    ("hotjar", "HOTJAR_ID"),
+    ("auth0", "AUTH0_DOMAIN"),
+    ("clerk", "CLERK_SECRET_KEY"),
+    ("workos", "WORKOS_API_KEY"),
+    ("firebase", "NEXT_PUBLIC_FIREBASE_API_KEY"),
+    ("supabase", "NEXT_PUBLIC_SUPABASE_URL"),
+    ("twilio", "TWILIO_ACCOUNT_SID"),
+    ("slack", "SLACK_WEBHOOK_URL"),
+    ("discord", "DISCORD_TOKEN"),
+    ("intercom", "INTERCOM_APP_ID"),
+    ("crisp", "CRISP_WEBSITE_ID"),
+    ("redis", "REDISCLOUD_URL"),
+    ("sidekiq", "SIDEKIQ_CONCURRENCY"),
+    ("rabbitmq", "AMQP_URL"),
+    ("elasticsearch", "ELASTICSEARCH_URL"),
+    ("convex", "NEXT_PUBLIC_CONVEX_URL"),
+    ("aws_s3", "AWS_BUCKET"),
+    ("cloudinary", "CLOUDINARY_URL"),
+    ("cloudflare", "CLOUDFLARE_API_TOKEN"),
+    ("algolia", "ALGOLIA_APP_ID"),
+    ("openai", "OPENAI_API_KEY"),
+    ("anthropic", "ANTHROPIC_API_KEY"),
+    ("google_ai", "GEMINI_API_KEY"),
+    ("mistral", "MISTRAL_API_KEY"),
+    ("cohere", "COHERE_API_KEY"),
+    ("replicate", "REPLICATE_API_TOKEN"),
+    ("huggingface", "HF_API_TOKEN"),
+    ("grok", "GROK_API_KEY"),
+    ("perplexity", "PERPLEXITY_API_KEY"),
+    ("together_ai", "TOGETHER_API_KEY"),
+    ("cookiebot", "COOKIEBOT_CBID"),
+    ("onetrust", "ONETRUST_DOMAIN_SCRIPT"),
+    ("termly", "TERMLY_ID"),
+    ("iubenda", "IUBENDA_SITE_ID"),
+];
+
+#[test]
+fn the_env_names_init_declares_a_service_from_pass_its_check() {
+    for (id, name) in ENV_NAMES {
+        let set = run_service(id, &[(".env", &format!("{name}=live-value-1\n"))], None);
+        let want = format!("{} key found in .env", service(id).title);
+        assert_eq!(
+            (set.passed, set.message.as_str(), set.evidence_level),
+            (true, want.as_str(), Some(Evidence::ConfiguredLocally)),
+            "{id} {name}"
+        );
+        let documented = run_service(id, &[(".env.example", &format!("{name}=\n"))], None);
+        assert_eq!(
+            documented.evidence_level,
+            Some(Evidence::Documented),
+            "{id} {name}"
+        );
+    }
+}
+
+/// A dependency or a line of source per service: what gets it declared.
+const SHOWN: &[(&str, &str, &str)] = &[
+    (
+        "paypal",
+        "index.html",
+        r#"<script src="//www.paypal.com/sdk/js?client-id=x"></script>"#,
+    ),
+    (
+        "braintree",
+        "package.json",
+        r#"{"dependencies":{"braintree":"^3"}}"#,
+    ),
+    (
+        "paddle",
+        "index.html",
+        r#"<script src="//cdn.paddle.com/paddle/v2/paddle.js"></script>"#,
+    ),
+    (
+        "lemonsqueezy",
+        "package.json",
+        r#"{"dependencies":{"@lemonsqueezy/lemonsqueezy.js":"^1"}}"#,
+    ),
+    ("sentry", "src/app.js", "Sentry.init({ dsn: 'x' })"),
+    ("bugsnag", "Gemfile", "gem \"bugsnag\"\n"),
+    (
+        "rollbar",
+        "src/app.js",
+        "Rollbar.init({ accessToken: 'x' })",
+    ),
+    ("honeybadger", "Gemfile", "gem \"honeybadger\"\n"),
+    ("datadog", "src/app.js", "datadogRum.init({ site: 'x' })"),
+    ("newrelic", "Gemfile", "gem \"newrelic_rpm\"\n"),
+    ("logrocket", "src/app.js", "LogRocket.init('a/b')"),
+    (
+        "postmark",
+        "composer.json",
+        r#"{"require":{"wildbit/postmark-php":"^4"}}"#,
+    ),
+    (
+        "sendgrid",
+        "package.json",
+        r#"{"dependencies":{"@sendgrid/mail":"^8"}}"#,
+    ),
+    (
+        "mailgun",
+        "composer.json",
+        r#"{"require":{"mailgun/mailgun-php":"^4"}}"#,
+    ),
+    (
+        "aws_ses",
+        "composer.json",
+        r#"{"require":{"putyourlightson/craft-amazon-ses":"^2"}}"#,
+    ),
+    ("resend", "src/mail.js", "await resend.emails.send({})"),
+    (
+        "mailchimp",
+        "package.json",
+        r#"{"dependencies":{"@mailchimp/mailchimp_marketing":"^3"}}"#,
+    ),
+    (
+        "convertkit",
+        "package.json",
+        r#"{"dependencies":{"convertkit-react":"^1"}}"#,
+    ),
+    (
+        "beehiiv",
+        "package.json",
+        r#"{"dependencies":{"@beehiiv/sdk":"^1"}}"#,
+    ),
+    (
+        "aweber",
+        "package.json",
+        r#"{"dependencies":{"aweber-api":"^1"}}"#,
+    ),
+    (
+        "activecampaign",
+        "package.json",
+        r#"{"dependencies":{"activecampaign":"^1"}}"#,
+    ),
+    ("campaignmonitor", "Gemfile", "gem \"createsend\"\n"),
+    ("drip", "Gemfile", "gem \"getdrip\"\n"),
+    (
+        "klaviyo",
+        "package.json",
+        r#"{"dependencies":{"klaviyo-api":"^1"}}"#,
+    ),
+    (
+        "buttondown",
+        "package.json",
+        r#"{"dependencies":{"buttondown":"^1"}}"#,
+    ),
+    (
+        "plausible",
+        "templates/_layout.twig",
+        r#"<script data-domain="x" src="//plausible.io/js/script.js"></script>"#,
+    ),
+    (
+        "fathom",
+        "package.json",
+        r#"{"dependencies":{"fathom-client":"^3"}}"#,
+    ),
+    (
+        "umami",
+        "package.json",
+        r#"{"dependencies":{"@umami/node":"^1"}}"#,
+    ),
+    (
+        "google_analytics",
+        "index.html",
+        "<script>gtag('config', 'G-ABCDEFGH12')</script>",
+    ),
+    ("fullres", "src/app.js", "window.fullres ||= { events: [] }"),
+    (
+        "datafast",
+        "index.html",
+        r#"<script src="//datafa.st/js/script.js"></script>"#,
+    ),
+    ("posthog", "src/app.js", "posthog.init('phc_x')"),
+    (
+        "mixpanel",
+        "package.json",
+        r#"{"dependencies":{"mixpanel-browser":"^2"}}"#,
+    ),
+    (
+        "amplitude",
+        "package.json",
+        r#"{"dependencies":{"@amplitude/analytics-browser":"^2"}}"#,
+    ),
+    (
+        "segment",
+        "package.json",
+        r#"{"dependencies":{"@segment/analytics-next":"^1"}}"#,
+    ),
+    (
+        "hotjar",
+        "index.html",
+        r#"<script src="//static.hotjar.com/c/hotjar-1.js"></script>"#,
+    ),
+    (
+        "auth0",
+        "package.json",
+        r#"{"dependencies":{"@auth0/nextjs-auth0":"^3"}}"#,
+    ),
+    (
+        "clerk",
+        "src/app.tsx",
+        "import { ClerkProvider } from '@clerk/nextjs'",
+    ),
+    (
+        "workos",
+        "package.json",
+        r#"{"dependencies":{"@workos-inc/node":"^7"}}"#,
+    ),
+    (
+        "firebase",
+        "src/fb.js",
+        "const c = { authDomain: 'acme.firebaseapp.com' }",
+    ),
+    (
+        "supabase",
+        "package.json",
+        r#"{"dependencies":{"@supabase/supabase-js":"^2"}}"#,
+    ),
+    (
+        "twilio",
+        "package.json",
+        r#"{"dependencies":{"twilio":"^5"}}"#,
+    ),
+    (
+        "slack",
+        "package.json",
+        r#"{"dependencies":{"@slack/web-api":"^7"}}"#,
+    ),
+    (
+        "discord",
+        "package.json",
+        r#"{"dependencies":{"discord.js":"^14"}}"#,
+    ),
+    (
+        "intercom",
+        "index.html",
+        r#"<script src="//widget.intercom.io/widget/abc"></script>"#,
+    ),
+    (
+        "crisp",
+        "index.html",
+        r#"<script src="//client.crisp.chat/l.js"></script>"#,
+    ),
+    (
+        "redis",
+        "composer.json",
+        r#"{"require":{"predis/predis":"^2"}}"#,
+    ),
+    ("sidekiq", "Gemfile", "gem \"sidekiq\"\n"),
+    (
+        "rabbitmq",
+        "package.json",
+        r#"{"dependencies":{"amqplib":"^0.10"}}"#,
+    ),
+    (
+        "elasticsearch",
+        "package.json",
+        r#"{"dependencies":{"@elastic/elasticsearch":"^8"}}"#,
+    ),
+    (
+        "convex",
+        "package.json",
+        r#"{"dependencies":{"convex":"^1"}}"#,
+    ),
+    (
+        "aws_s3",
+        "package.json",
+        r#"{"dependencies":{"@aws-sdk/client-s3":"^3"}}"#,
+    ),
+    (
+        "cloudinary",
+        "index.html",
+        r#"<img src="//res.cloudinary.com/acme/x.jpg">"#,
+    ),
+    (
+        "cloudflare",
+        "package.json",
+        r#"{"dependencies":{"wrangler":"^3"}}"#,
+    ),
+    (
+        "algolia",
+        "package.json",
+        r#"{"dependencies":{"algoliasearch":"^4"}}"#,
+    ),
+    ("openai", "app/ai.py", "from openai import OpenAI\n"),
+    ("anthropic", "app/ai.py", "import anthropic\n"),
+    (
+        "google_ai",
+        "package.json",
+        r#"{"dependencies":{"@google/generative-ai":"^0.1"}}"#,
+    ),
+    (
+        "mistral",
+        "package.json",
+        r#"{"dependencies":{"@mistralai/mistralai":"^1"}}"#,
+    ),
+    (
+        "cohere",
+        "package.json",
+        r#"{"dependencies":{"cohere-ai":"^7"}}"#,
+    ),
+    (
+        "replicate",
+        "package.json",
+        r#"{"dependencies":{"replicate":"^1"}}"#,
+    ),
+    (
+        "huggingface",
+        "package.json",
+        r#"{"dependencies":{"@huggingface/inference":"^2"}}"#,
+    ),
+    (
+        "grok",
+        "package.json",
+        r#"{"dependencies":{"@ai-sdk/xai":"^1"}}"#,
+    ),
+    (
+        "perplexity",
+        "package.json",
+        r#"{"dependencies":{"perplexity":"^1"}}"#,
+    ),
+    (
+        "together_ai",
+        "package.json",
+        r#"{"dependencies":{"together-ai":"^0.6"}}"#,
+    ),
+    ("cookieconsent", "src/consent.js", "CookieConsent.run({})"),
+    (
+        "cookiebot",
+        "index.html",
+        r#"<script src="//consent.cookiebot.com/uc.js"></script>"#,
+    ),
+    (
+        "onetrust",
+        "index.html",
+        r#"<script src="//cdn.cookielaw.org/otSDKStub.js"></script>"#,
+    ),
+    (
+        "termly",
+        "index.html",
+        r#"<script src="//app.termly.io/embed.min.js"></script>"#,
+    ),
+    (
+        "cookieyes",
+        "index.html",
+        r#"<script src="//cdn-cookieyes.com/x/script.js"></script>"#,
+    ),
+    (
+        "iubenda",
+        "index.html",
+        r#"<script src="//cdn.iubenda.com/cs/iubenda_cs.js"></script>"#,
+    ),
+];
+
+#[test]
+fn every_service_passes_on_its_dependency_or_source() {
+    assert_eq!(SHOWN.len(), SERVICES.len());
+    for (id, file, body) in SHOWN {
+        let r = run_service(id, &[(file, body)], None);
+        assert!(r.passed, "{id}: {}", r.message);
+        assert_eq!(r.evidence_level, Some(Evidence::Source), "{id}");
+        assert_eq!(r.message, service(id).code_found, "{id}");
+        let empty = run_service(id, &[], None);
+        assert_eq!(
+            (empty.passed, empty.message.as_str()),
+            (false, service(id).not_found),
+            "{id}"
+        );
+    }
+}
+
+#[test]
+fn a_transactional_email_key_named_in_a_deploy_file_passes() {
+    let deploy = run_service(
+        "mailgun",
+        &[("fly.toml", "[env]\n  k = '$mailgun_secret'\n")],
+        None,
+    );
+    assert_eq!(
+        deploy.message,
+        "Mailgun configured via env reference in fly.toml (secret resolved from the deploy environment)"
+    );
+    assert_eq!(deploy.evidence_level, Some(Evidence::Source));
+    let config = run_service(
+        "postmark",
+        &[("config/mail/x.php", "env('POSTMARK_API_TOKEN')")],
+        None,
+    );
+    assert_eq!(
+        config.message,
+        "Postmark configured via env reference in config/mail/x.php (secret resolved from the deploy environment)"
+    );
+    let big = "pad\n".repeat(128 * 1024 + 1) + "RESEND_API_KEY: x\n";
+    for (file, body) in [
+        ("config/vendor/x.yml", "AWS_SES_KEY: x"),
+        ("config/node_modules/x.yml", "AWS_SES_KEY: x"),
+        ("config/x.txt", "AWS_SES_KEY: x"),
+        ("config/big.yml", big.as_str()),
+    ] {
+        let r = run_service("aws_ses", &[(file, body)], None);
+        assert_eq!(
+            verdict(&r),
+            (
+                false,
+                "AWS SES is declared but configuration not found",
+                None,
+                None,
+                vec![
+                    "Configure AWS credentials for SES".into(),
+                    "Initialize the SES client in your application".into()
+                ]
+            ),
+            "{file}"
+        );
+    }
+}
+
+#[test]
+fn a_consent_banner_is_judged_by_the_live_page_first() {
+    let shown = r#"<script src="https://consent.cookiebot.com/uc.js"></script>"#;
+    let observed = run_service("cookiebot", &[], Some(production(shown)));
+    assert_eq!(
+        verdict(&observed),
+        (
+            true,
+            "Cookiebot script found on live site",
+            Some(Evidence::Live),
+            Some(LiveProbe::Observed),
+            vec![]
+        )
+    );
+    let bare = || Some(production("<html></html>"));
+    let env = run_service("cookiebot", &[(".env", "COOKIEBOT_CBID=abc\n")], bare());
+    assert_eq!(
+        verdict(&env),
+        (
+            false,
+            "Cookiebot key found in .env; script not detected on live site",
+            Some(Evidence::ConfiguredLocally),
+            Some(LiveProbe::AbsentOnPage),
+            vec![
+                "Verify COOKIEBOT_CBID is correct".into(),
+                "Check that the script tag is in your page head".into()
+            ]
+        )
+    );
+    let code = run_service(
+        "onetrust",
+        &[("index.html", "<script src=\"//cdn.cookielaw.org/x.js\">")],
+        bare(),
+    );
+    assert_eq!(
+        verdict(&code),
+        (
+            false,
+            "OneTrust code found but not detected on live site",
+            Some(Evidence::Source),
+            Some(LiveProbe::AbsentOnPage),
+            vec!["Ensure the OneTrust script is loading in production".into()]
+        )
+    );
+    let no_url = run_service(
+        "onetrust",
+        &[("index.html", "<script src=\"//cdn.cookielaw.org/x.js\">")],
+        None,
+    );
+    assert_eq!(
+        verdict(&no_url),
+        (
+            true,
+            "OneTrust script found",
+            Some(Evidence::Source),
+            Some(LiveProbe::NoUrl),
+            vec![]
+        )
+    );
+    let nothing = run_service("termly", &[], None);
+    assert_eq!(
+        verdict(&nothing),
+        (
+            false,
+            "Termly is declared but script not found",
+            None,
+            Some(LiveProbe::NoUrl),
+            vec!["Add Termly consent banner script to your templates".into()]
+        )
+    );
+}
+
+#[test]
+fn config_files_answer_redis_after_the_code_and_sidekiq_before_it() {
+    let redis = run_service("redis", &[("config/cable.yml", "adapter: async\n")], None);
+    assert_eq!(redis.message, "Redis configuration found");
+    let redis_env = run_service("redis", &[(".env", "REDIS_HOST=cache\n")], None);
+    assert_eq!(redis_env.message, "Redis key found in .env");
+    let both = [
+        ("config/sidekiq.yml", ":queues: [a]\n"),
+        ("Gemfile", "gem \"sidekiq\"\n"),
+    ];
+    assert_eq!(
+        run_service("sidekiq", &both, None).message,
+        "Sidekiq configuration found"
+    );
+    assert_eq!(
+        run_service("sidekiq", &both[1..], None).message,
+        "Sidekiq found (running on its default configuration)"
+    );
+    assert_eq!(
+        verdict(&run_service("sidekiq", &[], None)),
+        (
+            false,
+            "Sidekiq is declared but not found in the Gemfile or the code",
+            None,
+            None,
+            vec![
+                "Add the sidekiq gem and a job class".into(),
+                "Optionally create config/sidekiq.yml with queue configuration".into()
+            ]
+        )
+    );
+}
+
+#[test]
+fn sentry_reads_framework_config_manifests_then_source() {
+    let found = "Sentry initialization found";
+    for files in [
+        &[("sentry.edge.config.js", "")][..],
+        &[("apps/web/sentry.client.config.ts", "")],
+        &[("go.mod", "require github.com/getsentry/sentry-go v0.27.0\n")],
+        &[("requirements.txt", "sentry-sdk==2.0\n")],
+        &[("src/a.ts", "class A {\n  #x = Sentry.init({})\n}\n")],
+        &[("app.py", "import sentry_sdk\nsentry_sdk.init(dsn='x')\n")],
+    ] {
+        assert_eq!(
+            run_service("sentry", files, None).message,
+            found,
+            "{files:?}"
+        );
+    }
+    let missing = "Sentry is declared but initialization not found";
+    for files in [
+        &[("apps/web/nested/sentry.client.config.ts", "")][..],
+        &[(
+            "package.json",
+            r#"{"description":"@sentry/nextjs","dependencies":{}}"#,
+        )],
+        &[("app.rb", "# Sentry.init do |c|\n")],
+        &[("dist/index.html", "<script>Sentry.init({})</script>")],
+    ] {
+        assert_eq!(
+            run_service("sentry", files, None).message,
+            missing,
+            "{files:?}"
+        );
+    }
+    let env = run_service("sentry", &[(".env", "SENTRY_DSN=https://x\n")], None);
+    assert_eq!(env.message, "Sentry key found in .env");
+}
+
+#[test]
+fn a_source_only_search_counts_only_the_files_it_walked() {
+    let tmp = tempfile::tempdir().unwrap();
+    write(tmp.path(), "dist/index.html", "<p>layout</p>");
+    write(tmp.path(), "package.json", "{}");
+    write(tmp.path(), "src/a.js", "export {}");
+    let cfg = config("static", &["sentry", "paypal"]);
+    let scan = ServiceScan::new(tmp.path(), &cfg, None, SERVICES);
+    let scanned = |id| scan.run(service(id)).file_coverage.map(|c| c.scanned);
+    assert_eq!(scanned("sentry"), Some(1));
+    assert_eq!(scanned("paypal"), Some(3));
+}
+
+#[test]
+fn analytics_scripts_pass_on_code_then_env() {
+    let env = run_service(
+        "plausible",
+        &[(".env", "PLAUSIBLE_DOMAIN=acme.com\n")],
+        None,
+    );
+    assert_eq!(env.message, "Plausible Analytics key found in .env");
+    let nothing = run_service("plausible", &[], None);
+    assert_eq!(
+        verdict(&nothing),
+        (
+            false,
+            "Plausible is declared but script not found in templates",
+            None,
+            None,
+            vec![
+                "Add the Plausible script tag to your main layout".into(),
+                r#"Example: <script defer data-domain="yourdomain.com" src="https://plausible.io/js/script.js"></script>"#.into()
+            ]
+        )
+    );
 }

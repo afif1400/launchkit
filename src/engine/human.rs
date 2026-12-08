@@ -175,6 +175,12 @@ fn print_result(w: &mut String, c: &Colors, r: &CheckResult, is_last: bool) {
         c.reset,
         status(c, r)
     );
+    if let Some(evidence) = r.evidence_level {
+        let _ = writeln!(w, "    Evidence: {}", evidence.as_str().replace('_', " "));
+    }
+    if let Some(probe) = r.live_probe {
+        let _ = writeln!(w, "    Live page: {}", probe.as_str().replace('_', " "));
+    }
     let useful = r.file_coverage.is_some() || !r.passed || useful_passed_message(&r.message);
     if !r.message.is_empty() && useful {
         let _ = writeln!(

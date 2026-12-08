@@ -5,7 +5,8 @@ Run from the repository root after `make build`:
     python3 tests/parity/run.py [--skip-repos | --repos-dir DIR] [--runs N]
 
 Each corpus is scanned by both engines with `--only` set to the checks in
-src/engine/checks/mod.rs's PORTED table, twice: `--ci --format json` and
+src/engine/checks/mod.rs's PORTED table and the services in
+src/engine/catalog_services.rs, twice: `--ci --format json` and
 the human report with NO_COLOR=1. The exit code, stdout and stderr must be
 byte-identical, except that the JSON report may carry or leave out the
 top-level engine_revision and cli_version strings (Go reads the revision
@@ -18,6 +19,8 @@ config loads, must print exactly `Scan cancelled.` and exit 130 in both.
 Corpora with a staging or production URL point it at site.py, a local
 fixture site run.py starts on 127.0.0.1 and stops at the end, so no scan
 reaches any other host.
+It also fails when src/engine/catalog_services.rs is not what
+tests/parity/gen_services.py writes.
 
 --runs N times both engines N times on each pinned repository, alternating
 which runs first, and fails when Rust's median wall time or peak RSS is
@@ -42,6 +45,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import corpora  # noqa: E402
+import gen_services  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("fixture_site", HERE / "site.py")
 fixture_site = importlib.util.module_from_spec(_spec)
@@ -92,7 +96,7 @@ class Result(NamedTuple):
 
 def ported():
     table = (corpora.REPO / "src/engine/checks/mod.rs").read_text().split("const PORTED")[1].split("];")[0]
-    return ",".join(re.findall(r'id: "(\w+)"', table))
+    return ",".join(re.findall(r'id: "(\w+)"', table) + corpora.SERVICE_IDS)
 
 
 def run(cmd, cwd, interrupt_after=None):
@@ -252,7 +256,7 @@ def main():
         fast = perf(repos, only, opts.runs) if opts.runs and repos else True
     site.close()
     print(f"identical: {sum(results)}/{len(results)}")
-    sys.exit(0 if all(results) and fast else 1)
+    sys.exit(0 if all(results) and fast and gen_services.is_current() else 1)
 
 
 if __name__ == "__main__":

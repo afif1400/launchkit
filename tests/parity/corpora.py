@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 
@@ -278,6 +279,7 @@ def build_generated(root):
     corpora.update(build_license(root))
     corpora.update(build_secrets(root))
     corpora.update(build_images(root))
+    corpora.update(build_services(root))
     return corpora
 
 
@@ -998,6 +1000,174 @@ def build_site(root, site):
     return corpora
 
 
+SERVICE_IDS = re.findall(r'^        id: "(\w+)"', (REPO / "src/engine/catalog_services.rs").read_text(), re.M)
+# One env name per service, the way a project names it.
+SERVICE_ENV = {
+    "paypal": "PAYPAL_CLIENT_ID", "braintree": "BRAINTREE_MERCHANT_ID", "paddle": "PADDLE_API_KEY",
+    "lemonsqueezy": "LEMON_SQUEEZY_API_KEY", "sentry": "SENTRY_DSN", "bugsnag": "BUGSNAG_API_KEY",
+    "rollbar": "ROLLBAR_ACCESS_TOKEN", "honeybadger": "HONEYBADGER_API_KEY", "datadog": "DD_API_KEY",
+    "newrelic": "NEW_RELIC_LICENSE_KEY", "logrocket": "LOGROCKET_APP_ID", "postmark": "POSTMARK_SERVER_TOKEN",
+    "sendgrid": "SENDGRID_API_KEY", "mailgun": "MAILGUN_DOMAIN", "aws_ses": "SES_REGION", "resend": "RESEND_API_KEY",
+    "mailchimp": "MAILCHIMP_API_KEY", "convertkit": "KIT_FORM_ID", "beehiiv": "BEEHIIV_API_KEY",
+    "aweber": "AWEBER_CLIENT_ID", "activecampaign": "AC_API_KEY", "campaignmonitor": "CAMPAIGN_MONITOR_API_KEY",
+    "drip": "DRIP_API_TOKEN", "klaviyo": "KLAVIYO_API_KEY", "buttondown": "BUTTONDOWN_API_KEY",
+    "plausible": "NEXT_PUBLIC_PLAUSIBLE_DOMAIN", "fathom": "FATHOM_SITE_ID", "umami": "UMAMI_WEBSITE_ID",
+    "google_analytics": "GTM_ID", "fullres": "FULLRES_ID", "datafast": "DATAFAST_ID", "posthog": "POSTHOG_KEY",
+    "mixpanel": "MIXPANEL_TOKEN", "amplitude": "AMPLITUDE_API_KEY", "segment": "SEGMENT_WRITE_KEY",
+    "hotjar": "HOTJAR_ID", "auth0": "AUTH0_DOMAIN", "clerk": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "workos": "WORKOS_API_KEY", "firebase": "FIREBASE_PROJECT_ID", "supabase": "SUPABASE_URL",
+    "twilio": "TWILIO_ACCOUNT_SID", "slack": "SLACK_BOT_TOKEN", "discord": "DISCORD_WEBHOOK_URL",
+    "intercom": "INTERCOM_APP_ID", "crisp": "CRISP_WEBSITE_ID", "redis": "UPSTASH_REDIS_REST_URL",
+    "sidekiq": "SIDEKIQ_CONCURRENCY", "rabbitmq": "CLOUDAMQP_URL", "elasticsearch": "ELASTIC_CLOUD_ID",
+    "convex": "CONVEX_DEPLOYMENT", "aws_s3": "S3_BUCKET", "cloudinary": "CLOUDINARY_URL",
+    "cloudflare": "CF_API_TOKEN", "algolia": "ALGOLIA_APP_ID", "openai": "OPENAI_API_KEY",
+    "anthropic": "CLAUDE_API_KEY", "google_ai": "GOOGLE_GENERATIVE_AI_API_KEY", "mistral": "MISTRAL_API_KEY",
+    "cohere": "CO_API_KEY", "replicate": "REPLICATE_API_TOKEN", "huggingface": "HF_TOKEN",
+    "grok": "XAI_API_KEY", "perplexity": "PPLX_API_KEY", "together_ai": "TOGETHER_AI_KEY",
+    "cookieconsent": "COOKIECONSENT_ID", "cookiebot": "COOKIEBOT_CBID", "onetrust": "ONETRUST_DOMAIN_SCRIPT",
+    "termly": "TERMLY_ID", "cookieyes": "COOKIEYES_ID", "iubenda": "IUBENDA_SITE_ID",
+}
+# A dependency per service, by manifest.
+SERVICE_DEPS = {
+    "package.json": ["@paypal/react-paypal-js", "braintree-web", "@paddle/paddle-js", "@lemonsqueezy/lemonsqueezy.js",
+                     "@sentry/nextjs", "rollbar", "logrocket", "@sendgrid/mail", "resend", "@mailchimp/mailchimp_marketing",
+                     "convertkit-react", "@beehiiv/sdk", "aweber-api", "activecampaign", "klaviyo-api", "buttondown",
+                     "plausible-tracker", "fathom-client", "@umami/node", "fullres", "datafast", "react-ga4",
+                     "posthog-js", "mixpanel-browser", "@amplitude/analytics-browser", "@segment/analytics-next",
+                     "@hotjar/browser", "@auth0/nextjs-auth0", "@clerk/nextjs", "@workos-inc/node", "firebase",
+                     "@supabase/supabase-js", "twilio", "@slack/web-api", "discord.js", "intercom-client",
+                     "crisp-sdk-web", "amqplib", "@elastic/elasticsearch", "convex", "@aws-sdk/client-s3", "cloudinary",
+                     "wrangler", "algoliasearch", "openai", "@anthropic-ai/sdk", "@google/generative-ai",
+                     "@mistralai/mistralai", "cohere-ai", "replicate", "@huggingface/inference", "grok", "perplexity",
+                     "together-ai", "vanilla-cookieconsent", "cookiebot-react", "onetrust-sdk", "termly-react",
+                     "cookieyes-sdk", "iubenda-react"],
+    "composer.json": ["wildbit/postmark-php", "mailgun/mailgun-php", "putyourlightson/craft-amazon-ses", "predis/predis"],
+    "Gemfile": ["bugsnag", "honeybadger", "datadog", "newrelic_rpm", "createsend", "getdrip", "sidekiq"],
+}
+# Source that shows each service wired up, by file.
+SERVICE_CODE = {
+    "index.html": ['<script src="//www.paypal.com/sdk/js?client-id=x"></script>',
+                   '<script src="//cdn.paddle.com/paddle/v2/paddle.js"></script>',
+                   '<a href="https://shop.lemonsqueezy.com/buy/x">Buy</a>',
+                   '<script src="//js.honeybadger.io/v6.9/honeybadger.min.js"></script>',
+                   '<script src="//js-agent.newrelic.com/nr-loader.js"></script>',
+                   '<form action="//acme.us1.list-manage.com/subscribe/post"></form>',
+                   '<script src="//f.convertkit.com/x.js"></script>', '<iframe src="//embeds.beehiiv.com/x"></iframe>',
+                   '<form action="//www.aweber.com/scripts/addlead.pl"></form>',
+                   '<script src="//trackcmp.net/visit?actid=1"></script>',
+                   '<form action="//acme.createsend.com/t/x"></form>', '<script src="//tag.getdrip.com/1.js"></script>',
+                   '<script src="//static.klaviyo.com/onsite/js/klaviyo.js"></script>',
+                   '<form action="//buttondown.com/api/emails/embed-subscribe/x"></form>',
+                   '<script src="//cdn.usefathom.com/script.js" data-site="ABCDEFGH" defer></script>',
+                   '<script defer src="//cloud.umami.is/script.js" data-website-id="abc"></script>',
+                   '<script defer src="//datafa.st/js/script.js"></script>',
+                   '<script async src="//www.googletagmanager.com/gtag/js?id=G-ABCDEFGH12"></script>',
+                   '<script src="//static.hotjar.com/c/hotjar-1.js"></script>',
+                   '<script src="//widget.intercom.io/widget/abc"></script>', '<script src="//client.crisp.chat/l.js"></script>',
+                   '<img src="//res.cloudinary.com/acme/image/upload/x.jpg">',
+                   '<script src="//cdn.cloudflare.com/x.js"></script>',
+                   '<script src="//consent.cookiebot.com/uc.js" data-cbid="x"></script>',
+                   '<script src="//cdn.cookielaw.org/scripttemplates/otSDKStub.js"></script>',
+                   '<script src="//app.termly.io/embed.min.js"></script>',
+                   '<script src="//cdn-cookieyes.com/client_data/x/script.js"></script>',
+                   '<script src="//cdn.iubenda.com/cs/iubenda_cs.js"></script>'],
+    "templates/_layout.twig": ['<script defer data-domain="example.com" src="//plausible.io/js/script.js"></script>'],
+    "src/app.js": ["window.fullres ||= { events: [] }", "posthog.init('phc_x', { api_host: 'https://us.i.posthog.com' })",
+                   'mixpanel.init("token")', 'analytics.load("WRITE_KEY")', 'amplitude.getInstance().init("key")',
+                   'Sentry.init({ dsn: "https://x@o1.ingest.sentry.io/1" })', "Bugsnag.start({ apiKey: 'x' })",
+                   "Rollbar.init({ accessToken: 'x' })", "datadogRum.init({ site: 'datadoghq.com' })",
+                   "LogRocket.init('a/b')", "const gw = new braintree.BraintreeGateway({})", "CookieConsent.run({})"],
+    "src/mail.js": ['fetch("https://api.postmarkapp.com/email")', 'fetch("https://api.sendgrid.com/v3/mail/send")',
+                    'fetch("https://app.mailgun.com/v3/messages")', 'const host = "email.ses.amazonaws.com"',
+                    'fetch("https://api.resend.com/emails")'],
+    "src/notify.js": ['const url = "https://api.twilio.com/2010-04-01/Accounts"', 'fetch("https://hooks.slack.com/services/T/B/x")',
+                      'fetch("https://discord.com/api/webhooks/1/x")'],
+    "src/auth.js": ['const domain = "https://acme.us.auth0.com/"', 'fetch("https://api.workos.com/sso/authorize")',
+                    'const firebaseConfig = { authDomain: "acme.firebaseapp.com" }',
+                    'const db = createClient("https://acme.supabase.co", key)'],
+    "src/app.tsx": ["import { ClerkProvider } from '@clerk/nextjs'", 'import { api } from "../convex/_generated/api"'],
+    "src/infra.js": ['const redis = new Redis("redis://localhost:6379")', 'amqp.connect("amqp://localhost")',
+                     "import { Client } from '@elastic/elasticsearch'", 'const url = "https://bucket.s3.amazonaws.com/key"',
+                     "import algoliasearch from 'algoliasearch'"],
+    "app/jobs/mail_job.rb": ["class MailJob", "  include Sidekiq::Worker", "end"],
+    "app/ai.py": ["from openai import OpenAI", "from anthropic import Anthropic", "client = OpenAI()"],
+    "src/ai.ts": ['import { GoogleGenerativeAI } from "@google/generative-ai"', 'fetch("https://api.mistral.ai/v1/chat/completions")',
+                  'fetch("https://api.cohere.ai/v1/chat")', 'const out = await replicate.run("owner/model")',
+                  'fetch("https://huggingface.co/api/models")', 'fetch("https://api.x.ai/v1/chat/completions")',
+                  'fetch("https://api.perplexity.ai/chat/completions")', 'fetch("https://api.together.xyz/v1/chat/completions")'],
+}
+
+
+def services_config(ids=None, extra="", stack="static"):
+    ids = SERVICE_IDS if ids is None else ids
+    return f"projectName: fixture\nstack: {stack}\n" + extra + "services:\n" + "".join(f"  {i}:\n    declared: true\n" for i in ids)
+
+
+def manifest(name, deps):
+    if name == "Gemfile":
+        return 'source "https://rubygems.org"\n' + "".join(f'gem "{d}"\n' for d in deps)
+    key = "require" if name == "composer.json" else "dependencies"
+    return json.dumps({"name": "app", "description": "uses stripe and redis", key: {d: "^1.0" for d in deps}})
+
+
+def build_services(root):
+    """Every service declared, against a project that shows each one a
+    different way (or not at all)."""
+    corpora = {}
+    every = services_config()
+
+    def add(name, files, config=every):
+        corpora[name] = tree(root / name, files, config)
+        return corpora[name]
+
+    add("svc-nothing", {})
+    add("svc-env", {".env": "".join(f"{v}=live-{i}\n" for i, v in enumerate(SERVICE_ENV.values()))})
+    add("svc-env-documented", {".env.example": "".join(f"{v}=\n" for v in SERVICE_ENV.values()),
+                               ".env": "".join(f"{v}=your_key_here\n" for v in list(SERVICE_ENV.values())[::3]),
+                               ".env.local": "# OPENAI_API_KEY=sk-commented\nexport STRIPE_KEY=1\n"})
+    add("svc-deps", {name: manifest(name, deps) for name, deps in SERVICE_DEPS.items()})
+    add("svc-code", {rel: "\n".join(lines) + "\n" for rel, lines in SERVICE_CODE.items()})
+    add("svc-commented", {
+        "index.html": "<!-- " + "\n".join(SERVICE_CODE["index.html"]) + " -->\n",
+        "src/app.js": "".join(f"// {line}\n" for line in SERVICE_CODE["src/app.js"]),
+        "src/mail.js": "/*\n" + "\n".join(SERVICE_CODE["src/mail.js"]) + "\n*/\n",
+        "app/ai.py": "".join(f"# {line}\n" for line in SERVICE_CODE["app/ai.py"]),
+        "src/sentry.ts": "class A {\n  #x = Sentry.init({})\n}\n",
+        "src/sentry.rb": "# Sentry.init do |config|\n"})
+    add("svc-files", {
+        "apps/web/sentry.client.config.ts": "export {}\n", "config/redis.yml": "url: x\n",
+        "config/initializers/sidekiq.rb": "Sidekiq.configure_server {}\n",
+        "fly.toml": "[env]\n  mailgun_secret = '$MAILGUN_SECRET'\n",
+        "config/mail/x.php": "<?php return ['token' => env('POSTMARK_API_TOKEN')];\n",
+        "config/vendor/ses.yml": "AWS_SES_KEY: x\n", "config/node_modules/r.yml": "RESEND_API_KEY: x\n",
+        "config/deep/a/b/ses.YAML": "key: $aws_ses_api_key\n",
+        "config/big.yml": "pad\n" * (128 * 1024 + 1) + "RESEND_API_KEY: x\n",
+        "go.mod": "module x\n\nrequire github.com/getsentry/sentry-go v0.27.0\n"})
+    add("svc-sentry-monorepo", {"packages/api/sentry.server.config.js": "export {}\n"},
+        services_config(["sentry", "redis", "sidekiq"]))
+    add("svc-sentry-manifest", {"requirements.txt": "sentry-sdk==2.0\n", "Gemfile": "gem 'sentry-rails'\n"},
+        services_config(["sentry"]))
+    add("svc-next-layout", {
+        "app/layout.tsx": '<Script src="https://plausible.io/js/script.js" data-domain="x" />\n',
+        "dist/index.html": '<script src="https://cdn.usefathom.com/script.js"></script>\n'},
+        services_config(stack="next"))
+    c = add("svc-coverage", {"src/ok.js": "export const ok = 1\n"})
+    for i in range(3):
+        write(c, f"src/big{i}.ts", "// pad\n" * 75000)
+    write(c, "src/locked.js", "Sentry.init({})\n", 0o000)
+    write(c, "locked-dir/a.js", "posthog.init('x')\n")
+    (c / "locked-dir").chmod(0o000)
+    if hasattr(os, "mkfifo"):
+        os.mkfifo(c / "src" / "pipe.js")
+    os.symlink(c / "src" / "ok.js", c / "src" / "link.js")
+    write(c, "index.html", "<p>" + "x" * (8 << 20) + "</p>\n")
+    add("svc-unreachable-url", {"index.html": "\n".join(SERVICE_CODE["index.html"]) + "\n",
+                                ".env": "COOKIEYES_ID=live-1\n"},
+        services_config(extra="urls:\n  production: http://127.0.0.1:9\n"))
+    add("svc-some", {"src/app.js": "posthog.init('x')\n"}, services_config(["posthog", "openai", "redis"]))
+    return corpora
+
+
 def build_parity(root):
     spec = importlib.util.spec_from_file_location("parity", REPO / "benchmarks" / "parity.py")
     parity = importlib.util.module_from_spec(spec)
@@ -1024,8 +1194,7 @@ def build_repos(repos_dir):
         head = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
         if head != sha:
             raise RuntimeError(f"{name}: HEAD {head}, want {sha}")
-        if not (path / "preflight.yml").exists():
-            write(path, "preflight.yml", CONFIG)
+        write(path, "preflight.yml", services_config())
         corpora[f"repo-{name}"] = path
     return corpora
 

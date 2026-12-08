@@ -15,6 +15,8 @@ pub fn run(ctx: &Context) -> CheckResult {
         inconclusive: false,
         severity: Severity::Warn,
         message: "No LICENSE file found".into(),
+        live_probe: None,
+        evidence_level: None,
         file_coverage: None,
         finding_ids: Vec::new(),
         suggestions: vec![

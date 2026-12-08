@@ -448,6 +448,8 @@ fn result(w: Walk, git: &Status) -> CheckResult {
         inconclusive: incomplete,
         severity: Severity::Error,
         message: String::new(),
+        live_probe: None,
+        evidence_level: None,
         file_coverage: Some(coverage),
         finding_ids: Vec::new(),
         suggestions: Vec::new(),
