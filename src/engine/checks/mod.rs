@@ -10,16 +10,26 @@ mod image_optimization_tests;
 pub mod license;
 #[cfg(test)]
 mod license_tests;
+pub mod llms_txt;
+pub mod robots_txt;
 pub mod secrets;
 #[cfg(test)]
 mod secrets_tests;
+pub mod sitemap;
+pub mod wellknown;
+#[cfg(test)]
+mod wellknown_tests;
 
 use super::config::PreflightConfig;
+use super::http::{is_local_url, Client, TIMEOUT};
+use super::page::{prefetch_homepages, scan_client, Homepages, PageFetch, ProbeCache};
 use super::report::{go_string, go_strings};
 use super::GoString;
 use serde::Serialize;
+use std::collections::HashMap;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
+use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -89,6 +99,205 @@ pub struct Context<'a> {
     pub config: &'a PreflightConfig,
 }
 
+/// The deployed site the checks ask: the scan's clients, each homepage
+/// fetched once, and what each host serves for a path that cannot exist.
+pub struct Site {
+    /// The scan client, which may reach the configured local sites.
+    pub client: Client,
+    /// A client with no exemptions, for every other base.
+    pub public: Client,
+    /// The configured URLs that are local sites, without a trailing slash.
+    pub local: Vec<String>,
+    pub homepages: Homepages,
+    pub probes: ProbeCache,
+}
+
+impl Site {
+    /// The client for requests to `base`. Only a configured local site gets
+    /// the scan client, so a public host cannot redirect a probe to it.
+    pub fn client_for(&self, base: &str) -> &Client {
+        if self.local.iter().any(|l| l == trim_slash(base)) {
+            &self.client
+        } else {
+            &self.public
+        }
+    }
+}
+
+type SiteKey = (GoString, GoString);
+type SiteCell = Arc<OnceLock<Arc<Site>>>;
+
+// ponytail: one Site per configured URL pair for the life of the process,
+// so every check of a scan shares one prefetch and one probe cache without
+// a new Context field. Move it into Context when the scan builds one.
+static SITES: LazyLock<Mutex<HashMap<SiteKey, SiteCell>>> = LazyLock::new(Mutex::default);
+
+impl Context<'_> {
+    /// The site for this scan's URLs, fetching the homepages on first use.
+    pub fn site(&self) -> Arc<Site> {
+        let urls = &self.config.urls;
+        let cell = SITES
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .entry((urls.staging.clone(), urls.production.clone()))
+            .or_default()
+            .clone();
+        cell.get_or_init(|| {
+            let client = scan_client(urls);
+            let homepages = prefetch_homepages(urls, &client);
+            let local = [&urls.staging, &urls.production]
+                .into_iter()
+                .map(|u| String::from_utf8_lossy(u))
+                .filter(|u| !u.is_empty() && is_local_url(u))
+                .map(|u| trim_slash(&u).to_string())
+                .collect();
+            Arc::new(Site {
+                client,
+                public: Client::new(TIMEOUT, &[]),
+                local,
+                homepages,
+                probes: ProbeCache::default(),
+            })
+        })
+        .clone()
+    }
+
+    pub fn staging_url(&self) -> String {
+        String::from_utf8_lossy(&self.config.urls.staging).into_owned()
+    }
+
+    pub fn production_url(&self) -> String {
+        String::from_utf8_lossy(&self.config.urls.production).into_owned()
+    }
+
+    pub fn url_configured(&self) -> bool {
+        !self.config.urls.production.is_empty() || !self.config.urls.staging.is_empty()
+    }
+
+    /// Each environment's URL with what its homepage request found,
+    /// staging first.
+    fn environments<'s>(&self, site: &'s Site) -> [(&'static str, String, &'s PageFetch); 2] {
+        [
+            ("staging", self.staging_url(), &site.homepages.staging.fetch),
+            (
+                "prod",
+                self.production_url(),
+                &site.homepages.production.fetch,
+            ),
+        ]
+    }
+
+    /// Whether the homepage request to the environment at `raw_url` got no
+    /// response at all, so probing more paths there would only wait out
+    /// the timeout again.
+    pub fn host_unreachable(&self, site: &Site, raw_url: &str) -> bool {
+        if raw_url.is_empty() {
+            return false;
+        }
+        let base = trim_slash(raw_url);
+        self.environments(site)
+            .into_iter()
+            .find(|(_, url, _)| trim_slash(url) == base)
+            .is_some_and(|(_, _, fetch)| fetch.attempted() && fetch.status == 0)
+    }
+
+    /// The configured environments to probe, staging first, each once,
+    /// leaving out any the homepage request found down.
+    pub fn probe_base_urls(&self, site: &Site) -> Vec<String> {
+        let mut bases: Vec<String> = Vec::new();
+        for raw in [self.staging_url(), self.production_url()] {
+            let base = trim_slash(&raw).to_string();
+            if base.is_empty() || bases.contains(&base) || self.host_unreachable(site, &base) {
+                continue;
+            }
+            bases.push(base);
+        }
+        bases
+    }
+
+    /// "prod" or "staging" for a configured base URL, else the URL.
+    pub fn env_name(&self, base_url: &str) -> String {
+        let base = trim_slash(base_url);
+        let production = self.production_url();
+        let staging = self.staging_url();
+        if !base.is_empty() && base == trim_slash(&production) {
+            "prod".into()
+        } else if !base.is_empty() && base == trim_slash(&staging) {
+            "staging".into()
+        } else {
+            base.into()
+        }
+    }
+
+    /// Why no configured environment could be measured, from the homepage
+    /// requests: "prod: blocked (HTTP 403)". Empty when one answered
+    /// normally, or when no request was made.
+    pub fn site_unverified(&self, site: &Site) -> String {
+        let mut reasons = Vec::new();
+        let [staging, prod] = self.environments(site);
+        for (name, url, fetch) in [prod, staging] {
+            if url.is_empty() {
+                continue;
+            }
+            if !fetch.attempted() {
+                return String::new();
+            }
+            if fetch.status != 0 && !blocked_status(fetch.status) && fetch.status < 500 {
+                return String::new();
+            }
+            reasons.push(format!("{name}: {}", fetch_failure(fetch.status)));
+        }
+        reasons.join("; ")
+    }
+}
+
+pub fn trim_slash(url: &str) -> &str {
+    url.strip_suffix('/').unwrap_or(url)
+}
+
+/// A status that means the host refused the scanner (bot protection, an
+/// auth wall, a rate limit) rather than answering about the page.
+pub fn blocked_status(status: u16) -> bool {
+    matches!(status, 401 | 403 | 429)
+}
+
+/// What a request that produced nothing usable ran into, naming the
+/// status so a blocked scan does not read as a site that is down.
+pub fn fetch_failure(status: u16) -> String {
+    match status {
+        0 => "unreachable".into(),
+        s if blocked_status(s) => format!("blocked (HTTP {s})"),
+        s if s >= 500 => format!("server error (HTTP {s})"),
+        s @ 200..=299 => format!("empty response (HTTP {s})"),
+        s => format!("answered HTTP {s}"),
+    }
+}
+
+/// The result for a check that had a site to ask and got no usable
+/// answer: a warning, never a miss.
+pub fn inconclusive_result(
+    id: &'static str,
+    title: &'static str,
+    subject: &str,
+    reason: &str,
+) -> CheckResult {
+    CheckResult {
+        id,
+        title,
+        passed: false,
+        skipped: false,
+        inconclusive: true,
+        severity: Severity::Warn,
+        message: format!("Could not verify {subject}: {reason}"),
+        file_coverage: None,
+        finding_ids: Vec::new(),
+        suggestions: vec![
+            "Run the scan again once the site answers, or from a network the site does not block"
+                .into(),
+        ],
+    }
+}
+
 pub struct Check {
     pub id: &'static str,
     pub title: &'static str,
@@ -98,6 +307,11 @@ pub struct Check {
 /// The checks the Rust engine runs. Every other ID still needs the Go engine.
 const PORTED: &[Check] = &[
     Check {
+        id: "ads_txt",
+        title: "ads.txt",
+        run: wellknown::ads_txt,
+    },
+    Check {
         id: "debug_statements",
         title: "Debug statements",
         run: debug_statements::run,
@@ -106,6 +320,11 @@ const PORTED: &[Check] = &[
         id: "env_parity",
         title: "Environment variables",
         run: env_parity::run,
+    },
+    Check {
+        id: "humans_txt",
+        title: "humans.txt",
+        run: wellknown::humans_txt,
     },
     Check {
         id: "image_optimization",
@@ -118,9 +337,24 @@ const PORTED: &[Check] = &[
         run: license::run,
     },
     Check {
+        id: "llms_txt",
+        title: "llms.txt",
+        run: llms_txt::run,
+    },
+    Check {
+        id: "robots_txt",
+        title: "robots.txt",
+        run: robots_txt::run,
+    },
+    Check {
         id: "secrets",
         title: "Secrets scan",
         run: secrets::run,
+    },
+    Check {
+        id: "sitemap",
+        title: "sitemap.xml",
+        run: sitemap::run,
     },
 ];
 

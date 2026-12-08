@@ -181,6 +181,7 @@ fn a_host_with_one_public_address_keeps_only_that_address() {
 fn addr_from_url_fills_in_the_default_port() {
     for (raw, want) in [
         ("http://localhost:3000", "localhost:3000"),
+        ("http://localhost:03000", "localhost:3000"),
         ("https://example.com", "example.com:443"),
         ("http://example.com", "example.com:80"),
         ("https://example.com:8443/some/path", "example.com:8443"),
@@ -276,6 +277,23 @@ fn a_redirect_from_the_configured_site_to_another_local_port_is_refused() {
         )),
         "127.0.0.1"
     );
+}
+
+#[test]
+fn a_redirect_chain_that_left_the_local_site_cannot_come_back_to_it() {
+    let local = ok_server();
+    let elsewhere = ok_server();
+    let client = client(&[local]);
+    let home = format!("http://{local}/");
+    assert_eq!(
+        body(&client.for_hop(&home).for_hop(&home), &home).unwrap(),
+        (200, "ok".to_string())
+    );
+    let returned = client
+        .for_hop(&home)
+        .for_hop(&format!("http://{elsewhere}/"))
+        .for_hop(&home);
+    assert_eq!(refused(body(&returned, &home)), "127.0.0.1");
 }
 
 #[test]

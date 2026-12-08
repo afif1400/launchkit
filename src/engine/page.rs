@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::io::Read;
 use std::net::IpAddr;
-use std::sync::{Arc, LazyLock, Mutex, OnceLock};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::thread;
 use std::time::Duration;
 
@@ -218,12 +218,13 @@ impl CatchAll {
 
 #[derive(Default)]
 pub struct ProbeCache {
-    shells: Mutex<HashMap<String, Arc<OnceLock<CatchAll>>>>,
+    shells: Mutex<HashMap<String, Arc<Mutex<Option<CatchAll>>>>>,
 }
 
 impl ProbeCache {
     /// What `base_url` serves for paths that cannot exist, asking the host
-    /// once per scan however many checks want it.
+    /// once per scan however many checks want it. An answer cut short by
+    /// the client's deadline is not kept, so a later check asks again.
     pub fn catch_all(&self, client: &Client, base_url: &str) -> CatchAll {
         let base = base_url.strip_suffix('/').unwrap_or(base_url);
         if base.is_empty() {
@@ -236,7 +237,15 @@ impl ProbeCache {
             .entry(base.to_string())
             .or_default()
             .clone();
-        entry.get_or_init(|| probe_catch_all(client, base)).clone()
+        let mut cached = entry.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(found) = &*cached {
+            return found.clone();
+        }
+        let found = probe_catch_all(client, base);
+        if !client.expired() {
+            *cached = Some(found.clone());
+        }
+        found
     }
 }
 
@@ -301,11 +310,12 @@ const PROBE_BODY_LIMIT: u64 = 1 << 20;
 /// final response tells an apex-to-www or trailing-slash redirect from a
 /// page that exists. Every hop goes through the client's address check.
 pub fn fetch_on_site(client: &Client, raw_url: &str) -> ProbeAnswer {
-    let client = client.without_redirects();
+    let mut client = client.without_redirects();
     let mut current = raw_url.to_string();
     let mut answer = ProbeAnswer::default();
     let mut hop = 0;
     loop {
+        client = client.for_hop(&current);
         let (result, requested) = try_url(&client, &current);
         let Ok(response) = result else {
             return ProbeAnswer {
@@ -378,7 +388,7 @@ pub fn same_site(a: &str, b: &str) -> bool {
     matches!((registrable_domain(&a), registrable_domain(&b)), (Some(x), Some(y)) if x == y)
 }
 
-fn registrable_domain(host: &str) -> Option<&str> {
+pub fn registrable_domain(host: &str) -> Option<&str> {
     if host.starts_with('.') || host.ends_with('.') || host.contains("..") {
         return None;
     }

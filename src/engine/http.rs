@@ -433,7 +433,11 @@ mod macos {
 #[derive(Clone)]
 pub struct Client {
     agent: ureq::Agent,
+    /// The same agent with no exemptions, for a chain that has left them.
+    public: ureq::Agent,
+    exempt: Arc<HashSet<String>>,
     timeout: Duration,
+    deadline: Option<Instant>,
     follow_redirects: bool,
 }
 
@@ -457,17 +461,49 @@ impl Client {
                     .build(),
             )
             .build();
-        let guard = Guard {
-            exempt: exempt
-                .iter()
-                .filter(|a| !a.is_empty())
-                .map(|a| normalize_addr(a))
-                .collect(),
-        };
+        let exempt: HashSet<String> = exempt
+            .iter()
+            .filter(|a| !a.is_empty())
+            .map(|a| normalize_addr(a))
+            .collect();
+        let agent =
+            |exempt| ureq::Agent::with_parts(config.clone(), Dial::default(), Guard { exempt });
         Client {
-            agent: ureq::Agent::with_parts(config, Dial::default(), guard),
+            agent: agent(exempt.clone()),
+            public: agent(HashSet::new()),
+            exempt: Arc::new(exempt),
             timeout,
+            deadline: None,
             follow_redirects: true,
+        }
+    }
+
+    /// The same client, with every request ending by `deadline`.
+    pub fn with_deadline(&self, deadline: Instant) -> Client {
+        Client {
+            deadline: Some(deadline),
+            ..self.clone()
+        }
+    }
+
+    /// Whether too little of this client's deadline is left to open a
+    /// connection.
+    pub fn expired(&self) -> bool {
+        self.deadline
+            .is_some_and(|d| Instant::now() + MIN_DIAL >= d)
+    }
+
+    /// The client for the next hop of a redirect chain, at `url`. A chain
+    /// keeps the exemptions only while every hop is on an exempt
+    /// `host:port`: once it leaves them, a host there could send it back.
+    pub fn for_hop(&self, url: &str) -> Client {
+        if self.exempt.contains(&addr_from_url(url)) {
+            return self.clone();
+        }
+        Client {
+            agent: self.public.clone(),
+            exempt: Arc::default(),
+            ..self.clone()
         }
     }
 
@@ -480,12 +516,16 @@ impl Client {
     }
 
     pub fn get(&self, url: &str) -> Result<Response, Error> {
-        let deadline = Instant::now() + self.timeout;
+        let deadline = self
+            .deadline
+            .unwrap_or_else(|| Instant::now() + self.timeout);
+        let mut client = self.clone();
         let mut url = url.to_string();
         let mut redirects = 0;
         loop {
+            client = client.for_hop(&url);
             let left = deadline.saturating_duration_since(Instant::now());
-            let response = self
+            let response = client
                 .agent
                 .get(&url)
                 .config()
@@ -694,11 +734,13 @@ impl Url {
             return String::new();
         }
         let port = match self.port() {
-            "" if self.scheme == "https" => "443",
-            "" => "80",
-            port => port,
+            "" if self.scheme == "https" => "443".to_string(),
+            "" => "80".to_string(),
+            port => port
+                .parse::<u16>()
+                .map_or(port.to_string(), |n| n.to_string()),
         };
-        join_host_port(&host.to_lowercase(), port)
+        join_host_port(&host.to_lowercase(), &port)
     }
 
     pub fn resolve(&self, reference: &Url) -> Url {

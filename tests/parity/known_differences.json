@@ -1705,5 +1705,26 @@
     "tests": [
       "a_listing_past_the_cap_is_a_failure"
     ]
+  },
+  {
+    "id": "well-known-paths-share-one-timeout",
+    "reason": "A well-known file check gives each environment one 10 s deadline, shared by every path it asks for, the http/https fallback for a local site, and the catch-all probe. A host that stalls every request costs one timeout per environment, not one per request: the sitemap check, which asks for four paths, finishes in 10 s instead of 40 s and reports the same \"prod: unreachable\", and an llms.txt that answers after 3 s on a host whose other paths never answer finishes in 10 s instead of 23 s. A catch-all probe the deadline cut short is not kept for later checks. The other engine gives each request its own timeout. Output differs only when a path answers after an earlier path on the same host used up the time; no offline corpus case does that (src/engine/checks/wellknown.rs).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_host_that_stalls_every_path_costs_one_timeout",
+      "a_host_that_never_answers_costs_each_check_one_timeout",
+      "a_catch_all_probe_cut_short_by_the_deadline_is_asked_again"
+    ]
+  },
+  {
+    "id": "well-known-probes-exempt-only-the-local-site",
+    "reason": "The well-known file checks use the scan client, which may reach the configured local sites, only for a base that is one of those sites. Every other base, a public staging or production URL or a parent domain, and its catch-all probe use a client with no exemptions, so a public host cannot redirect a probe to the local site. A redirect chain keeps the exemptions only while every hop is on a configured local host:port; once it leaves, the rest of the chain has none, so a host it passed through cannot send it back to the local site. The other engine uses the exempting client for every base and every hop. Every corpus site is local, so no case changes (src/engine/checks/mod.rs Site::client_for, src/engine/http.rs Client::for_hop).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_public_base_cannot_redirect_a_probe_to_the_local_site",
+      "a_redirect_chain_that_left_the_local_site_cannot_come_back_to_it"
+    ]
   }
 ]
