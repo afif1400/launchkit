@@ -144,6 +144,9 @@ pub enum LiveProbe {
     /// A configured host answered without the IndexNow key.
     KeyNotServed,
     NoKey,
+    /// The Stripe webhook URL has a route, or answered 404.
+    EndpointReachable,
+    EndpointMissing,
 }
 
 impl LiveProbe {
@@ -155,6 +158,8 @@ impl LiveProbe {
             LiveProbe::NoUrl => "no_url",
             LiveProbe::KeyNotServed => "key_not_served",
             LiveProbe::NoKey => "no_key",
+            LiveProbe::EndpointReachable => "endpoint_reachable",
+            LiveProbe::EndpointMissing => "endpoint_missing",
         }
     }
 }

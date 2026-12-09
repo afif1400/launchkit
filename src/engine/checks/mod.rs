@@ -28,6 +28,9 @@ pub mod secrets;
 #[cfg(test)]
 mod secrets_tests;
 pub mod sitemap;
+pub mod stripe_webhook;
+#[cfg(test)]
+mod stripe_webhook_tests;
 pub mod wellknown;
 #[cfg(test)]
 mod wellknown_tests;
@@ -397,6 +400,11 @@ const PORTED: &[Check] = &[
         id: "index_now",
         title: "IndexNow key file",
         run: index_now::run,
+    },
+    Check {
+        id: "stripe",
+        title: "Stripe",
+        run: stripe_webhook::run,
     },
 ];
 
