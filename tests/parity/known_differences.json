@@ -1753,5 +1753,32 @@
     "tests": [
       "bytes_that_are_not_utf8_in_a_linked_href_show_as_replacement_characters"
     ]
+  },
+  {
+    "id": "index-now-key-outside-project",
+    "reason": "The IndexNow check looks for the configured key file only inside the project. A key such as ../secret made the other engine read ../secret.txt beside the project and pass on it (measured: \"IndexNow key file found at ../secret.txt\" against \"IndexNow key file not found\"). A key that leaves the project now names no file (src/engine/checks/index_now.rs configured_key_file).",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_key_that_leaves_the_project_reads_nothing_outside_it"
+    ]
+  },
+  {
+    "id": "index-now-probes-exempt-only-the-local-site",
+    "reason": "The IndexNow key probe asks each base with Site::client_for, as the well-known file checks do: only a configured local site gets the client that may reach it, so a public staging or production host or a parent domain cannot redirect the probe to the local site. The other engine uses the exempting client for every base. Every corpus site is local, so no case changes (see well-known-probes-exempt-only-the-local-site).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_public_base_cannot_redirect_the_key_probe_to_the_local_site"
+    ]
+  },
+  {
+    "id": "index-now-key-bytes-not-utf8",
+    "reason": "A !!binary IndexNow key that is not UTF-8 names no key file in the web roots; the probe still asks for it, escaped byte by byte. The other engine also looks for a file with those bytes in its name, which only a Linux file system can hold. Messages show each such byte as U+FFFD, as the JSON report does (see config-path-bytes-in-message).",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_key_that_is_not_utf8_names_no_file"
+    ]
   }
 ]

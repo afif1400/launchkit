@@ -13,6 +13,9 @@ mod favicon_tests;
 pub mod image_optimization;
 #[cfg(test)]
 mod image_optimization_tests;
+pub mod index_now;
+#[cfg(test)]
+mod index_now_tests;
 pub mod legal_pages;
 #[cfg(test)]
 mod legal_pages_tests;
@@ -389,6 +392,11 @@ const PORTED: &[Check] = &[
         id: "sitemap",
         title: "sitemap.xml",
         run: sitemap::run,
+    },
+    Check {
+        id: "index_now",
+        title: "IndexNow key file",
+        run: index_now::run,
     },
 ];
 

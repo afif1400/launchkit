@@ -141,6 +141,9 @@ pub enum LiveProbe {
     AbsentOnPage,
     Unavailable,
     NoUrl,
+    /// A configured host answered without the IndexNow key.
+    KeyNotServed,
+    NoKey,
 }
 
 impl LiveProbe {
@@ -150,6 +153,8 @@ impl LiveProbe {
             LiveProbe::AbsentOnPage => "absent_on_page",
             LiveProbe::Unavailable => "unavailable",
             LiveProbe::NoUrl => "no_url",
+            LiveProbe::KeyNotServed => "key_not_served",
+            LiveProbe::NoKey => "no_key",
         }
     }
 }
