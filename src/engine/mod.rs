@@ -3,6 +3,8 @@ pub mod catalog;
 pub mod catalog_services;
 pub mod checks;
 pub mod config;
+#[allow(dead_code, reason = "no check calls it yet")]
+mod dns;
 pub mod fsutil;
 mod git;
 mod glob;
