@@ -1240,7 +1240,6 @@ def build_slow_config(root):
 # exits with its code, so no real tool and no network is involved. A stub's
 # optional shell lines run first (Unix only) to show its arguments or
 # environment in the report.
-AUDIT_TOOLS = ("npm", "yarn", "composer", "pip-audit", "govulncheck", "bundle-audit", "cargo-audit")
 NPM_COUNTS = '{{"auditReportVersion":2,"vulnerabilities":{{}},"metadata":{{"vulnerabilities":{{"info":{},"low":{},"moderate":{},"high":{},"critical":{},"total":0}}}}}}\n'
 YARN_SUMMARY = '{{"type":"auditSummary","data":{{"vulnerabilities":{{"info":0,"low":{},"moderate":{},"high":{},"critical":0}}}}}}\n'
 CLEAN_AUDIT = {
