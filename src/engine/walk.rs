@@ -4,6 +4,7 @@
 use std::fs::{self, FileType};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use super::fsutil;
@@ -27,8 +28,28 @@ pub fn base(p: &[u8]) -> &[u8] {
     }
 }
 
-pub fn load_tracked(root: &Path) -> Option<Paths> {
-    load_tracked_upto(root, git::MAX_LISTING_BYTES)
+/// The files git tracks under the scan root. Listed the first time a walk
+/// asks, then shared by every walk of the scan; None when git cannot list
+/// them.
+#[derive(Default)]
+pub struct Tracked(OnceLock<Option<Paths>>);
+
+impl Tracked {
+    pub fn get(&self, root: &Path) -> Option<&Paths> {
+        self.0
+            .get_or_init(|| {
+                #[cfg(test)]
+                LISTINGS.set(LISTINGS.get() + 1);
+                load_tracked_upto(root, git::MAX_LISTING_BYTES)
+            })
+            .as_ref()
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// How many times this thread asked git for the tracked files.
+    pub static LISTINGS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 fn load_tracked_upto(root: &Path, max_bytes: u64) -> Option<Paths> {
@@ -136,7 +157,7 @@ fn is_cms_extension_dir(rel: &[u8]) -> bool {
 /// an integration.
 pub struct Policy<'a> {
     pub root: &'a Path,
-    pub tracked: Option<Paths>,
+    pub tracked: Option<&'a Paths>,
 }
 
 impl Policy<'_> {
@@ -176,7 +197,7 @@ impl Policy<'_> {
         if !is_output_dir(&rel) {
             return false;
         }
-        if let Some(t) = &self.tracked {
+        if let Some(t) = self.tracked {
             return !t.has_under(&rel);
         }
         if shipped {
@@ -191,7 +212,7 @@ impl Policy<'_> {
     }
 
     pub fn skip_file(&self, full: &Path) -> bool {
-        let Some(t) = &self.tracked else { return false };
+        let Some(t) = self.tracked else { return false };
         let rel = self.rel(full);
         if t.has(&rel) {
             return false;

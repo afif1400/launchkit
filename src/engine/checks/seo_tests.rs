@@ -9,6 +9,7 @@ use super::{CheckResult, Context, Severity, Site, SITES};
 use crate::engine::http::tests::serve;
 use crate::engine::http::{Client, TIMEOUT};
 use crate::engine::page::{Homepages, Page, PageFetch, ProbeCache};
+use crate::engine::walk::Tracked;
 use std::io::Write;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -283,6 +284,7 @@ fn meta_framework_layouts_are_read_even_when_the_stack_was_missed() {
         let ctx = Context {
             root: project.dir.path(),
             config: &project.config,
+            tracked: Tracked::default(),
         };
         assert_eq!(
             seo_meta::layout_file(&ctx).as_deref(),

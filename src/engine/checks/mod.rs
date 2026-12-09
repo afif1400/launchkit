@@ -42,6 +42,7 @@ use super::http::{is_local_url, Client, TIMEOUT};
 use super::page::{prefetch_homepages, scan_client, Homepages, PageFetch, ProbeCache};
 use super::report::{go_string, go_strings};
 use super::services::{Evidence, LiveProbe};
+use super::walk::Tracked;
 use super::GoString;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -122,6 +123,7 @@ fn is_false(b: &bool) -> bool {
 pub struct Context<'a> {
     pub root: &'a Path,
     pub config: &'a PreflightConfig,
+    pub tracked: Tracked,
 }
 
 /// The deployed site the checks ask: the scan's clients, each homepage

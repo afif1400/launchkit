@@ -40,7 +40,7 @@ pub fn run(ctx: &Context) -> CheckResult {
     {
         return verdict(ID, TITLE, true, &format!("{FOUND} (in partial)"), &[]);
     }
-    if ServiceScan::new(ctx.root, ctx.config, None, &[])
+    if ServiceScan::new(ctx.root, ctx.config, &ctx.tracked, None, &[])
         .code_match(&SOURCE_SEARCH)
         .is_ok()
     {

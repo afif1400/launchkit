@@ -323,13 +323,19 @@ fn scan(
     let ctx = checks::Context {
         root: &root,
         config: &cfg,
+        tracked: walk::Tracked::default(),
     };
     let urls = &cfg.urls;
     let any_url = !urls.production.is_empty() || !urls.staging.is_empty();
     let homepages = (any_url && list.iter().any(|j| matches!(j, Job::Service(_))))
         .then(|| page::prefetch_homepages(urls, &page::scan_client(urls)));
-    let service_scan =
-        services::ServiceScan::new(&root, &cfg, homepages.as_ref(), catalog_services::SERVICES);
+    let service_scan = services::ServiceScan::new(
+        &root,
+        &cfg,
+        &ctx.tracked,
+        homepages.as_ref(),
+        catalog_services::SERVICES,
+    );
     let results: Vec<_> = list
         .into_iter()
         .take_while(|_| !cancel::requested())

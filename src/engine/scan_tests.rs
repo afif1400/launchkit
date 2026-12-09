@@ -462,3 +462,30 @@ fn a_service_result_carries_its_live_probe_and_evidence_in_report_order() {
   ]"#;
     assert!(check.starts_with(want), "{check}");
 }
+
+#[test]
+fn a_scan_lists_the_tracked_files_once() {
+    let tmp = tempfile::tempdir().unwrap();
+    fs::write(
+        tmp.path().join("preflight.yml"),
+        "projectName: demo\nstack: node\nservices:\n  sentry:\n    declared: true\n",
+    )
+    .unwrap();
+    fs::write(tmp.path().join("app.js"), "console.log('hi');\n").unwrap();
+    let git = |args: &[&str]| {
+        let ok = std::process::Command::new("git")
+            .arg("-C")
+            .arg(tmp.path())
+            .args(args)
+            .status();
+        assert!(ok.unwrap().success(), "git {args:?}");
+    };
+    git(&["init", "-q"]);
+    git(&["add", "."]);
+    walk::LISTINGS.set(0);
+    run(
+        tmp.path(),
+        &["--only", "debug_statements,structured_data,sentry"],
+    );
+    assert_eq!(walk::LISTINGS.get(), 1);
+}

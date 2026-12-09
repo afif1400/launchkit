@@ -4,6 +4,7 @@ use crate::engine::config::{DefaultOn, PreflightConfig, SeoMetaConfig};
 use crate::engine::http::tests::{reply, serve};
 use crate::engine::http::{Client, TIMEOUT};
 use crate::engine::page::{Homepages, ProbeCache};
+use crate::engine::walk::Tracked;
 use std::io::Write;
 use std::net::{SocketAddr, TcpStream};
 use std::thread;
@@ -49,6 +50,7 @@ impl Project {
         run(&Context {
             root: self.dir.path(),
             config: &self.config,
+            tracked: Tracked::default(),
         })
     }
 }
