@@ -1,4 +1,4 @@
-use super::{servers_in, txt, txt_from, Error, SERVER_ENV};
+use super::{answers, message, parse, question, servers_in, txt, txt_from, Error, SERVER_ENV};
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, UdpSocket};
 use std::sync::{Arc, Mutex};
@@ -329,4 +329,29 @@ fn a_cancelled_scan_stops_waiting_for_an_answer() {
         );
         assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
     }
+}
+
+#[test]
+fn every_mangled_reply_is_read_or_refused_without_a_panic() {
+    let q = question("mail.test");
+    let good = reply(
+        &message(7, &q),
+        0,
+        false,
+        &[&[b"v=spf1 ", b"-all"], &[b"v=DMARC1; p=none"]],
+    );
+    let mut read = 0;
+    for at in 0..good.len() {
+        for byte in [0x00, 0x01, 0x3f, 0x40, 0xc0, 0xff] {
+            let mut mangled = good.clone();
+            mangled[at] = byte;
+            for end in [mangled.len(), at + 1] {
+                let r = &mangled[..end];
+                if answers(r, 7, &q) {
+                    read += usize::from(parse(r, &q).is_ok());
+                }
+            }
+        }
+    }
+    assert!(read > good.len(), "only {read} mangled replies parsed");
 }
