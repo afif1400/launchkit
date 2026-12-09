@@ -1753,5 +1753,60 @@
     "tests": [
       "bytes_that_are_not_utf8_in_a_linked_href_show_as_replacement_characters"
     ]
+  },
+  {
+    "id": "email-auth-judged-by-labels",
+    "reason": "Go looks mail records up through the system resolver (libc res_search on macOS, /etc/resolv.conf in its own resolver) and retries 1.1.1.1 on a failure. Neither can be pointed at a local server without root, and no corpus may ask a public resolver. So the email_auth corpora that look a record up are judged by Rust alone against their labels in corpora.MAIL_CASES, with LAUNCHKIT_DNS_SERVER pointing Rust at the fixture zone in zone.py. The corpora where the check looks nothing up (no URL, an IP or localhost URL) are still compared with both engines.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "the_server_variable_replaces_the_system_servers"
+    ]
+  },
+  {
+    "id": "dns-names-are-absolute",
+    "reason": "Rust asks for each mail record name as written. Go's resolver, when a name is missing, also tries it with each resolv.conf search domain appended, so a record under a search domain (example.com.corp.internal) counted as the domain's own.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "asks_only_the_name_itself"
+    ]
+  },
+  {
+    "id": "dns-servers-from-resolv-conf",
+    "reason": "Rust asks the first three nameservers in /etc/resolv.conf (on Windows, the IPv4 servers GetNetworkParams lists), then 1.1.1.1. Go on macOS asks the system resolver, which also applies per-domain resolvers (/etc/resolver, VPN split DNS). Mail records live in public DNS, which the resolv.conf servers reach, so only a mail domain served by split DNS alone reads differently.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "the_servers_of_a_resolv_conf"
+    ]
+  },
+  {
+    "id": "dns-failure-wording",
+    "reason": "An inconclusive email_auth message quotes the lookup failure as \"lookup <name> on <server>: <reason>\", with the reason one of a fixed set (server misbehaving, i/o timeout, connection refused, cannot unmarshal DNS message). Go's wording depends on which of its resolvers ran and, on macOS, names no server. The verdict and the suggestions are the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_server_failure_names_the_server",
+      "a_server_that_never_answers_costs_one_timeout"
+    ]
+  },
+  {
+    "id": "email-auth-lookups-run-together",
+    "reason": "The SPF and DMARC lookups run at once, so a DNS server that never answers costs the check one 5 s timeout (and one more for the 1.1.1.1 retry) instead of one per lookup. Go runs them one after the other. Every verdict is the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "spf_and_dmarc_lookups_wait_together"
+    ]
+  },
+  {
+    "id": "email-auth-record-text-is-whole-characters",
+    "reason": "A TXT record is read as UTF-8 text, each invalid sequence becoming one U+FFFD, and a record quoted in a message is shortened at a character boundary. Go keeps the bytes, cuts at a byte count that can split a character, and its JSON writes each invalid byte as its own \\ufffd. Only records with bytes that are not UTF-8, or with a multibyte character at the cut, read differently.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "record_text_is_cut_at_whole_characters_and_bad_bytes_read_as_one_mark"
+    ]
   }
 ]

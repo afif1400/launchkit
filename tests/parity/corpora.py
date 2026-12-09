@@ -1237,3 +1237,83 @@ def build_slow_config(root):
     config = CONFIG + "ignore:\n" + "".join(f'  - "l{i}/**/*.{{a,b}}"\n' for i in range(400000))
     config_read_limit = 8 << 20
     return tree(root / "slow-config", {}, config[:config.rfind("\n", 0, config_read_limit - 1) + 1])
+
+
+MAIL_TITLE = "Email authentication (SPF/DMARC)"
+FROM_URL = " (domain from production URL; set checks.emailAuth.domain to choose it)"
+ADD_SPF = "Add SPF record: v=spf1 include:... ~all"
+ONE_SPF = "Publish exactly one SPF record, for example: v=spf1 include:... ~all"
+LOOKUP_FIXES = ["Check your network connection and DNS resolver", "Verify checks.emailAuth.domain is the email sending domain"]
+
+
+def mail_config(domain="", production=""):
+    urls = f"urls:\n  production: {production}\n" if production else ""
+    domain = f"    domain: {domain}\n" if domain else ""
+    return CONFIG + urls + "checks:\n  emailAuth:\n    enabled: true\n" + domain
+
+
+def mail_result(message, passed=False, suggestions=(), skipped=False, inconclusive=False):
+    result = {"id": "email_auth", "title": MAIL_TITLE, "passed": passed}
+    result.update({"skipped": True} if skipped else {})
+    result.update({"inconclusive": True} if inconclusive else {})
+    result.update(severity="info" if passed or skipped else "warn", message=message)
+    result.update({"suggestions": list(suggestions)} if suggestions else {})
+    return result
+
+
+def mail_missing(domain, which, suggestions):
+    return mail_result(f"Missing: {which} for {domain}", suggestions=suggestions)
+
+
+# Each case: (domain, production URL, the email_auth result, exit code) for a
+# scan that asks only the fixture zone in zone.py; "{dns}" is its address.
+MAIL_CASES = {
+    "pass": ("pass.test", "", mail_result("SPF and DMARC configured for pass.test", passed=True), 0),
+    "pass-split-from-url": ("", "https://www.split.test/shop", mail_result(
+        f"SPF configured for www.split.test, DMARC for split.test{FROM_URL}", passed=True), 0),
+    "pass-dmarc-on-parent": ("mail.org.test", "", mail_result(
+        "SPF configured for mail.org.test, DMARC for org.test", passed=True), 0),
+    "pass-over-tcp": ("big.test", "", mail_result("SPF and DMARC configured for big.test", passed=True), 0),
+    "missing-both": ("none.test", "", mail_missing("none.test", "SPF, DMARC", [ADD_SPF, "Add DMARC record at _dmarc.none.test"]), 1),
+    "missing-no-txt": ("nodata.test", "", mail_missing("nodata.test", "SPF, DMARC", [ADD_SPF, "Add DMARC record at _dmarc.nodata.test"]), 1),
+    "missing-from-url": ("", "https://www.none.test", mail_result(
+        f"Missing: SPF, DMARC for none.test{FROM_URL}", suggestions=[ADD_SPF, "Add DMARC record at _dmarc.none.test"]), 1),
+    "missing-dmarc": ("spf-only.test", "", mail_missing("spf-only.test", "DMARC", [
+        "SPF: v=spf1 include:_spf.google.example include:_spf.mailer.ex...", "Add DMARC record at _dmarc.spf-only.test"]), 1),
+    "missing-spf": ("dmarc-only.test", "", mail_missing("dmarc-only.test", "SPF", [ADD_SPF, "DMARC: v=DMARC1; p=none"]), 1),
+    "invalid-two-spf": ("two-spf.test", "", mail_result(
+        "Invalid record: SPF for two-spf.test: multiple SPF records (v=spf1 -all)", suggestions=[ONE_SPF]), 1),
+    "invalid-open-and-missing": ("open.test", "", mail_result(
+        "Invalid record: SPF for open.test: SPF record ends in +all, which lets any server send as this domain (v=spf1 +all); DMARC missing",
+        suggestions=[ONE_SPF, "Add DMARC record at _dmarc.open.test"]), 1),
+    "invalid-both": ("typo.test", "", mail_result(
+        "Invalid record: SPF for typo.test: unknown SPF mechanism inlcude (v=spf1 inlcude:_spf.typo.test ~all); "
+        "DMARC for typo.test: invalid or duplicate DMARC tag p (v=DMARC1; p=none; p=reject)",
+        suggestions=[ONE_SPF, "Publish exactly one DMARC record at _dmarc.typo.test with a p= policy of none, quarantine, or reject"]), 1),
+    "invalid-no-policy": ("no-policy.test", "", mail_result(
+        "Invalid record: DMARC for no-policy.test: DMARC record has no valid p= policy (v=DMARC1; rua=mailto:d@no-policy.test)",
+        suggestions=["Publish exactly one DMARC record at _dmarc.no-policy.test with a p= policy of none, quarantine, or reject"]), 1),
+    "lookup-failed-spf": ("broken.test", "", mail_result(
+        "DNS lookup error for broken.test: SPF lookup failed: lookup broken.test on {dns}: server misbehaving",
+        suggestions=LOOKUP_FIXES, inconclusive=True), 1),
+    "lookup-failed-dmarc": ("half.test", "", mail_result(
+        "DNS lookup error for half.test: DMARC lookup failed: lookup _dmarc.half.test on {dns}: server misbehaving",
+        suggestions=LOOKUP_FIXES, inconclusive=True), 1),
+    "lookup-failed-child": ("", "https://www.child-broken.test", mail_result(
+        f"DNS lookup error for child-broken.test: SPF lookup failed: lookup www.child-broken.test on {{dns}}: server misbehaving{FROM_URL}",
+        suggestions=LOOKUP_FIXES, inconclusive=True), 1),
+    "skip-platform": ("", "https://myapp.vercel.app", mail_result(
+        "Skipped: myapp.vercel.app is a hosting platform subdomain; set checks.emailAuth.domain to the email sending domain",
+        skipped=True), 1),
+}
+
+
+def build_email_auth(root, site):
+    """Corpora both engines scan, where the check looks nothing up, and the
+    labeled MAIL_CASES, with the result each must produce."""
+    local = site.dead_url.replace("127.0.0.1", "localhost")
+    shared = {f"mail-{name}": tree(root / f"mail-{name}", {}, mail_config(production=url))
+              for name, url in (("no-url", ""), ("ip-url", site.dead_url), ("localhost-url", local))}
+    labeled = {f"mail-{name}": (tree(root / f"mail-{name}", {}, mail_config(domain, url)), result, code)
+               for name, (domain, url, result, code) in MAIL_CASES.items()}
+    return shared, labeled
