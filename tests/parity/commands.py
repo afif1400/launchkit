@@ -21,6 +21,7 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -94,7 +95,7 @@ INIT_CASES = {
                                  "composer.json": '{"description": "mailgun", "require": {"algolia/algoliasearch-client-php": "^4"}}'}),
     "init-services-confirmed": init([], {"package.json": PACKAGE_SERVICES}, "\n\n\nn\ny\nn\n1\n\n\n\n\n\n"),
     "init-bad-package-json": init(files={"package.json": '{"dependencies": {"stripe": "^1",}}'}),
-    "init-source-patterns": init(files={"index.html": '<script src="https://cdn.usefathom.com/script.js"></script>\n',
+    "init-source-patterns": init(files={"index.html": '<script>load("https://cdn.usefathom.com/script.js")</script>\n',
                                         "src/app.py": "from openai import OpenAI\n", "node_modules/x/a.js": "posthog.init(1)\n",
                                         "public/a.js": "Sentry.init()\n", "lib/public/b.js": "Rollbar.init()\n"}),
     "init-local-script": init(files={"index.html": '<script async src="http://127.0.0.1:1/x.js"></script>\n<script src="/local.js"></script>\n'}),
@@ -300,8 +301,20 @@ def compare(name, spec):
     return same
 
 
+def refuse_public_scripts():
+    """init fetches every http(s) script a page names, so a case may only
+    name scripts on 127.0.0.1."""
+    script = re.compile(r"""<script[^>]*\bsrc\s*=\s*["']?(https?://[^"'\s>]*)""", re.IGNORECASE)
+    public = sorted({(name, url) for name, spec in CASES.items() for body in spec["files"].values()
+                     for url in script.findall(body if isinstance(body, str) else body.decode(errors="replace"))
+                     if urlsplit(url).hostname != "127.0.0.1"})
+    if public:
+        raise SystemExit(f"cases name scripts on public hosts: {public}")
+
+
 def run_all():
     import init_pty
+    refuse_public_scripts()
     known = known_cases()
     return [compare(name, spec) for name, spec in CASES.items() if name not in known] + init_pty.run_all()
 
