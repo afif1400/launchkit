@@ -235,7 +235,7 @@ fn first_existing(root: &Path, prefix: &str, candidates: &[&str]) -> Option<Stri
     })
 }
 
-/// `dir/*/rest` the way filepath.Glob expands it: every entry of `dir`,
+/// The expansion of `dir/*/rest`: every entry of `dir`,
 /// then each component of `rest` matched by exact name in the directory
 /// above it. The first match in sorted order that is not a directory wins.
 fn first_glob_match(root: &Path, dir: &str, rest: &str) -> Option<String> {
