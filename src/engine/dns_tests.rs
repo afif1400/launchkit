@@ -1,4 +1,5 @@
-use super::{answers, message, parse, question, servers_in, txt, txt_from, Error, SERVER_ENV};
+use super::{answers, message, parse, question, servers_in, txt_from, txt_via, Error};
+use std::ffi::OsStr;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, UdpSocket};
 use std::sync::{Arc, Mutex};
@@ -276,18 +277,15 @@ fn the_servers_of_a_resolv_conf() {
     );
 }
 
-/// The only test that sets the variable, so no other test sees it.
 #[test]
 fn the_server_variable_replaces_the_system_servers() {
-    let server = answered(&[&[b"v=spf1 -all"]]);
-    unsafe { std::env::set_var(SERVER_ENV, server.to_string()) };
-    let found = txt("mail.test");
-    unsafe { std::env::set_var(SERVER_ENV, "fixture") };
-    let invalid = txt("mail.test");
-    unsafe { std::env::remove_var(SERVER_ENV) };
-    assert_eq!(found, Ok(vec![b"v=spf1 -all".to_vec()]));
+    let server = answered(&[&[b"v=spf1 -all"]]).to_string();
     assert_eq!(
-        invalid,
+        txt_via(Some(OsStr::new(&server)), "mail.test"),
+        Ok(vec![b"v=spf1 -all".to_vec()])
+    );
+    assert_eq!(
+        txt_via(Some(OsStr::new("fixture")), "mail.test"),
         Err(Error::Failed(
             "LAUNCHKIT_DNS_SERVER is not an ip:port".into()
         ))

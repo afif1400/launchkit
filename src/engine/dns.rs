@@ -3,6 +3,7 @@
 
 use super::cancel;
 use std::collections::hash_map::RandomState;
+use std::ffi::OsStr;
 use std::hash::{BuildHasher, Hasher};
 use std::io::{ErrorKind, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream, UdpSocket};
@@ -33,7 +34,12 @@ pub enum Error {
 
 /// The TXT records at `name`, each record's strings joined.
 pub fn txt(name: &str) -> Result<Vec<Vec<u8>>, Error> {
-    if let Some(server) = std::env::var_os(SERVER_ENV) {
+    txt_via(std::env::var_os(SERVER_ENV).as_deref(), name)
+}
+
+/// `txt`, asking only `server` when the server variable holds one.
+fn txt_via(server: Option<&OsStr>, name: &str) -> Result<Vec<Vec<u8>>, Error> {
+    if let Some(server) = server {
         return match server.to_str().and_then(|s| s.parse().ok()) {
             Some(server) => txt_from(&[server], name, TIMEOUT),
             None => Err(Error::Failed(format!("{SERVER_ENV} is not an ip:port"))),
@@ -137,7 +143,6 @@ fn io_reason(e: std::io::Error) -> String {
     match e.kind() {
         ErrorKind::ConnectionRefused => "connection refused".into(),
         ErrorKind::ConnectionReset => "connection reset".into(),
-        ErrorKind::UnexpectedEof => "connection closed".into(),
         kind => kind.to_string(),
     }
 }
@@ -153,6 +158,7 @@ fn udp(
         SocketAddr::V4(_) => IpAddr::V4(Ipv4Addr::UNSPECIFIED),
         SocketAddr::V6(_) => IpAddr::V6(Ipv6Addr::UNSPECIFIED),
     };
+    tick(deadline)?;
     let socket = UdpSocket::bind((any, 0)).map_err(io_reason)?;
     socket.connect(server).map_err(io_reason)?;
     socket.send(query).map_err(io_reason)?;
@@ -167,7 +173,11 @@ fn udp(
                 return Ok(buf);
             }
             Ok(_) => {}
-            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {}
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
+                ) => {}
             Err(e) => return Err(io_reason(e)),
         }
     }
@@ -180,10 +190,8 @@ fn tcp(
     question: &[u8],
     deadline: Instant,
 ) -> Result<Vec<u8>, String> {
+    tick(deadline)?;
     let left = deadline.saturating_duration_since(Instant::now());
-    if left.is_zero() {
-        return Err("i/o timeout".into());
-    }
     let mut stream = TcpStream::connect_timeout(&server, left).map_err(io_reason)?;
     stream.set_write_timeout(Some(left)).map_err(io_reason)?;
     let mut framed = (query.len() as u16).to_be_bytes().to_vec();
@@ -209,7 +217,11 @@ fn read_full(stream: &mut TcpStream, buf: &mut [u8], deadline: Instant) -> Resul
         match stream.read(&mut buf[filled..]) {
             Ok(0) => return Err("connection closed".into()),
             Ok(n) => filled += n,
-            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {}
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
+                ) => {}
             Err(e) => return Err(io_reason(e)),
         }
     }

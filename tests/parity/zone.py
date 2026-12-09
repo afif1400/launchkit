@@ -7,7 +7,6 @@ SERVFAIL marker answers with a server failure; any other name does not
 exist. An answer longer than the 1232 bytes a UDP query allows comes back
 truncated, so the client asks again over TCP.
 """
-import socket
 import socketserver
 import struct
 import threading
@@ -91,8 +90,9 @@ class _Tcp(socketserver.BaseRequestHandler):
     def handle(self):
         self.request.settimeout(5)
         try:
-            size = struct.unpack(">H", self.request.recv(2, socket.MSG_WAITALL))[0]
-            reply = answer(self.request.recv(size, socket.MSG_WAITALL), 65535)
+            stream = self.request.makefile("rb")
+            size = struct.unpack(">H", stream.read(2))[0]
+            reply = answer(stream.read(size), 65535)
             if reply:
                 self.request.sendall(struct.pack(">H", len(reply)) + reply)
         except (OSError, struct.error):

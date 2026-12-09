@@ -216,6 +216,7 @@ def labeled(name, path, only, want, code):
     for mode, extra in (("json", ["--ci", "--format", "json"]), ("human", [])):
         r = run([*ENGINES["rust"], "--only", only, *extra, "."], path)
         why = problem(r, mode == "json", REPORTED) or (r.code != code and f"exit {r.code}, want {code}")
+        why = why or (r.stderr and f"stderr {r.stderr[-80:]!r}")
         if not why and mode == "json" and report(r)["checks"] != [want]:
             why = f"checks {report(r)['checks']}, want {[want]}"
         if not why and mode == "human":
