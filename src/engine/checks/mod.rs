@@ -13,6 +13,7 @@ mod favicon_tests;
 pub mod image_optimization;
 #[cfg(test)]
 mod image_optimization_tests;
+pub mod lang;
 pub mod legal_pages;
 #[cfg(test)]
 mod legal_pages_tests;
@@ -24,6 +25,7 @@ pub mod robots_txt;
 pub mod secrets;
 #[cfg(test)]
 mod secrets_tests;
+pub mod seo_meta;
 pub mod sitemap;
 pub mod wellknown;
 #[cfg(test)]
@@ -389,6 +391,16 @@ const PORTED: &[Check] = &[
         id: "sitemap",
         title: "sitemap.xml",
         run: sitemap::run,
+    },
+    Check {
+        id: "seo_meta",
+        title: "SEO metadata",
+        run: seo_meta::run,
+    },
+    Check {
+        id: "lang",
+        title: "HTML lang attribute",
+        run: lang::run,
     },
 ];
 

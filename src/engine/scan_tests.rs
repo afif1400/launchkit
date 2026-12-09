@@ -89,23 +89,23 @@ fn matches_go_on_scan_cases() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// Known difference scan-refuses-unported-checks: layout detection is not
-/// ported, so a run that could include an SEO check is refused.
+/// Known difference scan-refuses-unported-checks: a run whose selection holds
+/// a check Launchkit does not run yet is refused.
 #[test]
 fn refuses_checks_that_are_not_ported() {
     let tmp = tempfile::tempdir().unwrap();
     fs::write(
         tmp.path().join("preflight.yml"),
-        "projectName: demo\nstack: node\n",
+        "projectName: demo\nstack: node\nurls:\n  production: http://127.0.0.1:9\n",
     )
     .unwrap();
-    let got = run(tmp.path(), &["--only", "debug_statements,seo_meta"]);
+    let got = run(tmp.path(), &["--only", "debug_statements,ssl"]);
     assert_eq!(
         got,
         Run {
             exit: 64,
             stdout: String::new(),
-            stderr: "Error: check seo_meta is not ported to Rust yet; pass --only with ported checks (ads_txt, debug_statements, env_parity, error_pages, favicon, humans_txt, image_optimization, legal_pages, license, llms_txt, robots_txt, secrets, sitemap)\n".into(),
+            stderr: "Error: check ssl is not ported to Rust yet; pass --only with ported checks (ads_txt, debug_statements, env_parity, error_pages, favicon, humans_txt, image_optimization, legal_pages, license, llms_txt, robots_txt, secrets, sitemap, seo_meta, lang)\n".into(),
         }
     );
 }
