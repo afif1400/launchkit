@@ -211,35 +211,38 @@ fn key_file_goes_where_each_stack_serves_its_root() {
     }
 }
 
-#[cfg(unix)]
 #[test]
+#[cfg_attr(not(unix), ignore = "Unix symlinks only")]
 fn a_symlinked_web_root_gets_no_key_file() {
-    let dir = project(&[("Gemfile", "gem 'rails'\n"), ("config/routes.rb", "")]);
-    let elsewhere = tempfile::tempdir().unwrap();
-    std::os::unix::fs::symlink(elsewhere.path(), dir.path().join("public")).unwrap();
-    let key = random_key();
-    let (mut input, mut out, mut err) = (&b""[..], Vec::new(), Vec::new());
-    Init {
-        root: dir.path().to_path_buf(),
-        config: dir.path().join("preflight.yml"),
-        home: None,
-        force: false,
-        yes: true,
-        ended: false,
-        input: &mut input,
-        out: &mut out,
-        err: &mut err,
+    #[cfg(unix)]
+    {
+        let dir = project(&[("Gemfile", "gem 'rails'\n"), ("config/routes.rb", "")]);
+        let elsewhere = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(elsewhere.path(), dir.path().join("public")).unwrap();
+        let key = random_key();
+        let (mut input, mut out, mut err) = (&b""[..], Vec::new(), Vec::new());
+        Init {
+            root: dir.path().to_path_buf(),
+            config: dir.path().join("preflight.yml"),
+            home: None,
+            force: false,
+            yes: true,
+            ended: false,
+            input: &mut input,
+            out: &mut out,
+            err: &mut err,
+        }
+        .create_key_file("rails", &key);
+        let out = String::from_utf8(out).unwrap();
+        assert!(
+            out.starts_with("  ⚠️  Could not create key file: refusing to write ")
+                && out.ends_with(&format!(
+                    ": public is a symlink\n     Create public/{key}.txt containing: {key}\n"
+                )),
+            "{out}"
+        );
+        assert_eq!(fs::read_dir(elsewhere.path()).unwrap().count(), 0);
     }
-    .create_key_file("rails", &key);
-    let out = String::from_utf8(out).unwrap();
-    assert!(
-        out.starts_with("  ⚠️  Could not create key file: refusing to write ")
-            && out.ends_with(&format!(
-                ": public is a symlink\n     Create public/{key}.txt containing: {key}\n"
-            )),
-        "{out}"
-    );
-    assert_eq!(fs::read_dir(elsewhere.path()).unwrap().count(), 0);
 }
 
 #[test]
