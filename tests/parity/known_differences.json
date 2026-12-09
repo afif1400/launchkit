@@ -1805,7 +1805,6 @@
     "changes_exit": true,
     "cases": [],
     "tests": [
-      "yarn_under_a_yarnrc_yml_is_not_run",
       "a_member_three_deep_is_covered_by_the_root_lockfile"
     ]
   }
