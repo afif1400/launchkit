@@ -235,8 +235,9 @@ def main():
     parser.add_argument("--skip-repos", action="store_true", help="leave out the pinned repositories")
     parser.add_argument("--repos-dir", type=Path, help="where the pinned repositories are fetched and kept")
     parser.add_argument("--runs", type=int, default=0, help="timed runs per engine on each pinned repository")
+    parser.add_argument("--only", help="comma-separated IDs to run instead of every ported check and service")
     opts = parser.parse_args()
-    only = ported()
+    only = opts.only or ported()
 
     site = fixture_site.start()
     with TemporaryDirectory() as temp:
@@ -244,6 +245,7 @@ def main():
         found = {**corpora.build_parity(tmp / "corpus"), **corpora.build_generated(tmp / "corpus")}
         found.update(corpora.build_well_known(tmp / "corpus"))
         found.update(corpora.build_site(tmp / "corpus", site))
+        found.update(corpora.build_index_now_stripe(tmp / "corpus", site))
         found.update(corpora.build_pages(tmp / "corpus"))
         found.update(corpora.build_self(tmp))
         configs, usage = corpora.build_config(tmp / "config")
