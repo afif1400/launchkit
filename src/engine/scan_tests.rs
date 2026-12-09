@@ -488,4 +488,7 @@ fn a_scan_lists_the_tracked_files_once() {
         &["--only", "debug_statements,structured_data,sentry"],
     );
     assert_eq!(walk::LISTINGS.get(), 1);
+    walk::LISTINGS.set(0);
+    run(tmp.path(), &["--only", "env_parity,license"]);
+    assert_eq!(walk::LISTINGS.get(), 0);
 }
