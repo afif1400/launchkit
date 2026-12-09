@@ -37,10 +37,11 @@ use super::report::{go_string, go_strings};
 use super::services::{Evidence, LiveProbe};
 use super::GoString;
 use serde::Serialize;
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
-use std::sync::{Arc, LazyLock, Mutex, OnceLock};
+use std::sync::{Arc, LazyLock, Mutex, Once, OnceLock};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -412,16 +413,31 @@ pub fn run_one(check: &Check, ctx: &Context) -> CheckResult {
     guarded(check.id, check.title, || (check.run)(ctx))
 }
 
+thread_local! {
+    static QUIET: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Installed once, since checks run on several threads at a time: a
+/// per-call swap of the global hook races and can leave a silent one.
+static QUIET_HOOK: Once = Once::new();
+
 /// Runs `run`, turning a panic into a failed result for the check `id`.
 pub fn guarded(
     id: &'static str,
     title: &'static str,
     run: impl FnOnce() -> CheckResult,
 ) -> CheckResult {
-    let hook = panic::take_hook();
-    panic::set_hook(Box::new(|_| {}));
+    QUIET_HOOK.call_once(|| {
+        let hook = panic::take_hook();
+        panic::set_hook(Box::new(move |info| {
+            if !QUIET.get() {
+                hook(info)
+            }
+        }));
+    });
+    let was = QUIET.replace(true);
     let outcome = panic::catch_unwind(AssertUnwindSafe(run));
-    panic::set_hook(hook);
+    QUIET.set(was);
     outcome.unwrap_or_else(|payload| {
         let text = payload
             .downcast_ref::<String>()
@@ -443,4 +459,53 @@ pub fn guarded(
             suggestions: Vec::new(),
         }
     })
+}
+
+#[cfg(test)]
+mod guarded_tests {
+    use super::guarded;
+    use std::panic;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{mpsc, Arc};
+    use std::thread;
+
+    /// Two checks that overlap, the first finishing first, leave panics
+    /// outside any check reported.
+    #[test]
+    fn overlapping_checks_keep_the_panic_hook() {
+        guarded("a", "a", || panic!("installs the hook"));
+        let seen = Arc::new(AtomicBool::new(false));
+        let outer = panic::take_hook();
+        let saw = seen.clone();
+        panic::set_hook(Box::new(move |info| {
+            if info.payload().downcast_ref::<&str>() == Some(&"outside") {
+                saw.store(true, Ordering::SeqCst);
+            } else {
+                outer(info)
+            }
+        }));
+        let overlap = |entered: mpsc::Sender<()>, go: mpsc::Receiver<()>| {
+            thread::spawn(move || {
+                guarded("a", "a", || {
+                    entered.send(()).unwrap();
+                    go.recv().unwrap();
+                    panic!("inside")
+                })
+            })
+        };
+        let (a_in, a_entered) = mpsc::channel();
+        let (a_go, a_wait) = mpsc::channel();
+        let a = overlap(a_in, a_wait);
+        a_entered.recv().unwrap();
+        let (b_in, b_entered) = mpsc::channel();
+        let (b_go, b_wait) = mpsc::channel();
+        let b = overlap(b_in, b_wait);
+        b_entered.recv().unwrap();
+        a_go.send(()).unwrap();
+        assert!(!a.join().unwrap().passed);
+        b_go.send(()).unwrap();
+        assert!(!b.join().unwrap().passed);
+        let _ = panic::catch_unwind(|| panic!("outside"));
+        assert!(seen.load(Ordering::SeqCst));
+    }
 }
