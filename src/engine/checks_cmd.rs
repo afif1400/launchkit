@@ -113,6 +113,14 @@ pub const SERVICE_INFO: &[(&str, &str, &str, &str)] = &[
     ("iubenda", "Iubenda", "Cookie Consent", "Verifies Iubenda script in templates"),
 ];
 
+/// The service's display name, or its ID when the catalog has none.
+pub fn service_name(id: &str) -> &str {
+    SERVICE_INFO
+        .iter()
+        .find(|(s, ..)| *s == id)
+        .map_or(id, |(_, name, ..)| name)
+}
+
 pub const HELP: &str = "List all available check and service IDs that can be ignored
 
 Usage:

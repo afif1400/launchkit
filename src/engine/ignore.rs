@@ -953,7 +953,7 @@ fn last_end(node: &Node) -> usize {
 /// string, double-quoted when it would read as another type or holds a
 /// character only escapes can carry, else single-quoted. Returns the text
 /// and whether it is plain.
-fn format_scalar(value: &str, flow: bool) -> (String, bool) {
+pub(super) fn format_scalar(value: &str, flow: bool) -> (String, bool) {
     if looks_typed(value) || value.chars().any(|c| c == '\n' || !printable(c)) {
         return (double_quoted(value), false);
     }

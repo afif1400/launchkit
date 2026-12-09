@@ -14,6 +14,7 @@ pub mod html;
 pub mod http;
 mod human;
 mod ignore;
+mod init;
 mod isprint;
 #[allow(dead_code, reason = "no check uses the site probes yet")]
 pub mod page;
@@ -232,6 +233,7 @@ pub fn engine_command(args: &[OsString], stdout: &mut dyn Write, stderr: &mut dy
         Some("completion") => completion::run(rest, stdout),
         Some("ignore") => ignore::ignore_command(rest, stdout),
         Some("unignore") => ignore::unignore_command(rest, stdout),
+        Some("init") => init::init_command(rest, &mut std::io::stdin().lock(), stdout, stderr),
         Some(name) => Err(CommandError::Usage(format!(
             "unknown command {} for \"preflight\"",
             go_quote(name)
