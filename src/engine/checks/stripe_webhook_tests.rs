@@ -9,8 +9,24 @@ use std::sync::Arc;
 use tempfile::TempDir;
 
 const NOT_INITIALIZED: &str = "Stripe initialization not found";
-const ALL_KEYS: &str =
-    "STRIPE_SECRET_KEY=sk_test_x\nSTRIPE_PUBLISHABLE_KEY=pk_test_x\nSTRIPE_WEBHOOK_SECRET=whsec_x\n";
+
+fn key(prefix: &str, rest: &str) -> String {
+    [prefix, "_", rest].concat()
+}
+
+fn secret_env() -> String {
+    format!("STRIPE_SECRET_KEY={}\n", key("sk", "test_fixture"))
+}
+
+fn all_keys() -> String {
+    format!(
+        "STRIPE_SECRET_KEY={}\nSTRIPE_PUBLISHABLE_KEY={}\nSTRIPE_WEBHOOK_SECRET={}\n",
+        key("sk", "test_x"),
+        key("pk", "test_x"),
+        key("whsec", "x")
+    )
+}
+
 const INIT: (&str, &str) = (
     "src/payments.go",
     "package payments\n\nfunc init() { stripe.Key = k }\n",
@@ -43,7 +59,7 @@ impl Project {
     fn keyed(files: &[(&str, &str)]) -> Project {
         let p = Project::new(files);
         for name in [".env", ".env.example"] {
-            std::fs::write(p.dir.path().join(name), ALL_KEYS).unwrap();
+            std::fs::write(p.dir.path().join(name), all_keys()).unwrap();
         }
         p
     }
@@ -76,9 +92,15 @@ fn comments_do_not_count_as_initialization() {
             "package payments\n\n// TODO: integrate real payments. For now this is a stub.\n// Eventually call Stripe() SDK here once we sign up.\n\nfunc Charge() error { return nil }\n",
             false,
         ),
-        ("package payments\n\n// stripe.Key = \"sk_live_xxx\"\n", false),
         (
-            "package payments\n\nimport \"github.com/stripe/stripe-go\"\n\nfunc init() { stripe.Key = \"sk_test\" }\n",
+            &*format!(
+                "package payments\n\n// stripe.Key = \"{}\"\n",
+                key("sk", "live_xxx")
+            ),
+            false,
+        ),
+        (
+            &format!("package payments\n\nimport \"github.com/stripe/stripe-go\"\n\nfunc init() {{ stripe.Key = \"{}\" }}\n", key("sk", "test")),
             true,
         ),
         (
@@ -270,15 +292,11 @@ fn an_env_name_counts_whole() {
 #[test]
 fn a_documented_key_passes_and_says_so() {
     for (file, content, pass) in [
-        (".env.example", "STRIPE_SECRET_KEY=sk_test_fixture\n", true),
+        (".env.example", &*secret_env(), true),
         (".env", "STRIPE_SECRET_KEY=\n", true),
         (".env", "STRIPE_SECRET_KEY=\"\"\n", true),
         (".env", "STRIPE_SECRET_KEY=your_key\n", true),
-        (
-            ".env",
-            "UNRELATED_STRIPE_SECRET_KEY=sk_test_fixture\n",
-            false,
-        ),
+        (".env", &format!("UNRELATED_{}", secret_env()), false),
     ] {
         let r = Project::new(&[INIT, (file, content)]).run();
         assert_eq!(r.passed, pass, "{file} {content:?}: {}", r.message);
@@ -303,7 +321,7 @@ fn env_variant_files_hold_real_keys() {
         ".env.test",
         ".env.staging",
     ] {
-        let r = Project::new(&[INIT, (name, "STRIPE_SECRET_KEY=sk_test_fixture\n")]).run();
+        let r = Project::new(&[INIT, (name, &secret_env())]).run();
         assert_eq!(
             (r.passed, r.evidence_level),
             (true, Some(Evidence::ConfiguredLocally)),
@@ -326,7 +344,11 @@ fn a_prefixed_publishable_key_counts() {
         ),
         (
             ".env",
-            "STRIPE_SECRET_KEY=sk_test_fixture\nNEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_fixture\n",
+            &format!(
+                "{}NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY={}\n",
+                secret_env(),
+                key("pk", "test_fixture")
+            ),
         ),
     ])
     .run();

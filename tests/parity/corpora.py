@@ -1103,7 +1103,7 @@ def build_index_now_stripe(root, site):
         add(f"in-{name}", files, index_now_config())
     add("in-no-key", {}, index_now_config(key=""))
     add("in-no-key-hex", {f"out/{OTHER_KEY}.txt": OTHER_KEY}, index_now_config(key=""))
-    add("in-escaped-key-file", {"public/a b?c.txt": "a b?c"}, index_now_config(key="a b?c"))
+    add("in-escaped-key-file", {"public/a b#c.txt": "a b#c"}, index_now_config(key="a b#c"))
     add("in-disabled", {}, CONFIG + "checks:\n  indexNow:\n    enabled: false\n    key: x\n")
     add("in-ignored", {}, index_now_config(extra="ignore: [indexnow]\n"))
     url = site.url
