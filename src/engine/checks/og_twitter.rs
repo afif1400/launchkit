@@ -98,8 +98,9 @@ pub fn run(ctx: &Context) -> CheckResult {
     }
 
     // With no site configured there is no base, so only absolute image
-    // URLs are fetched; a relative one is not measured at all.
-    let client = Client::new(TIMEOUT, &[]);
+    // URLs are fetched; a relative one is not measured at all. The client
+    // loads the OS root certificates, so it is built only for a fetch.
+    let mut client = None;
     let mut warnings = Vec::new();
     for (name, url, local) in [
         ("og:image", og_image_url, og_local),
@@ -108,7 +109,10 @@ pub fn run(ctx: &Context) -> CheckResult {
         let dims = if !url.is_empty() {
             let full = resolve_image_url(&url, "");
             (!full.is_empty())
-                .then(|| fetch_dimensions(&client, &full))
+                .then(|| {
+                    let client = client.get_or_insert_with(|| Client::new(TIMEOUT, &[]));
+                    fetch_dimensions(client, &full)
+                })
                 .flatten()
         } else {
             local.and_then(|p| local_dimensions(&p))
