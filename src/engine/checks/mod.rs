@@ -25,6 +25,7 @@ pub mod secrets;
 #[cfg(test)]
 mod secrets_tests;
 pub mod sitemap;
+pub mod vulnerability;
 pub mod wellknown;
 #[cfg(test)]
 mod wellknown_tests;
