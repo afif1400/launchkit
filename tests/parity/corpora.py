@@ -1220,6 +1220,9 @@ def build_config(root):
             seen += 1
             if seen % 10:
                 continue
+            # Go looks a configured mail domain up through the system resolver.
+            if "emailauth" in case["yaml"].lower():
+                continue
             corpora[f"config-{name}"] = tree(root / f"config-{name}", {}, case["yaml"])
             usage[f"config-{name}"] = {mode for mode, run in (("json", "ci"), ("human", "local"))
                                        if case["go"][run]["exit"] == 64}
