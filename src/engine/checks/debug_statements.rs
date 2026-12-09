@@ -413,29 +413,18 @@ impl Walker<'_> {
         if path != self.policy.root && self.policy.skip_dir(path) {
             return;
         }
-        let entries: Result<Vec<_>, _> = match fs::read_dir(path) {
-            Ok(rd) => rd.collect(),
-            Err(e) => Err(e),
+        let Ok(entries) = walk::list_dir(path) else {
+            return self.unreadable(path, "unreadable path");
         };
-        let mut entries = match entries {
-            Ok(e) => e,
-            Err(_) => return self.unreadable(path, "unreadable path"),
-        };
-        entries.sort_by(|a, b| {
-            a.file_name()
-                .as_encoded_bytes()
-                .cmp(b.file_name().as_encoded_bytes())
-        });
-        for e in entries {
+        for (child, ft) in entries {
             if crate::engine::cancel::requested() {
                 return;
             }
-            let child = e.path();
-            let ft = e.file_type();
+            let name = child.file_name().map_or(&b""[..], |n| n.as_encoded_bytes());
             match ft {
                 Ok(ft) if ft.is_dir() => self.dir(&child),
-                Ok(ft) => self.file(&child, e.file_name().as_encoded_bytes(), ft.is_file()),
-                Err(_) => self.file(&child, e.file_name().as_encoded_bytes(), false),
+                Ok(ft) => self.file(&child, name, ft.is_file()),
+                Err(_) => self.file(&child, name, false),
             }
         }
     }

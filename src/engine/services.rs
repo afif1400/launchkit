@@ -1448,19 +1448,13 @@ impl Search<'_> {
     /// each is a directory (symlinks are not followed), or None when it
     /// cannot be listed.
     fn list(&mut self, dir: &Path) -> Option<std::vec::IntoIter<(PathBuf, bool)>> {
-        let listed: Result<Vec<_>, _> = fs::read_dir(dir).and_then(|rd| rd.collect());
-        let Ok(mut entries) = listed else {
+        let Ok(entries) = walk::list_dir(dir) else {
             self.unreadable(dir);
             return None;
         };
-        entries.sort_by(|a, b| {
-            a.file_name()
-                .as_encoded_bytes()
-                .cmp(b.file_name().as_encoded_bytes())
-        });
         let entries: Vec<_> = entries
             .into_iter()
-            .map(|e| (e.path(), e.file_type().is_ok_and(|t| t.is_dir())))
+            .map(|(path, t)| (path, t.is_ok_and(|t| t.is_dir())))
             .collect();
         Some(entries.into_iter())
     }

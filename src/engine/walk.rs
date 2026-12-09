@@ -1,8 +1,9 @@
 //! source_walk.go, file_coverage.go and readfile.go: which directories and
 //! files the shipped-source walk reads, and the coverage it reports.
 
-use std::fs;
-use std::path::Path;
+use std::fs::{self, FileType};
+use std::io;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use super::fsutil;
@@ -220,6 +221,22 @@ pub fn looks_bundled(content: &[u8]) -> bool {
         }
     }
     false
+}
+
+/// The entries of `dir` in byte order of their names, each with its file
+/// type (symlinks are not followed). Only the path and type are kept: a
+/// `DirEntry` holds the whole platform directory record, about 1 KiB each on
+/// macOS, so a directory of thousands of files would cost megabytes.
+pub fn list_dir(dir: &Path) -> io::Result<Vec<(PathBuf, io::Result<FileType>)>> {
+    let mut entries = fs::read_dir(dir)?
+        .map(|e| e.map(|e| (e.path(), e.file_type())))
+        .collect::<io::Result<Vec<_>>>()?;
+    entries.sort_by(|a, b| {
+        a.0.as_os_str()
+            .as_encoded_bytes()
+            .cmp(b.0.as_os_str().as_encoded_bytes())
+    });
+    Ok(entries)
 }
 
 /// readSourceFile: fsutil.ReadFile capped at MAX_SOURCE_FILE_SIZE.
