@@ -250,7 +250,6 @@ pub(super) fn valid_header(name: &str, value: &str) -> bool {
                     | "origin-when-cross-origin"
             )
         }),
-        CSP => csp_weakness(&value).is_none(),
         _ => false,
     }
 }

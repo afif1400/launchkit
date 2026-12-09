@@ -300,18 +300,6 @@ fn header_values() {
         ("Referrer-Policy", "invalid", false),
         ("Referrer-Policy", "strict-origin-when-cross-origin", true),
         ("Referrer-Policy", "unsafe-url, no-referrer", true),
-        (
-            "Content-Security-Policy",
-            "default-src * 'unsafe-inline' 'unsafe-eval'",
-            false,
-        ),
-        ("Content-Security-Policy", "default-src 'self'", true),
-        ("Content-Security-Policy", "style-src 'self'", false),
-        (
-            "Content-Security-Policy",
-            "script-src 'nonce-a' 'unsafe-inline'",
-            true,
-        ),
     ] {
         assert_eq!(valid_header(name, value), valid, "{name}: {value}");
     }

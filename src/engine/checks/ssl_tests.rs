@@ -407,6 +407,47 @@ mod live {
     }
 
     #[test]
+    fn a_peer_that_stalls_mid_handshake_is_abandoned_at_the_deadline() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        std::thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            // A 16 KiB handshake record that arrives a byte at a time.
+            let mut chunk: &[u8] = b"\x16\x03\x03\x40\x00";
+            for _ in 0..200 {
+                if std::io::Write::write_all(&mut s, chunk).is_err() {
+                    return;
+                }
+                chunk = b"\0";
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        });
+        let h = host(&["127.0.0.1"], true);
+        let start = Instant::now();
+        let r = grade_addrs(
+            &[addr],
+            "127.0.0.1",
+            &h.roots,
+            at(NOT_BEFORE),
+            start + Duration::from_millis(300),
+        );
+        assert!(
+            start.elapsed() < Duration::from_secs(2),
+            "{:?}",
+            start.elapsed()
+        );
+        assert_eq!(
+            verdict(&r),
+            (
+                false,
+                false,
+                Severity::Warn,
+                &*format!("Could not connect: tls handshake with {addr}: i/o timeout")
+            )
+        );
+    }
+
+    #[test]
     fn a_production_host_on_a_private_address_is_never_dialed() {
         for url in [
             "https://10.255.255.1",

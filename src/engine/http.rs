@@ -205,7 +205,7 @@ impl Resolver for Guard {
         let resolved = DefaultResolver::default()
             .resolve(uri, config, timeout)
             .map_err(|e| match e {
-                ureq::Error::Timeout(_) => e,
+                ureq::Error::Timeout(_) | ureq::Error::BadUri(_) => e,
                 e => ureq::Error::Io(io::Error::other(Unresolved(e.to_string()))),
             })?;
         let host = uri

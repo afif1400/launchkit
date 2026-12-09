@@ -1033,9 +1033,9 @@ OFFLINE_URLS = {
 }
 
 
-def net_config(production="", staging="", checks="", extra=""):
+def net_config(production="", staging="", extra=""):
     urls = "".join(f"  {k}: {v}\n" for k, v in (("staging", staging), ("production", production)) if v)
-    return SECURITY_ON + checks + extra + "urls:\n" + urls
+    return SECURITY_ON + extra + "urls:\n" + urls
 
 
 def build_network(root, site):

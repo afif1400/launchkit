@@ -238,9 +238,10 @@ fn handshake(
             .with_custom_certificate_verifier(capture.clone())
             .with_no_client_auth();
         let mut conn = ClientConnection::new(Arc::new(config), name).map_err(io::Error::other)?;
-        let mut sock = TcpStream::connect_timeout(&addr, left)?;
-        sock.set_read_timeout(Some(left))?;
-        sock.set_write_timeout(Some(left))?;
+        let mut sock = Bounded {
+            sock: TcpStream::connect_timeout(&addr, left)?,
+            deadline,
+        };
         while conn.is_handshaking() {
             conn.complete_io(&mut sock)?;
         }
@@ -257,6 +258,46 @@ fn handshake(
             Some(rustls::Error::InvalidCertificate(_)) => Handshake::Rejected(leaf),
             _ => Handshake::Failed(e.to_string()),
         },
+    }
+}
+
+/// A socket that fails every read and write once the deadline passes or
+/// the scan is cancelled. complete_io keeps reading while bytes trickle
+/// in, so a timeout on the socket alone does not bound the handshake.
+struct Bounded {
+    sock: TcpStream,
+    deadline: Instant,
+}
+
+impl Bounded {
+    fn left(&self) -> io::Result<Duration> {
+        let left = self.deadline.saturating_duration_since(Instant::now());
+        if cancel::requested() || left.is_zero() {
+            let addr = self.sock.peer_addr()?;
+            return Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                format!("tls handshake with {addr}: i/o timeout"),
+            ));
+        }
+        Ok(left)
+    }
+}
+
+impl io::Read for Bounded {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.sock.set_read_timeout(Some(self.left()?))?;
+        self.sock.read(buf)
+    }
+}
+
+impl io::Write for Bounded {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.sock.set_write_timeout(Some(self.left()?))?;
+        self.sock.write(buf)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.sock.flush()
     }
 }
 
