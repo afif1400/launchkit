@@ -7,14 +7,12 @@ stderr (with each directory's path written as <project>) and every file
 left in the directory, byte for byte. HOME points at an empty directory
 per run, so nothing reads or writes the real one.
 
-Cases in KNOWN are left out: each names the entry in
-known_differences.json that gives the reason, and the Rust tests that
-entry lists pin the behavior. init is also answered through a terminal
-by init_pty.py.
+Where the two differ on purpose, known_differences.json gives the
+reason and the Rust tests it lists pin the behavior. init is also
+answered through a terminal by init_pty.py.
 
     python3 tests/parity/commands.py
 """
-import json
 import os
 import re
 from pathlib import Path
@@ -190,7 +188,6 @@ CASES = {
     "ignore-flow-root": case(["ignore", "llms_txt"], cfg("{a: 1}\n")),
     "ignore-no-newline": case(["ignore", "llms_txt"], cfg("projectName: demo")),
     "ignore-no-newline-list": case(["ignore", "llms_txt"], cfg("projectName: demo\nignore:\n  - sitemap")),
-    "ignore-syntax-error": case(["ignore", "sitemap"], cfg("a: [\n")),
     "ignore-per-path-not-secrets": case(["ignore", "sitemap", "x.js"], cfg(SIMPLE)),
     "ignore-secrets-path": case(["ignore", "secrets", "web/js/golden-hour.js"], cfg(SIMPLE)),
     "ignore-secrets-path-again": case(["ignore", "secrets", "a.js"], cfg(SIMPLE + "checks:\n  secrets:\n    enabled: true\n    allowlist:\n      - path: a.js\n")),
@@ -230,35 +227,8 @@ CASES = {
     "ignore-secrets-path-colon": case(["ignore", "secrets", "a: b"], cfg("a: 1\n")),
     "ignore-secrets-path-empty": case(["ignore", "secrets", ""], cfg("a: 1\n")),
     "ignore-secrets-path-unicode": case(["ignore", "secrets", "\u00e9.js"], cfg("a: \u00e9\n")),
-    "ignore-glob-keeps-layout": case(["ignore", "*.min.js"], cfg(COMMENTED + "ignore:\n  - sitemap\n")),
-    "ignore-secrets-keeps-comments": case(["ignore", "secrets", "x.js"], cfg(COMMENTED)),
-    "ignore-secrets-keeps-crlf": case(["ignore", "secrets", "x.js"], cfg("projectName: example\r\n\r\nservices:\r\n    stripe: { declared: true }\r\n")),
-    "unignore-keeps-head-comment": case(["unignore", "sitemap"], cfg(SIMPLE + "ignore:\n  # keep\n  - sitemap\n  - llms_txt\n")),
-    "unignore-last-keeps-comment": case(["unignore", "sitemap"], cfg(SIMPLE + "# list\nignore:\n  - sitemap\n")),
-    "ignore-flow-multiline": case(["ignore", "llms_txt"], cfg("ignore: [\n  sitemap,\n  robots_txt\n]\n")),
-    "ignore-secrets-alias-checks": case(["ignore", "secrets", "x.js"], cfg("base: &c {healthEndpoint: {enabled: true}}\nchecks: *c\n")),
     **INIT_CASES,
 }
-
-
-KNOWN = {
-    "ignore-glob-keeps-layout": "config-edits-keep-layout",
-    "ignore-secrets-keeps-comments": "config-edits-keep-layout",
-    "ignore-secrets-keeps-crlf": "config-edits-keep-layout",
-    "unignore-keeps-head-comment": "config-edits-keep-layout",
-    "unignore-last-keeps-comment": "config-edits-keep-layout",
-    "ignore-flow-multiline": "config-edits-keep-layout",
-    "ignore-secrets-alias-checks": "config-edit-refuses-what-text-cannot-change",
-    "ignore-syntax-error": "config-edit-syntax-errors-in-config-terms",
-}
-
-
-def known_cases():
-    ids = {e["id"] for e in json.loads((HERE / "known_differences.json").read_text())}
-    missing = sorted(set(KNOWN.values()) - ids)
-    if missing:
-        raise SystemExit(f"KNOWN names entries missing from known_differences.json: {missing}")
-    return set(KNOWN)
 
 
 def snapshot(root):
@@ -315,8 +285,7 @@ def refuse_public_scripts():
 def run_all():
     import init_pty
     refuse_public_scripts()
-    known = known_cases()
-    return [compare(name, spec) for name, spec in CASES.items() if name not in known] + init_pty.run_all()
+    return [compare(name, spec) for name, spec in CASES.items()] + init_pty.run_all()
 
 
 if __name__ == "__main__":
