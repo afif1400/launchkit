@@ -239,7 +239,7 @@ fn first_existing(root: &Path, prefix: &str, candidates: &[&str]) -> Option<Stri
 /// then each component of `rest` matched by exact name in the directory
 /// above it. The first match in sorted order that is not a directory wins.
 fn first_glob_match(root: &Path, dir: &str, rest: &str) -> Option<String> {
-    let mut matches: Vec<String> = sorted_names(&root.join(dir), false)
+    sorted_names(&root.join(dir), false)
         .into_iter()
         .filter_map(|name| {
             let mut path = root.join(dir).join(&name);
@@ -253,11 +253,9 @@ fn first_glob_match(root: &Path, dir: &str, rest: &str) -> Option<String> {
                 }
                 path.push(part);
             }
-            Some(format!("{dir}/{}/{rest}", name.to_string_lossy()))
+            is_file(&path).then(|| format!("{dir}/{}/{rest}", name.to_string_lossy()))
         })
-        .collect();
-    matches.sort();
-    matches.into_iter().find(|rel| is_file(&root.join(rel)))
+        .min()
 }
 
 /// The names in `dir`, sorted, or none when it cannot be read. With
