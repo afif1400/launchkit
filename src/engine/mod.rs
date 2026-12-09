@@ -12,6 +12,7 @@ pub mod html;
 pub mod http;
 mod human;
 mod isprint;
+mod layouts;
 #[allow(dead_code, reason = "no check uses the site probes yet")]
 pub mod page;
 pub mod report;
@@ -302,10 +303,9 @@ fn scan(
     }
     let _ = stderr.write_all(config::render_notes(&cfg.notes).as_bytes());
 
-    // ponytail: layout detection is not ported, so SEO checks count as
-    // enabled; a run that would include one is refused below. Port
-    // findMainLayout with the SEO checks.
-    let seo_default = true;
+    let seo_default = !cfg.urls.production.is_empty()
+        || !cfg.urls.staging.is_empty()
+        || layouts::find_main_layout(&root, &cfg.stack).is_some();
     let enabled = select::enabled(&cfg, seo_default, &flags)?;
     let mut list = Vec::new();
     for id in enabled {
