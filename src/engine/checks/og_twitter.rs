@@ -3,7 +3,7 @@
 //! the Next.js metadata object and the image files beside it.
 
 use std::collections::HashMap;
-use std::fs::{self, File};
+use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -14,6 +14,7 @@ use super::seo_meta::{
     metadata_object, nested_block, read_layout, rendered_result, verdict, COMMENTS,
 };
 use super::{CheckResult, Context, Severity};
+use crate::engine::fsutil;
 use crate::engine::go_to_lower;
 use crate::engine::html::parse_rendered_html;
 use crate::engine::http::{Client, Url, MAX_RESPONSE_BODY, TIMEOUT};
@@ -381,7 +382,7 @@ fn local_dimensions(path: &Path) -> Option<(i64, i64)> {
     if !fs::symlink_metadata(path).ok()?.is_file() {
         return None;
     }
-    let file = File::open(path).ok()?;
+    let file = fsutil::open_no_follow(path).ok()?;
     if !file.metadata().ok()?.is_file() {
         return None;
     }
