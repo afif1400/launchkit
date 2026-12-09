@@ -110,6 +110,11 @@ pub fn public_ips(ips: &[IpAddr]) -> Result<Vec<IpAddr>, IpAddr> {
 #[derive(Debug)]
 pub enum Error {
     PrivateAddress(IpAddr),
+    /// The host name did not resolve.
+    Unresolved(String),
+    /// The TLS handshake rejected the server's certificate.
+    Certificate(String),
+    Timeout(String),
     Request(String),
 }
 
@@ -122,7 +127,10 @@ impl fmt::Display for Error {
                     "refusing to connect to private or loopback address: {ip}"
                 )
             }
-            Error::Request(msg) => f.write_str(msg),
+            Error::Unresolved(msg)
+            | Error::Certificate(msg)
+            | Error::Timeout(msg)
+            | Error::Request(msg) => f.write_str(msg),
         }
     }
 }
@@ -139,14 +147,41 @@ impl fmt::Display for Refused {
 
 impl std::error::Error for Refused {}
 
+/// Carries a failed name lookup out of the resolver.
+#[derive(Debug)]
+struct Unresolved(String);
+
+impl fmt::Display for Unresolved {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Unresolved {}
+
 impl From<ureq::Error> for Error {
     fn from(e: ureq::Error) -> Self {
-        if let ureq::Error::Io(io) = &e {
-            if let Some(Refused(ip)) = io.get_ref().and_then(|inner| inner.downcast_ref()) {
-                return Error::PrivateAddress(*ip);
-            }
+        let text = e.to_string();
+        let ureq::Error::Io(io) = &e else {
+            return match e {
+                ureq::Error::Timeout(_) => Error::Timeout(text),
+                _ => Error::Request(text),
+            };
+        };
+        let inner = io.get_ref();
+        if let Some(Refused(ip)) = inner.and_then(|i| i.downcast_ref()) {
+            return Error::PrivateAddress(*ip);
         }
-        Error::Request(e.to_string())
+        if let Some(Unresolved(msg)) = inner.and_then(|i| i.downcast_ref()) {
+            return Error::Unresolved(msg.clone());
+        }
+        if let Some(rustls::Error::InvalidCertificate(_)) = inner.and_then(|i| i.downcast_ref()) {
+            return Error::Certificate(text);
+        }
+        if io.kind() == io::ErrorKind::TimedOut {
+            return Error::Timeout(text);
+        }
+        Error::Request(text)
     }
 }
 
@@ -167,7 +202,12 @@ impl Resolver for Guard {
                 "unsupported protocol scheme: {uri}"
             )));
         }
-        let resolved = DefaultResolver::default().resolve(uri, config, timeout)?;
+        let resolved = DefaultResolver::default()
+            .resolve(uri, config, timeout)
+            .map_err(|e| match e {
+                ureq::Error::Timeout(_) => e,
+                e => ureq::Error::Io(io::Error::other(Unresolved(e.to_string()))),
+            })?;
         let host = uri
             .host()
             .unwrap_or_default()
@@ -249,7 +289,7 @@ fn halving_share(left: Duration, count: usize) -> Duration {
 /// Checked by rustls, not the OS: the OS may fetch issuers and revocation
 /// data from URLs in the server's certificate, past the address guard.
 #[cfg(not(target_os = "macos"))]
-fn os_roots() -> Vec<Certificate<'static>> {
+pub(super) fn os_roots() -> Vec<Certificate<'static>> {
     rustls_native_certs::load_native_certs()
         .certs
         .iter()
@@ -260,7 +300,7 @@ fn os_roots() -> Vec<Certificate<'static>> {
 /// Checked by rustls, not the OS: the OS may fetch issuers and revocation
 /// data from URLs in the server's certificate, past the address guard.
 #[cfg(target_os = "macos")]
-fn os_roots() -> Vec<Certificate<'static>> {
+pub(super) fn os_roots() -> Vec<Certificate<'static>> {
     use security_framework::trust_settings::{Domain, TrustSettings};
 
     let read = |domain| {
@@ -516,6 +556,15 @@ impl Client {
     }
 
     pub fn get(&self, url: &str) -> Result<Response, Error> {
+        self.request(false, url)
+    }
+
+    /// A HEAD request, kept as HEAD across redirects.
+    pub fn head(&self, url: &str) -> Result<Response, Error> {
+        self.request(true, url)
+    }
+
+    fn request(&self, head: bool, url: &str) -> Result<Response, Error> {
         let deadline = self
             .deadline
             .unwrap_or_else(|| Instant::now() + self.timeout);
@@ -525,17 +574,28 @@ impl Client {
         loop {
             client = client.for_hop(&url);
             let left = deadline.saturating_duration_since(Instant::now());
-            let response = client
-                .agent
-                .get(&url)
-                .config()
-                .timeout_global(Some(left))
-                .build()
-                .call()?;
+            let response = if head {
+                client
+                    .agent
+                    .head(&url)
+                    .config()
+                    .timeout_global(Some(left))
+                    .build()
+                    .call()
+            } else {
+                client
+                    .agent
+                    .get(&url)
+                    .config()
+                    .timeout_global(Some(left))
+                    .build()
+                    .call()
+            }?;
             let (parts, body) = response.into_parts();
             let response = Response {
                 status: parts.status.as_u16(),
                 headers: parts.headers,
+                url: url.clone(),
                 body,
             };
             let location = response.header("location");
@@ -565,6 +625,8 @@ impl Client {
 pub struct Response {
     pub status: u16,
     pub headers: HeaderMap,
+    /// The URL that answered, after any redirects.
+    pub url: String,
     body: ureq::Body,
 }
 
