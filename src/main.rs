@@ -478,6 +478,9 @@ fn run() -> Result<i32> {
                     .into(),
             )
         }
+        Some("__engine") => {
+            Ok(engine::engine_command(&args[1..], &mut io::stdout(), &mut io::stderr()).into())
+        }
         Some("runs") if args.len() <= 2 => {
             let directory = match args.get(1) {
                 Some(dir) => PathBuf::from(dir),

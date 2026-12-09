@@ -2,6 +2,8 @@ mod cancel;
 pub mod catalog;
 pub mod catalog_services;
 pub mod checks;
+mod checks_cmd;
+mod completion;
 pub mod config;
 pub mod fsutil;
 mod git;
@@ -211,6 +213,194 @@ fn is_terminal_control(c: char) -> bool {
 
 const EXIT_USAGE: u8 = config::EXIT_USAGE;
 const EXIT_CANCELED: u8 = 130;
+
+/// How a command failed: a usage error gets the `--help` hint, any other
+/// failure prints its message alone. Both exit 64.
+#[derive(Debug, PartialEq)]
+pub enum CommandError {
+    Usage(String),
+    Failed(String),
+}
+
+/// `launchkit __engine <command>`: `checks`, `completion`, `ignore`,
+/// `unignore` and `init`.
+pub fn engine_command(args: &[OsString], stdout: &mut dyn Write, stderr: &mut dyn Write) -> u8 {
+    let rest = args.get(1..).unwrap_or_default();
+    let result = match args.first().and_then(|a| a.to_str()) {
+        Some("checks") => checks_command(rest, stdout),
+        Some("completion") => completion::run(rest, stdout),
+        Some(name) => Err(CommandError::Usage(format!(
+            "unknown command {} for \"preflight\"",
+            go_quote(name)
+        ))),
+        None => Err(CommandError::Usage("missing command".into())),
+    };
+    match result {
+        Ok(code) => code,
+        Err(CommandError::Usage(message)) => {
+            let _ = write!(
+                stderr,
+                "Error: {}\nRun 'preflight --help' for usage.\n",
+                sanitize_lines(&message)
+            );
+            EXIT_USAGE
+        }
+        Err(CommandError::Failed(message)) => {
+            let _ = writeln!(stderr, "{}", sanitize_lines(&message));
+            EXIT_USAGE
+        }
+    }
+}
+
+fn checks_command(args: &[OsString], out: &mut dyn Write) -> Result<u8, CommandError> {
+    let parsed = parse_args(args, &[])?;
+    if parsed.help {
+        return write_out(out, checks_cmd::HELP);
+    }
+    parsed.no_args("preflight checks")?;
+    checks_cmd::print(out).map_err(|e| CommandError::Failed(format!("Error: {e}")))?;
+    Ok(0)
+}
+
+fn write_out(out: &mut dyn Write, text: &str) -> Result<u8, CommandError> {
+    out.write_all(text.as_bytes())
+        .map_err(|e| CommandError::Failed(format!("Error: {e}")))?;
+    Ok(0)
+}
+
+/// A command line after its bool flags are read.
+#[derive(Debug, Default)]
+pub struct Parsed {
+    pub positional: Vec<OsString>,
+    pub help: bool,
+    flags: Vec<(&'static str, bool)>,
+}
+
+impl Parsed {
+    pub fn flag(&self, name: &str) -> bool {
+        self.flags
+            .iter()
+            .rev()
+            .find(|(n, _)| *n == name)
+            .is_some_and(|(_, v)| *v)
+    }
+
+    /// A command that takes no arguments names the first one it was given.
+    pub fn no_args(&self, command: &str) -> Result<(), CommandError> {
+        match self.positional.first() {
+            None => Ok(()),
+            Some(arg) => Err(CommandError::Usage(format!(
+                "unknown command {} for {}",
+                go_quote(arg.as_encoded_bytes()),
+                go_quote(command)
+            ))),
+        }
+    }
+
+    #[allow(dead_code, reason = "the ignore commands count their arguments")]
+    pub fn arg_count(&self, min: usize, max: usize) -> Result<(), CommandError> {
+        let n = self.positional.len();
+        if (min..=max).contains(&n) {
+            return Ok(());
+        }
+        Err(CommandError::Usage(if min == max {
+            format!("accepts {min} arg(s), received {n}")
+        } else {
+            format!("accepts between {min} and {max} arg(s), received {n}")
+        }))
+    }
+}
+
+/// A command line whose flags are all bools: `--name`,
+/// `--name=value`, and `-h` for `--help`.
+pub fn parse_args(args: &[OsString], bools: &[&'static str]) -> Result<Parsed, CommandError> {
+    let mut out = Parsed::default();
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        let bytes = arg.as_encoded_bytes();
+        if bytes == b"--" {
+            out.positional.extend(rest.by_ref().cloned());
+            break;
+        }
+        if !bytes.starts_with(b"-") || bytes == b"-" {
+            out.positional.push(arg.clone());
+            continue;
+        }
+        let usage = CommandError::Usage;
+        let Some(long) = bytes.strip_prefix(b"--") else {
+            let mut shorthands = &bytes[1..];
+            while let Some(&c) = shorthands.first() {
+                if c != b'h' {
+                    let r = if c < 0x80 { c } else { 0xc0 | (c >> 6) };
+                    return Err(usage(format!(
+                        "unknown shorthand flag: {} in -{}",
+                        go_quote_rune(char::from(r)),
+                        String::from_utf8_lossy(shorthands)
+                    )));
+                }
+                if shorthands.len() > 2 && shorthands[1] == b'=' {
+                    out.help = parse_bool("-h, --help", Some(&shorthands[2..])).map_err(usage)?;
+                    break;
+                }
+                out.help = true;
+                shorthands = &shorthands[1..];
+            }
+            continue;
+        };
+        if long.is_empty() || long[0] == b'-' || long[0] == b'=' {
+            return Err(usage(format!(
+                "bad flag syntax: {}",
+                String::from_utf8_lossy(bytes)
+            )));
+        }
+        let (name, inline) = match long.iter().position(|&b| b == b'=') {
+            Some(i) => (&long[..i], Some(&long[i + 1..])),
+            None => (long, None),
+        };
+        let name = String::from_utf8_lossy(name);
+        if name == "help" {
+            out.help = parse_bool("-h, --help", inline).map_err(usage)?;
+        } else if let Some(&flag) = bools.iter().find(|&&f| f == name) {
+            let value = parse_bool(&format!("--{flag}"), inline).map_err(usage)?;
+            out.flags.push((flag, value));
+        } else {
+            return Err(usage(format!("unknown flag: --{name}")));
+        }
+    }
+    Ok(out)
+}
+
+/// The first argument that is not a flag or what looks like a flag's
+/// value names a command's subcommand.
+fn subcommand(args: &[OsString]) -> Option<&str> {
+    let mut rest = args.iter().map(|a| a.as_encoded_bytes());
+    while let Some(arg) = rest.next() {
+        // The subcommand's flags, help included, are not defined yet, so
+        // every flag without `=` is taken to have a value.
+        let value_follows =
+            (arg.starts_with(b"--") && !arg.contains(&b'=')) || (arg.len() == 2 && arg[0] == b'-');
+        if arg == b"--" {
+            return None;
+        }
+        if value_follows {
+            if rest.len() <= 1 {
+                return None;
+            }
+            rest.next();
+        } else if !arg.is_empty() && !arg.starts_with(b"-") {
+            return std::str::from_utf8(arg).ok();
+        }
+    }
+    None
+}
+
+fn without_first(args: &[OsString], name: &str) -> Vec<OsString> {
+    let mut out = args.to_vec();
+    if let Some(i) = out.iter().position(|a| a == name) {
+        out.remove(i);
+    }
+    out
+}
 
 /// A check the scan runs: a core check, or a declared service's.
 enum Job {
