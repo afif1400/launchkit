@@ -105,7 +105,7 @@ fn refuses_checks_that_are_not_ported() {
         Run {
             exit: 64,
             stdout: String::new(),
-            stderr: "Error: check ssl is not ported to Rust yet; pass --only with ported checks (ads_txt, debug_statements, env_parity, error_pages, favicon, humans_txt, image_optimization, legal_pages, license, llms_txt, robots_txt, secrets, sitemap, seo_meta, canonical, og_twitter, lang)\n".into(),
+            stderr: "Error: check ssl is not ported to Rust yet; pass --only with ported checks (ads_txt, debug_statements, env_parity, error_pages, favicon, humans_txt, image_optimization, legal_pages, license, llms_txt, robots_txt, secrets, sitemap, seo_meta, canonical, og_twitter, viewport, lang, structured_data)\n".into(),
         }
     );
 }

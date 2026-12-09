@@ -28,7 +28,11 @@ pub mod secrets;
 #[cfg(test)]
 mod secrets_tests;
 pub mod seo_meta;
+#[cfg(test)]
+mod seo_tests;
 pub mod sitemap;
+pub mod structured_data;
+pub mod viewport;
 pub mod wellknown;
 #[cfg(test)]
 mod wellknown_tests;
@@ -410,9 +414,19 @@ const PORTED: &[Check] = &[
         run: og_twitter::run,
     },
     Check {
+        id: "viewport",
+        title: "Viewport meta tag",
+        run: viewport::run,
+    },
+    Check {
         id: "lang",
         title: "HTML lang attribute",
         run: lang::run,
+    },
+    Check {
+        id: "structured_data",
+        title: "Structured data (JSON-LD)",
+        run: structured_data::run,
     },
 ];
 
