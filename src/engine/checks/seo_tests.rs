@@ -595,6 +595,24 @@ fn structured_data_comes_from_the_page_then_partials_then_the_source() {
     );
 }
 
+/// PORT: seo-verbose-details in tests/parity/known_differences.json.
+#[test]
+fn the_verbose_report_does_not_say_where_structured_data_was_found() {
+    let r = Project::new(
+        "craft",
+        &[(
+            "templates/_partials/head.twig",
+            "{{ craft.seomatic.jsonLd }}",
+        )],
+    )
+    .run(structured_data::run);
+    let text = crate::engine::human::render(&"fixture".into(), &[r], &[], true, false);
+    assert_eq!(
+        text,
+        "\n ✈  Preflight Scan Results\n   Project: fixture\n\n  🔍  SEO        Structured data (JSON-LD)                     ✓ OK\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  1\n\n  ✓ Ready for launch!\n\n"
+    );
+}
+
 #[test]
 fn image_urls_resolve_the_way_a_browser_resolves_them() {
     let cases = [
