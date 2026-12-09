@@ -1,3 +1,4 @@
+pub mod canonical;
 pub mod debug_statements;
 #[cfg(test)]
 mod debug_statements_tests;
@@ -21,6 +22,7 @@ pub mod license;
 #[cfg(test)]
 mod license_tests;
 pub mod llms_txt;
+pub mod og_twitter;
 pub mod robots_txt;
 pub mod secrets;
 #[cfg(test)]
@@ -396,6 +398,16 @@ const PORTED: &[Check] = &[
         id: "seo_meta",
         title: "SEO metadata",
         run: seo_meta::run,
+    },
+    Check {
+        id: "canonical",
+        title: "Canonical URL",
+        run: canonical::run,
+    },
+    Check {
+        id: "og_twitter",
+        title: "OG & Twitter cards configured",
+        run: og_twitter::run,
     },
     Check {
         id: "lang",
