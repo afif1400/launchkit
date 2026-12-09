@@ -333,9 +333,7 @@ fn unignore(root: &Path, arg: &str, out: &mut dyn Write) -> Result<u8, CommandEr
     }
     let mut expected = doc.root.clone().expect("a list has a document");
     if kept.is_empty() {
-        doc.drop_key("ignore")?;
-        let at = expected.pair("ignore").expect("the list has a key");
-        expected.pairs_mut().remove(at);
+        doc.drop_key(&mut expected, "ignore")?;
     } else {
         doc.remove_items(&list, &removed)?;
         *expected_value_mut(&mut expected, "ignore").items_mut() =
@@ -489,7 +487,7 @@ impl Value<'_> {
     fn block_pair(&self, key: &str, indent: usize, ending: &str) -> String {
         let pad = " ".repeat(indent);
         match self {
-            Value::Scalar(_) | Value::Bool => format!("{pad}{key}: {}{ending}", self.flow()),
+            Value::Scalar(_) | Value::Bool => format!("{pad}{key}: {}{ending}", self.inline()),
             Value::Seq(items) => {
                 let mut text = format!("{pad}{key}:{ending}");
                 for item in items {
@@ -524,7 +522,16 @@ impl Value<'_> {
                 }
                 text
             }
-            _ => format!("{prefix}{}{ending}", self.flow()),
+            _ => format!("{prefix}{}{ending}", self.inline()),
+        }
+    }
+
+    /// The value written on its key's or dash's line in a block
+    /// collection: a scalar by block rules, anything else in flow style.
+    fn inline(&self) -> String {
+        match self {
+            Value::Scalar(s) => format_scalar(s, false).0,
+            _ => self.flow(),
         }
     }
 }
@@ -580,15 +587,13 @@ impl Doc {
     /// Where the line holding the last byte before `end` ends, past its
     /// line break.
     fn line_end(&self, end: usize) -> usize {
-        let last = end
-            .saturating_sub(1)
-            .max(self.line_start(end.min(self.text.len())));
+        let end = end.min(self.text.len());
         if end > 0 && self.text.as_bytes()[end - 1] == b'\n' {
             return end;
         }
-        self.text[last..]
+        self.text[end..]
             .find('\n')
-            .map_or(self.text.len(), |i| last + i + 1)
+            .map_or(self.text.len(), |i| end + i + 1)
     }
 
     /// The text from `end` to the end of its line holds nothing but a
@@ -657,12 +662,13 @@ impl Doc {
                 self.delete_lines(item.start, item.end, "-")?;
                 continue;
             }
-            // A flow entry goes with the comma after it, or before it when
-            // it is the last.
-            let (start, end) = match (items.get(i + 1), i.checked_sub(1)) {
-                (Some(next), _) => (item.start, next.start),
-                (None, Some(prev)) => (items[prev].end, item.end),
-                (None, None) => (item.start, item.end),
+            // A flow entry goes with the comma after it, or with the one
+            // before it when no kept entry follows.
+            let kept_after = (i + 1..items.len()).any(|j| !removed.contains(&j));
+            let (start, end) = match (kept_after, i.checked_sub(1)) {
+                (true, _) => (item.start, items[i + 1].start),
+                (false, Some(prev)) => (items[prev].end, item.end),
+                (false, None) => (item.start, item.end),
             };
             self.edits.push(Edit {
                 start,
@@ -759,7 +765,11 @@ impl Doc {
             expected.pairs_mut().remove(at);
         }
         if map.flow {
-            let sep = if map.pairs().is_empty() { "" } else { ", " };
+            let sep = if expected.pairs().is_empty() {
+                ""
+            } else {
+                ", "
+            };
             self.insert(map.end - 1, format!("{sep}{key}: {}", value.flow()));
             expected
                 .pairs_mut()
@@ -793,14 +803,22 @@ impl Doc {
         Ok(())
     }
 
-    /// Removes the root's `key` and its value.
-    fn drop_key(&mut self, key: &str) -> Result<(), CommandError> {
+    /// Removes the root's `key` and its value. A root left with no pairs
+    /// is written `{}`, since a file of nothing reads as no mapping.
+    fn drop_key(&mut self, expected: &mut Node, key: &str) -> Result<(), CommandError> {
         let root = self.root.clone().expect("the key was found");
         let (k, v) = &root.pairs()[root.pair(key).expect("the key was found")];
         if root.flow {
             return Err(refuse(&format!("{key} sits in a flow mapping")));
         }
-        self.delete_lines(k.start, self.pair_end(k, v), "")
+        self.delete_lines(k.start, self.pair_end(k, v), "")?;
+        let at = expected.pair(key).expect("expected follows the file");
+        expected.pairs_mut().remove(at);
+        if expected.pairs().is_empty() {
+            self.insert(self.line_start(k.start), format!("{{}}{}", self.ending));
+            expected.flow = true;
+        }
+        Ok(())
     }
 
     /// Where a pair's text ends: past its value, or past the colon after
@@ -814,11 +832,16 @@ impl Doc {
 
     /// Applies the edits and writes the file when it parses to `expected`.
     fn save(&mut self, expected: &Node) -> Result<(), CommandError> {
-        let mut edits = std::mem::take(&mut self.edits);
-        edits.sort_by_key(|e| std::cmp::Reverse((e.start, e.end)));
+        // Applied from the end back; of two inserts at one offset the later
+        // goes in first, so the earlier one ends up before it.
+        let mut edits: Vec<(usize, Edit)> = std::mem::take(&mut self.edits)
+            .into_iter()
+            .enumerate()
+            .collect();
+        edits.sort_by_key(|(i, e)| std::cmp::Reverse((e.start, e.end, *i)));
         let mut text = self.text.clone();
         let mut floor = usize::MAX;
-        for edit in edits {
+        for (_, edit) in edits {
             if edit.end > floor {
                 return Err(refuse("two changes overlap"));
             }
@@ -996,7 +1019,8 @@ fn looks_typed(value: &str) -> bool {
         ))
         .expect("the pattern is valid")
     });
-    WORDS.contains(&value) || number.is_match(value)
+    WORDS.contains(&value)
+        || (value.contains(|c: char| c.is_ascii_digit()) && number.is_match(value))
 }
 
 /// The characters a quoted YAML scalar may hold as they are.

@@ -262,6 +262,8 @@ fn scalars_are_quoted_only_when_needed() {
         ("a #b", "'a #b'"),
         ("tab\there", "\"tab\\there\""),
         ("", "\"\""),
+        ("_", "_"),
+        ("src/[a-z]/{a,b}.js", "src/[a-z]/{a,b}.js"),
     ];
     for (value, want) in cases {
         assert_eq!(format_scalar(value, false).0, want, "{value:?}");
@@ -348,4 +350,86 @@ fn a_value_that_cannot_be_edited_as_text_leaves_the_file_alone() {
         CommandError::Failed("preflight.yml could not be edited in place (checks holds a value that cannot be replaced); edit the file by hand".into())
     );
     assert_eq!(read(&dir), config);
+}
+
+#[test]
+fn multi_byte_text_before_the_edit_is_kept() {
+    let dir = project("checks:\n  healthEndpoint:\n    path: /caf\u{e9}\n");
+    run_ignore(&dir, &["secrets", "x.js"]).unwrap();
+    assert_eq!(
+        read(&dir),
+        "checks:\n  healthEndpoint:\n    path: /caf\u{e9}\n  secrets:\n    enabled: true\n    allowlist:\n      - path: x.js\n"
+    );
+    let dir = project("projectName: demo\nignore: caf\u{e9}\n");
+    run_ignore(&dir, &["sitemap"]).unwrap();
+    assert_eq!(read(&dir), "projectName: demo\nignore:\n  - sitemap\n");
+}
+
+#[test]
+fn globs_with_brackets_and_braces_stay_plain_in_block_lists() {
+    let dir = project("a: 1\n");
+    run_ignore(&dir, &["secrets", "app/posts/[slug]/page.tsx"]).unwrap();
+    run_ignore(&dir, &["src/[a-z]/*.js"]).unwrap();
+    run_ignore(&dir, &["src/{a,b}.js"]).unwrap();
+    assert_eq!(
+        read(&dir),
+        "a: 1\nchecks:\n  secrets:\n    enabled: true\n    allowlist:\n      - path: app/posts/[slug]/page.tsx\nignore:\n  - src/[a-z]/*.js\n  - src/{a,b}.js\n"
+    );
+}
+
+#[test]
+fn secrets_path_fills_in_every_shape_of_secrets_block() {
+    let cases = [
+        (
+            "checks:\n  secrets:\n    allowlist:\n      - path: a.js\n",
+            "checks:\n  secrets:\n    allowlist:\n      - path: a.js\n      - path: b.js\n    enabled: true\n",
+        ),
+        (
+            "checks:\n  secrets:\n    allowlist: ~\n",
+            "checks:\n  secrets:\n    enabled: true\n    allowlist:\n      - path: b.js\n",
+        ),
+        (
+            "checks:\n  secrets: {}\n",
+            "checks:\n  secrets: {enabled: true, allowlist: [{path: b.js}]}\n",
+        ),
+        (
+            "checks:\n  secrets: {a: 1}\n",
+            "checks:\n  secrets: {a: 1, enabled: true, allowlist: [{path: b.js}]}\n",
+        ),
+    ];
+    for (config, want) in cases {
+        let dir = project(config);
+        run_ignore(&dir, &["secrets", "b.js"]).unwrap();
+        assert_eq!(read(&dir), want, "{config:?}");
+    }
+}
+
+#[test]
+fn removing_the_only_key_leaves_an_empty_mapping() {
+    let cases = [
+        ("ignore:\n  - sitemap\n", "{}\n"),
+        ("ignore: [sitemap]\n", "{}\n"),
+        ("# my config\nignore:\n  - sitemap\n", "# my config\n{}\n"),
+    ];
+    for (config, want) in cases {
+        let dir = project(config);
+        assert_eq!(
+            run_unignore(&dir, "sitemap").unwrap(),
+            "Removed 'sitemap' from ignore list\n"
+        );
+        assert_eq!(read(&dir), want, "{config:?}");
+    }
+}
+
+#[test]
+fn removing_the_last_flow_entries_takes_their_commas() {
+    let dir = project("ignore: [sitemap, indexnow, index_now]\n");
+    run_unignore(&dir, "index_now").unwrap();
+    assert_eq!(read(&dir), "ignore: [sitemap]\n");
+    let dir = project("ignore: [sitemap, indexNow, indexnow, index_now]\n");
+    run_ignore(&dir, &["index_now"]).unwrap();
+    assert_eq!(read(&dir), "ignore: [sitemap, index_now]\n");
+    let dir = project("ignore: [indexnow, index_now]\n");
+    run_unignore(&dir, "index_now").unwrap();
+    assert_eq!(read(&dir), "{}\n");
 }
