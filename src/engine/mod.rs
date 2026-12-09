@@ -13,6 +13,7 @@ pub mod html;
 #[allow(dead_code, reason = "no check calls it yet")]
 pub mod http;
 mod human;
+mod ignore;
 mod isprint;
 #[allow(dead_code, reason = "no check uses the site probes yet")]
 pub mod page;
@@ -229,6 +230,8 @@ pub fn engine_command(args: &[OsString], stdout: &mut dyn Write, stderr: &mut dy
     let result = match args.first().and_then(|a| a.to_str()) {
         Some("checks") => checks_command(rest, stdout),
         Some("completion") => completion::run(rest, stdout),
+        Some("ignore") => ignore::ignore_command(rest, stdout),
+        Some("unignore") => ignore::unignore_command(rest, stdout),
         Some(name) => Err(CommandError::Usage(format!(
             "unknown command {} for \"preflight\"",
             go_quote(name)
@@ -297,7 +300,6 @@ impl Parsed {
         }
     }
 
-    #[allow(dead_code, reason = "the ignore commands count their arguments")]
     pub fn arg_count(&self, min: usize, max: usize) -> Result<(), CommandError> {
         let n = self.positional.len();
         if (min..=max).contains(&n) {
