@@ -1798,5 +1798,15 @@
     "tests": [
       "a_listing_past_the_cap_is_a_failure"
     ]
+  },
+  {
+    "id": "vulnerability-ancestor-search-from-a-dot-root",
+    "reason": "Go's ancestorHas stops when the parent no longer starts with the scan root. Scanned as \".\", a parent such as \"packages\" fails that test, so Go never reaches the project root from two or more levels down: a root .yarnrc.yml is missed for packages/a/yarn.lock, and a member at a/b/c is reported as having no lockfile. Rust walks every relative ancestor up to the project root, as Go does for any other spelling of the root, so the verdict can differ.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "yarn_under_a_yarnrc_yml_is_not_run",
+      "a_member_three_deep_is_covered_by_the_root_lockfile"
+    ]
   }
 ]
