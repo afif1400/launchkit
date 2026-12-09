@@ -2,6 +2,10 @@
 //! are the output of cobra v1.10.2's completion generator, Copyright 2013-2023
 //! The Cobra Authors, under the Apache License 2.0
 //! (https://www.apache.org/licenses/LICENSE-2.0).
+//!
+//! The scripts ask for each completion by calling the root command
+//! `__complete` (or `__completeNoDesc`), which is not implemented here; it
+//! must exist before the public `completion` command runs this code.
 
 use std::ffi::OsString;
 use std::io::Write;
