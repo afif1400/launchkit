@@ -244,6 +244,7 @@ def main():
         found = {**corpora.build_parity(tmp / "corpus"), **corpora.build_generated(tmp / "corpus")}
         found.update(corpora.build_well_known(tmp / "corpus"))
         found.update(corpora.build_site(tmp / "corpus", site))
+        found.update(corpora.build_network(tmp / "corpus", site))
         found.update(corpora.build_pages(tmp / "corpus"))
         found.update(corpora.build_self(tmp))
         configs, usage = corpora.build_config(tmp / "config")

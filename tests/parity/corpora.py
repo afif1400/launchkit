@@ -1000,6 +1000,71 @@ def build_site(root, site):
     return corpora
 
 
+SECURITY_ON = CONFIG + "checks:\n  security:\n    enabled: true\n"
+NET_SITE_CASES = ["absent", "blocked", "challenge", "server-error-home", "redirect-home", "catchall-html",
+                  "varying-text", "html-404", "legal-nonce-shell", "legal-off-site", "legal-login-wall"]
+HEALTH_BLOCKS = {
+    "strict-missing": ("headers-all", "enabled: true\n    path: /healthz"),
+    "strict-found": ("health-healthz-204", "enabled: true\n    path: /healthz"),
+    "strict-auth": ("health-auth", "enabled: true\n    path: /health"),
+    "strict-no-slash": ("health-healthz-204", "enabled: true\n    path: '  healthz '"),
+    "strict-catchall": ("catchall-html", "enabled: true\n    path: /healthz"),
+    "strict-blocked": ("blocked", "enabled: true\n    path: /healthz"),
+    "unset-path": ("health-custom", "path: /internal/up"),
+    "unset-missing": ("health-json", "path: /missing"),
+    "disabled-legacy": ("health-json", "enabled: false\n    path: /health"),
+    "enabled-no-path": ("health-status-text", "enabled: true"),
+}
+# Production URLs no engine may dial: a private address is refused before
+# any packet, and an invalid URL fails before a name lookup. A URL without
+# "://" gains https:// on load, so it would reach a real host and has no
+# corpus. www_redirect is ignored on an IP address, where it would look up
+# www.<address> (see known_differences.json).
+NO_WWW = "ignore:\n  - www_redirect\n"
+OFFLINE_URLS = {
+    "private-https": ("https://10.255.255.1", NO_WWW),
+    "private-http": ("http://10.255.255.1", NO_WWW),
+    "private-v6": ("https://[fd00::1]:8443", NO_WWW),
+    "private-mapped": ("https://[::ffff:192.168.1.1]", NO_WWW),
+    "private-ftp": ("ftp://10.0.0.1", NO_WWW),
+    "private-port": ("https://10.0.0.1:99999", NO_WWW),
+    "private-no-scheme": ("10.0.0.1:443", NO_WWW),
+    "space-in-host": ("https://exa mple.com", ""),
+}
+
+
+def net_config(production="", staging="", checks="", extra=""):
+    urls = "".join(f"  {k}: {v}\n" for k, v in (("staging", staging), ("production", production)) if v)
+    return SECURITY_ON + checks + extra + "urls:\n" + urls
+
+
+def build_network(root, site):
+    cases = [c for c in site.cases if c.startswith(("headers-", "health-", "home-"))] + NET_SITE_CASES
+    pairs = {f"net-{c}": (site.url(c), "") for c in cases}
+    pairs.update({
+        "net-tls-headers": (site.tls_url("headers-all"), ""),
+        "net-tls-health": (site.tls_url("health-json"), ""),
+        "net-tls-localhost": (site.tls_url("headers-weak-csp").replace("127.0.0.1", "localhost"), ""),
+        "net-tls-staging": (site.url("headers-all"), site.tls_url("headers-none")),
+        "net-staging-down": (site.url("headers-all"), site.dead_url),
+        "net-staging-bare": (site.url("headers-all"), site.url("headers-none")),
+        "net-staging-weak-prod-bare": (site.url("headers-none"), site.url("headers-weak-csp")),
+        "net-staging-only": ("", site.url("headers-invalid")),
+        "net-prod-blocked-staging-ok": (site.url("blocked"), site.url("headers-all")),
+        "net-prod-down-staging-bare": (site.dead_url, site.url("headers-none")),
+        "net-both-down": (site.dead_url, site.dead_url),
+        "net-prod-health-staging-down": (site.url("health-json"), site.dead_url),
+        "net-staging-health-prod-none": (site.url("headers-none"), site.url("health-api")),
+    })
+    corpora = {name: tree(root / name, {}, net_config(prod, staging)) for name, (prod, staging) in pairs.items()}
+    for name, (case, block) in HEALTH_BLOCKS.items():
+        checks = f"checks:\n  healthEndpoint:\n    {block}\n"
+        corpora[f"net-health-{name}"] = tree(root / f"net-health-{name}", {}, CONFIG + checks + f"urls:\n  production: {site.url(case)}\n")
+    for name, (production, extra) in OFFLINE_URLS.items():
+        corpora[f"net-{name}"] = tree(root / f"net-{name}", {}, net_config(f'"{production}"', extra=extra))
+    return corpora
+
+
 SERVICE_IDS = re.findall(r'^        id: "(\w+)"', (REPO / "src/engine/catalog_services.rs").read_text(), re.M)
 # One env name per service, the way a project names it.
 SERVICE_ENV = {
