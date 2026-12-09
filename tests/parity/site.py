@@ -2,7 +2,11 @@
 
 `start()` serves every case in CASES under `/c/<case>` on an ephemeral
 port, so a corpus points its staging or production URL at
-`site.url(case)`. `site.dead_url` is a port nothing listens on. Each case
+`site.url(case)`. `site.tls_url(case)` serves the same cases on a second
+port that speaks TLS with a self-signed certificate made at start, and
+plain HTTP to a client that does not start a handshake, the way a local
+dev server with its own certificate does. `site.dead_url` is a port
+nothing listens on. Each case
 maps a path under its prefix to (status, headers, body); a path it does not
 list gets its "*" answer, and "/" is a homepage unless the case says
 otherwise. A body may be a function of the request count, for a host whose
@@ -11,7 +15,11 @@ answers change on every request.
 import gzip
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import itertools
+from pathlib import Path
 import socket
+import ssl
+import subprocess
+from tempfile import TemporaryDirectory
 import threading
 
 HTML = {"Content-Type": "text/html; charset=utf-8"}
@@ -116,7 +124,53 @@ PAGE_CASES = {
 }
 
 
+SECURE = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
+          "Content-Security-Policy": "default-src 'self'"}
+
+
+def headers_home(**headers):
+    return {"/": (200, {**HTML, **headers}, HOME[2])}
+
+
+HEALTH_JSON = (200, JSON, '{"status":"ok"}')
+META_CSP = ('<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src \'self\'">'
+            "</head><body>Home</body></html>")
+
+# Cases for the security header and health endpoint checks. "{tls}" in a
+# header is the TLS port's base URL.
+NETWORK_CASES = {
+    "headers-all": headers_home(**SECURE),
+    "headers-weak-csp": headers_home(**{**SECURE, "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'"}),
+    "headers-eval-csp": headers_home(**{**SECURE, "Content-Security-Policy": "script-src 'self' 'unsafe-eval'"}),
+    "headers-wildcard-csp": headers_home(**{**SECURE, "Content-Security-Policy": "default-src * 'unsafe-inline'"}),
+    "headers-no-script-csp": headers_home(**{**SECURE, "Content-Security-Policy": "frame-ancestors 'none'"}),
+    "headers-strict-csp": headers_home(**{**SECURE, "Content-Security-Policy":
+                                          "script-src 'nonce-r4nd0m' 'strict-dynamic' https: 'unsafe-inline'; object-src 'none'"}),
+    "headers-invalid": headers_home(**{"X-Content-Type-Options": "sniff", "Referrer-Policy": "unsafe-url, bogus",
+                                       "Content-Security-Policy": "style-src 'self'"}),
+    "headers-referrer-list": headers_home(**{**SECURE, "Referrer-Policy": "no-referrer, Strict-Origin ",
+                                             "X-Content-Type-Options": " NoSniff"}),
+    "headers-empty": headers_home(**{"X-Content-Type-Options": "  ", "Referrer-Policy": "", "Content-Security-Policy": " "}),
+    "headers-meta-csp": {"/": (200, {**HTML, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin"}, META_CSP)},
+    "headers-404-home": {"/": (404, {**HTML, **SECURE}, "<html><body>Not here</body></html>")},
+    "headers-none": {},
+    "health-json": {"/health": HEALTH_JSON},
+    "health-healthz-204": {"/healthz": (204, TEXT, "")},
+    "health-status-text": {"/status": (200, TEXT, "ok")},
+    "health-api": {"/api/health": HEALTH_JSON, "/_health": (200, TEXT, "fine")},
+    "health-auth": {"/health": (401, TEXT, "who are you"), "/healthz": (403, TEXT, "no")},
+    "health-redirect": {"/health": (301, {"Location": "/c/health-redirect/health/"}, ""), "/health/": HEALTH_JSON},
+    "health-off-site": {"/health": (302, {"Location": "{dead_local}/health"}, "")},
+    "health-to-tls": {"/health": (302, {"Location": "{tls}/c/health-json/health"}, "")},
+    "health-custom": {"/internal/up": (200, TEXT, "up")},
+    "health-varying-json": {"*": counted("<!doctype html><html><body>shell {n}</body></html>", HTML),
+                            "/health": counted('{{"status":"ok","n":{n}}}', JSON)},
+    "home-to-tls": {"/": (301, {"Location": "{tls}/c/headers-all/"}, "")},
+}
+
+
 CASES = {
+    **NETWORK_CASES,
     "present": {**FILES},
     "absent": {},
     "html-404": {"*": HTML_404},
@@ -194,6 +248,7 @@ class _Handler(BaseHTTPRequestHandler):
     counter = itertools.count(1)
     dead = ""
     dead_local = ""
+    tls = ""
 
     def log_message(self, *args):
         pass
@@ -210,7 +265,9 @@ class _Handler(BaseHTTPRequestHandler):
         body = body if isinstance(body, bytes) else body.encode()
         self.send_response(status)
         for name, value in headers.items():
-            self.send_header(name, value.replace("{dead_local}", self.dead_local).replace("{dead}", self.dead))
+            for mark, base in (("{dead_local}", self.dead_local), ("{dead}", self.dead), ("{tls}", self.tls)):
+                value = value.replace(mark, base)
+            self.send_header(name, value)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Connection", "close")
         self.close_connection = True
@@ -219,6 +276,32 @@ class _Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
             pass
+
+
+class _EitherServer(ThreadingHTTPServer):
+    """Speaks TLS to a client whose first byte starts a handshake, and plain
+    HTTP to any other."""
+    tls = None
+
+    def finish_request(self, request, client_address):
+        try:
+            request.settimeout(10)
+            if request.recv(1, socket.MSG_PEEK) == b"\x16":
+                request = self.tls.wrap_socket(request, server_side=True)
+        except OSError:
+            return
+        super().finish_request(request, client_address)
+
+
+def self_signed_context():
+    with TemporaryDirectory() as temp:
+        cert, key = Path(temp, "cert.pem"), Path(temp, "key.pem")
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+                        "-nodes", "-days", "2", "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1",
+                        "-keyout", str(key), "-out", str(cert)], check=True, capture_output=True)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert, key)
+    return context
 
 
 class Site:
@@ -233,17 +316,24 @@ class Site:
         # The default listen backlog of 5 resets connections when a scan
         # asks many pages at once.
         ThreadingHTTPServer.request_queue_size = 128
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
-        self.server.daemon_threads = True
-        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        _EitherServer.tls = self_signed_context()
+        self.servers = [ThreadingHTTPServer(("127.0.0.1", 0), _Handler), _EitherServer(("127.0.0.1", 0), _Handler)]
+        for server in self.servers:
+            server.daemon_threads = True
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.servers[0].server_address[1]}"
+        self.tls_base = _Handler.tls = f"https://127.0.0.1:{self.servers[1].server_address[1]}"
 
     def url(self, case):
         return f"{self.base}/c/{case}"
 
+    def tls_url(self, case):
+        return f"{self.tls_base}/c/{case}"
+
     def close(self):
-        self.server.shutdown()
-        self.server.server_close()
+        for server in self.servers:
+            server.shutdown()
+            server.server_close()
 
 
 def start():
