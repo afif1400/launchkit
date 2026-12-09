@@ -1784,5 +1784,14 @@
     "tests": [
       "syntax_errors_read_as_the_config_loader_words_them"
     ]
+  },
+  {
+    "id": "init-key-file-not-through-symlinked-web-root",
+    "reason": "When the web root init writes the IndexNow key file into (public, static, web and so on) is a symlink, Launchkit writes nothing, warns 'Could not create key file' and says where to put the key, and init still exits 0. The engine command follows the symlink and writes the key file wherever it points, which a cloned project can aim outside itself.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_symlinked_web_root_gets_no_key_file"
+    ]
   }
 ]

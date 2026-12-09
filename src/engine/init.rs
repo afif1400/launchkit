@@ -337,6 +337,15 @@ impl Init<'_> {
         };
         let path = self.root.join(&rel);
         let dir = path.parent().unwrap_or(&self.root);
+        // A cloned project can point its web root anywhere on the disk.
+        if fs::symlink_metadata(dir).is_ok_and(|m| m.file_type().is_symlink()) {
+            say!(
+                self.out,
+                "  ⚠️  Could not create key file: refusing to write {}: {web_root} is a symlink\n     Create {rel} containing: {key}\n",
+                path.display()
+            );
+            return;
+        }
         if let Err(e) = fs::create_dir_all(dir) {
             say!(
                 self.out,
