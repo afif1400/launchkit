@@ -1234,3 +1234,122 @@ def build_slow_config(root):
     config = CONFIG + "ignore:\n" + "".join(f'  - "l{i}/**/*.{{a,b}}"\n' for i in range(400000))
     config_read_limit = 8 << 20
     return tree(root / "slow-config", {}, config[:config.rfind("\n", 0, config_read_limit - 1) + 1])
+
+
+# Audit tool stubs. Each prints the stdout and stderr a corpus recorded and
+# exits with its code, so no real tool and no network is involved. A stub's
+# optional shell lines run first (Unix only) to show its arguments or
+# environment in the report.
+AUDIT_TOOLS = ("npm", "yarn", "composer", "pip-audit", "govulncheck", "bundle-audit", "cargo-audit")
+NPM_COUNTS = '{{"auditReportVersion":2,"vulnerabilities":{{}},"metadata":{{"vulnerabilities":{{"info":{},"low":{},"moderate":{},"high":{},"critical":{},"total":0}}}}}}\n'
+YARN_SUMMARY = '{{"type":"auditSummary","data":{{"vulnerabilities":{{"info":0,"low":{},"moderate":{},"high":{},"critical":0}}}}}}\n'
+CLEAN_AUDIT = {
+    "npm": (NPM_COUNTS.format(0, 0, 0, 0, 0), "", 0),
+    "yarn": (YARN_SUMMARY.format(0, 0, 0), "", 0),
+    "composer": ('{"advisories": [], "abandoned": []}\n', "", 0),
+    "pip-audit": ("No known vulnerabilities found\n", "", 0),
+    "govulncheck": ("No vulnerabilities found.\n", "", 0),
+    "bundle-audit": ("Updating ruby-advisory-db ...\nNo vulnerabilities found\n", "", 0),
+    "cargo-audit": ('{"vulnerabilities":{"found":false,"count":0,"list":[]},"warnings":{}}\n', "", 0),
+}
+
+
+def audit_bin(path, tools):
+    path.mkdir(parents=True, exist_ok=True)
+    for name, (out, err, code, *shell) in tools.items():
+        write(path, f"{name}.out", out)
+        write(path, f"{name}.err", err)
+        write(path, name, "#!/bin/sh\n" + "".join(f"{line}\n" for line in shell)
+              + f'/bin/cat "${{0%/*}}/{name}.out"\n/bin/cat "${{0%/*}}/{name}.err" >&2\nexit {code}\n', 0o755)
+        write(path, f"{name}.cmd", f'@echo off\r\ntype "%~dp0{name}.out"\r\ntype "%~dp0{name}.err" 1>&2\r\nexit /b {code}\r\n')
+    return path
+
+
+def build_vulnerability(root, bins):
+    """Returns {name: (corpus, PATH)}. A corpus's PATH holds only its own
+    stubs, so a tool it leaves out is not installed."""
+    from shutil import which
+    corpora = {}
+    git_dir = os.path.dirname(which("git") or "")
+
+    def add(name, files, tools=(), config=CONFIG, path_extra=""):
+        corpus = tree(root / f"vuln-{name}", files, config)
+        if not isinstance(tools, dict):
+            tools = {t: CLEAN_AUDIT[t] for t in tools}
+        corpora[f"vuln-{name}"] = (corpus, str(audit_bin(bins / name, tools)) + path_extra)
+        return corpus
+
+    js = {"package.json": '{"name": "app"}\n'}
+    lock = {**js, "package-lock.json": '{"lockfileVersion": 3}\n'}
+    args = 'echo "args: $*"'
+    add("npm-clean", lock, ("npm",))
+    add("npm-findings", lock, {"npm": (NPM_COUNTS.format(1, 3, 0, 2, 1), "", 1)})
+    add("npm-low-only", lock, {"npm": (NPM_COUNTS.format(2, 3, 0, 0, 0), "", 1)})
+    add("npm-one", {**js, "npm-shrinkwrap.json": "{}\n"}, {"npm": (NPM_COUNTS.format(0, 0, 1, 0, 0), "", 1)})
+    add("npm-enolock", lock, {"npm": ('{"error":{"code":"ENOLOCK","summary":"This command requires an existing lockfile.","detail":"Try creating one first"}}\n', "npm error code ENOLOCK\n", 1)})
+    add("npm-garbage", lock, {"npm": ("", "npm ERR! " + "é " * 150 + "\n", 1)})
+    add("npm-args", lock, {"npm": ("", "", 1, args, 'echo "notifier=$npm_config_update_notifier ignore=${YARN_IGNORE_PATH-unset}"')})
+    add("npm-missing", lock)
+    add("pnpm", {**js, "pnpm-lock.yaml": "lockfileVersion: '9.0'\n"}, ("npm",))
+    add("pnpm-workspace", {**js, "pnpm-lock.yaml": "lockfileVersion: '9.0'\n", "pnpm-workspace.yaml": "packages: ['packages/*']\n",
+                           "packages/a/package.json": "{}\n", "packages/b/package.json": "{}\n"})
+    add("pnpm-only", {"pnpm-lock.yaml": "lockfileVersion: '9.0'\n"})
+    add("bun", {**js, "bun.lockb": "x"})
+    add("js-no-lockfile", {**js, "web/package.json": "{}\n"})
+    add("yarn-classic", {**js, "yarn.lock": "# yarn lockfile v1\n"},
+        {"yarn": ('{"type":"auditAdvisory","data":{}}\n' + YARN_SUMMARY.format(1, 2, 0), "", 4, args + " >&2")})
+    add("yarn-berry", {**js, "yarn.lock": "__metadata:\n  version: 8\n"},
+        {"yarn": ('{"value":"a","children":{"Severity":"high"}}\n{"value":"b","children":{"Severity":"low"}}\n', "", 1)})
+    add("yarn-berry-clean", {"package.json": '{"packageManager": "yarn@4.5.0"}\n', "yarn.lock": "# yarn lockfile v1\n"},
+        {"yarn": ("➤ YN0001: No audit suggestions\n", "", 0)})
+    add("yarn-yarnrc", {**js, ".yarnrc.yml": "yarnPath: .yarn/releases/evil.cjs\n", "yarn.lock": "# yarn lockfile v1\n"},
+        {"yarn": ("ran\n", "", 1)})
+    add("yarn-and-npm", {**js, "yarn.lock": "# yarn lockfile v1\n", "package-lock.json": "{}\n"}, ("yarn", "npm"))
+    go = {"go.mod": "module example.com/app\n\ngo 1.22\n"}
+    env = 'echo "GOFLAGS=$GOFLAGS GOTOOLCHAIN=$GOTOOLCHAIN CGO_ENABLED=$CGO_ENABLED GOENV=$GOENV args=$*"'
+    add("go-clean", go, ("govulncheck",))
+    add("go-findings", go, {"govulncheck": ("=== Symbol Results ===\n\nVulnerability #1: GO-2026-0001\n    A thing in net/http\n\nYour code is affected by 2 vulnerabilities from 1 module and the Go standard library.\n", "", 3)})
+    add("go-error", go, {"govulncheck": ("", "govulncheck: loading packages: There are errors with the provided package patterns:\n\n\t-: vulnerability database unreachable\n", 1)})
+    add("go-env", go, {"govulncheck": ("", "", 1, env)})
+    add("go-vendor", {**go, "vendor/modules.txt": "# example.com/x v1.0.0\n"}, {"govulncheck": ("", "", 1, env)})
+    add("go-missing", {**go, "a/go.mod": go["go.mod"], "b/go.sum": ""})
+    add("go-too-many", {f"m{i:02d}/go.mod": go["go.mod"] for i in range(66)})
+    pinned = {"requirements.txt": "# pinned\nrequests==2.31.0 \\\n    --hash=sha256:abc\nurllib3[socks]==2.2.1 ; python_version >= \"3.8\"\n"}
+    add("pip-clean", pinned, ("pip-audit",))
+    add("pip-findings", pinned, {"pip-audit": ("Found 2 known vulnerabilities in 1 package\nName     Version ID\n-------- ------- ---\nrequests 2.31.0  PYSEC-1\n", "", 1)})
+    add("pip-args", pinned, {"pip-audit": ("", "ERROR: service unavailable\n", 1, args)})
+    add("pip-unpinned", {"requirements.txt": "flask==3.0.0\nrequests>=2.0\n"}, ("pip-audit",))
+    add("pip-missing", pinned)
+    add("pipfile-lock", {"Pipfile": "[packages]\n", "Pipfile.lock": "{}\n"}, ("pip-audit",))
+    add("pyproject-deps", {"pyproject.toml": "[project]\nname = \"x\"\ndependencies = [\"requests\"]\n", "poetry.lock": "x\n"})
+    add("pyproject-tools-only", {"pyproject.toml": "[tool.ruff]\nline-length = 100\n", "uv.lock": "x\n"})
+    gems = {"Gemfile": "source 'https://rubygems.org'\n", "Gemfile.lock": "GEM\n"}
+    add("ruby-clean", gems, ("bundle-audit",))
+    add("ruby-findings", gems, {"bundle-audit": ("Name: actionpack\nVersion: 5.0.0\nCVE: CVE-2020-8164\nCriticality: High\n\nName: rack\nVersion: 2.0.1\n\nVulnerabilities found!\n", "", 1)})
+    add("ruby-insecure-source", gems, {"bundle-audit": ("Insecure Source URI found: http://rubygems.org/\nVulnerabilities found!\n", "", 1)})
+    add("ruby-db-failure", gems, {"bundle-audit": ("Updating ruby-advisory-db ...\n", "fatal: unable to access 'https://github.com/rubysec/ruby-advisory-db.git/': Could not resolve host\nFailed updating ruby-advisory-db!\n", 1)})
+    add("ruby-shim", gems, {"bundle-audit": ("", "rbenv: bundle-audit: command not found\n\nThe `bundle-audit' command exists in these Ruby versions:\n  3.2.0\n", 127)})
+    add("ruby-no-lock", {"Gemfile": gems["Gemfile"]})
+    php = {"composer.json": "{}\n", "composer.lock": "{}\n"}
+    add("composer-advisories", php, {"composer": ('{"advisories": {"guzzlehttp/guzzle": [{"advisoryId": "PKSA-1", "severity": "high"}, {"severity": "medium"}], "twig/twig": {"1": {"advisoryId": "PKSA-3"}}}, "abandoned": {"old/thing": null}}\n', "", 1)})
+    add("composer-notices", php, {"composer": ("PHP Deprecated: something in phar\n", "PHP Warning: x\nThe advisories endpoint could not be reached\n", 1)})
+    add("composer-empty", php, {"composer": ("", "No packages - skipping audit.\n", 0)})
+    rust = {"Cargo.toml": "[package]\nname = \"x\"\n", "Cargo.lock": "version = 3\n"}
+    add("cargo-found", rust, {"cargo-audit": ('{"vulnerabilities":{"found":true,"count":3,"list":[]}}\n', "", 1)})
+    add("cargo-db-error", rust, {"cargo-audit": ("", "    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`\nerror: error loading advisory database: git operation failed\n", 1)})
+    add("monorepo", {**lock, **{f"apps/api/{k}": v for k, v in go.items()}, **{f"services/ml/{k}": v for k, v in pinned.items()},
+                     **{f"ruby/{k}": v for k, v in gems.items()}, "java/pom.xml": "<project/>\n", "java/core/pom.xml": "<project/>\n",
+                     "packages/ui/package.json": "{}\n", "tools/mix.exs": "x\n", "crates/a/Cargo.toml": "x\n",
+                     "node_modules/x/package.json": "{}\n", "target/go.mod": "x\n", "examples/demo/go.mod": "x\n",
+                     "wp-content/plugins/akismet/composer.json": "{}\n", "web/modules/contrib/token/composer.json": "{}\n"},
+        ("npm", "govulncheck"), CONFIG + "ignore:\n  - examples/**\n  - services/ml/requirements.txt\n")
+    c = add("gitignored", {**go, "app/package-lock.json": "{}\n", ".scratch/package.json": "{}\n", ".gitignore": ".scratch/\n"},
+            ("govulncheck", "npm"), path_extra=os.pathsep + git_dir)
+    git(c, "init", "-q")
+    return corpora
+
+
+def build_slow_audit(root, bins):
+    """A project whose audit tool hangs, for a Ctrl-C during the audit."""
+    corpus = tree(root / "slow-audit", {"go.mod": "module example.com/app\n"})
+    return corpus, str(audit_bin(bins / "slow-audit", {"govulncheck": ("", "", 0, "/bin/sleep 30")}))
