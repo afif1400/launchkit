@@ -391,6 +391,11 @@ const PORTED: &[Check] = &[
         title: "sitemap.xml",
         run: sitemap::run,
     },
+    Check {
+        id: "vulnerability",
+        title: "Dependency vulnerabilities",
+        run: vulnerability::run,
+    },
 ];
 
 pub fn ported_ids() -> Vec<&'static str> {
