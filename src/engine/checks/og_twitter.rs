@@ -419,7 +419,7 @@ fn le32(b: &[u8]) -> u32 {
 /// before any image data. Every chunk read must carry a valid CRC.
 fn png_size(b: &[u8]) -> Option<(i64, i64)> {
     let mut pos = 8;
-    let mut header: Option<(i64, i64, u8, bool)> = None;
+    let mut header: Option<(i64, i64, u8)> = None;
     loop {
         let len = be32(b.get(pos..pos + 4)?);
         let kind = b.get(pos + 4..pos + 8)?;
@@ -452,10 +452,10 @@ fn png_size(b: &[u8]) -> Option<(i64, i64)> {
                 if color != 3 {
                     return Some((w as i64, h as i64));
                 }
-                header = Some((w as i64, h as i64, depth, true));
+                header = Some((w as i64, h as i64, depth));
             }
             (_, None) | (b"IHDR" | b"tRNS" | b"IDAT" | b"IEND", Some(_)) => return None,
-            (b"PLTE", Some((w, h, depth, _))) => {
+            (b"PLTE", Some((w, h, depth))) => {
                 let entries = len / 3;
                 if !len.is_multiple_of(3) || entries == 0 || entries > 256 || entries > 1 << depth {
                     return None;
@@ -586,7 +586,6 @@ fn sof_size(s: &[u8]) -> Option<(i64, i64)> {
 fn webp_size(b: &[u8]) -> Option<(i64, i64)> {
     let mut left = (le32(&b[4..8]) as usize).checked_sub(4)?;
     let mut pos = 12;
-    let mut alpha = false;
     loop {
         if left < 8 {
             return None;
@@ -598,7 +597,7 @@ fn webp_size(b: &[u8]) -> Option<(i64, i64)> {
             return None;
         }
         let start = pos + 8;
-        let data = &b[start.min(b.len())..(start + len).min(b.len())];
+        let data = &b[start.min(b.len())..start.saturating_add(len).min(b.len())];
         match &header[..4] {
             b"VP8 " => {
                 if data.len() < 10 || data[0] & 1 != 0 || data[3..6] != [0x9d, 0x01, 0x2a] {
@@ -629,8 +628,7 @@ fn webp_size(b: &[u8]) -> Option<(i64, i64)> {
                 let h = le32(&[data[7], data[8], data[9], 0]);
                 return Some((w as i64 + 1, h as i64 + 1));
             }
-            b"ALPH" if alpha => return None,
-            b"ALPH" => alpha = true,
+            b"ALPH" => return None,
             _ => {}
         }
         if data.len() < len {

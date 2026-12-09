@@ -734,6 +734,9 @@ fn image_headers_give_their_size_and_malformed_ones_none() {
     let vp8 = riff(b"VP8 \x0a\x00\x00\x00\x10\x02\x00\x9d\x01\x2a\xb0\x04\x76\x02");
     let vp8l = riff(b"VP8L\x05\x00\x00\x00\x2f\xaf\x44\x9d\x00\x00");
     let vp8x = riff(b"VP8X\x0a\x00\x00\x00\x10\x00\x00\x00\xaf\x04\x00\x75\x02\x00");
+    let mut alpha_first = b"VP8Q\x00\x00\x00\x00ALPH\x02\x00\x00\x00\x00\x00".to_vec();
+    alpha_first.extend(&vp8[12..]);
+    let alpha_first = riff(&alpha_first);
     let mut overstated = vp8.clone();
     overstated[16..19].copy_from_slice(&[0xff, 0xff, 0xff]);
     let jfif = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xc0\x00\x11\x08\x02\x76\x04\xb0\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01".to_vec();
@@ -749,7 +752,7 @@ fn image_headers_give_their_size_and_malformed_ones_none() {
     let mut bad_crc = png(10, 20);
     bad_crc[30] ^= 1;
     type Size = Option<(i64, i64)>;
-    let cases: [(&[u8], Size); 14] = [
+    let cases: [(&[u8], Size); 15] = [
         (&png(1200, 630), Some((1200, 630))),
         (&bad_crc, None),
         (&paletted, None),
@@ -763,6 +766,7 @@ fn image_headers_give_their_size_and_malformed_ones_none() {
         (&vp8l, Some((1200, 630))),
         (&vp8x, Some((1200, 630))),
         (&overstated, None),
+        (&alpha_first, None),
         (&vp8[..20], None),
     ];
     for (i, (data, want)) in cases.into_iter().enumerate() {
