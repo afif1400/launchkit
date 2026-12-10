@@ -1919,5 +1919,46 @@
     "tests": [
       "a_key_that_is_not_utf8_names_no_file"
     ]
+  },
+  {
+    "id": "config-edits-keep-layout",
+    "reason": "ignore and unignore change only the lines of the entries they add, respell or remove, in every case. The engine command does that only for a block list of plain entries; for anything else (a quoted entry, a flow list over several lines, a comment above a removed entry, every secrets allowlist entry) it writes the whole file again, which collapses the spaces before end-of-line comments, drops blank lines, re-indents to two spaces, turns CRLF into LF, and drops a comment above a removed entry or key. Launchkit keeps all of those. Where the two both edit lines, the bytes are the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "an_entry_that_needs_quotes_is_quoted_and_the_rest_keeps_its_layout",
+      "secrets_path_joins_an_existing_checks_block",
+      "a_secrets_path_keeps_crlf_and_blank_lines",
+      "removing_entries_keeps_the_comments_around_them",
+      "a_flow_list_over_several_lines_keeps_its_lines",
+      "removing_the_only_key_leaves_an_empty_mapping"
+    ]
+  },
+  {
+    "id": "config-edit-refuses-what-text-cannot-change",
+    "reason": "When a needed change cannot be made to the text alone (checks or checks.secrets is an alias, or an entry to respell spans lines), ignore exits 64 with 'edit the file by hand' and leaves the file as it was. The engine command writes the whole file again instead, which writes the aliased mapping out in full and reflows the rest. Every edit is also parsed back and must hold exactly the intended change before anything is written.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_value_that_cannot_be_edited_as_text_leaves_the_file_alone"
+    ]
+  },
+  {
+    "id": "config-edit-syntax-errors-in-config-terms",
+    "reason": "A preflight.yml that does not parse is reported by ignore and unignore with the same line, column and hint the config loader gives scan (see syntax-errors-in-saphyr-words), after 'failed to parse preflight.yml: '. Exit 64 and the untouched file are the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "syntax_errors_read_as_the_config_loader_words_them"
+    ]
+  },
+  {
+    "id": "init-key-file-not-through-symlinked-web-root",
+    "reason": "When the web root init writes the IndexNow key file into (public, static, web and so on) is a symlink, Launchkit writes nothing, warns 'Could not create key file' and says where to put the key, and init still exits 0. The engine command follows the symlink and writes the key file wherever it points, which a cloned project can aim outside itself.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_symlinked_web_root_gets_no_key_file"
+    ]
   }
 ]

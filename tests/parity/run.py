@@ -31,7 +31,8 @@ corpora that look anything up are labeled instead: Rust alone scans each
 with `--only email_auth`, and its JSON result and exit code must equal the
 label in corpora.MAIL_CASES, and its human report must show them.
 It also fails when src/engine/catalog_services.rs is not what
-tests/parity/gen_services.py writes.
+tests/parity/gen_services.py writes. The command cases in
+tests/parity/commands.py run last.
 
 --runs N times both engines N times on each pinned repository, alternating
 which runs first, and fails when Rust's median wall time or peak RSS is
@@ -55,6 +56,7 @@ from typing import NamedTuple
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import commands  # noqa: E402
 import corpora  # noqa: E402
 import gen_services  # noqa: E402
 
@@ -316,6 +318,7 @@ def main():
         fast = perf(repos, only, opts.runs) if opts.runs and repos else True
     site.close()
     zone.close()
+    results.extend(commands.run_all())
     print(f"identical: {sum(results)}/{len(results)}")
     sys.exit(0 if all(results) and fast and gen_services.is_current() else 1)
 
