@@ -12,13 +12,24 @@ byte-identical, except that the JSON report may carry or leave out the
 top-level engine_revision and cli_version strings (Go reads the revision
 from its build info; Rust leaves it out). Exits 0 to 2 must carry a report
 (valid JSON in JSON mode) and 64 counts only where the config golden
-expects it; any other exit, a signal death, or a run over 2 GiB RSS or 30 s
+expects it, or, under --only, where both engines say no enabled check
+matches; any other exit, a signal death, or a run over 2 GiB RSS or 30 s
 is a DIFF. A Ctrl-C one second into a slow scan, and one while a large
 config loads, must print exactly `Scan cancelled.` and exit 130 in both.
 
+Audit tools are stubs that print recorded output: every corpus has a clean
+stub for each tool first on PATH, and each vulnerability corpus has only its
+own stubs on PATH, so no real audit tool runs. A Ctrl-C while a stub hangs
+must cancel the scan the same way.
+
 Corpora with a staging or production URL point it at site.py, a local
 fixture site run.py starts on 127.0.0.1 and stops at the end, so no scan
-reaches any other host.
+reaches any other host. Every run gets LAUNCHKIT_DNS_SERVER set to zone.py,
+a fixture DNS zone on 127.0.0.1, so Rust's email_auth lookups ask nothing
+else. The Go engine always asks the system resolver, so the email_auth
+corpora that look anything up are labeled instead: Rust alone scans each
+with `--only email_auth`, and its JSON result and exit code must equal the
+label in corpora.MAIL_CASES, and its human report must show them.
 It also fails when src/engine/catalog_services.rs is not what
 tests/parity/gen_services.py writes. The command cases in
 tests/parity/commands.py run last.
@@ -52,6 +63,7 @@ import gen_services  # noqa: E402
 _spec = importlib.util.spec_from_file_location("fixture_site", HERE / "site.py")
 fixture_site = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fixture_site)
+import zone as fixture_zone  # noqa: E402
 
 BIN = corpora.REPO / "target" / "release"
 EXE = ".exe" if os.name == "nt" else ""
@@ -59,6 +71,7 @@ ENGINES = {"go": [str(BIN / f"launchkit-engine{EXE}"), "scan"], "rust": [str(BIN
 METADATA = re.compile(rb'^  "(?:engine_revision|cli_version)": "(?:[^"\\\n]|\\.)*",\n', re.M)
 REPORTED = {0, 1, 2}
 CANCELLED = b"\nScan cancelled.\n"
+NO_MATCH = b"no enabled checks match --only"
 LIMIT_MIB, LIMIT_S = 2048, 30
 ENV = {**os.environ, "NO_COLOR": "1", "PREFLIGHT_NO_UPDATE_CHECK": "1"}
 
@@ -101,11 +114,11 @@ def ported():
     return ",".join(re.findall(r'id: "(\w+)"', table) + corpora.SERVICE_IDS)
 
 
-def run(cmd, cwd, interrupt_after=None):
+def run(cmd, cwd, interrupt_after=None, env=None):
     with TemporaryFile() as out, TemporaryFile() as err:
         group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
         start = time.perf_counter()
-        proc = subprocess.Popen(cmd, cwd=cwd, stdout=out, stderr=err, env=ENV, **group)
+        proc = subprocess.Popen(cmd, cwd=cwd, stdout=out, stderr=err, env=env or ENV, **group)
         done = threading.Event()
         killed = []
 
@@ -176,12 +189,13 @@ def outcome(r, json):
     return r.code, stripped if n == len(dropped) else r.stdout, r.stderr, dumps(doc)
 
 
-def compare(name, path, only, usage=()):
+def compare(name, path, only, usage=(), env=None, narrowed=False):
     same = True
     for mode, extra in (("json", ["--ci", "--format", "json"]), ("human", [])):
         json = mode == "json"
-        allowed = REPORTED | ({64} if mode in usage else set())
-        results = {e: run([*ENGINES[e], "--only", only, *extra, "."], path) for e in ENGINES}
+        results = {e: run([*ENGINES[e], "--only", only, *extra, "."], path, env=env) for e in ENGINES}
+        unmatched = narrowed and all(r.code == 64 and NO_MATCH in r.stderr for r in results.values())
+        allowed = REPORTED | ({64} if mode in usage or unmatched else set())
         problems = {e: problem(r, json, allowed) for e, r in results.items()}
         go, rust = (outcome(results[e], json) for e in ENGINES)
         if go != rust or any(problems.values()):
@@ -197,8 +211,36 @@ def compare(name, path, only, usage=()):
     return same
 
 
-def cancel(path, only, after):
-    results = {e: run([*ENGINES[e], "--only", only, "--ci", "--format", "json", "."], path, after) for e in ENGINES}
+def human_lines(want):
+    """The lines the human report must hold for a labeled result: its row,
+    then its message and suggestions unless it passed."""
+    if want.get("skipped"):
+        return ["Skipped: 1 (not verified)"]
+    row = f"{want['title']}              {'✓ OK' if want['passed'] else '⚠ WARN'}"
+    return [row] if want["passed"] else [row, f"└─ {want['message']}", *(f"• {s}" for s in want.get("suggestions", []))]
+
+
+def labeled(name, path, only, want, code):
+    """Scans `path` with Rust alone and judges it against its label."""
+    ok = True
+    for mode, extra in (("json", ["--ci", "--format", "json"]), ("human", [])):
+        r = run([*ENGINES["rust"], "--only", only, *extra, "."], path)
+        why = problem(r, mode == "json", REPORTED) or (r.code != code and f"exit {r.code}, want {code}")
+        why = why or (r.stderr and f"stderr {r.stderr[-80:]!r}")
+        if not why and mode == "json" and report(r)["checks"] != [want]:
+            why = f"checks {report(r)['checks']}, want {[want]}"
+        if not why and mode == "human":
+            text = r.stdout.decode(errors="replace")
+            why = next((f"no line {line!r}" for line in human_lines(want) if line not in text), None)
+        if why:
+            ok = False
+            print(f"   {name} {mode}: {why}")
+    print(f"{name:40} {'identical' if ok else 'DIFF'} (labeled)", flush=True)
+    return ok
+
+
+def cancel(path, only, after, env=None):
+    results = {e: run([*ENGINES[e], "--only", only, "--ci", "--format", "json", "."], path, after, env) for e in ENGINES}
     ok = True
     for e, r in results.items():
         why = problem(r, True, {130}) or ("" if (r.stdout, r.stderr) == (b"", CANCELLED) else "not the cancel transcript")
@@ -237,26 +279,45 @@ def main():
     parser.add_argument("--skip-repos", action="store_true", help="leave out the pinned repositories")
     parser.add_argument("--repos-dir", type=Path, help="where the pinned repositories are fetched and kept")
     parser.add_argument("--runs", type=int, default=0, help="timed runs per engine on each pinned repository")
+    parser.add_argument("--only", help="comma-separated IDs to run instead of every ported check and service")
     opts = parser.parse_args()
-    only = ported()
+    only = opts.only or ported()
 
     site = fixture_site.start()
+    zone = fixture_zone.start()
+    ENV["LAUNCHKIT_DNS_SERVER"] = zone.address
     with TemporaryDirectory() as temp:
         tmp = Path(temp).resolve()
+        ENV["PATH"] = str(corpora.audit_bin(tmp / "audit-bin" / "default", corpora.CLEAN_AUDIT)) + os.pathsep + ENV.get("PATH", "")
+        audits = corpora.build_vulnerability(tmp / "corpus", tmp / "audit-bin")
+        envs = {name: {**ENV, "PATH": path} for name, (_, path) in audits.items()}
         found = {**corpora.build_parity(tmp / "corpus"), **corpora.build_generated(tmp / "corpus")}
+        found.update({name: corpus for name, (corpus, _) in audits.items()})
         found.update(corpora.build_well_known(tmp / "corpus"))
         found.update(corpora.build_site(tmp / "corpus", site))
+        found.update(corpora.build_network(tmp / "corpus", site))
+        found.update(corpora.build_index_now_stripe(tmp / "corpus", site))
         found.update(corpora.build_pages(tmp / "corpus"))
+        found.update(corpora.build_seo(tmp / "corpus", site))
         found.update(corpora.build_self(tmp))
+        mail, mail_labeled = corpora.build_email_auth(tmp / "corpus", site)
+        found.update(mail)
         configs, usage = corpora.build_config(tmp / "config")
         found.update(configs)
         repos = {} if opts.skip_repos else corpora.build_repos((opts.repos_dir or tmp / "repos").resolve())
         found.update(repos)
-        results = [compare(name, path, only, usage.get(name, ())) for name, path in found.items()]
-        results.append(cancel(corpora.build_slow(tmp), only, 1.0))
-        results.append(cancel(corpora.build_slow_config(tmp), only, 0.1))
+        results = [compare(name, path, only, usage.get(name, ()), envs.get(name), bool(opts.only)) for name, path in found.items()]
+        for name, (path, want, code) in mail_labeled.items():
+            want = loads(dumps(want).replace("{dns}", zone.address))
+            results.append(labeled(name, path, "email_auth", want, code))
+        results.append(cancel(corpora.build_slow(tmp), ported(), 1.0))
+        results.append(cancel(corpora.build_slow_config(tmp), ported(), 0.1))
+        if os.name != "nt":
+            slow, slow_path = corpora.build_slow_audit(tmp, tmp / "audit-bin")
+            results.append(cancel(slow, ported(), 1.0, {**ENV, "PATH": slow_path}))
         fast = perf(repos, only, opts.runs) if opts.runs and repos else True
     site.close()
+    zone.close()
     results.extend(commands.run_all())
     print(f"identical: {sum(results)}/{len(results)}")
     sys.exit(0 if all(results) and fast and gen_services.is_current() else 1)

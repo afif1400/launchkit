@@ -4,6 +4,7 @@
 use super::license::{absolute, run};
 use super::{CheckResult, Context};
 use crate::engine::config::PreflightConfig;
+use crate::engine::walk::Tracked;
 use crate::engine::GoString;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -32,6 +33,7 @@ fn license(root: &Path) -> CheckResult {
     run(&Context {
         root,
         config: &PreflightConfig::default(),
+        tracked: Tracked::default(),
     })
 }
 

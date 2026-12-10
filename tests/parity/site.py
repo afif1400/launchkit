@@ -2,7 +2,11 @@
 
 `start()` serves every case in CASES under `/c/<case>` on an ephemeral
 port, so a corpus points its staging or production URL at
-`site.url(case)`. `site.dead_url` is a port nothing listens on. Each case
+`site.url(case)`. `site.tls_url(case)` serves the same cases on a second
+port that speaks TLS with a self-signed certificate made at start, and
+plain HTTP to a client that does not start a handshake, the way a local
+dev server with its own certificate does. `site.dead_url` is a port
+nothing listens on. Each case
 maps a path under its prefix to (status, headers, body); a path it does not
 list gets its "*" answer, and "/" is a homepage unless the case says
 otherwise. A body may be a function of the request count, for a host whose
@@ -11,8 +15,14 @@ answers change on every request.
 import gzip
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import itertools
+from pathlib import Path
 import socket
+import ssl
+import struct
+import subprocess
+from tempfile import TemporaryDirectory
 import threading
+import zlib
 
 HTML = {"Content-Type": "text/html; charset=utf-8"}
 TEXT = {"Content-Type": "text/plain"}
@@ -116,7 +126,139 @@ PAGE_CASES = {
 }
 
 
+# Cases for the SEO checks: homepages with their tags, and the social
+# images they name, as header-only PNG, JPEG, GIF and WebP files. Image
+# paths are relative so they resolve under the case's own prefix.
+def png(w, h, color=6):
+    ihdr = b"IHDR" + struct.pack(">IIBBBBB", w, h, 8, color, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + ihdr + struct.pack(">I", zlib.crc32(ihdr))
+
+
+def jpeg(w, h, jfif=True):
+    app = b"\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00" if jfif else b"\xff\xe1\x00\x04ab"
+    sof = b"\xff\xc0\x00\x11\x08" + struct.pack(">HH", h, w) + b"\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01"
+    return b"\xff\xd8" + app + sof + (b"" if jfif else b"\xff\xda\x00\x08")
+
+
+def gif(w, h):
+    return b"GIF89a" + struct.pack("<HH", w, h) + b"\x00\x00\x00"
+
+
+def webp(chunk):
+    return b"RIFF" + struct.pack("<I", len(chunk) + 4) + b"WEBP" + chunk
+
+
+VP8 = webp(b"VP8 \x0a\x00\x00\x00\x10\x02\x00\x9d\x01\x2a" + struct.pack("<HH", 1200, 630))
+VP8L = webp(b"VP8L\x05\x00\x00\x00\x2f" + struct.pack("<I", 1199 | 629 << 14))
+VP8X = webp(b"VP8X\x0a\x00\x00\x00\x10\x00\x00\x00" + struct.pack("<I", 599)[:3] + struct.pack("<I", 299)[:3])
+PNG = {"Content-Type": "image/png"}
+SOCIAL = ('<meta property="og:url" content="https://example.com/"><meta property="og:type" content="website">'
+          '<meta name="twitter:card" content="summary_large_image">')
+
+
+def seo_home(og="", twitter="", extra=""):
+    tags = (f'<meta property="og:image" content="{og}">' if og else "") + \
+        (f'<meta name="twitter:image" content="{twitter}">' if twitter else "")
+    return (200, HTML, f'<!doctype html><html lang="en"><head><title>Acme</title>'
+                       f'<meta name="description" content="Things"><meta property="og:title" content="Acme">'
+                       f'<meta property="og:description" content="Things"><meta name="viewport" content="width=device-width">'
+                       f'<link rel="canonical" href="https://example.com/">{SOCIAL}{tags}{extra}</head><body></body></html>')
+
+
+def image_case(body, og="og.png", twitter="", headers=PNG):
+    return {"/": seo_home(og, twitter), "/og.png": (200, headers, body), "/tw.png": (200, headers, body)}
+
+
+SEO_CASES = {
+    "seo-full": {"/": seo_home("og.png", "tw.png", '<script type="application/ld+json">{"@context":"https://schema.org"}</script>'),
+                 "/og.png": (200, PNG, png(1200, 630)), "/tw.png": (200, PNG, png(600, 300))},
+    "seo-tolerance": image_case(png(1200, 628), twitter="og.png"),
+    "seo-small-jpeg": image_case(jpeg(100, 50)),
+    "seo-exif-jpeg": image_case(jpeg(1000, 500, jfif=False)),
+    "seo-gif": image_case(gif(250, 150), twitter="tw.png"),
+    "seo-webp-vp8": image_case(VP8),
+    "seo-webp-vp8l": image_case(VP8L, twitter="tw.png"),
+    "seo-webp-vp8x": image_case(VP8X),
+    "seo-webp-broken": image_case(VP8[:20]),
+    "seo-paletted-png": image_case(png(1200, 630, color=3)),
+    "seo-not-an-image": image_case("<html>nope</html>", headers=HTML),
+    "seo-image-404": {"/": seo_home("/missing.png", "tw.png")},
+    "seo-image-redirect": {"/": seo_home("old.png"), "/old.png": (302, {"Location": "/c/seo-image-redirect/og.png"}, ""),
+                           "/og.png": (200, PNG, png(1200, 630))},
+    "seo-image-data-url": {"/": seo_home("data:image/png;base64,AAAA")},
+    "seo-no-og-image": {"/": seo_home("", "tw.png"), "/tw.png": (200, PNG, png(1200, 600))},
+    "seo-canonical-relative": {"/": (200, HTML, '<html><head><link rel="canonical" href="/page"><meta name="viewport" content=""></head></html>')},
+    "seo-blank-meta": {"/": (200, HTML, '<html lang=" "><head><title> </title><meta name="description" content="  ">'
+                                        '<meta property="og:title" content="x"><meta name="og:description" content="y"></head></html>')},
+}
+
+
+SECURE = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
+          "Content-Security-Policy": "default-src 'self'"}
+
+
+def headers_home(**headers):
+    return {"/": (200, {**HTML, **headers}, HOME[2])}
+
+
+HEALTH_JSON = (200, JSON, '{"status":"ok"}')
+META_CSP = ('<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src \'self\'">'
+            "</head><body>Home</body></html>")
+
+# Cases for the security header and health endpoint checks. "{tls}" in a
+# header is the TLS port's base URL.
+NETWORK_CASES = {
+    "headers-all": headers_home(**SECURE),
+    "headers-weak-csp": headers_home(**{**SECURE, "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'"}),
+    "headers-eval-csp": headers_home(**{**SECURE, "Content-Security-Policy": "script-src 'self' 'unsafe-eval'"}),
+    "headers-wildcard-csp": headers_home(**{**SECURE, "Content-Security-Policy": "default-src * 'unsafe-inline'"}),
+    "headers-no-script-csp": headers_home(**{**SECURE, "Content-Security-Policy": "frame-ancestors 'none'"}),
+    "headers-strict-csp": headers_home(**{**SECURE, "Content-Security-Policy":
+                                          "script-src 'nonce-r4nd0m' 'strict-dynamic' https: 'unsafe-inline'; object-src 'none'"}),
+    "headers-invalid": headers_home(**{"X-Content-Type-Options": "sniff", "Referrer-Policy": "unsafe-url, bogus",
+                                       "Content-Security-Policy": "style-src 'self'"}),
+    "headers-referrer-list": headers_home(**{**SECURE, "Referrer-Policy": "no-referrer, Strict-Origin ",
+                                             "X-Content-Type-Options": " NoSniff"}),
+    "headers-empty": headers_home(**{"X-Content-Type-Options": "  ", "Referrer-Policy": "", "Content-Security-Policy": " "}),
+    "headers-meta-csp": {"/": (200, {**HTML, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin"}, META_CSP)},
+    "headers-404-home": {"/": (404, {**HTML, **SECURE}, "<html><body>Not here</body></html>")},
+    "headers-none": {},
+    "health-json": {"/health": HEALTH_JSON},
+    "health-healthz-204": {"/healthz": (204, TEXT, "")},
+    "health-status-text": {"/status": (200, TEXT, "ok")},
+    "health-api": {"/api/health": HEALTH_JSON, "/_health": (200, TEXT, "fine")},
+    "health-auth": {"/health": (401, TEXT, "who are you"), "/healthz": (403, TEXT, "no")},
+    "health-redirect": {"/health": (301, {"Location": "/c/health-redirect/health/"}, ""), "/health/": HEALTH_JSON},
+    "health-off-site": {"/health": (302, {"Location": "{dead_local}/health"}, "")},
+    "health-to-tls": {"/health": (302, {"Location": "{tls}/c/health-json/health"}, "")},
+    "health-custom": {"/internal/up": (200, TEXT, "up")},
+    "health-varying-json": {"*": counted("<!doctype html><html><body>shell {n}</body></html>", HTML),
+                            "/health": counted('{{"status":"ok","n":{n}}}', JSON)},
+    "home-to-tls": {"/": (301, {"Location": "{tls}/c/headers-all/"}, "")},
+}
+
+
+# Cases for the IndexNow key probe and the Stripe webhook route.
+INDEXNOW_KEY = "0123456789abcdef0123456789abcdef"
+KEY_PATH = f"/{INDEXNOW_KEY}.txt"
+KEY_CASES = {
+    "key-served": {KEY_PATH: (200, TEXT, INDEXNOW_KEY)},
+    "key-bom-spaced": {KEY_PATH: (200, TEXT, "\ufeff  " + INDEXNOW_KEY + "\r\n")},
+    "key-wrong": {KEY_PATH: (200, TEXT, INDEXNOW_KEY[::-1])},
+    "key-redirected": {KEY_PATH: (301, {"Location": "/c/key-redirected/k.txt"}, ""), "/k.txt": (200, TEXT, INDEXNOW_KEY)},
+    "key-to-dead": {KEY_PATH: (302, {"Location": "{dead}/k.txt"}, "")},
+    "key-challenge": {KEY_PATH: (200, {**HTML, "cf-mitigated": "challenge"}, "<html></html>")},
+    "key-challenge-title": {KEY_PATH: (200, HTML, "<html><head><title>Just a moment...</title></head></html>")},
+    "key-escaped": {"/a%20b%3Fc%2Fd%23e.txt": (200, TEXT, "a b?c/d#e")},
+    "key-padded": {KEY_PATH: (200, TEXT, INDEXNOW_KEY + " " * BIG)},
+    "key-gone": {KEY_PATH: (410, TEXT, "")},
+    "key-rate-limited": {KEY_PATH: (429, TEXT, "")},
+    "webhook-post-only": {"*": (405, TEXT, "Method Not Allowed")},
+}
+
+
 CASES = {
+    **NETWORK_CASES,
     "present": {**FILES},
     "absent": {},
     "html-404": {"*": HTML_404},
@@ -186,6 +328,8 @@ CASES = {
     "deep-json": every_file((200, TEXT, "[" * 300 + "]" * 300)),
     "short-llms": {"/llms.txt": (200, TEXT, "plain words only\n")},
     **PAGE_CASES,
+    **KEY_CASES,
+    **SEO_CASES,
 }
 
 
@@ -194,6 +338,7 @@ class _Handler(BaseHTTPRequestHandler):
     counter = itertools.count(1)
     dead = ""
     dead_local = ""
+    tls = ""
 
     def log_message(self, *args):
         pass
@@ -210,7 +355,9 @@ class _Handler(BaseHTTPRequestHandler):
         body = body if isinstance(body, bytes) else body.encode()
         self.send_response(status)
         for name, value in headers.items():
-            self.send_header(name, value.replace("{dead_local}", self.dead_local).replace("{dead}", self.dead))
+            for mark, base in (("{dead_local}", self.dead_local), ("{dead}", self.dead), ("{tls}", self.tls)):
+                value = value.replace(mark, base)
+            self.send_header(name, value)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Connection", "close")
         self.close_connection = True
@@ -219,6 +366,32 @@ class _Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
             pass
+
+
+class _EitherServer(ThreadingHTTPServer):
+    """Speaks TLS to a client whose first byte starts a handshake, and plain
+    HTTP to any other."""
+    tls = None
+
+    def finish_request(self, request, client_address):
+        try:
+            request.settimeout(10)
+            if request.recv(1, socket.MSG_PEEK) == b"\x16":
+                request = self.tls.wrap_socket(request, server_side=True)
+        except OSError:
+            return
+        super().finish_request(request, client_address)
+
+
+def self_signed_context():
+    with TemporaryDirectory() as temp:
+        cert, key = Path(temp, "cert.pem"), Path(temp, "key.pem")
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+                        "-nodes", "-days", "2", "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1",
+                        "-keyout", str(key), "-out", str(cert)], check=True, capture_output=True)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert, key)
+    return context
 
 
 class Site:
@@ -233,17 +406,24 @@ class Site:
         # The default listen backlog of 5 resets connections when a scan
         # asks many pages at once.
         ThreadingHTTPServer.request_queue_size = 128
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
-        self.server.daemon_threads = True
-        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        _EitherServer.tls = self_signed_context()
+        self.servers = [ThreadingHTTPServer(("127.0.0.1", 0), _Handler), _EitherServer(("127.0.0.1", 0), _Handler)]
+        for server in self.servers:
+            server.daemon_threads = True
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.servers[0].server_address[1]}"
+        self.tls_base = _Handler.tls = f"https://127.0.0.1:{self.servers[1].server_address[1]}"
 
     def url(self, case):
         return f"{self.base}/c/{case}"
 
+    def tls_url(self, case):
+        return f"{self.tls_base}/c/{case}"
+
     def close(self):
-        self.server.shutdown()
-        self.server.server_close()
+        for server in self.servers:
+            server.shutdown()
+            server.server_close()
 
 
 def start():

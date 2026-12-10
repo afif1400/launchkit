@@ -1000,6 +1000,240 @@ def build_site(root, site):
     return corpora
 
 
+SECURITY_ON = CONFIG + "checks:\n  security:\n    enabled: true\n"
+NET_SITE_CASES = ["absent", "blocked", "challenge", "server-error-home", "redirect-home", "catchall-html",
+                  "varying-text", "html-404", "legal-nonce-shell", "legal-off-site", "legal-login-wall"]
+HEALTH_BLOCKS = {
+    "strict-missing": ("headers-all", "enabled: true\n    path: /healthz"),
+    "strict-found": ("health-healthz-204", "enabled: true\n    path: /healthz"),
+    "strict-auth": ("health-auth", "enabled: true\n    path: /health"),
+    "strict-no-slash": ("health-healthz-204", "enabled: true\n    path: '  healthz '"),
+    "strict-catchall": ("catchall-html", "enabled: true\n    path: /healthz"),
+    "strict-blocked": ("blocked", "enabled: true\n    path: /healthz"),
+    "unset-path": ("health-custom", "path: /internal/up"),
+    "unset-missing": ("health-json", "path: /missing"),
+    "disabled-legacy": ("health-json", "enabled: false\n    path: /health"),
+    "enabled-no-path": ("health-status-text", "enabled: true"),
+}
+# Production URLs no engine may dial: a private address is refused before
+# any packet, and an invalid URL fails before a name lookup. A URL without
+# "://" gains https:// on load, so it would reach a real host and has no
+# corpus. www_redirect is ignored on an IP address, where it would look up
+# www.<address> (see known_differences.json).
+NO_WWW = "ignore:\n  - www_redirect\n"
+OFFLINE_URLS = {
+    "private-https": ("https://10.255.255.1", NO_WWW),
+    "private-http": ("http://10.255.255.1", NO_WWW),
+    "private-v6": ("https://[fd00::1]:8443", NO_WWW),
+    "private-mapped": ("https://[::ffff:192.168.1.1]", NO_WWW),
+    "private-ftp": ("ftp://10.0.0.1", NO_WWW),
+    "private-port": ("https://10.0.0.1:99999", NO_WWW),
+    "private-no-scheme": ("10.0.0.1:443", NO_WWW),
+    "space-in-host": ("https://exa mple.com", ""),
+}
+
+
+def net_config(production="", staging="", extra=""):
+    urls = "".join(f"  {k}: {v}\n" for k, v in (("staging", staging), ("production", production)) if v)
+    return SECURITY_ON + extra + "urls:\n" + urls
+
+
+def build_network(root, site):
+    cases = [c for c in site.cases if c.startswith(("headers-", "health-", "home-"))] + NET_SITE_CASES
+    pairs = {f"net-{c}": (site.url(c), "") for c in cases}
+    pairs.update({
+        "net-tls-headers": (site.tls_url("headers-all"), ""),
+        "net-tls-health": (site.tls_url("health-json"), ""),
+        "net-tls-localhost": (site.tls_url("headers-weak-csp").replace("127.0.0.1", "localhost"), ""),
+        "net-tls-staging": (site.url("headers-all"), site.tls_url("headers-none")),
+        "net-staging-down": (site.url("headers-all"), site.dead_url),
+        "net-staging-bare": (site.url("headers-all"), site.url("headers-none")),
+        "net-staging-weak-prod-bare": (site.url("headers-none"), site.url("headers-weak-csp")),
+        "net-staging-only": ("", site.url("headers-invalid")),
+        "net-prod-blocked-staging-ok": (site.url("blocked"), site.url("headers-all")),
+        "net-prod-down-staging-bare": (site.dead_url, site.url("headers-none")),
+        "net-both-down": (site.dead_url, site.dead_url),
+        "net-prod-health-staging-down": (site.url("health-json"), site.dead_url),
+        "net-staging-health-prod-none": (site.url("headers-none"), site.url("health-api")),
+    })
+    corpora = {name: tree(root / name, {}, net_config(prod, staging)) for name, (prod, staging) in pairs.items()}
+    for name, (case, block) in HEALTH_BLOCKS.items():
+        checks = f"checks:\n  healthEndpoint:\n    {block}\n"
+        corpora[f"net-health-{name}"] = tree(root / f"net-health-{name}", {}, CONFIG + checks + f"urls:\n  production: {site.url(case)}\n")
+    for name, (production, extra) in OFFLINE_URLS.items():
+        corpora[f"net-{name}"] = tree(root / f"net-{name}", {}, net_config(f'"{production}"', extra=extra))
+    return corpora
+
+
+KEY = "0123456789abcdef0123456789abcdef"
+OTHER_KEY = KEY[::-1]
+
+
+def index_now_config(key=KEY, production="", staging="", extra=""):
+    urls = "".join(f"  {k}: {v}\n" for k, v in (("staging", staging), ("production", production)) if v)
+    return CONFIG + extra + f'checks:\n  indexNow:\n    enabled: true\n    key: "{key}"\n' + ("urls:\n" + urls if urls else "")
+
+
+IN_JOB = {"app/jobs/index_now_job.rb": "class IndexNowJob; end\n"}
+INDEX_NOW_SOURCE = {
+    **{f"key-{r or 'top'}": {f"{r}/{KEY}.txt".lstrip("/"): KEY + "\n"} for r in ("public", "static", "web", "www", "dist", "build", "_site", "out", "")},
+    "key-well-known": {f"build/.well-known/{KEY}.txt": f"  {KEY}  "},
+    "key-wrong-content": {f"public/{KEY}.txt": "something else"},
+    "key-other-hex": {f"www/{OTHER_KEY}.txt": OTHER_KEY, f"www/{'f' * 32}.txt": "x"},
+    "key-hex-order": {f"public/{'b' * 32}.txt": "b" * 32, f"public/{'a' * 32}.txt": "a" * 32, f"static/{'0' * 32}.txt": "0" * 32},
+    "key-hex-upper": {f"public/{'A' * 32}.txt": "A" * 32},
+    "key-hex-dir": {f"public/{'c' * 32}.txt/x": "x"},
+    "rails-service": {"app/services/indexnow_service.rb": "x"},
+    "laravel-job": {"app/Jobs/IndexNowJob.php": "x"},
+    "django": {"indexnow.py": "x"},
+    "phoenix": {"lib/shop_web/services/index_now.ex": "x", "lib/a_web/other.ex": "x"},
+    "express": {"src/services/indexnow.ts": "x"},
+    "aspnet": {"Services/IndexNowService.cs": "x"},
+    "controller-live": {"app/controllers/seo_controller.rb": "def key\n  render plain: IndexNow.key\nend\n",
+                        "app/controllers/a_controller.rb": "# indexnow later\n"},
+    "controller-commented": {"app/Http/Controllers/SeoController.php": "<?php // index_now soon\n/* IndexNow */\n"},
+    "controller-subdir": {"app/controllers/admin/index_now.rb": "IndexNow"},
+    "routes-live": {"routes/web.php": "<?php Route::get('/indexnow', fn () => 1);\n"},
+    "routes-commented": {"config/urls.py": "# path('indexnow', key)\n", "urls.py": "urlpatterns = []\n"},
+    "env-set": {".env.local": f"INDEXNOW_KEY={KEY}\n"},
+    "env-export-quoted": {".env.production": f"  export INDEXNOW_KEY = \"{KEY}\"\n"},
+    "env-empty": {".env": "INDEXNOW_KEY=\nINDEXNOW_KEY= # none\n", ".env.example": "INDEXNOW_KEY=''\n"},
+    "env-other-file": {".env.staging": f"INDEXNOW_KEY={KEY}\n"},
+    "next-route": {"app/[key].txt/route.ts": "x"},
+    "remix-route": {"app/routes/$key[.]txt.tsx": "x"},
+    "nuxt-api": {"server/api/indexnow.js": "x"},
+    "gem": {"Gemfile": "source 'https://rubygems.org'\ngem 'index_now'\n"},
+    "gem-commented": {"Gemfile": "# gem 'indexnow'\n"},
+    "npm": {"package.json": '{"devDependencies": {"@acme/index-now": "1"}}'},
+    "npm-description": {"package.json": '{"description": "IndexNow pings", "dependencies": {}}'},
+    "composer": {"composer.json": '{"require": {"vendor/craft-IndexNow": "^1"}}'},
+    "source-go": {"internal/web/handlers.go": f'package web\nconst k = "{KEY}"\n', "internal/web/catalog.go": "// IndexNow\n"},
+    "source-commented": {"cmd/x.go": f"// mux.Handle(\"/{KEY}.txt\")\n", "lib/k.rb": f"# KEY = '{KEY}'\n",
+                         "src/k.ts": f"/* {KEY} */\n"},
+    "source-skipped-dirs": {f"src/{d}/k.js": f"const k = '{KEY}'\n" for d in ("node_modules", "vendor", "testdata", ".git")},
+    "source-other-ext": {"app/k.txt": KEY, "lib/k.jsx": KEY, "server/K.PY": f"K = '{KEY}'\n"},
+    "nothing": {},
+}
+STRIPE_ENV = "STRIPE_SECRET_KEY=" + "sk_" + "test_fixture\nSTRIPE_WEBHOOK_SECRET=" + "whsec_" + "fixture\n"
+STRIPE_INIT = {".env": STRIPE_ENV, "src/pay.js": "const stripe = new Stripe(key)\n"}
+STRIPE_SOURCE = {
+    "nothing": {},
+    "env-only": {".env": STRIPE_ENV},
+    "init-only": {"src/pay.js": "const stripe = new Stripe(key)\n"},
+    "all-keys": {".env": STRIPE_ENV + "STRIPE_PUBLISHABLE_KEY=" + "pk_" + "test_fixture\n", "src/pay.js": "require('stripe')\n"},
+    "documented": {".env.example": "STRIPE_SECRET_KEY=\nSTRIPE_KEY=\n", ".env.sample.local": "STRIPE_WEBHOOK_SECRET=x\n",
+                   "app/pay.py": "stripe.api_key = os.environ['K']\n"},
+    "placeholder": {".env": "STRIPE_SECRET=your_key_here\n", ".env.local": "STRIPE_API_KEY=${STRIPE}\n",
+                    "lib/pay.rb": "Stripe.api_key = ENV['K']\n"},
+    "cashier-names": {".env": "STRIPE_KEY=pk\nSTRIPE_SECRET=sk\n", "composer.json": '{"require": {"laravel/cashier": "^15"}}'},
+    "prefixed-publishable": {".env": STRIPE_ENV + "VITE_STRIPE_PUBLIC_KEY=pk\n", "go.mod": "require github.com/stripe/stripe-go/v82 v82.0.0\n"},
+    "longer-names": {".env": "STRIPE_SECRET_KEY_OLD=sk\nMY_STRIPE_SECRET_KEY=sk\n# STRIPE_SECRET_KEY=sk\nSTRIPE_SECRET_KEY\n"},
+    "unterminated-quote": {".env": "STRIPE_SECRET_KEY=\"sk\n", "src/a.ts": "import Stripe from 'stripe'\n"},
+    "gemfile": {".env": STRIPE_ENV, "Gemfile": "gem 'pay'\n"},
+    "gemfile-commented": {".env": STRIPE_ENV, "Gemfile": "# gem 'stripe'\n"},
+    "gemfile-lock": {".env": STRIPE_ENV, "Gemfile.lock": "GEM\n  specs:\n    stripe (12.1.0)\n"},
+    "npm-scoped": {".env": STRIPE_ENV, "package.json": '{"dependencies": {"@stripe/stripe-js": "^4"}}'},
+    "npm-description": {".env": STRIPE_ENV, "package.json": '{"description": "Stripe: payments", "dependencies": {}}'},
+    "requirements": {".env": STRIPE_ENV, "requirements.txt": "dj-stripe>=2\n"},
+    "pyproject": {".env": STRIPE_ENV, "pyproject.toml": '[project]\ndescription = "stripe = yes"\ndependencies = ["stripe>=9"]\n'},
+    "pyproject-prose": {".env": STRIPE_ENV, "pyproject.toml": '[project]\ndescription = "uses stripe"\nname = "stripe"\n'},
+    "pipfile": {".env": STRIPE_ENV, "Pipfile": "[packages]\nstripe = '*'\n"},
+    "php-client": {".env": STRIPE_ENV, "src/Pay.php": "<?php $c = new \\Stripe\\StripeClient($k);\n"},
+    "ruby-hash-comment": {".env": STRIPE_ENV, "app/pay.rb": "# Stripe.api_key = k\n", "src/x.js": "#!/usr/bin/env node\n"},
+    "js-hash-line": {".env": STRIPE_ENV, "src/pay.js": "#!/usr/bin/env node\n# Stripe(k)\n"},
+    "todo-comment": {".env": STRIPE_ENV, "src/pay.go": "// TODO: call Stripe() here\n/* stripe.Key = k */\n"},
+    "dependency-trees": {".env": STRIPE_ENV, "node_modules/stripe/index.js": "new Stripe(k)\n",
+                         "vendor/stripe/x.go": "stripe.Key = k\n", "src/a_vendor_x.go": "package a\n"},
+    "env-symlink": {"real.env": STRIPE_ENV, "src/pay.js": "Stripe(k)\n"},
+}
+
+
+def stripe_config(url=None, production="", declared=True, extra=""):
+    block = "checks:\n  stripeWebhook:\n    enabled: true\n" + (f'    url: "{url}"\n' if url is not None else "")
+    services = "services:\n  stripe:\n    declared: true\n" if declared else ""
+    urls = f"urls:\n  production: {production}\n" if production else ""
+    return CONFIG + extra + block + services + urls
+
+
+def build_index_now_stripe(root, site):
+    """IndexNow and Stripe: offline source cases, and the fixture site
+    answering the key probe and the webhook URL every way it can."""
+    corpora = {}
+
+    def add(name, files, config):
+        corpora[name] = tree(root / name, files, config)
+        return corpora[name]
+
+    for name, files in INDEX_NOW_SOURCE.items():
+        add(f"in-{name}", files, index_now_config())
+    add("in-no-key", {}, index_now_config(key=""))
+    add("in-no-key-hex", {f"out/{OTHER_KEY}.txt": OTHER_KEY}, index_now_config(key=""))
+    add("in-escaped-key-file", {"public/a b#c.txt": "a b#c"}, index_now_config(key="a b#c"))
+    add("in-disabled", {}, CONFIG + "checks:\n  indexNow:\n    enabled: false\n    key: x\n")
+    add("in-ignored", {}, index_now_config(extra="ignore: [indexnow]\n"))
+    url = site.url
+    live = {
+        "served": (IN_JOB, url("key-served"), ""),
+        "bom-spaced": ({}, url("key-bom-spaced"), ""),
+        "wrong": ({}, url("key-wrong"), ""),
+        "redirected": ({}, url("key-redirected"), ""),
+        "to-dead": (IN_JOB, url("key-to-dead"), ""),
+        "challenge": (IN_JOB, url("key-challenge"), ""),
+        "challenge-title": ({}, url("key-challenge-title"), ""),
+        "padded": ({}, url("key-padded"), ""),
+        "gone": ({}, url("key-gone"), ""),
+        "rate-limited": ({}, url("key-rate-limited"), ""),
+        "rate-limited-source": (IN_JOB, url("key-rate-limited"), ""),
+        "absent": ({}, url("absent"), ""),
+        "absent-with-job": (IN_JOB, url("absent"), ""),
+        "absent-with-file": ({f"public/{KEY}.txt": KEY}, url("absent"), ""),
+        "catchall": ({}, url("catchall-text"), ""),
+        "blocked": ({}, url("blocked"), ""),
+        "blocked-with-job": (IN_JOB, url("blocked"), ""),
+        "home-challenge": ({}, url("challenge"), ""),
+        "server-error": ({}, url("server-error-home"), ""),
+        "down": ({}, site.dead_url, ""),
+        "down-with-file": ({f"public/{KEY}.txt": KEY}, site.dead_url, ""),
+        "staging-absent-prod-served": ({}, url("key-served"), url("absent")),
+        "staging-served-prod-absent": ({}, url("absent"), url("key-served")),
+        "staging-blocked-prod-absent": ({}, url("absent"), url("blocked")),
+        "staging-challenge-prod-blocked": ({}, url("blocked"), url("key-challenge")),
+        "staging-challenge-prod-wrong": ({}, url("key-wrong"), url("key-challenge-title")),
+        "staging-down-prod-served": ({}, url("key-served") + "/", site.dead_url),
+        "staging-only": ({}, "", url("key-served")),
+        "same-url-twice": ({}, url("key-served"), url("key-served") + "/"),
+    }
+    for name, (files, production, staging) in live.items():
+        add(f"in-site-{name}", files, index_now_config(production=production, staging=staging))
+    add("in-site-escaped", {}, index_now_config(key="a b?c/d#e", production=url("key-escaped")))
+    add("in-site-no-key", {}, index_now_config(key="", production=url("key-served")))
+
+    for name, files in STRIPE_SOURCE.items():
+        add(f"stripe-{name}", files, stripe_config())
+    os.symlink("real.env", corpora["stripe-env-symlink"] / ".env")
+    add("stripe-not-declared", STRIPE_INIT, stripe_config(declared=False))
+    add("stripe-ignored", STRIPE_INIT, stripe_config(extra="ignore: [stripe]\n"))
+    add("stripe-webhook-disabled", STRIPE_INIT, CONFIG + "checks:\n  stripeWebhook:\n    enabled: false\n"
+        "services:\n  stripe:\n    declared: true\n")
+    hooks = {
+        "post-only": (url("webhook-post-only") + "/webhooks/stripe", url("absent")),
+        "missing": (url("absent") + "/webhooks/stripe", url("absent")),
+        "blocked": (url("blocked") + "/webhooks/stripe", url("absent")),
+        "server-error": (url("server-error-home") + "/webhooks/stripe", url("absent")),
+        "redirect-to-dead": (url("redirects") + "/llms.txt", url("absent")),
+        "redirect-to-404": (url("redirects") + "/humans.txt", url("absent")),
+        "down": (site.dead_url + "/webhooks/stripe", url("absent")),
+        "host-not-configured": (url("webhook-post-only") + "/webhooks/stripe", ""),
+        "no-scheme": (url("webhook-post-only").split("://")[1] + "/webhooks/stripe", url("absent")),
+        "empty": ("", url("absent")),
+        "no-url-key": (None, url("absent")),
+    }
+    for name, (hook, production) in hooks.items():
+        add(f"stripe-webhook-{name}", STRIPE_INIT, stripe_config(url=hook, production=production))
+    add("stripe-webhook-failing-project", {}, stripe_config(url=url("absent") + "/x", production=url("absent")))
+    return corpora
+
+
 SERVICE_IDS = re.findall(r'^        id: "(\w+)"', (REPO / "src/engine/catalog_services.rs").read_text(), re.M)
 # One env name per service, the way a project names it.
 SERVICE_ENV = {
@@ -1182,6 +1416,9 @@ def build_parity(root):
     return corpora
 
 
+REPO_CHECKS = f"checks:\n  indexNow:\n    enabled: true\n    key: {KEY}\n  stripeWebhook:\n    enabled: true\n"
+
+
 def build_repos(repos_dir):
     corpora = {}
     for name, url, sha in REPOS:
@@ -1194,7 +1431,7 @@ def build_repos(repos_dir):
         head = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
         if head != sha:
             raise RuntimeError(f"{name}: HEAD {head}, want {sha}")
-        write(path, "preflight.yml", services_config())
+        write(path, "preflight.yml", services_config([*SERVICE_IDS, "stripe"], REPO_CHECKS))
         corpora[f"repo-{name}"] = path
     return corpora
 
@@ -1220,6 +1457,9 @@ def build_config(root):
             seen += 1
             if seen % 10:
                 continue
+            # Go looks a configured mail domain up through the system resolver.
+            if "emailauth" in case["yaml"].lower():
+                continue
             corpora[f"config-{name}"] = tree(root / f"config-{name}", {}, case["yaml"])
             usage[f"config-{name}"] = {mode for mode, run in (("json", "ci"), ("human", "local"))
                                        if case["go"][run]["exit"] == 64}
@@ -1234,3 +1474,314 @@ def build_slow_config(root):
     config = CONFIG + "ignore:\n" + "".join(f'  - "l{i}/**/*.{{a,b}}"\n' for i in range(400000))
     config_read_limit = 8 << 20
     return tree(root / "slow-config", {}, config[:config.rfind("\n", 0, config_read_limit - 1) + 1])
+
+
+_spec = importlib.util.spec_from_file_location("fixture_images", HERE / "site.py")
+fixture_site = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fixture_site)
+
+# SEO checks. One corpus per stack layout, each the layout the stack is
+# known by (with tags present, partly present, or in an include), plus the
+# configured-layout, unreadable-layout and Next.js metadata cases.
+FULL_HEAD = ('<html lang="en"><head><title>Acme</title><meta name="description" content="d">'
+             '<meta property="og:title" content="t"><meta property="og:description" content="d">'
+             '<meta property="og:image" content="/og.png"><meta property="og:url" content="https://example.com/">'
+             '<meta property="og:type" content="website"><meta name="twitter:card" content="summary">'
+             '<meta name="twitter:image" content="/og.png"><meta name="viewport" content="width=device-width">'
+             '<link rel="canonical" href="https://example.com/"></head></html>')
+NEXT_METADATA = ('export const metadata = {\n  title: { default: "Acme", template: "%s | Acme" },\n  description: site.description,\n'
+                 '  metadataBase: new URL("https://example.com"),\n  alternates: { canonical: "/" },\n'
+                 '  openGraph: { title: "Acme", description: "d", images: ["/og.png"], type: "website" },\n'
+                 '  twitter: { card: "summary_large_image", images: ["/og.png"] },\n}\n'
+                 'export default function RootLayout({ children }) { return <html lang="en"><body>{children}</body></html> }\n')
+SEO_LAYOUTS = {
+    "rails": {"app/views/layouts/application.html.erb": '<html lang="<%= I18n.locale %>"><head><%= render "shared/head" %>'
+                                                      '<%= render "shared/schema" %></head></html>',
+              "app/views/shared/_head.html.erb": '<meta name="viewport" content="width=device-width"><title>x</title>'},
+    "next": {"app/layout.tsx": NEXT_METADATA, "src/lib/json-ld.ts": 'export const jsonLd = { "@context": "https://schema.org" }'},
+    "node": {"views/layout.ejs": "<html><head><title><%= title %></title><!-- <meta name=\"viewport\" content=\"x\"> --></head></html>"},
+    "react": {"public/index.html": FULL_HEAD.replace('lang="en"', "")},
+    "vite": {"index.html": FULL_HEAD.replace("/og.png", "http://127.0.0.1:9/og.png")},
+    "vue": {"src/App.vue": "<script setup>\nuseHead({ title: 'Acme', htmlAttrs: { lang: 'en' }, link: [{ rel: 'canonical', href: '/' }] })\n"
+                           "</script>\n<template><div/></template><style lang=\"scss\"></style>\n"},
+    "svelte": {"src/app.html": '<html lang="en"><head>%sveltekit.head%<meta name="viewport" content="width=device-width"></head></html>'},
+    "angular": {"src/index.html": '<html><head><meta content="width=device-width" name="viewport"><base href="/"></head></html>'},
+    "remix": {"app/root.tsx": 'export const meta = () => [{ title: "Acme" }, { name: "description", content: "d" }]\n'
+                              'export default function App() { return <html lang="en"><head><Meta /><Links /></head></html> }\n'},
+    "nuxt": {"app.vue": "<template><NuxtPage /></template>", "nuxt.config.ts": "export default defineNuxtConfig({ app: { head: "
+                                                                               "{ htmlAttrs: { lang: 'en' }, title: 'Acme' } } })"},
+    "laravel": {"resources/views/layouts/app.blade.php": "<html lang=\"{{ str_replace('_', '-', app()->getLocale()) }}\">"
+                                                         "<head>@include('partials.head') @yield('canonical')</head></html>",
+                "resources/views/partials/head.blade.php": '<meta name="viewport" content="width=device-width">'},
+    "django": {"templates/base.html": '{% load static %}<html lang="{{ LANGUAGE_CODE }}"><head><title>{% block title %}{% endblock %}'
+                                      "</title>{% include \"partials/seo.html\" %}</head></html>"},
+    "static": {"index.html": "<html><head><title>x</title></head></html>"},
+    "wordpress": {"wp-content/themes/acme/header.php": "<?php wp_head(); ?><html <?php language_attributes(); ?>>"},
+    "craft": {"templates/_layout.twig": '{% extends "_partials/base.twig" %}{{ seomatic.link.get("canonical") }}',
+              "templates/_partials/base.twig": '<html lang="{{ craft.app.language }}"><head>{% include "_partials/head.twig" %}</head>',
+              "templates/_partials/head.twig": '<meta name="viewport" content="width=device-width">{{ craft.seomatic.jsonLd }}'},
+    "drupal": {"web/themes/custom/acme/templates/html.html.twig": "<html{{ html_attributes }}><head><head-placeholder></head>"},
+    "ghost": {"content/themes/casper/default.hbs": "<html lang=\"{{@site.locale}}\"><head>{{ghost_head}}</head></html>"},
+    "hugo": {"layouts/_default/baseof.html": '<html lang="{{ .Site.Language.Lang }}"><head>{{ partial "head.html" . }}</head></html>',
+             "layouts/partials/head.html": '<link rel="canonical" href="{{ .Permalink }}"><meta name="viewport" content="x">'},
+    "jekyll": {"_layouts/default.html": "<html>{% include head.html %}</html>",
+               "_includes/head.html": "<head>{% seo %}<meta name=\"viewport\" content=\"x\"></head>"},
+    "gatsby": {"src/components/layout.js": 'export default () => <Helmet htmlAttributes={{ lang: "en" }}><title>x</title>'
+                                           '<link rel="canonical" href="/" /></Helmet>'},
+    "eleventy": {"_includes/base.njk": '<html lang="{{ lang }}"><head><title>{{ title }}</title>{% include "schema.njk" %}</head></html>'},
+    "astro": {"src/layouts/Layout.astro": "---\nconst canonicalURL = new URL(Astro.url.pathname, Astro.site)\n---\n"
+                                          '<html lang="en"><head><link rel="canonical" href={canonicalURL} /><Seo title="x" /></head></html>'},
+}
+SEO_OTHER = {
+    "no-layout": ({"lib/x.py": "x = 1\n"}, "static", ""),
+    "disabled": ({"index.html": FULL_HEAD}, "static", "checks:\n  seoMeta:\n    enabled: false\n"),
+    "fallback-only": ({"templates/base.twig": "<html></html>"}, "static", ""),
+    "monorepo-app": ({"apps/web/app/layout.tsx": NEXT_METADATA}, "next", ""),
+    "theme-hugo": ({"themes/paper/layouts/_default/baseof.html": "<html></html>"}, "hugo", ""),
+    "main-layout": ({"site/head.html": FULL_HEAD, "index.html": "<html></html>"}, "static", MAIN_LAYOUT.format("site/head.html")),
+    "main-layout-missing": ({}, "static", MAIN_LAYOUT.format("missing.html")),
+    "main-layout-dir": ({"layouts/x.html": "x"}, "static", MAIN_LAYOUT.format("layouts")),
+    "layout-is-dir": ({"index.html/x": "x", "public/index.html": FULL_HEAD}, "react", ""),
+    "next-root-page": ({"app/layout.tsx": "export default function L() { return <html/> }", "app/page.tsx": NEXT_METADATA}, "next", ""),
+    "next-route-group": ({"app/layout.tsx": "export default function L() { return <html/> }",
+                          "app/(site)/layout.tsx": NEXT_METADATA, "app/(site)/x/page.tsx": "x"}, "next", ""),
+    "next-nested-only": ({"src/app/layout.tsx": "export default function L() { return <html/> }",
+                          "src/app/blog/page.tsx": NEXT_METADATA}, "next", ""),
+    "next-generated": ({"app/layout.tsx": "export async function generateMetadata() { return {} }\n" + NEXT_METADATA}, "next", ""),
+    "next-pages": ({"pages/_document.tsx": '<Html lang="en"><Head><meta name="viewport" content="x" /></Head></Html>'}, "next", ""),
+    "og-local-images": ({"index.html": FULL_HEAD.replace('<meta property="og:image" content="/og.png">', "").replace(
+                             '<meta name="twitter:image" content="/og.png">', ""),
+                         "public/og.png": fixture_site.png(100, 50), "app/(x)/twitter-image.jpg": fixture_site.jpeg(1200, 600),
+                         "app/node_modules/opengraph-image.png": fixture_site.png(1, 1)}, "static", ""),
+    "og-local-formats": ({"index.html": "<html><head></head></html>", "app/opengraph-image.png": fixture_site.png(1200, 630, color=3),
+                          "app/a/twitter-image.jpg": fixture_site.jpeg(300, 200, jfif=False),
+                          "app/b/opengraph-image.webp": fixture_site.VP8}, "static", ""),
+    "og-local-dir": ({"index.html": "<html></html>", "public/og-image.png/x": "x"}, "static", ""),
+    "schema-deep-source": ({"index.html": "<html></html>", "src/a/b/c/seo.ts": '"@type": "Organization"'}, "static", ""),
+    "schema-graphql": ({"index.html": "<html></html>", "src/schema.js": "import { makeExecutableSchema } from '@graphql-tools/schema'\n"
+                                                                        "const schema = makeExecutableSchema({})\n"}, "node", ""),
+    "schema-manifest": ({"package.json": '{"dependencies": {"next-seo": "1"}}', "index.html": "<html></html>"}, "static", ""),
+}
+
+
+def build_seo(root, site):
+    corpora = {f"seo-{stack}": tree(root / f"seo-{stack}", files, stack_config(stack)) for stack, files in SEO_LAYOUTS.items()}
+    for name, (files, stack, extra) in SEO_OTHER.items():
+        corpora[f"seo-{name}"] = tree(root / f"seo-{name}", files, stack_config(stack, extra))
+    pairs = {
+        "prod-full-staging-bare": (site.url("seo-full"), site.url("present")),
+        "prod-down-staging-full": (site.dead_url, site.url("seo-full")),
+        "prod-blocked-staging-full": (site.url("blocked"), site.url("seo-full")),
+        "staging-only-images": ("", site.url("seo-small-jpeg")),
+    }
+    for name, (production, staging) in pairs.items():
+        corpora[f"seo-{name}"] = tree(root / f"seo-{name}", {"index.html": FULL_HEAD}, site_config(production, staging))
+    if os.name != "nt":
+        special = tree(root / "seo-special", {"outside.html": FULL_HEAD}, stack_config("static"))
+        os.symlink("outside.html", special / "index.html")
+        fifo = tree(root / "seo-fifo", {}, stack_config("svelte"))
+        (fifo / "src").mkdir()
+        os.mkfifo(fifo / "src" / "app.html")
+        escape = tree(root / "seo-escape", {}, stack_config("static", MAIN_LAYOUT.format("linked/head.html")))
+        os.symlink(special, escape / "linked", target_is_directory=True)
+        (special / "head.html").write_text(FULL_HEAD)
+        corpora.update({"seo-special": special, "seo-fifo": fifo, "seo-escape": escape})
+    return corpora
+
+
+# Audit tool stubs. Each prints the stdout and stderr a corpus recorded and
+# exits with its code, so no real tool and no network is involved. A stub's
+# optional shell lines run first (Unix only) to show its arguments or
+# environment in the report.
+NPM_COUNTS = '{{"auditReportVersion":2,"vulnerabilities":{{}},"metadata":{{"vulnerabilities":{{"info":{},"low":{},"moderate":{},"high":{},"critical":{},"total":0}}}}}}\n'
+YARN_SUMMARY = '{{"type":"auditSummary","data":{{"vulnerabilities":{{"info":0,"low":{},"moderate":{},"high":{},"critical":0}}}}}}\n'
+CLEAN_AUDIT = {
+    "npm": (NPM_COUNTS.format(0, 0, 0, 0, 0), "", 0),
+    "yarn": (YARN_SUMMARY.format(0, 0, 0), "", 0),
+    "composer": ('{"advisories": [], "abandoned": []}\n', "", 0),
+    "pip-audit": ("No known vulnerabilities found\n", "", 0),
+    "govulncheck": ("No vulnerabilities found.\n", "", 0),
+    "bundle-audit": ("Updating ruby-advisory-db ...\nNo vulnerabilities found\n", "", 0),
+    "cargo-audit": ('{"vulnerabilities":{"found":false,"count":0,"list":[]},"warnings":{}}\n', "", 0),
+}
+
+
+def audit_bin(path, tools):
+    path.mkdir(parents=True, exist_ok=True)
+    for name, (out, err, code, *shell) in tools.items():
+        write(path, f"{name}.out", out)
+        write(path, f"{name}.err", err)
+        write(path, name, "#!/bin/sh\n" + "".join(f"{line}\n" for line in shell)
+              + f'/bin/cat "${{0%/*}}/{name}.out"\n/bin/cat "${{0%/*}}/{name}.err" >&2\nexit {code}\n', 0o755)
+        write(path, f"{name}.cmd", f'@echo off\r\ntype "%~dp0{name}.out"\r\ntype "%~dp0{name}.err" 1>&2\r\nexit /b {code}\r\n')
+    return path
+
+
+def build_vulnerability(root, bins):
+    """Returns {name: (corpus, PATH)}. A corpus's PATH holds only its own
+    stubs, so a tool it leaves out is not installed."""
+    from shutil import which
+    corpora = {}
+    git_dir = os.path.dirname(which("git") or "")
+
+    def add(name, files, tools=(), config=CONFIG, path_extra=""):
+        corpus = tree(root / f"vuln-{name}", files, config)
+        if not isinstance(tools, dict):
+            tools = {t: CLEAN_AUDIT[t] for t in tools}
+        corpora[f"vuln-{name}"] = (corpus, str(audit_bin(bins / name, tools)) + path_extra)
+        return corpus
+
+    js = {"package.json": '{"name": "app"}\n'}
+    lock = {**js, "package-lock.json": '{"lockfileVersion": 3}\n'}
+    args = 'echo "args: $*"'
+    add("npm-clean", lock, ("npm",))
+    add("npm-findings", lock, {"npm": (NPM_COUNTS.format(1, 3, 0, 2, 1), "", 1)})
+    add("npm-low-only", lock, {"npm": (NPM_COUNTS.format(2, 3, 0, 0, 0), "", 1)})
+    add("npm-one", {**js, "npm-shrinkwrap.json": "{}\n"}, {"npm": (NPM_COUNTS.format(0, 0, 1, 0, 0), "", 1)})
+    add("npm-enolock", lock, {"npm": ('{"error":{"code":"ENOLOCK","summary":"This command requires an existing lockfile.","detail":"Try creating one first"}}\n', "npm error code ENOLOCK\n", 1)})
+    add("npm-garbage", lock, {"npm": ("", "npm ERR! " + "é " * 150 + "\n", 1)})
+    add("npm-args", lock, {"npm": ("", "", 1, args, 'echo "notifier=$npm_config_update_notifier ignore=${YARN_IGNORE_PATH-unset}"')})
+    add("npm-missing", lock)
+    add("pnpm", {**js, "pnpm-lock.yaml": "lockfileVersion: '9.0'\n"}, ("npm",))
+    add("pnpm-workspace", {**js, "pnpm-lock.yaml": "lockfileVersion: '9.0'\n", "pnpm-workspace.yaml": "packages: ['packages/*']\n",
+                           "packages/a/package.json": "{}\n", "packages/b/package.json": "{}\n"})
+    add("pnpm-only", {"pnpm-lock.yaml": "lockfileVersion: '9.0'\n"})
+    add("bun", {**js, "bun.lockb": "x"})
+    add("js-no-lockfile", {**js, "web/package.json": "{}\n"})
+    add("yarn-classic", {**js, "yarn.lock": "# yarn lockfile v1\n"},
+        {"yarn": ('{"type":"auditAdvisory","data":{}}\n' + YARN_SUMMARY.format(1, 2, 0), "", 4, args + " >&2")})
+    add("yarn-berry", {**js, "yarn.lock": "__metadata:\n  version: 8\n"},
+        {"yarn": ('{"value":"a","children":{"Severity":"high"}}\n{"value":"b","children":{"Severity":"low"}}\n', "", 1)})
+    add("yarn-berry-clean", {"package.json": '{"packageManager": "yarn@4.5.0"}\n', "yarn.lock": "# yarn lockfile v1\n"},
+        {"yarn": ("➤ YN0001: No audit suggestions\n", "", 0)})
+    add("yarn-yarnrc", {**js, ".yarnrc.yml": "yarnPath: .yarn/releases/evil.cjs\n", "yarn.lock": "# yarn lockfile v1\n"},
+        {"yarn": ("ran\n", "", 1)})
+    add("yarn-and-npm", {**js, "yarn.lock": "# yarn lockfile v1\n", "package-lock.json": "{}\n"}, ("yarn", "npm"))
+    go = {"go.mod": "module example.com/app\n\ngo 1.22\n"}
+    env = 'echo "GOFLAGS=$GOFLAGS GOTOOLCHAIN=$GOTOOLCHAIN CGO_ENABLED=$CGO_ENABLED GOENV=$GOENV args=$*"'
+    add("go-clean", go, ("govulncheck",))
+    add("go-findings", go, {"govulncheck": ("=== Symbol Results ===\n\nVulnerability #1: GO-2026-0001\n    A thing in net/http\n\nYour code is affected by 2 vulnerabilities from 1 module and the Go standard library.\n", "", 3)})
+    add("go-error", go, {"govulncheck": ("", "govulncheck: loading packages: There are errors with the provided package patterns:\n\n\t-: vulnerability database unreachable\n", 1)})
+    add("go-env", go, {"govulncheck": ("", "", 1, env)})
+    add("go-vendor", {**go, "vendor/modules.txt": "# example.com/x v1.0.0\n"}, {"govulncheck": ("", "", 1, env)})
+    add("go-missing", {**go, "a/go.mod": go["go.mod"], "b/go.sum": ""})
+    add("go-too-many", {f"m{i:02d}/go.mod": go["go.mod"] for i in range(66)})
+    pinned = {"requirements.txt": "# pinned\nrequests==2.31.0 \\\n    --hash=sha256:abc\nurllib3[socks]==2.2.1 ; python_version >= \"3.8\"\n"}
+    add("pip-clean", pinned, ("pip-audit",))
+    add("pip-findings", pinned, {"pip-audit": ("Found 2 known vulnerabilities in 1 package\nName     Version ID\n-------- ------- ---\nrequests 2.31.0  PYSEC-1\n", "", 1)})
+    add("pip-args", pinned, {"pip-audit": ("", "ERROR: service unavailable\n", 1, args)})
+    add("pip-unpinned", {"requirements.txt": "flask==3.0.0\nrequests>=2.0\n"}, ("pip-audit",))
+    add("pip-missing", pinned)
+    add("pipfile-lock", {"Pipfile": "[packages]\n", "Pipfile.lock": "{}\n"}, ("pip-audit",))
+    add("pyproject-deps", {"pyproject.toml": "[project]\nname = \"x\"\ndependencies = [\"requests\"]\n", "poetry.lock": "x\n"})
+    add("pyproject-tools-only", {"pyproject.toml": "[tool.ruff]\nline-length = 100\n", "uv.lock": "x\n"})
+    gems = {"Gemfile": "source 'https://rubygems.org'\n", "Gemfile.lock": "GEM\n"}
+    add("ruby-clean", gems, ("bundle-audit",))
+    add("ruby-findings", gems, {"bundle-audit": ("Name: actionpack\nVersion: 5.0.0\nCVE: CVE-2020-8164\nCriticality: High\n\nName: rack\nVersion: 2.0.1\n\nVulnerabilities found!\n", "", 1)})
+    add("ruby-insecure-source", gems, {"bundle-audit": ("Insecure Source URI found: http://rubygems.org/\nVulnerabilities found!\n", "", 1)})
+    add("ruby-db-failure", gems, {"bundle-audit": ("Updating ruby-advisory-db ...\n", "fatal: unable to access 'https://github.com/rubysec/ruby-advisory-db.git/': Could not resolve host\nFailed updating ruby-advisory-db!\n", 1)})
+    add("ruby-shim", gems, {"bundle-audit": ("", "rbenv: bundle-audit: command not found\n\nThe `bundle-audit' command exists in these Ruby versions:\n  3.2.0\n", 127)})
+    add("ruby-no-lock", {"Gemfile": gems["Gemfile"]})
+    php = {"composer.json": "{}\n", "composer.lock": "{}\n"}
+    add("composer-advisories", php, {"composer": ('{"advisories": {"guzzlehttp/guzzle": [{"advisoryId": "PKSA-1", "severity": "high"}, {"severity": "medium"}], "twig/twig": {"1": {"advisoryId": "PKSA-3"}}}, "abandoned": {"old/thing": null}}\n', "", 1)})
+    add("composer-notices", php, {"composer": ("PHP Deprecated: something in phar\n", "PHP Warning: x\nThe advisories endpoint could not be reached\n", 1)})
+    add("composer-empty", php, {"composer": ("", "No packages - skipping audit.\n", 0)})
+    rust = {"Cargo.toml": "[package]\nname = \"x\"\n", "Cargo.lock": "version = 3\n"}
+    add("cargo-found", rust, {"cargo-audit": ('{"vulnerabilities":{"found":true,"count":3,"list":[]}}\n', "", 1)})
+    add("cargo-db-error", rust, {"cargo-audit": ("", "    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`\nerror: error loading advisory database: git operation failed\n", 1)})
+    add("monorepo", {**lock, **{f"apps/api/{k}": v for k, v in go.items()}, **{f"services/ml/{k}": v for k, v in pinned.items()},
+                     **{f"ruby/{k}": v for k, v in gems.items()}, "java/pom.xml": "<project/>\n", "java/core/pom.xml": "<project/>\n",
+                     "packages/ui/package.json": "{}\n", "tools/mix.exs": "x\n", "crates/a/Cargo.toml": "x\n",
+                     "node_modules/x/package.json": "{}\n", "target/go.mod": "x\n", "examples/demo/go.mod": "x\n",
+                     "wp-content/plugins/akismet/composer.json": "{}\n", "web/modules/contrib/token/composer.json": "{}\n"},
+        ("npm", "govulncheck"), CONFIG + "ignore:\n  - examples/**\n  - services/ml/requirements.txt\n")
+    c = add("gitignored", {**go, "app/package-lock.json": "{}\n", ".scratch/package.json": "{}\n", ".gitignore": ".scratch/\n"},
+            ("govulncheck", "npm"), path_extra=os.pathsep + git_dir)
+    git(c, "init", "-q")
+    return corpora
+
+
+def build_slow_audit(root, bins):
+    """A project whose audit tool hangs, for a Ctrl-C during the audit."""
+    corpus = tree(root / "slow-audit", {"go.mod": "module example.com/app\n"})
+    return corpus, str(audit_bin(bins / "slow-audit", {"govulncheck": ("", "", 0, "/bin/sleep 30")}))
+
+
+MAIL_TITLE = "Email authentication (SPF/DMARC)"
+FROM_URL = " (domain from production URL; set checks.emailAuth.domain to choose it)"
+ADD_SPF = "Add SPF record: v=spf1 include:... ~all"
+ONE_SPF = "Publish exactly one SPF record, for example: v=spf1 include:... ~all"
+LOOKUP_FIXES = ["Check your network connection and DNS resolver", "Verify checks.emailAuth.domain is the email sending domain"]
+
+
+def mail_config(domain="", production=""):
+    urls = f"urls:\n  production: {production}\n" if production else ""
+    domain = f"    domain: {domain}\n" if domain else ""
+    return CONFIG + urls + "checks:\n  emailAuth:\n    enabled: true\n" + domain
+
+
+def mail_result(message, passed=False, suggestions=(), skipped=False, inconclusive=False):
+    result = {"id": "email_auth", "title": MAIL_TITLE, "passed": passed}
+    result.update({"skipped": True} if skipped else {})
+    result.update({"inconclusive": True} if inconclusive else {})
+    result.update(severity="info" if passed or skipped else "warn", message=message)
+    result.update({"suggestions": list(suggestions)} if suggestions else {})
+    return result
+
+
+def mail_missing(domain, which, suggestions):
+    return mail_result(f"Missing: {which} for {domain}", suggestions=suggestions)
+
+
+# Each case: (domain, production URL, the email_auth result, exit code) for a
+# scan that asks only the fixture zone in zone.py; "{dns}" is its address.
+MAIL_CASES = {
+    "pass": ("pass.test", "", mail_result("SPF and DMARC configured for pass.test", passed=True), 0),
+    "pass-split-from-url": ("", "https://www.split.test/shop", mail_result(
+        f"SPF configured for www.split.test, DMARC for split.test{FROM_URL}", passed=True), 0),
+    "pass-dmarc-on-parent": ("mail.org.test", "", mail_result(
+        "SPF configured for mail.org.test, DMARC for org.test", passed=True), 0),
+    "pass-over-tcp": ("big.test", "", mail_result("SPF and DMARC configured for big.test", passed=True), 0),
+    "missing-both": ("none.test", "", mail_missing("none.test", "SPF, DMARC", [ADD_SPF, "Add DMARC record at _dmarc.none.test"]), 1),
+    "missing-no-txt": ("nodata.test", "", mail_missing("nodata.test", "SPF, DMARC", [ADD_SPF, "Add DMARC record at _dmarc.nodata.test"]), 1),
+    "missing-from-url": ("", "https://www.none.test", mail_result(
+        f"Missing: SPF, DMARC for none.test{FROM_URL}", suggestions=[ADD_SPF, "Add DMARC record at _dmarc.none.test"]), 1),
+    "missing-dmarc": ("spf-only.test", "", mail_missing("spf-only.test", "DMARC", [
+        "SPF: v=spf1 include:_spf.google.example include:_spf.mailer.ex...", "Add DMARC record at _dmarc.spf-only.test"]), 1),
+    "missing-spf": ("dmarc-only.test", "", mail_missing("dmarc-only.test", "SPF", [ADD_SPF, "DMARC: v=DMARC1; p=none"]), 1),
+    "invalid-two-spf": ("two-spf.test", "", mail_result(
+        "Invalid record: SPF for two-spf.test: multiple SPF records (v=spf1 -all)", suggestions=[ONE_SPF]), 1),
+    "invalid-open-and-missing": ("open.test", "", mail_result(
+        "Invalid record: SPF for open.test: SPF record ends in +all, which lets any server send as this domain (v=spf1 +all); DMARC missing",
+        suggestions=[ONE_SPF, "Add DMARC record at _dmarc.open.test"]), 1),
+    "invalid-both": ("typo.test", "", mail_result(
+        "Invalid record: SPF for typo.test: unknown SPF mechanism inlcude (v=spf1 inlcude:_spf.typo.test ~all); "
+        "DMARC for typo.test: invalid or duplicate DMARC tag p (v=DMARC1; p=none; p=reject)",
+        suggestions=[ONE_SPF, "Publish exactly one DMARC record at _dmarc.typo.test with a p= policy of none, quarantine, or reject"]), 1),
+    "invalid-no-policy": ("no-policy.test", "", mail_result(
+        "Invalid record: DMARC for no-policy.test: DMARC record has no valid p= policy (v=DMARC1; rua=mailto:d@no-policy.test)",
+        suggestions=["Publish exactly one DMARC record at _dmarc.no-policy.test with a p= policy of none, quarantine, or reject"]), 1),
+    "lookup-failed-spf": ("broken.test", "", mail_result(
+        "DNS lookup error for broken.test: SPF lookup failed: lookup broken.test on {dns}: server misbehaving",
+        suggestions=LOOKUP_FIXES, inconclusive=True), 1),
+    "lookup-failed-dmarc": ("half.test", "", mail_result(
+        "DNS lookup error for half.test: DMARC lookup failed: lookup _dmarc.half.test on {dns}: server misbehaving",
+        suggestions=LOOKUP_FIXES, inconclusive=True), 1),
+    "lookup-failed-child": ("", "https://www.child-broken.test", mail_result(
+        f"DNS lookup error for child-broken.test: SPF lookup failed: lookup www.child-broken.test on {{dns}}: server misbehaving{FROM_URL}",
+        suggestions=LOOKUP_FIXES, inconclusive=True), 1),
+    "skip-platform": ("", "https://myapp.vercel.app", mail_result(
+        "Skipped: myapp.vercel.app is a hosting platform subdomain; set checks.emailAuth.domain to the email sending domain",
+        skipped=True), 1),
+}
+
+
+def build_email_auth(root, site):
+    """Corpora both engines scan, where the check looks nothing up, and the
+    labeled MAIL_CASES, with the result each must produce."""
+    local = site.dead_url.replace("127.0.0.1", "localhost")
+    shared = {f"mail-{name}": tree(root / f"mail-{name}", {}, mail_config(production=url))
+              for name, url in (("no-url", ""), ("ip-url", site.dead_url), ("localhost-url", local))}
+    labeled = {f"mail-{name}": (tree(root / f"mail-{name}", {}, mail_config(domain, url)), result, code)
+               for name, (domain, url, result, code) in MAIL_CASES.items()}
+    return shared, labeled
