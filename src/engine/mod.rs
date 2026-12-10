@@ -3,6 +3,7 @@ pub mod catalog;
 pub mod catalog_services;
 pub mod checks;
 pub mod config;
+mod dns;
 pub mod fsutil;
 mod git;
 mod glob;

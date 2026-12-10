@@ -2,6 +2,9 @@ pub mod canonical;
 pub mod debug_statements;
 #[cfg(test)]
 mod debug_statements_tests;
+pub mod email_auth;
+#[cfg(test)]
+mod email_auth_tests;
 pub mod env_parity;
 #[cfg(test)]
 mod env_parity_tests;
@@ -358,6 +361,11 @@ const PORTED: &[Check] = &[
         id: "debug_statements",
         title: "Debug statements",
         run: debug_statements::run,
+    },
+    Check {
+        id: "email_auth",
+        title: "Email authentication (SPF/DMARC)",
+        run: email_auth::run,
     },
     Check {
         id: "env_parity",

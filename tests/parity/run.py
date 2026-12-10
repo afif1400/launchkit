@@ -23,7 +23,12 @@ must cancel the scan the same way.
 
 Corpora with a staging or production URL point it at site.py, a local
 fixture site run.py starts on 127.0.0.1 and stops at the end, so no scan
-reaches any other host.
+reaches any other host. Every run gets LAUNCHKIT_DNS_SERVER set to zone.py,
+a fixture DNS zone on 127.0.0.1, so Rust's email_auth lookups ask nothing
+else. The Go engine always asks the system resolver, so the email_auth
+corpora that look anything up are labeled instead: Rust alone scans each
+with `--only email_auth`, and its JSON result and exit code must equal the
+label in corpora.MAIL_CASES, and its human report must show them.
 It also fails when src/engine/catalog_services.rs is not what
 tests/parity/gen_services.py writes.
 
@@ -55,6 +60,7 @@ import gen_services  # noqa: E402
 _spec = importlib.util.spec_from_file_location("fixture_site", HERE / "site.py")
 fixture_site = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fixture_site)
+import zone as fixture_zone  # noqa: E402
 
 BIN = corpora.REPO / "target" / "release"
 EXE = ".exe" if os.name == "nt" else ""
@@ -200,6 +206,34 @@ def compare(name, path, only, usage=(), env=None):
     return same
 
 
+def human_lines(want):
+    """The lines the human report must hold for a labeled result: its row,
+    then its message and suggestions unless it passed."""
+    if want.get("skipped"):
+        return ["Skipped: 1 (not verified)"]
+    row = f"{want['title']}              {'✓ OK' if want['passed'] else '⚠ WARN'}"
+    return [row] if want["passed"] else [row, f"└─ {want['message']}", *(f"• {s}" for s in want.get("suggestions", []))]
+
+
+def labeled(name, path, only, want, code):
+    """Scans `path` with Rust alone and judges it against its label."""
+    ok = True
+    for mode, extra in (("json", ["--ci", "--format", "json"]), ("human", [])):
+        r = run([*ENGINES["rust"], "--only", only, *extra, "."], path)
+        why = problem(r, mode == "json", REPORTED) or (r.code != code and f"exit {r.code}, want {code}")
+        why = why or (r.stderr and f"stderr {r.stderr[-80:]!r}")
+        if not why and mode == "json" and report(r)["checks"] != [want]:
+            why = f"checks {report(r)['checks']}, want {[want]}"
+        if not why and mode == "human":
+            text = r.stdout.decode(errors="replace")
+            why = next((f"no line {line!r}" for line in human_lines(want) if line not in text), None)
+        if why:
+            ok = False
+            print(f"   {name} {mode}: {why}")
+    print(f"{name:40} {'identical' if ok else 'DIFF'} (labeled)", flush=True)
+    return ok
+
+
 def cancel(path, only, after, env=None):
     results = {e: run([*ENGINES[e], "--only", only, "--ci", "--format", "json", "."], path, after, env) for e in ENGINES}
     ok = True
@@ -244,6 +278,8 @@ def main():
     only = ported()
 
     site = fixture_site.start()
+    zone = fixture_zone.start()
+    ENV["LAUNCHKIT_DNS_SERVER"] = zone.address
     with TemporaryDirectory() as temp:
         tmp = Path(temp).resolve()
         ENV["PATH"] = str(corpora.audit_bin(tmp / "audit-bin" / "default", corpora.CLEAN_AUDIT)) + os.pathsep + ENV.get("PATH", "")
@@ -257,11 +293,16 @@ def main():
         found.update(corpora.build_pages(tmp / "corpus"))
         found.update(corpora.build_seo(tmp / "corpus", site))
         found.update(corpora.build_self(tmp))
+        mail, mail_labeled = corpora.build_email_auth(tmp / "corpus", site)
+        found.update(mail)
         configs, usage = corpora.build_config(tmp / "config")
         found.update(configs)
         repos = {} if opts.skip_repos else corpora.build_repos((opts.repos_dir or tmp / "repos").resolve())
         found.update(repos)
         results = [compare(name, path, only, usage.get(name, ()), envs.get(name)) for name, path in found.items()]
+        for name, (path, want, code) in mail_labeled.items():
+            want = loads(dumps(want).replace("{dns}", zone.address))
+            results.append(labeled(name, path, "email_auth", want, code))
         results.append(cancel(corpora.build_slow(tmp), only, 1.0))
         results.append(cancel(corpora.build_slow_config(tmp), only, 0.1))
         if os.name != "nt":
@@ -269,6 +310,7 @@ def main():
             results.append(cancel(slow, only, 1.0, {**ENV, "PATH": slow_path}))
         fast = perf(repos, only, opts.runs) if opts.runs and repos else True
     site.close()
+    zone.close()
     print(f"identical: {sum(results)}/{len(results)}")
     sys.exit(0 if all(results) and fast and gen_services.is_current() else 1)
 
