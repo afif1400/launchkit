@@ -1604,15 +1604,6 @@
     "tests": []
   },
   {
-    "id": "scan-refuses-unported-checks",
-    "reason": "launchkit __scan runs only ported checks and exits 64 when the selection holds any other. Layout detection (findMainLayout) is not ported either, so SEO checks count as enabled: --only debug_statements,seo_meta on a project with no layout and no URL exits 64 where Go runs debug_statements. Closes when the SEO checks are ported.",
-    "changes_exit": true,
-    "cases": [],
-    "tests": [
-      "refuses_checks_that_are_not_ported"
-    ]
-  },
-  {
     "id": "glob-work-budget",
     "reason": "doublestar copies the pattern for every alternative it tries, so an ignore glob with deep or repeated {a,b} groups makes Go run for minutes or die with a stack overflow (8 MiB config: Go killed at 30 s or exit 2 at 1.1 GiB). Rust gives each match 4 KiB of work, the pattern's length plus 32 per call, with each matcher step (a * retry or a character-class scan) costing 1/16 of a byte, and a match that runs out matches nothing. So a glob over 4 KiB, one whose {a,b} groups expand more than about 60 times for one path, or one that needs more than about 65,000 steps for one path, never ignores a file where Go might. No real ignore glob comes close: {a,b}/{c,d}/{e,f}/{g,h}/*.js spends under 2 KiB.",
     "changes_exit": true,
@@ -1752,6 +1743,154 @@
     "cases": [],
     "tests": [
       "bytes_that_are_not_utf8_in_a_linked_href_show_as_replacement_characters"
+    ]
+  },
+  {
+    "id": "seo-verbose-details",
+    "reason": "With --verbose, Go's human report adds detail lines under some SEO results: the og:image and twitter:image dimensions and fetch errors for og_twitter, and \"Found in: <path>\" for structured_data. Rust does not print them yet; detail lines land for every check in a later change. JSON output and the default human output are the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "the_verbose_report_does_not_say_where_structured_data_was_found"
+    ]
+  },
+  {
+    "id": "vulnerability-verbose-details",
+    "reason": "With --verbose, Go's human report repeats each target summary of the vulnerability check as a detail line under its message. Rust prints the message once: it already carries every target summary. JSON output and the default human output are the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "the_verbose_report_does_not_repeat_the_target_summaries"
+    ]
+  },
+  {
+    "id": "vulnerability-symlinked-project-dir",
+    "reason": "Go walks the project directory without following a symlink at its root, so a scan of a path that is a symlink to a project found no manifests and reported the vulnerability check skipped as not applicable. Rust follows that one symlink and audits the project; symlinks below it are still not followed.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_symlinked_project_directory_is_audited"
+    ]
+  },
+  {
+    "id": "audit-output-bytes-in-message",
+    "reason": "An audit tool's output can hold bytes that are not UTF-8, and an inconclusive result quotes it in its message. Go's JSON writes each such byte as the escape \\ufffd; Rust's message is text, so it writes the U+FFFD character itself. The decoded JSON and the human report are the same (see homepage-link-bytes-in-message).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "tool_output_bytes_that_are_not_utf8_show_as_replacement_characters"
+    ]
+  },
+  {
+    "id": "audit-json-decoding",
+    "reason": "Audit tool JSON is read with serde_json, which refuses a lone surrogate escape (\\ud800) and nesting deeper than 128 levels where Go's decoder accepts both; such a report reads as unparseable, so the target is inconclusive, never a pass. A field name the tool prints twice under different case (count and Count) takes the exact spelling in Rust and the last one in Go. The tools print fixed key names; project-controlled names (package names) appear only as map keys, which are not matched against fields.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_json_report_serde_cannot_read_is_never_a_pass"
+    ]
+  },
+  {
+    "id": "vulnerability-git-ignored-listing-cap",
+    "reason": "The vulnerability check skips directories git ignores, from git ls-files --others --ignored --directory, which Go reads whole. Rust reads at most 64 MiB of it (MAX_LISTING_BYTES in src/engine/git.rs), as the secrets check does (secrets-git-listing-cap); past that no directory counts as git-ignored, so its manifests are audited.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_listing_past_the_cap_is_a_failure"
+    ]
+  },
+  {
+    "id": "vulnerability-ancestor-search-from-a-dot-root",
+    "reason": "Go's ancestorHas stops when the parent no longer starts with the scan root. Scanned as \".\", a parent such as \"packages\" fails that test, so Go never reaches the project root from two or more levels down: a root .yarnrc.yml is missed for packages/a/yarn.lock, and a member at a/b/c is reported as having no lockfile. Rust walks every relative ancestor up to the project root, as Go does for any other spelling of the root, so the verdict can differ.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_member_three_deep_is_covered_by_the_root_lockfile"
+    ]
+  },
+  {
+    "id": "www-redirect-skips-ip-addresses",
+    "reason": "A production URL whose host is an IP address has no www name. Launchkit skips www_redirect with \"Skipped for IP address <host>\" instead of looking up www.<address> in DNS and warning that neither name is reachable. Corpora on IP addresses ignore www_redirect.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "names_with_no_www_counterpart_are_skipped_without_a_request"
+    ]
+  },
+  {
+    "id": "ssl-connect-failure-wording",
+    "reason": "When the TLS connection to a public production host fails before any certificate arrives (no such host, refused, timed out), the message is \"Could not connect: \" followed by the operating system's error text, whose wording differs from the reference engine's. Severity and verdict are the same. The harness cannot reach a public host, so no corpus covers it.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_host_that_refuses_the_connection_is_a_warning"
+    ]
+  },
+  {
+    "id": "ssl-certificate-grading-is-unit-tested",
+    "reason": "Not a difference in output: no corpus can grade a certificate. Both engines skip ssl for a local URL and refuse a production host on a private address, and a public CA chain cannot be faked on 127.0.0.1. Expiry, lifetime scaling, expired, not yet valid, hostname mismatch and untrusted issuer are pinned by tests that handshake with a local TLS host at an injected clock and root store.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_trusted_certificate_is_graded_by_its_expiry",
+      "a_rejected_certificate_names_what_is_wrong_with_it",
+      "a_later_address_that_verifies_wins",
+      "expiry_windows_scale_with_a_short_lifetime"
+    ]
+  },
+  {
+    "id": "email-auth-judged-by-labels",
+    "reason": "Go looks mail records up through the system resolver (libc res_search on macOS, /etc/resolv.conf in its own resolver) and retries 1.1.1.1 on a failure. Neither can be pointed at a local server without root, and no corpus may ask a public resolver. So the email_auth corpora that look a record up are judged by Rust alone against their labels in corpora.MAIL_CASES, with LAUNCHKIT_DNS_SERVER pointing Rust at the fixture zone in zone.py. The corpora where the check looks nothing up (no URL, an IP or localhost URL) are still compared with both engines.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "the_server_variable_replaces_the_system_servers"
+    ]
+  },
+  {
+    "id": "dns-names-are-absolute",
+    "reason": "Rust asks for each mail record name as written. Go's resolver, when a name is missing, also tries it with each resolv.conf search domain appended, so a record under a search domain (example.com.corp.internal) counted as the domain's own.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "asks_only_the_name_itself"
+    ]
+  },
+  {
+    "id": "dns-servers-from-resolv-conf",
+    "reason": "Rust asks the first three nameservers in /etc/resolv.conf (on Windows, the IPv4 servers GetNetworkParams lists), then 1.1.1.1. Go on macOS asks the system resolver, which also applies per-domain resolvers (/etc/resolver, VPN split DNS). Mail records live in public DNS, which the resolv.conf servers reach, so only a mail domain served by split DNS alone reads differently.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "the_servers_of_a_resolv_conf"
+    ]
+  },
+  {
+    "id": "dns-failure-wording",
+    "reason": "An inconclusive email_auth message quotes the lookup failure as \"lookup <name> on <server>: <reason>\", with the reason one of a fixed set (server misbehaving, i/o timeout, connection refused, cannot unmarshal DNS message). Go's wording depends on which of its resolvers ran and, on macOS, names no server. The verdict and the suggestions are the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_server_failure_names_the_server",
+      "a_server_that_never_answers_costs_one_timeout"
+    ]
+  },
+  {
+    "id": "email-auth-lookups-run-together",
+    "reason": "The SPF and DMARC lookups run at once, so a DNS server that never answers costs the check one 5 s timeout (and one more for the 1.1.1.1 retry) instead of one per lookup. Go runs them one after the other. Every verdict is the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "spf_and_dmarc_lookups_wait_together"
+    ]
+  },
+  {
+    "id": "email-auth-record-text-is-whole-characters",
+    "reason": "A TXT record is read as UTF-8 text, each invalid sequence becoming one U+FFFD, and a record quoted in a message is shortened at a character boundary. Go keeps the bytes, cuts at a byte count that can split a character, and its JSON writes each invalid byte as its own \\ufffd. Only records with bytes that are not UTF-8, or with a multibyte character at the cut, read differently.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "record_text_is_cut_at_whole_characters_and_bad_bytes_read_as_one_mark"
     ]
   },
   {

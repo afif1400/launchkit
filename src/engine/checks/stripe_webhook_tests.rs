@@ -77,6 +77,7 @@ impl Project {
         run(&Context {
             root: self.dir.path(),
             config: &self.config,
+            tracked: Default::default(),
         })
     }
 }

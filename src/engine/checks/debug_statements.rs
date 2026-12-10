@@ -5,7 +5,7 @@ use super::{CheckResult, Context, FileCoverage, Severity};
 use crate::engine::text::{
     contains, go_lower, go_re, mask_code_strings, trim_left_blank, trim_space, CommentRes,
 };
-use crate::engine::walk::{self, looks_bundled, read_source_file, Policy};
+use crate::engine::walk::{self, looks_bundled, read_source_file, Policy, Tracked};
 use crate::engine::GoString;
 use crate::engine::{fsutil, glob};
 use regex::bytes::Regex;
@@ -298,7 +298,13 @@ pub fn run(ctx: &Context) -> CheckResult {
         shown,
         total: count,
         coverage,
-    } = scan(&Res::new(), ctx.root, &ctx.config.ignore, SHOWN);
+    } = scan(
+        &Res::new(),
+        ctx.root,
+        &ctx.tracked,
+        &ctx.config.ignore,
+        SHOWN,
+    );
     let mut result = CheckResult {
         id: "debug_statements",
         title: "Debug statements",
@@ -359,7 +365,7 @@ pub struct Scan {
 }
 
 /// scanForDebugStatementsCtx, without the cancellation context.
-pub fn scan(res: &Res, root: &Path, ignore: &[GoString], keep: usize) -> Scan {
+pub fn scan(res: &Res, root: &Path, tracked: &Tracked, ignore: &[GoString], keep: usize) -> Scan {
     let ignore: Vec<Vec<u8>> = ignore
         .iter()
         .map(|g| fsutil::to_slash(g.to_vec()))
@@ -368,7 +374,7 @@ pub fn scan(res: &Res, root: &Path, ignore: &[GoString], keep: usize) -> Scan {
         res,
         policy: Policy {
             root,
-            tracked: walk::load_tracked(root),
+            tracked: tracked.get(root),
         },
         ignore: &ignore,
         keep,
@@ -413,29 +419,18 @@ impl Walker<'_> {
         if path != self.policy.root && self.policy.skip_dir(path) {
             return;
         }
-        let entries: Result<Vec<_>, _> = match fs::read_dir(path) {
-            Ok(rd) => rd.collect(),
-            Err(e) => Err(e),
+        let Ok(entries) = walk::list_dir(path) else {
+            return self.unreadable(path, "unreadable path");
         };
-        let mut entries = match entries {
-            Ok(e) => e,
-            Err(_) => return self.unreadable(path, "unreadable path"),
-        };
-        entries.sort_by(|a, b| {
-            a.file_name()
-                .as_encoded_bytes()
-                .cmp(b.file_name().as_encoded_bytes())
-        });
-        for e in entries {
+        for (child, ft) in entries {
             if crate::engine::cancel::requested() {
                 return;
             }
-            let child = e.path();
-            let ft = e.file_type();
+            let name = child.file_name().map_or(&b""[..], |n| n.as_encoded_bytes());
             match ft {
                 Ok(ft) if ft.is_dir() => self.dir(&child),
-                Ok(ft) => self.file(&child, e.file_name().as_encoded_bytes(), ft.is_file()),
-                Err(_) => self.file(&child, e.file_name().as_encoded_bytes(), false),
+                Ok(ft) => self.file(&child, name, ft.is_file()),
+                Err(_) => self.file(&child, name, false),
             }
         }
     }

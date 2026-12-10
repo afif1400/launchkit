@@ -1,6 +1,10 @@
+pub mod canonical;
 pub mod debug_statements;
 #[cfg(test)]
 mod debug_statements_tests;
+pub mod email_auth;
+#[cfg(test)]
+mod email_auth_tests;
 pub mod env_parity;
 #[cfg(test)]
 mod env_parity_tests;
@@ -10,12 +14,16 @@ mod error_pages_tests;
 pub mod favicon;
 #[cfg(test)]
 mod favicon_tests;
+pub mod health_endpoint;
+#[cfg(test)]
+mod health_endpoint_tests;
 pub mod image_optimization;
 #[cfg(test)]
 mod image_optimization_tests;
 pub mod index_now;
 #[cfg(test)]
 mod index_now_tests;
+pub mod lang;
 pub mod legal_pages;
 #[cfg(test)]
 mod legal_pages_tests;
@@ -23,29 +31,47 @@ pub mod license;
 #[cfg(test)]
 mod license_tests;
 pub mod llms_txt;
+pub mod og_twitter;
 pub mod robots_txt;
 pub mod secrets;
 #[cfg(test)]
 mod secrets_tests;
+pub mod security_headers;
+#[cfg(test)]
+mod security_headers_tests;
+pub mod seo_meta;
+#[cfg(test)]
+mod seo_tests;
 pub mod sitemap;
+pub mod ssl;
+#[cfg(test)]
+mod ssl_tests;
 pub mod stripe_webhook;
 #[cfg(test)]
 mod stripe_webhook_tests;
+pub mod structured_data;
+pub mod viewport;
+pub mod vulnerability;
 pub mod wellknown;
 #[cfg(test)]
 mod wellknown_tests;
+pub mod www_redirect;
+#[cfg(test)]
+mod www_redirect_tests;
 
 use super::config::PreflightConfig;
 use super::http::{is_local_url, Client, TIMEOUT};
 use super::page::{prefetch_homepages, scan_client, Homepages, PageFetch, ProbeCache};
 use super::report::{go_string, go_strings};
 use super::services::{Evidence, LiveProbe};
+use super::walk::Tracked;
 use super::GoString;
 use serde::Serialize;
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
-use std::sync::{Arc, LazyLock, Mutex, OnceLock};
+use std::sync::{Arc, LazyLock, Mutex, Once, OnceLock};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -120,6 +146,7 @@ fn is_false(b: &bool) -> bool {
 pub struct Context<'a> {
     pub root: &'a Path,
     pub config: &'a PreflightConfig,
+    pub tracked: Tracked,
 }
 
 /// The deployed site the checks ask: the scan's clients, each homepage
@@ -342,6 +369,11 @@ const PORTED: &[Check] = &[
         run: debug_statements::run,
     },
     Check {
+        id: "email_auth",
+        title: "Email authentication (SPF/DMARC)",
+        run: email_auth::run,
+    },
+    Check {
         id: "env_parity",
         title: "Environment variables",
         run: env_parity::run,
@@ -397,6 +429,61 @@ const PORTED: &[Check] = &[
         run: sitemap::run,
     },
     Check {
+        id: "seo_meta",
+        title: "SEO metadata",
+        run: seo_meta::run,
+    },
+    Check {
+        id: "canonical",
+        title: "Canonical URL",
+        run: canonical::run,
+    },
+    Check {
+        id: "og_twitter",
+        title: "OG & Twitter cards configured",
+        run: og_twitter::run,
+    },
+    Check {
+        id: "viewport",
+        title: "Viewport meta tag",
+        run: viewport::run,
+    },
+    Check {
+        id: "lang",
+        title: "HTML lang attribute",
+        run: lang::run,
+    },
+    Check {
+        id: "structured_data",
+        title: "Structured data (JSON-LD)",
+        run: structured_data::run,
+    },
+    Check {
+        id: "vulnerability",
+        title: "Dependency vulnerabilities",
+        run: vulnerability::run,
+    },
+    Check {
+        id: "health_endpoint",
+        title: "Health endpoint",
+        run: health_endpoint::run,
+    },
+    Check {
+        id: "security_headers",
+        title: "Security headers",
+        run: security_headers::run,
+    },
+    Check {
+        id: "ssl",
+        title: "SSL certificate",
+        run: ssl::run,
+    },
+    Check {
+        id: "www_redirect",
+        title: "WWW redirect",
+        run: www_redirect::run,
+    },
+    Check {
         id: "index_now",
         title: "IndexNow key file",
         run: index_now::run,
@@ -409,7 +496,9 @@ const PORTED: &[Check] = &[
 ];
 
 pub fn ported_ids() -> Vec<&'static str> {
-    PORTED.iter().map(|c| c.id).collect()
+    let mut ids: Vec<_> = PORTED.iter().map(|c| c.id).collect();
+    ids.sort_unstable();
+    ids
 }
 
 pub fn ported(id: &str) -> Option<&'static Check> {
@@ -422,16 +511,31 @@ pub fn run_one(check: &Check, ctx: &Context) -> CheckResult {
     guarded(check.id, check.title, || (check.run)(ctx))
 }
 
+thread_local! {
+    static QUIET: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Installed once, since checks run on several threads at a time: a
+/// per-call swap of the global hook races and can leave a silent one.
+static QUIET_HOOK: Once = Once::new();
+
 /// Runs `run`, turning a panic into a failed result for the check `id`.
 pub fn guarded(
     id: &'static str,
     title: &'static str,
     run: impl FnOnce() -> CheckResult,
 ) -> CheckResult {
-    let hook = panic::take_hook();
-    panic::set_hook(Box::new(|_| {}));
+    QUIET_HOOK.call_once(|| {
+        let hook = panic::take_hook();
+        panic::set_hook(Box::new(move |info| {
+            if !QUIET.get() {
+                hook(info)
+            }
+        }));
+    });
+    let was = QUIET.replace(true);
     let outcome = panic::catch_unwind(AssertUnwindSafe(run));
-    panic::set_hook(hook);
+    QUIET.set(was);
     outcome.unwrap_or_else(|payload| {
         let text = payload
             .downcast_ref::<String>()
@@ -453,4 +557,53 @@ pub fn guarded(
             suggestions: Vec::new(),
         }
     })
+}
+
+#[cfg(test)]
+mod guarded_tests {
+    use super::guarded;
+    use std::panic;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{mpsc, Arc};
+    use std::thread;
+
+    /// Two checks that overlap, the first finishing first, leave panics
+    /// outside any check reported.
+    #[test]
+    fn overlapping_checks_keep_the_panic_hook() {
+        guarded("a", "a", || panic!("installs the hook"));
+        let seen = Arc::new(AtomicBool::new(false));
+        let outer = panic::take_hook();
+        let saw = seen.clone();
+        panic::set_hook(Box::new(move |info| {
+            if info.payload().downcast_ref::<&str>() == Some(&"outside") {
+                saw.store(true, Ordering::SeqCst);
+            } else {
+                outer(info)
+            }
+        }));
+        let overlap = |entered: mpsc::Sender<()>, go: mpsc::Receiver<()>| {
+            thread::spawn(move || {
+                guarded("a", "a", || {
+                    entered.send(()).unwrap();
+                    go.recv().unwrap();
+                    panic!("inside")
+                })
+            })
+        };
+        let (a_in, a_entered) = mpsc::channel();
+        let (a_go, a_wait) = mpsc::channel();
+        let a = overlap(a_in, a_wait);
+        a_entered.recv().unwrap();
+        let (b_in, b_entered) = mpsc::channel();
+        let (b_go, b_wait) = mpsc::channel();
+        let b = overlap(b_in, b_wait);
+        b_entered.recv().unwrap();
+        a_go.send(()).unwrap();
+        assert!(!a.join().unwrap().passed);
+        b_go.send(()).unwrap();
+        assert!(!b.join().unwrap().passed);
+        let _ = panic::catch_unwind(|| panic!("outside"));
+        assert!(seen.load(Ordering::SeqCst));
+    }
 }

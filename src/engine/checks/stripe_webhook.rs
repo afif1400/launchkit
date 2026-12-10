@@ -193,7 +193,7 @@ fn init_found(ctx: &Context) -> bool {
         })
     });
     declared
-        || ServiceScan::new(ctx.root, ctx.config, None, &SEARCH)
+        || ServiceScan::new(ctx.root, ctx.config, &ctx.tracked, None, &SEARCH)
             .code_match(&SEARCH[0])
             .is_ok()
 }

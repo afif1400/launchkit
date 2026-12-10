@@ -49,6 +49,7 @@ impl Project {
         run(&Context {
             root: self.dir.path(),
             config: &self.config,
+            tracked: Default::default(),
         })
     }
 }
@@ -391,6 +392,7 @@ fn a_public_base_cannot_redirect_the_key_probe_to_the_local_site() {
     let ctx = Context {
         root: project.dir.path(),
         config: &project.config,
+        tracked: Default::default(),
     };
     // The public client may reach the redirecting host, standing in for a
     // host on the internet; only the scan client may reach the local site.
@@ -420,6 +422,7 @@ fn a_key_that_leaves_the_project_reads_nothing_outside_it() {
     let r = run(&Context {
         root: &outer.path().join("project"),
         config: &config,
+        tracked: Default::default(),
     });
     assert_eq!(r.message, "IndexNow key file not found");
 }
