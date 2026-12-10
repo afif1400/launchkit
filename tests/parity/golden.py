@@ -82,8 +82,13 @@ def save():
 
 def build_id(binary, repos):
     """Names the build and harness a live comparison ran on: the binary,
-    every harness file, and whether the pinned repositories were included."""
+    every harness input outside golden/, the source files the harness reads
+    its check lists from, and whether the pinned repositories were included."""
+    root = DIR.parents[2]
+    inputs = [p for p in DIR.parent.rglob("*")
+              if p.is_file() and DIR not in p.parents and "__pycache__" not in p.parts]
+    inputs += [root / "src/engine/checks/mod.rs", root / "src/engine/catalog_services.rs", root / "benchmarks/parity.py"]
     digest = hashlib.sha256(Path(binary).read_bytes())
-    for path in sorted(Path(__file__).resolve().parent.glob("*.py")):
+    for path in sorted(inputs):
         digest.update(path.read_bytes())
     return f"{digest.hexdigest()} repos={bool(repos)}\n"

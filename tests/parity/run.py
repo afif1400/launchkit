@@ -336,6 +336,7 @@ def main():
             sys.exit(f"--record needs a live comparison that was identical on this build first: run.py{'' if with_repos else ' --skip-repos'}")
     if golden.MODE == "live":
         golden.STAMP.unlink(missing_ok=True)
+        live_id = golden.build_id(rust_bin, with_repos)
     if opts.golden:
         SHOWN["go"] = "recorded"
     only = opts.only or ported()
@@ -359,7 +360,7 @@ def main():
         found.update(corpora.build_index_now_stripe(tmp / "corpus", site))
         found.update(corpora.build_pages(tmp / "corpus"))
         found.update(corpora.build_seo(tmp / "corpus", site))
-        found.update(corpora.build_self(tmp))
+        found.update(corpora.build_self(tmp, golden.MODE == "record"))
         mail, mail_labeled = corpora.build_email_auth(tmp / "corpus", site)
         found.update(mail)
         configs, usage = corpora.build_config(tmp / "config", golden.MODE != "live")
@@ -383,8 +384,8 @@ def main():
     ok = all(results) and fast and gen_services.is_current()
     if ok and golden.MODE == "record":
         golden.save()
-    if ok and golden.MODE == "live" and not opts.only:
-        golden.STAMP.write_text(golden.build_id(rust_bin, with_repos))
+    if ok and golden.MODE == "live" and not opts.only and golden.build_id(rust_bin, with_repos) == live_id:
+        golden.STAMP.write_text(live_id)
     sys.exit(0 if ok else 1)
 
 

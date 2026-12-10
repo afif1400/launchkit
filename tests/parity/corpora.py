@@ -6,6 +6,7 @@ import os
 import re
 from pathlib import Path
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -1444,9 +1445,11 @@ def build_repos(repos_dir, fetch=True):
 SELF_SHA = "7b4868865cb1abe0cd5e5bffe85167a9c72f381c"
 
 
-def build_self(root):
+def build_self(root, required=False):
     path = root / "self-launchkit"
     if subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", SELF_SHA + "^{commit}"], capture_output=True).returncode:
+        if required:
+            sys.exit(f"self-launchkit: commit {SELF_SHA[:7]} is not in this clone; fetch it before recording")
         print(f"{'self-launchkit':40} skipped, commit {SELF_SHA[:7]} is not in this clone")
         return {}
     subprocess.run(["git", "clone", "-q", "--no-hardlinks", "--no-checkout", str(REPO), str(path)], check=True)
