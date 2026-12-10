@@ -6,8 +6,8 @@ Run from the repository root after `make build`:
 
 Each corpus is scanned by both engines with `--only` set to the checks in
 src/engine/checks/mod.rs's PORTED table and the services in
-src/engine/catalog_services.rs, twice: `--ci --format json` and
-the human report with NO_COLOR=1. The exit code, stdout and stderr must be
+src/engine/catalog_services.rs, three times: `--ci --format json`, and
+the human report with NO_COLOR=1 without and with --verbose. The exit code, stdout and stderr must be
 byte-identical, except that the JSON report may carry or leave out the
 top-level engine_revision and cli_version strings (Go reads the revision
 from its build info; Rust leaves it out). Exits 0 to 2 must carry a report
@@ -191,11 +191,11 @@ def outcome(r, json):
 
 def compare(name, path, only, usage=(), env=None, narrowed=False):
     same = True
-    for mode, extra in (("json", ["--ci", "--format", "json"]), ("human", [])):
+    for mode, extra in (("json", ["--ci", "--format", "json"]), ("human", []), ("verbose", ["--verbose"])):
         json = mode == "json"
         results = {e: run([*ENGINES[e], "--only", only, *extra, "."], path, env=env) for e in ENGINES}
         unmatched = narrowed and all(r.code == 64 and NO_MATCH in r.stderr for r in results.values())
-        allowed = REPORTED | ({64} if mode in usage or unmatched else set())
+        allowed = REPORTED | ({64} if mode.replace("verbose", "human") in usage or unmatched else set())
         problems = {e: problem(r, json, allowed) for e, r in results.items()}
         go, rust = (outcome(results[e], json) for e in ENGINES)
         if go != rust or any(problems.values()):
