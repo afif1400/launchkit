@@ -12,7 +12,9 @@ import gzip
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import itertools
 import socket
+import struct
 import threading
+import zlib
 
 HTML = {"Content-Type": "text/html; charset=utf-8"}
 TEXT = {"Content-Type": "text/plain"}
@@ -116,6 +118,73 @@ PAGE_CASES = {
 }
 
 
+# Cases for the SEO checks: homepages with their tags, and the social
+# images they name, as header-only PNG, JPEG, GIF and WebP files. Image
+# paths are relative so they resolve under the case's own prefix.
+def png(w, h, color=6):
+    ihdr = b"IHDR" + struct.pack(">IIBBBBB", w, h, 8, color, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + ihdr + struct.pack(">I", zlib.crc32(ihdr))
+
+
+def jpeg(w, h, jfif=True):
+    app = b"\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00" if jfif else b"\xff\xe1\x00\x04ab"
+    sof = b"\xff\xc0\x00\x11\x08" + struct.pack(">HH", h, w) + b"\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01"
+    return b"\xff\xd8" + app + sof + (b"" if jfif else b"\xff\xda\x00\x08")
+
+
+def gif(w, h):
+    return b"GIF89a" + struct.pack("<HH", w, h) + b"\x00\x00\x00"
+
+
+def webp(chunk):
+    return b"RIFF" + struct.pack("<I", len(chunk) + 4) + b"WEBP" + chunk
+
+
+VP8 = webp(b"VP8 \x0a\x00\x00\x00\x10\x02\x00\x9d\x01\x2a" + struct.pack("<HH", 1200, 630))
+VP8L = webp(b"VP8L\x05\x00\x00\x00\x2f" + struct.pack("<I", 1199 | 629 << 14))
+VP8X = webp(b"VP8X\x0a\x00\x00\x00\x10\x00\x00\x00" + struct.pack("<I", 599)[:3] + struct.pack("<I", 299)[:3])
+PNG = {"Content-Type": "image/png"}
+SOCIAL = ('<meta property="og:url" content="https://example.com/"><meta property="og:type" content="website">'
+          '<meta name="twitter:card" content="summary_large_image">')
+
+
+def seo_home(og="", twitter="", extra=""):
+    tags = (f'<meta property="og:image" content="{og}">' if og else "") + \
+        (f'<meta name="twitter:image" content="{twitter}">' if twitter else "")
+    return (200, HTML, f'<!doctype html><html lang="en"><head><title>Acme</title>'
+                       f'<meta name="description" content="Things"><meta property="og:title" content="Acme">'
+                       f'<meta property="og:description" content="Things"><meta name="viewport" content="width=device-width">'
+                       f'<link rel="canonical" href="https://example.com/">{SOCIAL}{tags}{extra}</head><body></body></html>')
+
+
+def image_case(body, og="og.png", twitter="", headers=PNG):
+    return {"/": seo_home(og, twitter), "/og.png": (200, headers, body), "/tw.png": (200, headers, body)}
+
+
+SEO_CASES = {
+    "seo-full": {"/": seo_home("og.png", "tw.png", '<script type="application/ld+json">{"@context":"https://schema.org"}</script>'),
+                 "/og.png": (200, PNG, png(1200, 630)), "/tw.png": (200, PNG, png(600, 300))},
+    "seo-tolerance": image_case(png(1200, 628), twitter="og.png"),
+    "seo-small-jpeg": image_case(jpeg(100, 50)),
+    "seo-exif-jpeg": image_case(jpeg(1000, 500, jfif=False)),
+    "seo-gif": image_case(gif(250, 150), twitter="tw.png"),
+    "seo-webp-vp8": image_case(VP8),
+    "seo-webp-vp8l": image_case(VP8L, twitter="tw.png"),
+    "seo-webp-vp8x": image_case(VP8X),
+    "seo-webp-broken": image_case(VP8[:20]),
+    "seo-paletted-png": image_case(png(1200, 630, color=3)),
+    "seo-not-an-image": image_case("<html>nope</html>", headers=HTML),
+    "seo-image-404": {"/": seo_home("/missing.png", "tw.png")},
+    "seo-image-redirect": {"/": seo_home("old.png"), "/old.png": (302, {"Location": "/c/seo-image-redirect/og.png"}, ""),
+                           "/og.png": (200, PNG, png(1200, 630))},
+    "seo-image-data-url": {"/": seo_home("data:image/png;base64,AAAA")},
+    "seo-no-og-image": {"/": seo_home("", "tw.png"), "/tw.png": (200, PNG, png(1200, 600))},
+    "seo-canonical-relative": {"/": (200, HTML, '<html><head><link rel="canonical" href="/page"><meta name="viewport" content=""></head></html>')},
+    "seo-blank-meta": {"/": (200, HTML, '<html lang=" "><head><title> </title><meta name="description" content="  ">'
+                                        '<meta property="og:title" content="x"><meta name="og:description" content="y"></head></html>')},
+}
+
+
 CASES = {
     "present": {**FILES},
     "absent": {},
@@ -186,6 +255,7 @@ CASES = {
     "deep-json": every_file((200, TEXT, "[" * 300 + "]" * 300)),
     "short-llms": {"/llms.txt": (200, TEXT, "plain words only\n")},
     **PAGE_CASES,
+    **SEO_CASES,
 }
 
 

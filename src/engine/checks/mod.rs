@@ -1,3 +1,4 @@
+pub mod canonical;
 pub mod debug_statements;
 #[cfg(test)]
 mod debug_statements_tests;
@@ -13,6 +14,7 @@ mod favicon_tests;
 pub mod image_optimization;
 #[cfg(test)]
 mod image_optimization_tests;
+pub mod lang;
 pub mod legal_pages;
 #[cfg(test)]
 mod legal_pages_tests;
@@ -20,11 +22,17 @@ pub mod license;
 #[cfg(test)]
 mod license_tests;
 pub mod llms_txt;
+pub mod og_twitter;
 pub mod robots_txt;
 pub mod secrets;
 #[cfg(test)]
 mod secrets_tests;
+pub mod seo_meta;
+#[cfg(test)]
+mod seo_tests;
 pub mod sitemap;
+pub mod structured_data;
+pub mod viewport;
 pub mod vulnerability;
 pub mod wellknown;
 #[cfg(test)]
@@ -35,6 +43,7 @@ use super::http::{is_local_url, Client, TIMEOUT};
 use super::page::{prefetch_homepages, scan_client, Homepages, PageFetch, ProbeCache};
 use super::report::{go_string, go_strings};
 use super::services::{Evidence, LiveProbe};
+use super::walk::Tracked;
 use super::GoString;
 use serde::Serialize;
 use std::cell::Cell;
@@ -116,6 +125,7 @@ fn is_false(b: &bool) -> bool {
 pub struct Context<'a> {
     pub root: &'a Path,
     pub config: &'a PreflightConfig,
+    pub tracked: Tracked,
 }
 
 /// The deployed site the checks ask: the scan's clients, each homepage
@@ -391,6 +401,36 @@ const PORTED: &[Check] = &[
         id: "sitemap",
         title: "sitemap.xml",
         run: sitemap::run,
+    },
+    Check {
+        id: "seo_meta",
+        title: "SEO metadata",
+        run: seo_meta::run,
+    },
+    Check {
+        id: "canonical",
+        title: "Canonical URL",
+        run: canonical::run,
+    },
+    Check {
+        id: "og_twitter",
+        title: "OG & Twitter cards configured",
+        run: og_twitter::run,
+    },
+    Check {
+        id: "viewport",
+        title: "Viewport meta tag",
+        run: viewport::run,
+    },
+    Check {
+        id: "lang",
+        title: "HTML lang attribute",
+        run: lang::run,
+    },
+    Check {
+        id: "structured_data",
+        title: "Structured data (JSON-LD)",
+        run: structured_data::run,
     },
     Check {
         id: "vulnerability",

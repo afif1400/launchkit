@@ -10,6 +10,7 @@ use crate::engine::config::{AdsTxtConfig, HumansTxtConfig, OptIn, PreflightConfi
 use crate::engine::http::tests::{reply, serve};
 use crate::engine::http::{Client, TIMEOUT};
 use crate::engine::page::{Homepages, Page, PageFetch, ProbeCache};
+use crate::engine::walk::Tracked;
 use std::io::Write;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -79,6 +80,7 @@ impl Project {
         Context {
             root: self.dir.path(),
             config: &self.config,
+            tracked: Tracked::default(),
         }
     }
 

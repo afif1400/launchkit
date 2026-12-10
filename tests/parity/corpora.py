@@ -1236,6 +1236,119 @@ def build_slow_config(root):
     return tree(root / "slow-config", {}, config[:config.rfind("\n", 0, config_read_limit - 1) + 1])
 
 
+_spec = importlib.util.spec_from_file_location("fixture_images", HERE / "site.py")
+fixture_site = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fixture_site)
+
+# SEO checks. One corpus per stack layout, each the layout the stack is
+# known by (with tags present, partly present, or in an include), plus the
+# configured-layout, unreadable-layout and Next.js metadata cases.
+FULL_HEAD = ('<html lang="en"><head><title>Acme</title><meta name="description" content="d">'
+             '<meta property="og:title" content="t"><meta property="og:description" content="d">'
+             '<meta property="og:image" content="/og.png"><meta property="og:url" content="https://example.com/">'
+             '<meta property="og:type" content="website"><meta name="twitter:card" content="summary">'
+             '<meta name="twitter:image" content="/og.png"><meta name="viewport" content="width=device-width">'
+             '<link rel="canonical" href="https://example.com/"></head></html>')
+NEXT_METADATA = ('export const metadata = {\n  title: { default: "Acme", template: "%s | Acme" },\n  description: site.description,\n'
+                 '  metadataBase: new URL("https://example.com"),\n  alternates: { canonical: "/" },\n'
+                 '  openGraph: { title: "Acme", description: "d", images: ["/og.png"], type: "website" },\n'
+                 '  twitter: { card: "summary_large_image", images: ["/og.png"] },\n}\n'
+                 'export default function RootLayout({ children }) { return <html lang="en"><body>{children}</body></html> }\n')
+SEO_LAYOUTS = {
+    "rails": {"app/views/layouts/application.html.erb": '<html lang="<%= I18n.locale %>"><head><%= render "shared/head" %>'
+                                                      '<%= render "shared/schema" %></head></html>',
+              "app/views/shared/_head.html.erb": '<meta name="viewport" content="width=device-width"><title>x</title>'},
+    "next": {"app/layout.tsx": NEXT_METADATA, "src/lib/json-ld.ts": 'export const jsonLd = { "@context": "https://schema.org" }'},
+    "node": {"views/layout.ejs": "<html><head><title><%= title %></title><!-- <meta name=\"viewport\" content=\"x\"> --></head></html>"},
+    "react": {"public/index.html": FULL_HEAD.replace('lang="en"', "")},
+    "vite": {"index.html": FULL_HEAD.replace("/og.png", "http://127.0.0.1:9/og.png")},
+    "vue": {"src/App.vue": "<script setup>\nuseHead({ title: 'Acme', htmlAttrs: { lang: 'en' }, link: [{ rel: 'canonical', href: '/' }] })\n"
+                           "</script>\n<template><div/></template><style lang=\"scss\"></style>\n"},
+    "svelte": {"src/app.html": '<html lang="en"><head>%sveltekit.head%<meta name="viewport" content="width=device-width"></head></html>'},
+    "angular": {"src/index.html": '<html><head><meta content="width=device-width" name="viewport"><base href="/"></head></html>'},
+    "remix": {"app/root.tsx": 'export const meta = () => [{ title: "Acme" }, { name: "description", content: "d" }]\n'
+                              'export default function App() { return <html lang="en"><head><Meta /><Links /></head></html> }\n'},
+    "nuxt": {"app.vue": "<template><NuxtPage /></template>", "nuxt.config.ts": "export default defineNuxtConfig({ app: { head: "
+                                                                               "{ htmlAttrs: { lang: 'en' }, title: 'Acme' } } })"},
+    "laravel": {"resources/views/layouts/app.blade.php": "<html lang=\"{{ str_replace('_', '-', app()->getLocale()) }}\">"
+                                                         "<head>@include('partials.head') @yield('canonical')</head></html>",
+                "resources/views/partials/head.blade.php": '<meta name="viewport" content="width=device-width">'},
+    "django": {"templates/base.html": '{% load static %}<html lang="{{ LANGUAGE_CODE }}"><head><title>{% block title %}{% endblock %}'
+                                      "</title>{% include \"partials/seo.html\" %}</head></html>"},
+    "static": {"index.html": "<html><head><title>x</title></head></html>"},
+    "wordpress": {"wp-content/themes/acme/header.php": "<?php wp_head(); ?><html <?php language_attributes(); ?>>"},
+    "craft": {"templates/_layout.twig": '{% extends "_partials/base.twig" %}{{ seomatic.link.get("canonical") }}',
+              "templates/_partials/base.twig": '<html lang="{{ craft.app.language }}"><head>{% include "_partials/head.twig" %}</head>',
+              "templates/_partials/head.twig": '<meta name="viewport" content="width=device-width">{{ craft.seomatic.jsonLd }}'},
+    "drupal": {"web/themes/custom/acme/templates/html.html.twig": "<html{{ html_attributes }}><head><head-placeholder></head>"},
+    "ghost": {"content/themes/casper/default.hbs": "<html lang=\"{{@site.locale}}\"><head>{{ghost_head}}</head></html>"},
+    "hugo": {"layouts/_default/baseof.html": '<html lang="{{ .Site.Language.Lang }}"><head>{{ partial "head.html" . }}</head></html>',
+             "layouts/partials/head.html": '<link rel="canonical" href="{{ .Permalink }}"><meta name="viewport" content="x">'},
+    "jekyll": {"_layouts/default.html": "<html>{% include head.html %}</html>",
+               "_includes/head.html": "<head>{% seo %}<meta name=\"viewport\" content=\"x\"></head>"},
+    "gatsby": {"src/components/layout.js": 'export default () => <Helmet htmlAttributes={{ lang: "en" }}><title>x</title>'
+                                           '<link rel="canonical" href="/" /></Helmet>'},
+    "eleventy": {"_includes/base.njk": '<html lang="{{ lang }}"><head><title>{{ title }}</title>{% include "schema.njk" %}</head></html>'},
+    "astro": {"src/layouts/Layout.astro": "---\nconst canonicalURL = new URL(Astro.url.pathname, Astro.site)\n---\n"
+                                          '<html lang="en"><head><link rel="canonical" href={canonicalURL} /><Seo title="x" /></head></html>'},
+}
+SEO_OTHER = {
+    "no-layout": ({"lib/x.py": "x = 1\n"}, "static", ""),
+    "disabled": ({"index.html": FULL_HEAD}, "static", "checks:\n  seoMeta:\n    enabled: false\n"),
+    "fallback-only": ({"templates/base.twig": "<html></html>"}, "static", ""),
+    "monorepo-app": ({"apps/web/app/layout.tsx": NEXT_METADATA}, "next", ""),
+    "theme-hugo": ({"themes/paper/layouts/_default/baseof.html": "<html></html>"}, "hugo", ""),
+    "main-layout": ({"site/head.html": FULL_HEAD, "index.html": "<html></html>"}, "static", MAIN_LAYOUT.format("site/head.html")),
+    "main-layout-missing": ({}, "static", MAIN_LAYOUT.format("missing.html")),
+    "main-layout-dir": ({"layouts/x.html": "x"}, "static", MAIN_LAYOUT.format("layouts")),
+    "layout-is-dir": ({"index.html/x": "x", "public/index.html": FULL_HEAD}, "react", ""),
+    "next-root-page": ({"app/layout.tsx": "export default function L() { return <html/> }", "app/page.tsx": NEXT_METADATA}, "next", ""),
+    "next-route-group": ({"app/layout.tsx": "export default function L() { return <html/> }",
+                          "app/(site)/layout.tsx": NEXT_METADATA, "app/(site)/x/page.tsx": "x"}, "next", ""),
+    "next-nested-only": ({"src/app/layout.tsx": "export default function L() { return <html/> }",
+                          "src/app/blog/page.tsx": NEXT_METADATA}, "next", ""),
+    "next-generated": ({"app/layout.tsx": "export async function generateMetadata() { return {} }\n" + NEXT_METADATA}, "next", ""),
+    "next-pages": ({"pages/_document.tsx": '<Html lang="en"><Head><meta name="viewport" content="x" /></Head></Html>'}, "next", ""),
+    "og-local-images": ({"index.html": FULL_HEAD.replace('<meta property="og:image" content="/og.png">', "").replace(
+                             '<meta name="twitter:image" content="/og.png">', ""),
+                         "public/og.png": fixture_site.png(100, 50), "app/(x)/twitter-image.jpg": fixture_site.jpeg(1200, 600),
+                         "app/node_modules/opengraph-image.png": fixture_site.png(1, 1)}, "static", ""),
+    "og-local-formats": ({"index.html": "<html><head></head></html>", "app/opengraph-image.png": fixture_site.png(1200, 630, color=3),
+                          "app/a/twitter-image.jpg": fixture_site.jpeg(300, 200, jfif=False),
+                          "app/b/opengraph-image.webp": fixture_site.VP8}, "static", ""),
+    "og-local-dir": ({"index.html": "<html></html>", "public/og-image.png/x": "x"}, "static", ""),
+    "schema-deep-source": ({"index.html": "<html></html>", "src/a/b/c/seo.ts": '"@type": "Organization"'}, "static", ""),
+    "schema-graphql": ({"index.html": "<html></html>", "src/schema.js": "import { makeExecutableSchema } from '@graphql-tools/schema'\n"
+                                                                        "const schema = makeExecutableSchema({})\n"}, "node", ""),
+    "schema-manifest": ({"package.json": '{"dependencies": {"next-seo": "1"}}', "index.html": "<html></html>"}, "static", ""),
+}
+
+
+def build_seo(root, site):
+    corpora = {f"seo-{stack}": tree(root / f"seo-{stack}", files, stack_config(stack)) for stack, files in SEO_LAYOUTS.items()}
+    for name, (files, stack, extra) in SEO_OTHER.items():
+        corpora[f"seo-{name}"] = tree(root / f"seo-{name}", files, stack_config(stack, extra))
+    pairs = {
+        "prod-full-staging-bare": (site.url("seo-full"), site.url("present")),
+        "prod-down-staging-full": (site.dead_url, site.url("seo-full")),
+        "prod-blocked-staging-full": (site.url("blocked"), site.url("seo-full")),
+        "staging-only-images": ("", site.url("seo-small-jpeg")),
+    }
+    for name, (production, staging) in pairs.items():
+        corpora[f"seo-{name}"] = tree(root / f"seo-{name}", {"index.html": FULL_HEAD}, site_config(production, staging))
+    if os.name != "nt":
+        special = tree(root / "seo-special", {"outside.html": FULL_HEAD}, stack_config("static"))
+        os.symlink("outside.html", special / "index.html")
+        fifo = tree(root / "seo-fifo", {}, stack_config("svelte"))
+        (fifo / "src").mkdir()
+        os.mkfifo(fifo / "src" / "app.html")
+        escape = tree(root / "seo-escape", {}, stack_config("static", MAIN_LAYOUT.format("linked/head.html")))
+        os.symlink(special, escape / "linked", target_is_directory=True)
+        (special / "head.html").write_text(FULL_HEAD)
+        corpora.update({"seo-special": special, "seo-fifo": fifo, "seo-escape": escape})
+    return corpora
+
+
 # Audit tool stubs. Each prints the stdout and stderr a corpus recorded and
 # exits with its code, so no real tool and no network is involved. A stub's
 # optional shell lines run first (Unix only) to show its arguments or
