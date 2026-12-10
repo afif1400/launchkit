@@ -108,7 +108,7 @@ pub fn run(ctx: &Context) -> CheckResult {
         ("og:image", og_image_url, og_local),
         ("twitter:image", twitter_image_url, twitter_local),
     ] {
-        let dims = if !url.is_empty() {
+        let (w, h) = if !url.is_empty() {
             let full = resolve_image_url(&url, "");
             if full.is_empty() {
                 continue;
@@ -127,7 +127,6 @@ pub fn run(ctx: &Context) -> CheckResult {
             };
             dims
         };
-        let (w, h) = dims;
         details.push(format!("{name} dimensions: {w}x{h}").into());
         let ((mw, mh), (rw, rh)) = sizes(name);
         if w < mw || h < mh {
