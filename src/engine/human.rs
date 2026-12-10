@@ -71,7 +71,13 @@ pub fn render(
         .partition(|r| catalog::is_service(canonical(r.id)));
 
     for (i, r) in core.iter().enumerate() {
-        print_result(&mut w, c, r, i + 1 == core.len() && services.is_empty());
+        print_result(
+            &mut w,
+            c,
+            r,
+            verbose,
+            i + 1 == core.len() && services.is_empty(),
+        );
     }
     if !services.is_empty() {
         if !core.is_empty() {
@@ -86,7 +92,7 @@ pub fn render(
         let _ = writeln!(w, "{}{} 🔌 Checked Services{}", c.bold, c.cyan, c.reset);
         w.push('\n');
         for (i, r) in services.iter().enumerate() {
-            print_result(&mut w, c, r, i + 1 == services.len());
+            print_result(&mut w, c, r, verbose, i + 1 == services.len());
         }
     }
 
@@ -163,7 +169,7 @@ pub fn render(
     w
 }
 
-fn print_result(w: &mut String, c: &Colors, r: &CheckResult, is_last: bool) {
+fn print_result(w: &mut String, c: &Colors, r: &CheckResult, verbose: bool, is_last: bool) {
     let id = canonical(r.id);
     let category = catalog::category(id).map_or_else(|| r.id.to_uppercase(), str::to_string);
     let label = format!("{}  {:<10}", catalog::icon(&category), category);
@@ -203,6 +209,17 @@ fn print_result(w: &mut String, c: &Colors, r: &CheckResult, is_last: bool) {
                 "  {}                     • {}{}",
                 c.gray,
                 shown(s),
+                c.reset
+            );
+        }
+    }
+    if verbose {
+        for d in &r.details {
+            let _ = writeln!(
+                w,
+                "  {}                  │  {}{}",
+                c.gray,
+                shown(d),
                 c.reset
             );
         }

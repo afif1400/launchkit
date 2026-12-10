@@ -284,6 +284,7 @@ pub fn run(ctx: &Context) -> CheckResult {
 
 fn result(passed: bool, message: String, suggestions: &[&str]) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed,

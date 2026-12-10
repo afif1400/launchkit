@@ -595,22 +595,37 @@ fn structured_data_comes_from_the_page_then_partials_then_the_source() {
     );
 }
 
-/// PORT: seo-verbose-details in tests/parity/known_differences.json.
+/// The verbose human report of one result, without colour.
+fn verbose_report(r: CheckResult) -> String {
+    crate::engine::human::render(&"fixture".into(), &[r], &[], true, false)
+}
+
 #[test]
-fn the_verbose_report_does_not_say_where_structured_data_was_found() {
-    let r = Project::new(
-        "craft",
-        &[(
-            "templates/_partials/head.twig",
-            "{{ craft.seomatic.jsonLd }}",
-        )],
-    )
-    .run(structured_data::run);
-    let text = crate::engine::human::render(&"fixture".into(), &[r], &[], true, false);
+fn the_verbose_report_says_where_structured_data_was_found() {
+    let ld = "{{ craft.seomatic.jsonLd }}";
+    let partial = Project::new("craft", &[("templates/_partials/head.twig", ld)]);
     assert_eq!(
-        text,
-        "\n ✈  Preflight Scan Results\n   Project: fixture\n\n  🔍  SEO        Structured data (JSON-LD)                     ✓ OK\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  1\n\n  ✓ Ready for launch!\n\n"
+        verbose_report(partial.run(structured_data::run)),
+        "\n ✈  Preflight Scan Results\n   Project: fixture\n\n  🔍  SEO        Structured data (JSON-LD)                     ✓ OK\n                    │  Found in: templates/_partials/head.twig\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  1\n\n  ✓ Ready for launch!\n\n"
     );
+    let layout = Project::new("static", &[("site/head.html", ld)]).main_layout("site/head.html");
+    let source = Project::new(
+        "next",
+        &[(
+            "src/pages/about.tsx",
+            r#"const ld = { "@context": "https://schema.org" }"#,
+        )],
+    );
+    let missing = Project::new("static", &[]);
+    assert_eq!(
+        texts(&layout.run(structured_data::run).details),
+        ["Found in: site/head.html"]
+    );
+    assert_eq!(
+        texts(&source.run(structured_data::run).details),
+        ["Found in: src/pages/about.tsx"]
+    );
+    assert!(missing.run(structured_data::run).details.is_empty());
 }
 
 #[test]
@@ -684,13 +699,13 @@ fn rendered_images_are_measured_once_each_with_some_tolerance() {
         )
     };
     let cases = [
-        ((1200, 628), true, "200 OK", (true, false, "prod: ✓")),
-        ((1200, 630), false, "200 OK", (true, false, "prod: ✓")),
-        ((800, 418), true, "200 OK", (false, false, "prod: ✓; og:image below recommended (800x418, recommended 1200x630); twitter:image below recommended (800x418, recommended 1200x600)")),
-        ((100, 50), false, "200 OK", (false, false, "prod: ✓; og:image too small (100x50, min 200x200)")),
-        ((1200, 630), true, "404 Not Found", (false, true, "prod: ✓; og:image could not be verified; twitter:image could not be verified")),
+        ((1200, 628), true, "200 OK", (true, false, "prod: ✓"), &["og:image dimensions: 1200x628", "twitter:image dimensions: 1200x628"][..]),
+        ((1200, 630), false, "200 OK", (true, false, "prod: ✓"), &["og:image dimensions: 1200x630"]),
+        ((800, 418), true, "200 OK", (false, false, "prod: ✓; og:image below recommended (800x418, recommended 1200x630); twitter:image below recommended (800x418, recommended 1200x600)"), &["og:image dimensions: 800x418", "twitter:image dimensions: 800x418"]),
+        ((100, 50), false, "200 OK", (false, false, "prod: ✓; og:image too small (100x50, min 200x200)"), &["og:image dimensions: 100x50"]),
+        ((1200, 630), true, "404 Not Found", (false, true, "prod: ✓; og:image could not be verified; twitter:image could not be verified"), &[]),
     ];
-    for (i, ((w, h), twitter, status, (passed, inconclusive, message))) in
+    for (i, ((w, h), twitter, status, (passed, inconclusive, message), details)) in
         cases.into_iter().enumerate()
     {
         let (base, requests) = image_host(status, png(w, h));
@@ -707,6 +722,7 @@ fn rendered_images_are_measured_once_each_with_some_tolerance() {
             (r.passed, r.inconclusive, r.message.as_str()),
             (passed, inconclusive, message)
         );
+        assert_eq!(texts(&r.details), details);
         assert_eq!(requests.load(Ordering::SeqCst), 1);
     }
 }
@@ -737,6 +753,27 @@ fn local_social_images_stand_in_for_the_tags_and_are_measured() {
             vec!["Use 1200x630 for OG images, 1200x600 for Twitter"]
         )
     );
+    assert_eq!(
+        verbose_report(r),
+        "\n ✈  Preflight Scan Results\n   Project: fixture\n\n  📱  SOCIAL     OG & Twitter cards configured                 ⚠ WARN\n                    └─ og:image too small (100x50, min 200x200)\n                       • Use 1200x630 for OG images, 1200x600 for Twitter\n                    │  og:image dimensions: 100x50\n                    │  twitter:image dimensions: 1200x600\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  0    ⚠ Warnings: 1\n\n  ⚠ Review warnings before launch\n\n"
+    );
+}
+
+#[test]
+fn an_image_url_that_cannot_be_fetched_says_why_in_the_details() {
+    let layout = r#"<meta property="og:image" content="http://127.0.0.1:9/og.png"><meta property="og:url" content="/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary">"#;
+    let r = Project::new("static", &[("index.html", layout)]).run(og_twitter::run);
+    assert_eq!(
+        (r.passed, texts(&r.details)),
+        (
+            false,
+            vec!["og:image fetch error: fetch http://127.0.0.1:9/og.png: Get \"http://127.0.0.1:9/og.png\": refusing to connect to private or loopback address: 127.0.0.1"]
+        )
+    );
+}
+
+fn texts(details: &[crate::engine::GoString]) -> Vec<&str> {
+    details.iter().map(|d| d.as_str().unwrap()).collect()
 }
 
 fn riff(chunks: &[u8]) -> Vec<u8> {

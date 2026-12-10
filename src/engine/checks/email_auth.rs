@@ -80,6 +80,7 @@ fn verdict(
     (dmarc, dmarc_domain): (&Found, &str),
 ) -> CheckResult {
     let mut result = CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed: false,
@@ -174,6 +175,7 @@ fn verdict(
 
 fn skipped(message: String) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed: false,

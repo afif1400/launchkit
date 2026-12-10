@@ -27,24 +27,26 @@ pub fn run(ctx: &Context) -> CheckResult {
     }) {
         return r;
     }
+    let found = |message: &str, file: &[u8]| CheckResult {
+        details: vec![[b"Found in: ", file].concat().into()],
+        ..verdict(ID, TITLE, true, message, &[])
+    };
     let layout = main_layout(ctx);
     if !layout.is_empty()
         && read_project_file(ctx.root, layout).is_some_and(|c| has_structured_data(&c))
     {
-        return verdict(ID, TITLE, true, FOUND, &[]);
+        return found(FOUND, layout);
     }
-    if PARTIALS
+    if let Some(partial) = PARTIALS
         .iter()
-        .filter_map(|rel| read_source_file(&ctx.root.join(rel)).ok())
-        .any(|c| has_structured_data(&c))
+        .find(|rel| read_source_file(&ctx.root.join(rel)).is_ok_and(|c| has_structured_data(&c)))
     {
-        return verdict(ID, TITLE, true, &format!("{FOUND} (in partial)"), &[]);
+        return found(&format!("{FOUND} (in partial)"), partial.as_bytes());
     }
-    if ServiceScan::new(ctx.root, ctx.config, &ctx.tracked, None, &[])
-        .code_match(&SOURCE_SEARCH)
-        .is_ok()
+    if let Ok(m) =
+        ServiceScan::new(ctx.root, ctx.config, &ctx.tracked, None, &[]).code_match(&SOURCE_SEARCH)
     {
-        return verdict(ID, TITLE, true, FOUND, &[]);
+        return found(FOUND, &m.file);
     }
     verdict(
         ID,

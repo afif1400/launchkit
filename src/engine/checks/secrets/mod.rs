@@ -441,6 +441,7 @@ fn result(w: Walk, git: &Status) -> CheckResult {
     let incomplete =
         coverage.unreadable > 0 || !skipped_source.is_empty() || matches!(git, Status::Failed(_));
     let mut r = CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed: false,

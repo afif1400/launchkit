@@ -310,6 +310,7 @@ pub fn run(ctx: &Context) -> CheckResult {
     }
 
     let result = |passed: bool, message: String, suggestions: &[&str]| CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed,

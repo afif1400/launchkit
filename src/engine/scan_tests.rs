@@ -185,6 +185,7 @@ fn writes_strings_as_encoding_json_does() {
 
 fn result(passed: bool, severity: Severity) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: "debug_statements",
         title: "Debug statements",
         passed,
@@ -410,6 +411,58 @@ fn renders_services_and_useful_passed_messages() {
     ]
     .join("\n");
     assert_eq!(text, want);
+}
+
+#[test]
+fn only_the_verbose_report_prints_detail_lines_after_the_suggestions() {
+    let r = CheckResult {
+        id: "og_twitter",
+        title: "OG & Twitter cards configured",
+        message: "og:image too small (10x10, min 200x200)".into(),
+        suggestions: vec!["Use 1200x630 for OG images, 1200x600 for Twitter".into()],
+        details: vec![
+            "og:image dimensions: 10x10".into(),
+            b"a\x1b\xffb"[..].into(),
+        ],
+        ..result(false, Severity::Warn)
+    };
+    let row = [
+        "  📱  SOCIAL     OG & Twitter cards configured                 ⚠ WARN",
+        "                    └─ og:image too small (10x10, min 200x200)",
+        "                       • Use 1200x630 for OG images, 1200x600 for Twitter",
+    ];
+    let tail = [
+        "",
+        "  ────────────────────────────────────────────────────────",
+        "",
+        "  ✓ Passed:  0    ⚠ Warnings: 1",
+        "",
+        "  ⚠ Review warnings before launch",
+        "",
+        "",
+    ];
+    let head = ["", " ✈  Preflight Scan Results", "   Project: demo", ""];
+    let render = |verbose| {
+        human::render(
+            &"demo".into(),
+            std::slice::from_ref(&r),
+            &[],
+            verbose,
+            false,
+        )
+    };
+    let details = [
+        "                    │  og:image dimensions: 10x10",
+        "                    │  ab",
+    ];
+    assert_eq!(render(false), [&head[..], &row, &tail].concat().join("\n"));
+    assert_eq!(
+        render(true),
+        [&head[..], &row, &details, &tail].concat().join("\n")
+    );
+    assert!(
+        !report::json(&"demo".into(), "0.1.0", &[], std::slice::from_ref(&r)).contains("details")
+    );
 }
 
 #[test]

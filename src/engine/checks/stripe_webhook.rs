@@ -357,6 +357,7 @@ fn text(s: &[u8]) -> String {
 
 fn result(passed: bool, message: String, suggestions: Vec<String>) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed,

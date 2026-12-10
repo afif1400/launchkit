@@ -8,6 +8,7 @@ use std::path::{Component, Path, PathBuf};
 
 pub fn run(ctx: &Context) -> CheckResult {
     let mut result = CheckResult {
+        details: Vec::new(),
         id: "license",
         title: "LICENSE file",
         passed: false,

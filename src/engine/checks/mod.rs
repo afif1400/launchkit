@@ -133,6 +133,9 @@ pub struct CheckResult {
     pub evidence_level: Option<Evidence>,
     #[serde(skip_serializing_if = "Vec::is_empty", serialize_with = "go_strings")]
     pub suggestions: Vec<GoString>,
+    /// Lines the verbose human report prints under the result. Never in JSON.
+    #[serde(skip)]
+    pub details: Vec<GoString>,
 }
 
 fn is_zero(n: &usize) -> bool {
@@ -332,6 +335,7 @@ pub fn inconclusive_result(
     reason: &str,
 ) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id,
         title,
         passed: false,
@@ -543,6 +547,7 @@ pub fn guarded(
             .or_else(|| payload.downcast_ref::<&str>().map(|s| s.to_string()))
             .unwrap_or_default();
         CheckResult {
+            details: Vec::new(),
             id,
             title,
             passed: false,
