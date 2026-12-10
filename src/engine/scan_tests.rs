@@ -482,13 +482,18 @@ fn a_scan_lists_the_tracked_files_once() {
     };
     git(&["init", "-q"]);
     git(&["add", "."]);
-    walk::LISTINGS.set(0);
+    let root = tmp.path().canonicalize().unwrap();
+    let listings = || {
+        let all = walk::LISTINGS.lock().unwrap();
+        all.iter()
+            .filter(|p| p.canonicalize().is_ok_and(|p| p == root))
+            .count()
+    };
     run(
         tmp.path(),
         &["--only", "debug_statements,structured_data,sentry"],
     );
-    assert_eq!(walk::LISTINGS.get(), 1);
-    walk::LISTINGS.set(0);
+    assert_eq!(listings(), 1);
     run(tmp.path(), &["--only", "env_parity,license"]);
-    assert_eq!(walk::LISTINGS.get(), 0);
+    assert_eq!(listings(), 1);
 }
