@@ -1604,15 +1604,6 @@
     "tests": []
   },
   {
-    "id": "scan-refuses-unported-checks",
-    "reason": "launchkit __scan runs only ported checks and exits 64 when the selection holds any other. Example: --only debug_statements,ssl with a production URL exits 64 where the reference runs both checks.",
-    "changes_exit": true,
-    "cases": [],
-    "tests": [
-      "refuses_checks_that_are_not_ported"
-    ]
-  },
-  {
     "id": "glob-work-budget",
     "reason": "doublestar copies the pattern for every alternative it tries, so an ignore glob with deep or repeated {a,b} groups makes Go run for minutes or die with a stack overflow (8 MiB config: Go killed at 30 s or exit 2 at 1.1 GiB). Rust gives each match 4 KiB of work, the pattern's length plus 32 per call, with each matcher step (a * retry or a character-class scan) costing 1/16 of a byte, and a match that runs out matches nothing. So a glob over 4 KiB, one whose {a,b} groups expand more than about 60 times for one path, or one that needs more than about 65,000 steps for one path, never ignores a file where Go might. No real ignore glob comes close: {a,b}/{c,d}/{e,f}/{g,h}/*.js spends under 2 KiB.",
     "changes_exit": true,
@@ -1900,6 +1891,33 @@
     "cases": [],
     "tests": [
       "record_text_is_cut_at_whole_characters_and_bad_bytes_read_as_one_mark"
+    ]
+  },
+  {
+    "id": "index-now-key-outside-project",
+    "reason": "The IndexNow check looks for the configured key file only inside the project. A key such as ../secret made the other engine read ../secret.txt beside the project and pass on it (measured: \"IndexNow key file found at ../secret.txt\" against \"IndexNow key file not found\"). A key that leaves the project now names no file (src/engine/checks/index_now.rs configured_key_file).",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_key_that_leaves_the_project_reads_nothing_outside_it"
+    ]
+  },
+  {
+    "id": "index-now-probes-exempt-only-the-local-site",
+    "reason": "The IndexNow key probe asks each base with Site::client_for, as the well-known file checks do: only a configured local site gets the client that may reach it, so a public staging or production host or a parent domain cannot redirect the probe to the local site. The other engine uses the exempting client for every base. Every corpus site is local, so no case changes (see well-known-probes-exempt-only-the-local-site).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_public_base_cannot_redirect_the_key_probe_to_the_local_site"
+    ]
+  },
+  {
+    "id": "index-now-key-bytes-not-utf8",
+    "reason": "A !!binary IndexNow key that is not UTF-8 names no key file in the web roots; the probe still asks for it, escaped byte by byte. The other engine also looks for a file with those bytes in its name, which only a Linux file system can hold. Messages show each such byte as U+FFFD, as the JSON report does (see config-path-bytes-in-message).",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_key_that_is_not_utf8_names_no_file"
     ]
   }
 ]

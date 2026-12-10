@@ -238,6 +238,25 @@ NETWORK_CASES = {
 }
 
 
+# Cases for the IndexNow key probe and the Stripe webhook route.
+INDEXNOW_KEY = "0123456789abcdef0123456789abcdef"
+KEY_PATH = f"/{INDEXNOW_KEY}.txt"
+KEY_CASES = {
+    "key-served": {KEY_PATH: (200, TEXT, INDEXNOW_KEY)},
+    "key-bom-spaced": {KEY_PATH: (200, TEXT, "\ufeff  " + INDEXNOW_KEY + "\r\n")},
+    "key-wrong": {KEY_PATH: (200, TEXT, INDEXNOW_KEY[::-1])},
+    "key-redirected": {KEY_PATH: (301, {"Location": "/c/key-redirected/k.txt"}, ""), "/k.txt": (200, TEXT, INDEXNOW_KEY)},
+    "key-to-dead": {KEY_PATH: (302, {"Location": "{dead}/k.txt"}, "")},
+    "key-challenge": {KEY_PATH: (200, {**HTML, "cf-mitigated": "challenge"}, "<html></html>")},
+    "key-challenge-title": {KEY_PATH: (200, HTML, "<html><head><title>Just a moment...</title></head></html>")},
+    "key-escaped": {"/a%20b%3Fc%2Fd%23e.txt": (200, TEXT, "a b?c/d#e")},
+    "key-padded": {KEY_PATH: (200, TEXT, INDEXNOW_KEY + " " * BIG)},
+    "key-gone": {KEY_PATH: (410, TEXT, "")},
+    "key-rate-limited": {KEY_PATH: (429, TEXT, "")},
+    "webhook-post-only": {"*": (405, TEXT, "Method Not Allowed")},
+}
+
+
 CASES = {
     **NETWORK_CASES,
     "present": {**FILES},
@@ -309,6 +328,7 @@ CASES = {
     "deep-json": every_file((200, TEXT, "[" * 300 + "]" * 300)),
     "short-llms": {"/llms.txt": (200, TEXT, "plain words only\n")},
     **PAGE_CASES,
+    **KEY_CASES,
     **SEO_CASES,
 }
 

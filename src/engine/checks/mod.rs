@@ -20,6 +20,9 @@ mod health_endpoint_tests;
 pub mod image_optimization;
 #[cfg(test)]
 mod image_optimization_tests;
+pub mod index_now;
+#[cfg(test)]
+mod index_now_tests;
 pub mod lang;
 pub mod legal_pages;
 #[cfg(test)]
@@ -43,6 +46,9 @@ pub mod sitemap;
 pub mod ssl;
 #[cfg(test)]
 mod ssl_tests;
+pub mod stripe_webhook;
+#[cfg(test)]
+mod stripe_webhook_tests;
 pub mod structured_data;
 pub mod viewport;
 pub mod vulnerability;
@@ -476,6 +482,16 @@ const PORTED: &[Check] = &[
         id: "www_redirect",
         title: "WWW redirect",
         run: www_redirect::run,
+    },
+    Check {
+        id: "index_now",
+        title: "IndexNow key file",
+        run: index_now::run,
+    },
+    Check {
+        id: "stripe",
+        title: "Stripe",
+        run: stripe_webhook::run,
     },
 ];
 

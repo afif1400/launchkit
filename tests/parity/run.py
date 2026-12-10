@@ -12,7 +12,8 @@ byte-identical, except that the JSON report may carry or leave out the
 top-level engine_revision and cli_version strings (Go reads the revision
 from its build info; Rust leaves it out). Exits 0 to 2 must carry a report
 (valid JSON in JSON mode) and 64 counts only where the config golden
-expects it; any other exit, a signal death, or a run over 2 GiB RSS or 30 s
+expects it, or, under --only, where both engines say no enabled check
+matches; any other exit, a signal death, or a run over 2 GiB RSS or 30 s
 is a DIFF. A Ctrl-C one second into a slow scan, and one while a large
 config loads, must print exactly `Scan cancelled.` and exit 130 in both.
 
@@ -68,6 +69,7 @@ ENGINES = {"go": [str(BIN / f"launchkit-engine{EXE}"), "scan"], "rust": [str(BIN
 METADATA = re.compile(rb'^  "(?:engine_revision|cli_version)": "(?:[^"\\\n]|\\.)*",\n', re.M)
 REPORTED = {0, 1, 2}
 CANCELLED = b"\nScan cancelled.\n"
+NO_MATCH = b"no enabled checks match --only"
 LIMIT_MIB, LIMIT_S = 2048, 30
 ENV = {**os.environ, "NO_COLOR": "1", "PREFLIGHT_NO_UPDATE_CHECK": "1"}
 
@@ -185,12 +187,13 @@ def outcome(r, json):
     return r.code, stripped if n == len(dropped) else r.stdout, r.stderr, dumps(doc)
 
 
-def compare(name, path, only, usage=(), env=None):
+def compare(name, path, only, usage=(), env=None, narrowed=False):
     same = True
     for mode, extra in (("json", ["--ci", "--format", "json"]), ("human", [])):
         json = mode == "json"
-        allowed = REPORTED | ({64} if mode in usage else set())
         results = {e: run([*ENGINES[e], "--only", only, *extra, "."], path, env=env) for e in ENGINES}
+        unmatched = narrowed and all(r.code == 64 and NO_MATCH in r.stderr for r in results.values())
+        allowed = REPORTED | ({64} if mode in usage or unmatched else set())
         problems = {e: problem(r, json, allowed) for e, r in results.items()}
         go, rust = (outcome(results[e], json) for e in ENGINES)
         if go != rust or any(problems.values()):
@@ -274,8 +277,9 @@ def main():
     parser.add_argument("--skip-repos", action="store_true", help="leave out the pinned repositories")
     parser.add_argument("--repos-dir", type=Path, help="where the pinned repositories are fetched and kept")
     parser.add_argument("--runs", type=int, default=0, help="timed runs per engine on each pinned repository")
+    parser.add_argument("--only", help="comma-separated IDs to run instead of every ported check and service")
     opts = parser.parse_args()
-    only = ported()
+    only = opts.only or ported()
 
     site = fixture_site.start()
     zone = fixture_zone.start()
@@ -290,6 +294,7 @@ def main():
         found.update(corpora.build_well_known(tmp / "corpus"))
         found.update(corpora.build_site(tmp / "corpus", site))
         found.update(corpora.build_network(tmp / "corpus", site))
+        found.update(corpora.build_index_now_stripe(tmp / "corpus", site))
         found.update(corpora.build_pages(tmp / "corpus"))
         found.update(corpora.build_seo(tmp / "corpus", site))
         found.update(corpora.build_self(tmp))
@@ -299,15 +304,15 @@ def main():
         found.update(configs)
         repos = {} if opts.skip_repos else corpora.build_repos((opts.repos_dir or tmp / "repos").resolve())
         found.update(repos)
-        results = [compare(name, path, only, usage.get(name, ()), envs.get(name)) for name, path in found.items()]
+        results = [compare(name, path, only, usage.get(name, ()), envs.get(name), bool(opts.only)) for name, path in found.items()]
         for name, (path, want, code) in mail_labeled.items():
             want = loads(dumps(want).replace("{dns}", zone.address))
             results.append(labeled(name, path, "email_auth", want, code))
-        results.append(cancel(corpora.build_slow(tmp), only, 1.0))
-        results.append(cancel(corpora.build_slow_config(tmp), only, 0.1))
+        results.append(cancel(corpora.build_slow(tmp), ported(), 1.0))
+        results.append(cancel(corpora.build_slow_config(tmp), ported(), 0.1))
         if os.name != "nt":
             slow, slow_path = corpora.build_slow_audit(tmp, tmp / "audit-bin")
-            results.append(cancel(slow, only, 1.0, {**ENV, "PATH": slow_path}))
+            results.append(cancel(slow, ported(), 1.0, {**ENV, "PATH": slow_path}))
         fast = perf(repos, only, opts.runs) if opts.runs and repos else True
     site.close()
     zone.close()

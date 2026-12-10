@@ -1065,6 +1065,175 @@ def build_network(root, site):
     return corpora
 
 
+KEY = "0123456789abcdef0123456789abcdef"
+OTHER_KEY = KEY[::-1]
+
+
+def index_now_config(key=KEY, production="", staging="", extra=""):
+    urls = "".join(f"  {k}: {v}\n" for k, v in (("staging", staging), ("production", production)) if v)
+    return CONFIG + extra + f'checks:\n  indexNow:\n    enabled: true\n    key: "{key}"\n' + ("urls:\n" + urls if urls else "")
+
+
+IN_JOB = {"app/jobs/index_now_job.rb": "class IndexNowJob; end\n"}
+INDEX_NOW_SOURCE = {
+    **{f"key-{r or 'top'}": {f"{r}/{KEY}.txt".lstrip("/"): KEY + "\n"} for r in ("public", "static", "web", "www", "dist", "build", "_site", "out", "")},
+    "key-well-known": {f"build/.well-known/{KEY}.txt": f"  {KEY}  "},
+    "key-wrong-content": {f"public/{KEY}.txt": "something else"},
+    "key-other-hex": {f"www/{OTHER_KEY}.txt": OTHER_KEY, f"www/{'f' * 32}.txt": "x"},
+    "key-hex-order": {f"public/{'b' * 32}.txt": "b" * 32, f"public/{'a' * 32}.txt": "a" * 32, f"static/{'0' * 32}.txt": "0" * 32},
+    "key-hex-upper": {f"public/{'A' * 32}.txt": "A" * 32},
+    "key-hex-dir": {f"public/{'c' * 32}.txt/x": "x"},
+    "rails-service": {"app/services/indexnow_service.rb": "x"},
+    "laravel-job": {"app/Jobs/IndexNowJob.php": "x"},
+    "django": {"indexnow.py": "x"},
+    "phoenix": {"lib/shop_web/services/index_now.ex": "x", "lib/a_web/other.ex": "x"},
+    "express": {"src/services/indexnow.ts": "x"},
+    "aspnet": {"Services/IndexNowService.cs": "x"},
+    "controller-live": {"app/controllers/seo_controller.rb": "def key\n  render plain: IndexNow.key\nend\n",
+                        "app/controllers/a_controller.rb": "# indexnow later\n"},
+    "controller-commented": {"app/Http/Controllers/SeoController.php": "<?php // index_now soon\n/* IndexNow */\n"},
+    "controller-subdir": {"app/controllers/admin/index_now.rb": "IndexNow"},
+    "routes-live": {"routes/web.php": "<?php Route::get('/indexnow', fn () => 1);\n"},
+    "routes-commented": {"config/urls.py": "# path('indexnow', key)\n", "urls.py": "urlpatterns = []\n"},
+    "env-set": {".env.local": f"INDEXNOW_KEY={KEY}\n"},
+    "env-export-quoted": {".env.production": f"  export INDEXNOW_KEY = \"{KEY}\"\n"},
+    "env-empty": {".env": "INDEXNOW_KEY=\nINDEXNOW_KEY= # none\n", ".env.example": "INDEXNOW_KEY=''\n"},
+    "env-other-file": {".env.staging": f"INDEXNOW_KEY={KEY}\n"},
+    "next-route": {"app/[key].txt/route.ts": "x"},
+    "remix-route": {"app/routes/$key[.]txt.tsx": "x"},
+    "nuxt-api": {"server/api/indexnow.js": "x"},
+    "gem": {"Gemfile": "source 'https://rubygems.org'\ngem 'index_now'\n"},
+    "gem-commented": {"Gemfile": "# gem 'indexnow'\n"},
+    "npm": {"package.json": '{"devDependencies": {"@acme/index-now": "1"}}'},
+    "npm-description": {"package.json": '{"description": "IndexNow pings", "dependencies": {}}'},
+    "composer": {"composer.json": '{"require": {"vendor/craft-IndexNow": "^1"}}'},
+    "source-go": {"internal/web/handlers.go": f'package web\nconst k = "{KEY}"\n', "internal/web/catalog.go": "// IndexNow\n"},
+    "source-commented": {"cmd/x.go": f"// mux.Handle(\"/{KEY}.txt\")\n", "lib/k.rb": f"# KEY = '{KEY}'\n",
+                         "src/k.ts": f"/* {KEY} */\n"},
+    "source-skipped-dirs": {f"src/{d}/k.js": f"const k = '{KEY}'\n" for d in ("node_modules", "vendor", "testdata", ".git")},
+    "source-other-ext": {"app/k.txt": KEY, "lib/k.jsx": KEY, "server/K.PY": f"K = '{KEY}'\n"},
+    "nothing": {},
+}
+STRIPE_ENV = "STRIPE_SECRET_KEY=" + "sk_" + "test_fixture\nSTRIPE_WEBHOOK_SECRET=" + "whsec_" + "fixture\n"
+STRIPE_INIT = {".env": STRIPE_ENV, "src/pay.js": "const stripe = new Stripe(key)\n"}
+STRIPE_SOURCE = {
+    "nothing": {},
+    "env-only": {".env": STRIPE_ENV},
+    "init-only": {"src/pay.js": "const stripe = new Stripe(key)\n"},
+    "all-keys": {".env": STRIPE_ENV + "STRIPE_PUBLISHABLE_KEY=" + "pk_" + "test_fixture\n", "src/pay.js": "require('stripe')\n"},
+    "documented": {".env.example": "STRIPE_SECRET_KEY=\nSTRIPE_KEY=\n", ".env.sample.local": "STRIPE_WEBHOOK_SECRET=x\n",
+                   "app/pay.py": "stripe.api_key = os.environ['K']\n"},
+    "placeholder": {".env": "STRIPE_SECRET=your_key_here\n", ".env.local": "STRIPE_API_KEY=${STRIPE}\n",
+                    "lib/pay.rb": "Stripe.api_key = ENV['K']\n"},
+    "cashier-names": {".env": "STRIPE_KEY=pk\nSTRIPE_SECRET=sk\n", "composer.json": '{"require": {"laravel/cashier": "^15"}}'},
+    "prefixed-publishable": {".env": STRIPE_ENV + "VITE_STRIPE_PUBLIC_KEY=pk\n", "go.mod": "require github.com/stripe/stripe-go/v82 v82.0.0\n"},
+    "longer-names": {".env": "STRIPE_SECRET_KEY_OLD=sk\nMY_STRIPE_SECRET_KEY=sk\n# STRIPE_SECRET_KEY=sk\nSTRIPE_SECRET_KEY\n"},
+    "unterminated-quote": {".env": "STRIPE_SECRET_KEY=\"sk\n", "src/a.ts": "import Stripe from 'stripe'\n"},
+    "gemfile": {".env": STRIPE_ENV, "Gemfile": "gem 'pay'\n"},
+    "gemfile-commented": {".env": STRIPE_ENV, "Gemfile": "# gem 'stripe'\n"},
+    "gemfile-lock": {".env": STRIPE_ENV, "Gemfile.lock": "GEM\n  specs:\n    stripe (12.1.0)\n"},
+    "npm-scoped": {".env": STRIPE_ENV, "package.json": '{"dependencies": {"@stripe/stripe-js": "^4"}}'},
+    "npm-description": {".env": STRIPE_ENV, "package.json": '{"description": "Stripe: payments", "dependencies": {}}'},
+    "requirements": {".env": STRIPE_ENV, "requirements.txt": "dj-stripe>=2\n"},
+    "pyproject": {".env": STRIPE_ENV, "pyproject.toml": '[project]\ndescription = "stripe = yes"\ndependencies = ["stripe>=9"]\n'},
+    "pyproject-prose": {".env": STRIPE_ENV, "pyproject.toml": '[project]\ndescription = "uses stripe"\nname = "stripe"\n'},
+    "pipfile": {".env": STRIPE_ENV, "Pipfile": "[packages]\nstripe = '*'\n"},
+    "php-client": {".env": STRIPE_ENV, "src/Pay.php": "<?php $c = new \\Stripe\\StripeClient($k);\n"},
+    "ruby-hash-comment": {".env": STRIPE_ENV, "app/pay.rb": "# Stripe.api_key = k\n", "src/x.js": "#!/usr/bin/env node\n"},
+    "js-hash-line": {".env": STRIPE_ENV, "src/pay.js": "#!/usr/bin/env node\n# Stripe(k)\n"},
+    "todo-comment": {".env": STRIPE_ENV, "src/pay.go": "// TODO: call Stripe() here\n/* stripe.Key = k */\n"},
+    "dependency-trees": {".env": STRIPE_ENV, "node_modules/stripe/index.js": "new Stripe(k)\n",
+                         "vendor/stripe/x.go": "stripe.Key = k\n", "src/a_vendor_x.go": "package a\n"},
+    "env-symlink": {"real.env": STRIPE_ENV, "src/pay.js": "Stripe(k)\n"},
+}
+
+
+def stripe_config(url=None, production="", declared=True, extra=""):
+    block = "checks:\n  stripeWebhook:\n    enabled: true\n" + (f'    url: "{url}"\n' if url is not None else "")
+    services = "services:\n  stripe:\n    declared: true\n" if declared else ""
+    urls = f"urls:\n  production: {production}\n" if production else ""
+    return CONFIG + extra + block + services + urls
+
+
+def build_index_now_stripe(root, site):
+    """IndexNow and Stripe: offline source cases, and the fixture site
+    answering the key probe and the webhook URL every way it can."""
+    corpora = {}
+
+    def add(name, files, config):
+        corpora[name] = tree(root / name, files, config)
+        return corpora[name]
+
+    for name, files in INDEX_NOW_SOURCE.items():
+        add(f"in-{name}", files, index_now_config())
+    add("in-no-key", {}, index_now_config(key=""))
+    add("in-no-key-hex", {f"out/{OTHER_KEY}.txt": OTHER_KEY}, index_now_config(key=""))
+    add("in-escaped-key-file", {"public/a b#c.txt": "a b#c"}, index_now_config(key="a b#c"))
+    add("in-disabled", {}, CONFIG + "checks:\n  indexNow:\n    enabled: false\n    key: x\n")
+    add("in-ignored", {}, index_now_config(extra="ignore: [indexnow]\n"))
+    url = site.url
+    live = {
+        "served": (IN_JOB, url("key-served"), ""),
+        "bom-spaced": ({}, url("key-bom-spaced"), ""),
+        "wrong": ({}, url("key-wrong"), ""),
+        "redirected": ({}, url("key-redirected"), ""),
+        "to-dead": (IN_JOB, url("key-to-dead"), ""),
+        "challenge": (IN_JOB, url("key-challenge"), ""),
+        "challenge-title": ({}, url("key-challenge-title"), ""),
+        "padded": ({}, url("key-padded"), ""),
+        "gone": ({}, url("key-gone"), ""),
+        "rate-limited": ({}, url("key-rate-limited"), ""),
+        "rate-limited-source": (IN_JOB, url("key-rate-limited"), ""),
+        "absent": ({}, url("absent"), ""),
+        "absent-with-job": (IN_JOB, url("absent"), ""),
+        "absent-with-file": ({f"public/{KEY}.txt": KEY}, url("absent"), ""),
+        "catchall": ({}, url("catchall-text"), ""),
+        "blocked": ({}, url("blocked"), ""),
+        "blocked-with-job": (IN_JOB, url("blocked"), ""),
+        "home-challenge": ({}, url("challenge"), ""),
+        "server-error": ({}, url("server-error-home"), ""),
+        "down": ({}, site.dead_url, ""),
+        "down-with-file": ({f"public/{KEY}.txt": KEY}, site.dead_url, ""),
+        "staging-absent-prod-served": ({}, url("key-served"), url("absent")),
+        "staging-served-prod-absent": ({}, url("absent"), url("key-served")),
+        "staging-blocked-prod-absent": ({}, url("absent"), url("blocked")),
+        "staging-challenge-prod-blocked": ({}, url("blocked"), url("key-challenge")),
+        "staging-challenge-prod-wrong": ({}, url("key-wrong"), url("key-challenge-title")),
+        "staging-down-prod-served": ({}, url("key-served") + "/", site.dead_url),
+        "staging-only": ({}, "", url("key-served")),
+        "same-url-twice": ({}, url("key-served"), url("key-served") + "/"),
+    }
+    for name, (files, production, staging) in live.items():
+        add(f"in-site-{name}", files, index_now_config(production=production, staging=staging))
+    add("in-site-escaped", {}, index_now_config(key="a b?c/d#e", production=url("key-escaped")))
+    add("in-site-no-key", {}, index_now_config(key="", production=url("key-served")))
+
+    for name, files in STRIPE_SOURCE.items():
+        add(f"stripe-{name}", files, stripe_config())
+    os.symlink("real.env", corpora["stripe-env-symlink"] / ".env")
+    add("stripe-not-declared", STRIPE_INIT, stripe_config(declared=False))
+    add("stripe-ignored", STRIPE_INIT, stripe_config(extra="ignore: [stripe]\n"))
+    add("stripe-webhook-disabled", STRIPE_INIT, CONFIG + "checks:\n  stripeWebhook:\n    enabled: false\n"
+        "services:\n  stripe:\n    declared: true\n")
+    hooks = {
+        "post-only": (url("webhook-post-only") + "/webhooks/stripe", url("absent")),
+        "missing": (url("absent") + "/webhooks/stripe", url("absent")),
+        "blocked": (url("blocked") + "/webhooks/stripe", url("absent")),
+        "server-error": (url("server-error-home") + "/webhooks/stripe", url("absent")),
+        "redirect-to-dead": (url("redirects") + "/llms.txt", url("absent")),
+        "redirect-to-404": (url("redirects") + "/humans.txt", url("absent")),
+        "down": (site.dead_url + "/webhooks/stripe", url("absent")),
+        "host-not-configured": (url("webhook-post-only") + "/webhooks/stripe", ""),
+        "no-scheme": (url("webhook-post-only").split("://")[1] + "/webhooks/stripe", url("absent")),
+        "empty": ("", url("absent")),
+        "no-url-key": (None, url("absent")),
+    }
+    for name, (hook, production) in hooks.items():
+        add(f"stripe-webhook-{name}", STRIPE_INIT, stripe_config(url=hook, production=production))
+    add("stripe-webhook-failing-project", {}, stripe_config(url=url("absent") + "/x", production=url("absent")))
+    return corpora
+
+
 SERVICE_IDS = re.findall(r'^        id: "(\w+)"', (REPO / "src/engine/catalog_services.rs").read_text(), re.M)
 # One env name per service, the way a project names it.
 SERVICE_ENV = {
@@ -1247,6 +1416,9 @@ def build_parity(root):
     return corpora
 
 
+REPO_CHECKS = f"checks:\n  indexNow:\n    enabled: true\n    key: {KEY}\n  stripeWebhook:\n    enabled: true\n"
+
+
 def build_repos(repos_dir):
     corpora = {}
     for name, url, sha in REPOS:
@@ -1259,7 +1431,7 @@ def build_repos(repos_dir):
         head = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
         if head != sha:
             raise RuntimeError(f"{name}: HEAD {head}, want {sha}")
-        write(path, "preflight.yml", services_config())
+        write(path, "preflight.yml", services_config([*SERVICE_IDS, "stripe"], REPO_CHECKS))
         corpora[f"repo-{name}"] = path
     return corpora
 
