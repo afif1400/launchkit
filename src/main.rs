@@ -6,9 +6,10 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     env,
     error::Error,
+    ffi::OsString,
     fs, io,
     path::{Path, PathBuf},
-    process::{Command, ExitCode, Stdio},
+    process::ExitCode,
 };
 
 mod engine;
@@ -337,16 +338,6 @@ fn render(scan: &Scan, baseline: Option<&Scan>, scan_code: i32, gate: Option<i32
         body = body
     )
 }
-fn engine() -> Result<Command> {
-    let path =
-        env::current_exe()?.with_file_name(format!("launchkit-engine{}", env::consts::EXE_SUFFIX));
-    if !path.is_file() {
-        return Err(
-            "Scanner engine missing. Run make build and keep both executables together.".into(),
-        );
-    }
-    Ok(Command::new(path))
-}
 fn review(args: Review) -> Result<i32> {
     let baseline = args
         .baseline
@@ -357,22 +348,20 @@ fn review(args: Review) -> Result<i32> {
         .map(decode)
         .transpose()?;
     let project = args.project.canonicalize()?;
-    let mut cmd = engine()?;
-    cmd.current_dir(&project)
-        .args(["scan", "--ci", "--format", "json"])
-        .stderr(Stdio::inherit());
+    let mut scan_args: Vec<OsString> = vec!["--ci".into(), "--format".into(), "json".into()];
     if let Some(ids) = args.only {
-        cmd.args(["--only", &ids]);
+        scan_args.extend(["--only".into(), ids.into()]);
     }
     if let Some(ids) = args.skip {
-        cmd.args(["--skip", &ids]);
+        scan_args.extend(["--skip".into(), ids.into()]);
     }
-    let out = cmd.output()?;
-    let code = out.status.code().unwrap_or(130);
+    scan_args.extend(["--".into(), project.clone().into()]);
+    let mut stdout = Vec::new();
+    let code: i32 = engine::scan_command(&scan_args, &mut stdout, &mut io::stderr(), false).into();
     if !matches!(code, 0..=2) {
         return Ok(code);
     }
-    let scan = decode(&out.stdout)?;
+    let scan = decode(&stdout)?;
     if baseline.as_ref().is_some_and(|b| b.project != scan.project) {
         return Err("Baseline project name differs from current scan".into());
     }
@@ -384,7 +373,7 @@ fn review(args: Review) -> Result<i32> {
     let tmp = tempfile::Builder::new()
         .prefix(".pending-")
         .tempdir_in(&history)?;
-    fs::write(tmp.path().join("scan.json"), &out.stdout)?;
+    fs::write(tmp.path().join("scan.json"), &stdout)?;
     let gate = baseline
         .as_ref()
         .filter(|_| args.gate_changes)
@@ -457,7 +446,7 @@ fn run() -> Result<i32> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     match args.first().and_then(|v| v.to_str()) {
         None | Some("--help" | "-h" | "help") if args.len() <= 1 => {
-            println!("Launchkit · launch readiness\n\n  init              Configure checks\n  skill             Install the project agent skill\n  checks            List checks and integrations\n  scan              Run checks in the terminal or CI\n  review [project]   Save a local HTML and JSON report (see review --help)\n  runs [directory]   List local reports, newest first\n  ignore / unignore  Manage check selection\n  auth / history     Access the optional Preflight service\n  completion         Generate engine CLI completions");
+            println!("Launchkit · launch readiness\n\n  init              Configure checks\n  skill             Install the project agent skill\n  checks            List checks and integrations\n  scan              Run checks in the terminal or CI\n  review [project]   Save a local HTML and JSON report (see review --help)\n  runs [directory]   List local reports, newest first\n  ignore / unignore  Manage check selection\n  completion         Generate engine CLI completions");
             Ok(0)
         }
         Some("skill") if args.len() == 1 => {
@@ -469,7 +458,7 @@ fn run() -> Result<i32> {
             Ok(0)
         }
         Some("review") => review(Review::parse_from(&args)),
-        Some("__scan") => {
+        Some("scan" | "__scan") => {
             let color = io::stdout().is_terminal()
                 && env::var_os("NO_COLOR").is_none()
                 && env::var_os("TERM").is_none_or(|t| t != "dumb");
@@ -489,7 +478,7 @@ fn run() -> Result<i32> {
             local_history(&directory)?;
             Ok(0)
         }
-        _ => Ok(engine()?.args(args).status()?.code().unwrap_or(130)),
+        _ => Ok(engine::engine_command(&args, &mut io::stdout(), &mut io::stderr()).into()),
     }
 }
 fn main() -> ExitCode {
