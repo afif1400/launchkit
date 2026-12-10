@@ -253,6 +253,7 @@ def main():
         found.update({name: corpus for name, (corpus, _) in audits.items()})
         found.update(corpora.build_well_known(tmp / "corpus"))
         found.update(corpora.build_site(tmp / "corpus", site))
+        found.update(corpora.build_network(tmp / "corpus", site))
         found.update(corpora.build_pages(tmp / "corpus"))
         found.update(corpora.build_seo(tmp / "corpus", site))
         found.update(corpora.build_self(tmp))

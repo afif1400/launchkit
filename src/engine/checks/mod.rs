@@ -11,6 +11,9 @@ mod error_pages_tests;
 pub mod favicon;
 #[cfg(test)]
 mod favicon_tests;
+pub mod health_endpoint;
+#[cfg(test)]
+mod health_endpoint_tests;
 pub mod image_optimization;
 #[cfg(test)]
 mod image_optimization_tests;
@@ -27,16 +30,25 @@ pub mod robots_txt;
 pub mod secrets;
 #[cfg(test)]
 mod secrets_tests;
+pub mod security_headers;
+#[cfg(test)]
+mod security_headers_tests;
 pub mod seo_meta;
 #[cfg(test)]
 mod seo_tests;
 pub mod sitemap;
+pub mod ssl;
+#[cfg(test)]
+mod ssl_tests;
 pub mod structured_data;
 pub mod viewport;
 pub mod vulnerability;
 pub mod wellknown;
 #[cfg(test)]
 mod wellknown_tests;
+pub mod www_redirect;
+#[cfg(test)]
+mod www_redirect_tests;
 
 use super::config::PreflightConfig;
 use super::http::{is_local_url, Client, TIMEOUT};
@@ -437,10 +449,32 @@ const PORTED: &[Check] = &[
         title: "Dependency vulnerabilities",
         run: vulnerability::run,
     },
+    Check {
+        id: "health_endpoint",
+        title: "Health endpoint",
+        run: health_endpoint::run,
+    },
+    Check {
+        id: "security_headers",
+        title: "Security headers",
+        run: security_headers::run,
+    },
+    Check {
+        id: "ssl",
+        title: "SSL certificate",
+        run: ssl::run,
+    },
+    Check {
+        id: "www_redirect",
+        title: "WWW redirect",
+        run: www_redirect::run,
+    },
 ];
 
 pub fn ported_ids() -> Vec<&'static str> {
-    PORTED.iter().map(|c| c.id).collect()
+    let mut ids: Vec<_> = PORTED.iter().map(|c| c.id).collect();
+    ids.sort_unstable();
+    ids
 }
 
 pub fn ported(id: &str) -> Option<&'static Check> {

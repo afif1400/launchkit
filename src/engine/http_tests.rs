@@ -635,7 +635,7 @@ fn the_timeout_covers_a_server_that_never_answers() {
     let start = Instant::now();
     assert!(matches!(
         client.get(&format!("http://{addr}/")),
-        Err(Error::Request(_))
+        Err(Error::Timeout(_))
     ));
     let elapsed = start.elapsed();
     assert!(elapsed < Duration::from_millis(1600), "took {elapsed:?}");
@@ -749,7 +749,7 @@ fn url_parsing() {
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-fn new_ca(
+pub(crate) fn new_ca(
     name: &str,
     parent: Option<&rcgen::Issuer<'static, rcgen::KeyPair>>,
 ) -> (rcgen::Certificate, rcgen::Issuer<'static, rcgen::KeyPair>) {
@@ -768,7 +768,7 @@ fn new_ca(
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-fn serve_without_chain(cert: &rcgen::Certificate, key: &rcgen::KeyPair) -> SocketAddr {
+pub(crate) fn serve_without_chain(cert: &rcgen::Certificate, key: &rcgen::KeyPair) -> SocketAddr {
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = Arc::new(
         rustls::ServerConfig::builder_with_provider(provider)
@@ -912,6 +912,10 @@ fn a_self_signed_certificate_is_refused() {
         .unwrap();
     let addr = serve_without_chain(&cert, &key);
     let outcome = body(&client(&[addr]), &format!("https://{addr}/"));
+    assert!(
+        matches!(&outcome, Err(Error::Certificate(_))),
+        "{outcome:?}"
+    );
     assert_eq!(
         outcome.unwrap_err().to_string(),
         "io: invalid peer certificate: UnknownIssuer"

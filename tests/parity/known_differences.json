@@ -1816,5 +1816,35 @@
     "tests": [
       "a_member_three_deep_is_covered_by_the_root_lockfile"
     ]
+  },
+  {
+    "id": "www-redirect-skips-ip-addresses",
+    "reason": "A production URL whose host is an IP address has no www name. Launchkit skips www_redirect with \"Skipped for IP address <host>\" instead of looking up www.<address> in DNS and warning that neither name is reachable. Corpora on IP addresses ignore www_redirect.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "names_with_no_www_counterpart_are_skipped_without_a_request"
+    ]
+  },
+  {
+    "id": "ssl-connect-failure-wording",
+    "reason": "When the TLS connection to a public production host fails before any certificate arrives (no such host, refused, timed out), the message is \"Could not connect: \" followed by the operating system's error text, whose wording differs from the reference engine's. Severity and verdict are the same. The harness cannot reach a public host, so no corpus covers it.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_host_that_refuses_the_connection_is_a_warning"
+    ]
+  },
+  {
+    "id": "ssl-certificate-grading-is-unit-tested",
+    "reason": "Not a difference in output: no corpus can grade a certificate. Both engines skip ssl for a local URL and refuse a production host on a private address, and a public CA chain cannot be faked on 127.0.0.1. Expiry, lifetime scaling, expired, not yet valid, hostname mismatch and untrusted issuer are pinned by tests that handshake with a local TLS host at an injected clock and root store.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_trusted_certificate_is_graded_by_its_expiry",
+      "a_rejected_certificate_names_what_is_wrong_with_it",
+      "a_later_address_that_verifies_wins",
+      "expiry_windows_scale_with_a_short_lifetime"
+    ]
   }
 ]
