@@ -1,8 +1,10 @@
 //! source_walk.go, file_coverage.go and readfile.go: which directories and
 //! files the shipped-source walk reads, and the coverage it reports.
 
-use std::fs;
-use std::path::Path;
+use std::fs::{self, FileType};
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use super::fsutil;
@@ -26,9 +28,27 @@ pub fn base(p: &[u8]) -> &[u8] {
     }
 }
 
-pub fn load_tracked(root: &Path) -> Option<Paths> {
-    load_tracked_upto(root, git::MAX_LISTING_BYTES)
+/// The files git tracks under the scan root. Listed the first time a walk
+/// asks, then shared by every walk of the scan; None when git cannot list
+/// them.
+#[derive(Default)]
+pub struct Tracked(OnceLock<Option<Paths>>);
+
+impl Tracked {
+    pub fn get(&self, root: &Path) -> Option<&Paths> {
+        self.0
+            .get_or_init(|| {
+                #[cfg(test)]
+                LISTINGS.lock().unwrap().push(root.to_path_buf());
+                load_tracked_upto(root, git::MAX_LISTING_BYTES)
+            })
+            .as_ref()
+    }
 }
+
+/// The root of every listing asked of git, on any thread.
+#[cfg(test)]
+pub static LISTINGS: std::sync::Mutex<Vec<std::path::PathBuf>> = std::sync::Mutex::new(Vec::new());
 
 fn load_tracked_upto(root: &Path, max_bytes: u64) -> Option<Paths> {
     git::output(root, &["ls-files", "-z"], Duration::from_secs(5), max_bytes)
@@ -135,7 +155,7 @@ fn is_cms_extension_dir(rel: &[u8]) -> bool {
 /// an integration.
 pub struct Policy<'a> {
     pub root: &'a Path,
-    pub tracked: Option<Paths>,
+    pub tracked: Option<&'a Paths>,
 }
 
 impl Policy<'_> {
@@ -175,7 +195,7 @@ impl Policy<'_> {
         if !is_output_dir(&rel) {
             return false;
         }
-        if let Some(t) = &self.tracked {
+        if let Some(t) = self.tracked {
             return !t.has_under(&rel);
         }
         if shipped {
@@ -190,7 +210,7 @@ impl Policy<'_> {
     }
 
     pub fn skip_file(&self, full: &Path) -> bool {
-        let Some(t) = &self.tracked else { return false };
+        let Some(t) = self.tracked else { return false };
         let rel = self.rel(full);
         if t.has(&rel) {
             return false;
@@ -220,6 +240,22 @@ pub fn looks_bundled(content: &[u8]) -> bool {
         }
     }
     false
+}
+
+/// The entries of `dir` in byte order of their names, each with its file
+/// type (symlinks are not followed). Only the path and type are kept: a
+/// `DirEntry` holds the whole platform directory record, about 1 KiB each on
+/// macOS, so a directory of thousands of files would cost megabytes.
+pub fn list_dir(dir: &Path) -> io::Result<Vec<(PathBuf, io::Result<FileType>)>> {
+    let mut entries = fs::read_dir(dir)?
+        .map(|e| e.map(|e| (e.path(), e.file_type())))
+        .collect::<io::Result<Vec<_>>>()?;
+    entries.sort_by(|a, b| {
+        a.0.as_os_str()
+            .as_encoded_bytes()
+            .cmp(b.0.as_os_str().as_encoded_bytes())
+    });
+    Ok(entries)
 }
 
 /// readSourceFile: fsutil.ReadFile capped at MAX_SOURCE_FILE_SIZE.
