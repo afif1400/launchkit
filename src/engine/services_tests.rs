@@ -9,6 +9,7 @@ use super::page::{Homepages, Page, PageFetch};
 use super::services::{
     manifest_dependencies, EnvPrefix, Evidence, Live, LiveProbe, ServiceEntry, ServiceScan, Shape,
 };
+use super::walk::Tracked;
 use super::GoString;
 use std::path::Path;
 
@@ -98,7 +99,14 @@ fn run_acme(o: Svc) -> CheckResult {
     }
     let mut cfg = config("static", if o.declared { &["acme"] } else { &[] });
     cfg.urls.production = o.prod_url.into();
-    ServiceScan::new(tmp.path(), &cfg, o.pages.as_ref(), ACME).run(&ACME[0])
+    ServiceScan::new(
+        tmp.path(),
+        &cfg,
+        &Tracked::default(),
+        o.pages.as_ref(),
+        ACME,
+    )
+    .run(&ACME[0])
 }
 
 fn summary(o: &CheckResult) -> (bool, &str, Option<Evidence>, Option<LiveProbe>) {
@@ -219,7 +227,8 @@ fn reads_the_live_page_only_when_one_arrived() {
             staging: staging.into(),
         };
         let tmp = tempfile::tempdir().unwrap();
-        ServiceScan::new(tmp.path(), &cfg, pages.as_ref(), ACME).live_page_shows(&[r"acme\.js"])
+        ServiceScan::new(tmp.path(), &cfg, &Tracked::default(), pages.as_ref(), ACME)
+            .live_page_shows(&[r"acme\.js"])
     };
     let url = "https://acme.test";
     assert_eq!(shows("", "", Some(production("acme.js"))), (false, false));
@@ -254,7 +263,8 @@ fn a_signal_env_name_passes_last_unless_the_page_was_read() {
     let tmp = tempfile::tempdir().unwrap();
     write(tmp.path(), ".env.example", "ACMECO_ID=\n");
     let mut cfg = config("static", &["acme"]);
-    let scan = ServiceScan::new(tmp.path(), &cfg, None, ACME);
+    let tracked = Tracked::default();
+    let scan = ServiceScan::new(tmp.path(), &cfg, &tracked, None, ACME);
     let documented =
         "Acme key documented in .env.example (no value set locally, so it is not verified)";
     let out = scan.run(&ACME[0]);
@@ -268,7 +278,8 @@ fn a_signal_env_name_passes_last_unless_the_page_was_read() {
 
     cfg.urls.production = "https://acme.test".into();
     let pages = production("<html></html>");
-    let out = ServiceScan::new(tmp.path(), &cfg, Some(&pages), ACME).run(&ACME[0]);
+    let out =
+        ServiceScan::new(tmp.path(), &cfg, &Tracked::default(), Some(&pages), ACME).run(&ACME[0]);
     assert_eq!(
         summary(&out),
         (false, "not-found", None, Some(LiveProbe::AbsentOnPage))
@@ -299,7 +310,7 @@ fn env_messages_name_the_file() {
             write(tmp.path(), name, body);
         }
         let cfg = config("static", &["acme"]);
-        ServiceScan::new(tmp.path(), &cfg, None, KEYED).run(&KEYED[0])
+        ServiceScan::new(tmp.path(), &cfg, &Tracked::default(), None, KEYED).run(&KEYED[0])
     };
     let documented =
         "Acme key documented in .env.example (no value set locally, so it is not verified)";
@@ -403,7 +414,8 @@ fn one_search_answers_every_declared_service() {
         "<script src=\"//cdn.usefathom.com/script.js\" data-site=\"ABCDEFGH\"></script>\n",
     );
     let cfg = config("", &["resend", "openai", "fathom", "mailgun"]);
-    let scan = ServiceScan::new(root, &cfg, None, SEARCHED);
+    let tracked = Tracked::default();
+    let scan = ServiceScan::new(root, &cfg, &tracked, None, SEARCHED);
     assert_eq!(
         found_in(&scan, "resend"),
         Some(("src/mail.js".into(), r"\bnew Resend\b"))
@@ -422,14 +434,16 @@ fn one_search_answers_every_declared_service() {
     // by this scan, and is by the next.
     write(root, "src/late.js", "const mg = new Mailgun(formData)\n");
     assert_eq!(found_in(&scan, "mailgun"), None);
-    let next = ServiceScan::new(root, &cfg, None, SEARCHED);
+    let tracked = Tracked::default();
+    let next = ServiceScan::new(root, &cfg, &tracked, None, SEARCHED);
     assert_eq!(
         found_in(&next, "mailgun"),
         Some(("src/late.js".into(), r"\bnew Mailgun\b"))
     );
 
     let undeclared = config("", &[]);
-    let alone = ServiceScan::new(root, &undeclared, None, SEARCHED);
+    let tracked = Tracked::default();
+    let alone = ServiceScan::new(root, &undeclared, &tracked, None, SEARCHED);
     assert_eq!(
         found_in(&alone, "resend"),
         Some(("src/mail.js".into(), r"\bnew Resend\b"))
@@ -452,7 +466,8 @@ fn manifests_layouts_then_source() {
     );
     write(root, "src/a.js", "const r = new Resend(k)\n");
     let cfg = config("static", &["resend", "mailgun"]);
-    let scan = ServiceScan::new(root, &cfg, None, SEARCHED);
+    let tracked = Tracked::default();
+    let scan = ServiceScan::new(root, &cfg, &tracked, None, SEARCHED);
     assert_eq!(
         found_in(&scan, "mailgun"),
         Some(("package.json".into(), "dependency manifest"))
@@ -461,7 +476,8 @@ fn manifests_layouts_then_source() {
     assert_eq!(found_in(&scan, "resend"), layout);
 
     let other_stack = config("next", &["resend"]);
-    let scan = ServiceScan::new(root, &other_stack, None, SEARCHED);
+    let tracked = Tracked::default();
+    let scan = ServiceScan::new(root, &other_stack, &tracked, None, SEARCHED);
     assert_eq!(
         found_in(&scan, "resend"),
         Some(("src/a.js".into(), r"\bnew Resend\b"))
@@ -487,7 +503,10 @@ fn skips_cms_core_and_output_but_not_plugins() {
     }
     let cfg = config("", &["resend"]);
     assert_eq!(
-        found_in(&ServiceScan::new(root, &cfg, None, SEARCHED), "resend"),
+        found_in(
+            &ServiceScan::new(root, &cfg, &Tracked::default(), None, SEARCHED),
+            "resend"
+        ),
         None
     );
     write(
@@ -500,7 +519,10 @@ fn skips_cms_core_and_output_but_not_plugins() {
         r"\bnew Resend\b",
     ));
     assert_eq!(
-        found_in(&ServiceScan::new(root, &cfg, None, SEARCHED), "resend"),
+        found_in(
+            &ServiceScan::new(root, &cfg, &Tracked::default(), None, SEARCHED),
+            "resend"
+        ),
         plugin
     );
 }
@@ -514,7 +536,8 @@ fn a_route_glob_does_not_hide_the_sdk_call() {
         "app.use('/api/*', auth)\nconst resend = new Resend(key)\nexport const other = '*/'\n",
     );
     let cfg = config("node", &["resend"]);
-    let scan = ServiceScan::new(tmp.path(), &cfg, None, SEARCHED);
+    let tracked = Tracked::default();
+    let scan = ServiceScan::new(tmp.path(), &cfg, &tracked, None, SEARCHED);
     assert_eq!(
         found_in(&scan, "resend"),
         Some(("src/server.js".into(), r"\bnew Resend\b"))
@@ -598,7 +621,7 @@ fn the_literal_prefilter_never_rules_out_a_match() {
         write(tmp.path(), "a.js", text);
         let cfg = config("", &["p"]);
         let matched = crate::engine::text::go_re(pattern).is_match(text.as_bytes());
-        let found = ServiceScan::new(tmp.path(), &cfg, None, entries)
+        let found = ServiceScan::new(tmp.path(), &cfg, &Tracked::default(), None, entries)
             .code_match(&entries[0])
             .is_ok();
         // A file the prefilter rules out is never matched; one it lets
@@ -621,7 +644,7 @@ fn a_full_search_reports_its_file_coverage() {
         "// import \"@paypal/x\"\n/* PayPalButtons */\n",
     );
     let cfg = config("static", &["paypal"]);
-    let out = ServiceScan::new(root, &cfg, None, SERVICES).run(&SERVICES[0]);
+    let out = ServiceScan::new(root, &cfg, &Tracked::default(), None, SERVICES).run(&SERVICES[0]);
     assert_eq!(
         summary(&out),
         (false, "PayPal is declared but SDK not found", None, None)
@@ -661,7 +684,7 @@ fn an_incomplete_search_says_what_it_missed() {
     }
 
     let cfg = config("static", &["paypal"]);
-    let out = ServiceScan::new(root, &cfg, None, SERVICES).run(&SERVICES[0]);
+    let out = ServiceScan::new(root, &cfg, &Tracked::default(), None, SERVICES).run(&SERVICES[0]);
     if unprivileged {
         std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
@@ -696,7 +719,8 @@ fn paypal_passes_on_what_declares_it() {
         let tmp = tempfile::tempdir().unwrap();
         write(tmp.path(), file, body);
         let cfg = config("", &["paypal"]);
-        let out = ServiceScan::new(tmp.path(), &cfg, None, SERVICES).run(&SERVICES[0]);
+        let out = ServiceScan::new(tmp.path(), &cfg, &Tracked::default(), None, SERVICES)
+            .run(&SERVICES[0]);
         (out.passed, out.message, out.evidence_level)
     };
     let documented =
@@ -736,7 +760,8 @@ fn a_hostile_tree_is_searched_within_five_seconds() {
     let root = std::env::var_os("LAUNCHKIT_HOSTILE_TREE").expect("LAUNCHKIT_HOSTILE_TREE");
     let cfg = config("static", &["paypal"]);
     let start = std::time::Instant::now();
-    let out = ServiceScan::new(Path::new(&root), &cfg, None, SERVICES).run(&SERVICES[0]);
+    let out = ServiceScan::new(Path::new(&root), &cfg, &Tracked::default(), None, SERVICES)
+        .run(&SERVICES[0]);
     let took = start.elapsed();
     let c = out.file_coverage.unwrap_or_default();
     eprintln!(
@@ -772,7 +797,14 @@ fn run_service(id: &str, files: &[(&str, &str)], pages: Option<Homepages>) -> Ch
     if pages.is_some() {
         cfg.urls.production = "https://acme.test".into();
     }
-    ServiceScan::new(tmp.path(), &cfg, pages.as_ref(), SERVICES).run(service(id))
+    ServiceScan::new(
+        tmp.path(),
+        &cfg,
+        &Tracked::default(),
+        pages.as_ref(),
+        SERVICES,
+    )
+    .run(service(id))
 }
 
 fn verdict(r: &CheckResult) -> (bool, &str, Option<Evidence>, Option<LiveProbe>, Vec<String>) {
@@ -1418,7 +1450,8 @@ fn a_source_only_search_counts_only_the_files_it_walked() {
     write(tmp.path(), "package.json", "{}");
     write(tmp.path(), "src/a.js", "export {}");
     let cfg = config("static", &["sentry", "paypal"]);
-    let scan = ServiceScan::new(tmp.path(), &cfg, None, SERVICES);
+    let tracked = Tracked::default();
+    let scan = ServiceScan::new(tmp.path(), &cfg, &tracked, None, SERVICES);
     let scanned = |id| scan.run(service(id)).file_coverage.map(|c| c.scanned);
     assert_eq!(scanned("sentry"), Some(1));
     assert_eq!(scanned("paypal"), Some(3));

@@ -5,6 +5,7 @@ use super::secrets::{gitignored, load_root_gitignore, run};
 use super::{CheckResult, Context, Severity};
 use crate::engine::config::{OptIn, PreflightConfig, SecretAllowlistEntry, SecretsConfig};
 use crate::engine::git;
+use crate::engine::walk::Tracked;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -83,6 +84,7 @@ fn scan_with(root: &Path, allowlist: &[(&str, &str)]) -> CheckResult {
     run(&Context {
         root,
         config: &config(allowlist),
+        tracked: Tracked::default(),
     })
 }
 
@@ -507,6 +509,7 @@ fn config_and_template_files_are_scanned_and_docs_are_not() {
     let r = run(&Context {
         root: &root,
         config: &PreflightConfig::default(),
+        tracked: Tracked::default(),
     });
     assert_eq!(
         r.message,
@@ -1271,6 +1274,7 @@ fn scan_with_status(root: &Path, st: &git::Status) -> CheckResult {
         &Context {
             root,
             config: &config(&[]),
+            tracked: Tracked::default(),
         },
         st,
     )

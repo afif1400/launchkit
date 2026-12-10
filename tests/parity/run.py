@@ -245,6 +245,7 @@ def main():
         found.update(corpora.build_well_known(tmp / "corpus"))
         found.update(corpora.build_site(tmp / "corpus", site))
         found.update(corpora.build_pages(tmp / "corpus"))
+        found.update(corpora.build_seo(tmp / "corpus", site))
         found.update(corpora.build_self(tmp))
         configs, usage = corpora.build_config(tmp / "config")
         found.update(configs)

@@ -1605,7 +1605,7 @@
   },
   {
     "id": "scan-refuses-unported-checks",
-    "reason": "launchkit __scan runs only ported checks and exits 64 when the selection holds any other. Layout detection (findMainLayout) is not ported either, so SEO checks count as enabled: --only debug_statements,seo_meta on a project with no layout and no URL exits 64 where Go runs debug_statements. Closes when the SEO checks are ported.",
+    "reason": "launchkit __scan runs only ported checks and exits 64 when the selection holds any other. Example: --only debug_statements,ssl with a production URL exits 64 where the reference runs both checks.",
     "changes_exit": true,
     "cases": [],
     "tests": [
@@ -1752,6 +1752,15 @@
     "cases": [],
     "tests": [
       "bytes_that_are_not_utf8_in_a_linked_href_show_as_replacement_characters"
+    ]
+  },
+  {
+    "id": "seo-verbose-details",
+    "reason": "With --verbose, Go's human report adds detail lines under some SEO results: the og:image and twitter:image dimensions and fetch errors for og_twitter, and \"Found in: <path>\" for structured_data. Rust does not print them yet; detail lines land for every check in a later change. JSON output and the default human output are the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "the_verbose_report_does_not_say_where_structured_data_was_found"
     ]
   }
 ]

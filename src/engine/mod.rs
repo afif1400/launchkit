@@ -12,6 +12,7 @@ pub mod html;
 pub mod http;
 mod human;
 mod isprint;
+mod layouts;
 #[allow(dead_code, reason = "no check uses the site probes yet")]
 pub mod page;
 pub mod report;
@@ -302,10 +303,9 @@ fn scan(
     }
     let _ = stderr.write_all(config::render_notes(&cfg.notes).as_bytes());
 
-    // ponytail: layout detection is not ported, so SEO checks count as
-    // enabled; a run that would include one is refused below. Port
-    // findMainLayout with the SEO checks.
-    let seo_default = true;
+    let seo_default = !cfg.urls.production.is_empty()
+        || !cfg.urls.staging.is_empty()
+        || layouts::find_main_layout(&root, &cfg.stack).is_some();
     let enabled = select::enabled(&cfg, seo_default, &flags)?;
     let mut list = Vec::new();
     for id in enabled {
@@ -323,13 +323,19 @@ fn scan(
     let ctx = checks::Context {
         root: &root,
         config: &cfg,
+        tracked: walk::Tracked::default(),
     };
     let urls = &cfg.urls;
     let any_url = !urls.production.is_empty() || !urls.staging.is_empty();
     let homepages = (any_url && list.iter().any(|j| matches!(j, Job::Service(_))))
         .then(|| page::prefetch_homepages(urls, &page::scan_client(urls)));
-    let service_scan =
-        services::ServiceScan::new(&root, &cfg, homepages.as_ref(), catalog_services::SERVICES);
+    let service_scan = services::ServiceScan::new(
+        &root,
+        &cfg,
+        &ctx.tracked,
+        homepages.as_ref(),
+        catalog_services::SERVICES,
+    );
     let results: Vec<_> = list
         .into_iter()
         .take_while(|_| !cancel::requested())
