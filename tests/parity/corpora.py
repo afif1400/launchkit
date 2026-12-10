@@ -6,6 +6,7 @@ import os
 import re
 from pathlib import Path
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -1419,10 +1420,14 @@ def build_parity(root):
 REPO_CHECKS = f"checks:\n  indexNow:\n    enabled: true\n    key: {KEY}\n  stripeWebhook:\n    enabled: true\n"
 
 
-def build_repos(repos_dir):
+def build_repos(repos_dir, fetch=True):
+    """Without fetch, a repository missing from repos_dir is left out."""
     corpora = {}
     for name, url, sha in REPOS:
         path = repos_dir / name
+        if not fetch and not (path / ".git").exists():
+            print(f"{'repo-' + name:40} skipped, not in {repos_dir}")
+            continue
         if not (path / ".git").exists():
             path.mkdir(parents=True, exist_ok=True)
             for args in (["init", "-q"], ["remote", "add", "origin", url],
@@ -1436,33 +1441,47 @@ def build_repos(repos_dir):
     return corpora
 
 
-def build_self(root):
+# A fixed commit, so the scan and its recorded output stay the same as the repository changes.
+SELF_SHA = "7b4868865cb1abe0cd5e5bffe85167a9c72f381c"
+
+
+def build_self(root, required=False):
     path = root / "self-launchkit"
-    subprocess.run(["git", "clone", "-q", "--no-hardlinks", str(REPO), str(path)], check=True)
+    if subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", SELF_SHA + "^{commit}"], capture_output=True).returncode:
+        if required:
+            sys.exit(f"self-launchkit: commit {SELF_SHA[:7]} is not in this clone; fetch it before recording")
+        print(f"{'self-launchkit':40} skipped, commit {SELF_SHA[:7]} is not in this clone")
+        return {}
+    subprocess.run(["git", "clone", "-q", "--no-hardlinks", "--no-checkout", str(REPO), str(path)], check=True)
+    subprocess.run(["git", "-C", str(path), "checkout", "-q", SELF_SHA], check=True)
     write(path, "preflight.yml", CONFIG)
     return {"self-launchkit": path}
 
 
-def build_config(root):
+def build_config(root, known_too=False):
+    """known_too adds the cases known_differences.json lists, which only the
+    recorded comparison can judge; their exit codes come from <suite>.rust.json."""
     known = {c for e in json.loads((HERE / "known_differences.json").read_text()) for c in e.get("cases", [])}
-    corpora, usage, seen = {}, {}, 0
+    corpora, usage, seen = {}, {}, {True: 0, False: 0}
     for suite in sorted((HERE / "config").glob("*.json")):
         if suite.name.endswith(".rust.json"):
             continue
+        rust = json.loads(suite.with_suffix(".rust.json").read_text())
         for name, case in json.loads(suite.read_text()).items():
             go_fetches_urls = "urls" in case.get("yaml", "").lower()
-            if name in known or "yaml" not in case or go_fetches_urls:
+            if "yaml" not in case or go_fetches_urls or (name in known and not known_too):
                 continue
-            # ponytail: every tenth case keeps make test quick; cargo test compares all of them with Go's goldens.
-            seen += 1
-            if seen % 10:
+            # ponytail: every tenth case keeps make test quick; cargo test compares all of them with the recorded goldens.
+            seen[name in known] += 1
+            if seen[name in known] % 10:
                 continue
             # Go looks a configured mail domain up through the system resolver.
             if "emailauth" in case["yaml"].lower():
                 continue
+            want = rust[name] if name in known else case["go"]
             corpora[f"config-{name}"] = tree(root / f"config-{name}", {}, case["yaml"])
             usage[f"config-{name}"] = {mode for mode, run in (("json", "ci"), ("human", "local"))
-                                       if case["go"][run]["exit"] == 64}
+                                       if want[run]["exit"] == 64}
     return corpora, usage
 
 

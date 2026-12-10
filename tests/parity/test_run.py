@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 import corpora  # noqa: E402
+import golden  # noqa: E402
 import run  # noqa: E402
 
 WRAPPER = r'''
@@ -113,6 +114,18 @@ with TemporaryDirectory() as temp:
     check("over the RSS limit", False, row, mib=1)
     check("matching cancel transcripts", True, cancel, go="cancel", rust="cancel")
     check("cancel transcript with a stderr prefix", False, cancel, go="cancel", rust="cancel-junk")
+    try:
+        golden.MODE = "record"
+        check("recording", True, row)
+        golden.MODE = "golden"
+        check("its own recording", True, row)
+        recorded = golden.get("scan", "parity-clean/human")
+        recorded["stdout"] = recorded["stdout"].replace("Project", "Projekt", 1)
+        check("a recording with one byte changed", False, row)
+        del golden.suite("scan")["parity-clean/human"]
+        check("a case with no recording", False, row)
+    finally:
+        golden.MODE = "live"
 
 print("\n".join(failures) or "fault injection ok")
 sys.exit(1 if failures else 0)

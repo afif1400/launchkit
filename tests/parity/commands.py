@@ -24,6 +24,8 @@ from urllib.parse import urlsplit
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import golden  # noqa: E402
 BIN = REPO / "target" / "release"
 EXE = ".exe" if os.name == "nt" else ""
 ENGINES = {"go": [str(BIN / f"launchkit-engine{EXE}")], "rust": [str(BIN / f"launchkit{EXE}"), "__engine"]}
@@ -269,19 +271,34 @@ def run_one(engine, spec, root):
     return proc.returncode, norm(proc.stdout), norm(proc.stderr), files
 
 
+def reference(key, rust, live, fields=("exit", "stdout", "stderr", "files")):
+    """The reference result for a case: live() in live mode, else the
+    recorded one (recording it first in record mode); None when none is recorded."""
+    if golden.MODE == "live":
+        return live()
+    if golden.MODE == "record":
+        golden.put("commands", key, golden.encode(dict(zip(fields, rust))))
+    rec = golden.get("commands", key)
+    return rec and tuple(golden.decode(rec)[f] for f in fields)
+
+
 def compare(name, spec):
     with TemporaryDirectory() as temp:
         root = Path(temp).resolve()
-        go, rust = (run_one(e, spec, root) for e in ENGINES)
+        rust = run_one("rust", spec, root)
+        go = reference(name, rust, lambda: run_one("go", spec, root))
+    shown = "go" if golden.MODE == "live" else "recorded"
     same = go == rust
-    if not same:
-        print(f"   {name}: go exit {go[0]}, rust exit {rust[0]}")
+    if go is None:
+        print(f"   {name}: no recorded output")
+    elif not same:
+        print(f"   {name}: {shown} exit {go[0]}, rust exit {rust[0]}")
         for label, g, r in (("stdout", go[1], rust[1]), ("stderr", go[2], rust[2])):
             if g != r:
-                print(f"     {label} go:   {g[:400]!r}\n     {label} rust: {r[:400]!r}")
+                print(f"     {label} {shown}: {g[:400]!r}\n     {label} rust: {r[:400]!r}")
         for path in sorted(set(go[3]) | set(rust[3])):
             if go[3].get(path) != rust[3].get(path):
-                print(f"     {path} go:   {go[3].get(path, b'(missing)')[:400]!r}\n     {path} rust: {rust[3].get(path, b'(missing)')[:400]!r}")
+                print(f"     {path} {shown}: {go[3].get(path, b'(missing)')[:400]!r}\n     {path} rust: {rust[3].get(path, b'(missing)')[:400]!r}")
     print(f"{'cmd-' + name:40} {'identical' if same else 'DIFF'}", flush=True)
     return same
 

@@ -16,3 +16,4 @@ test: build
 	cd engine && go test ./...
 	python3 tests/parity/test_run.py
 	python3 tests/parity/run.py --skip-repos
+	python3 tests/parity/run.py --golden --skip-repos

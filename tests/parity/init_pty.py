@@ -17,7 +17,7 @@ import time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from commands import ENGINES  # noqa: E402
+from commands import ENGINES, reference  # noqa: E402
 
 LIMIT_S = 30
 FILES = {
@@ -82,10 +82,13 @@ def run_all():
         return []
     with TemporaryDirectory() as temp:
         root = Path(temp).resolve()
-        go, rust = (transcript(engine, root) for engine in ENGINES)
+        rust = transcript("rust", root)
+        go = reference("pty-init", rust, lambda: transcript("go", root), ("exit", "done", "stdout", "files"))
     same = go == rust and go[1] and "preflight.yml" in go[3]
-    if not same:
-        print(f"   pty-init: go {go[:2]}, rust {rust[:2]}")
+    if go is None:
+        print("   pty-init: no recorded output")
+    elif not same:
+        print(f"   pty-init: reference {go[:2]}, rust {rust[:2]}")
         print(f"     go:   {go[2][-600:]!r}\n     rust: {rust[2][-600:]!r}")
         for name in sorted(set(go[3]) | set(rust[3])):
             if go[3].get(name) != rust[3].get(name):
