@@ -5,15 +5,22 @@ tests/parity/golden/<suite>.json maps a case key to its recorded result:
 cases and "done" for the terminal init case. A text is a str, or
 {"base64": ...} when the bytes are not UTF-8. `run.py --record` writes
 them from `launchkit` alone; `run.py --golden` reads them.
+
+The shared files are recorded on macOS. Some corpora scan differently
+elsewhere (case-sensitive file systems, unreadable files a root user can
+read), so a recording on another platform writes only the cases that differ
+to <suite>.<sys.platform>.json, which overrides the shared file there.
 """
 import base64
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 DIR = Path(__file__).resolve().parent / "golden"
 STAMP = Path(__file__).resolve().parents[2] / "target" / "parity-identical"
 MODE = "live"
+BASE = "darwin"
 _suites = {}
 
 
@@ -28,10 +35,17 @@ def raw(t):
     return base64.b64decode(t["base64"]) if isinstance(t, dict) else t.encode()
 
 
+def path(name, platform=BASE):
+    return DIR / (f"{name}.json" if platform == BASE else f"{name}.{platform}.json")
+
+
+def load(file):
+    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+
+
 def suite(name):
     if name not in _suites:
-        path = DIR / f"{name}.json"
-        _suites[name] = json.loads(path.read_text(encoding="utf-8")) if MODE == "golden" and path.exists() else {}
+        _suites[name] = {**load(path(name)), **load(path(name, sys.platform))} if MODE == "golden" else {}
     return _suites[name]
 
 
@@ -56,9 +70,14 @@ def decode(record):
 def save():
     DIR.mkdir(exist_ok=True)
     for name, records in _suites.items():
+        if records and sys.platform != BASE:
+            base = load(path(name))
+            records = {k: v for k, v in records.items() if base.get(k) != v}
+            if not records:
+                path(name, sys.platform).unlink(missing_ok=True)
         if records:
             body = json.dumps(dict(sorted(records.items())), indent=1, ensure_ascii=False) + "\n"
-            (DIR / f"{name}.json").write_bytes(body.encode())
+            path(name, sys.platform).write_bytes(body.encode())
 
 
 def build_id(binary, repos):
