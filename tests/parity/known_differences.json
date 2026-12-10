@@ -1746,15 +1746,6 @@
     ]
   },
   {
-    "id": "vulnerability-verbose-details",
-    "reason": "With --verbose, Go's human report repeats each target summary of the vulnerability check as a detail line under its message. Rust prints the message once: it already carries every target summary. JSON output and the default human output are the same.",
-    "changes_exit": false,
-    "cases": [],
-    "tests": [
-      "the_verbose_report_does_not_repeat_the_target_summaries"
-    ]
-  },
-  {
     "id": "vulnerability-symlinked-project-dir",
     "reason": "Go walks the project directory without following a symlink at its root, so a scan of a path that is a symlink to a project found no manifests and reported the vulnerability check skipped as not applicable. Rust follows that one symlink and audits the project; symlinks below it are still not followed.",
     "changes_exit": true,
