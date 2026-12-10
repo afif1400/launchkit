@@ -25,6 +25,7 @@ pub struct Image {
 pub fn run(ctx: &Context) -> CheckResult {
     let (count, images) = large_images(ctx.root, THRESHOLD);
     let mut result = CheckResult {
+        details: Vec::new(),
         id: "image_optimization",
         title: "Image optimization",
         passed: true,

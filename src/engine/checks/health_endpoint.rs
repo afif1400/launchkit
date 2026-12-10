@@ -184,6 +184,7 @@ fn passed(message: String) -> CheckResult {
 
 fn result(severity: Severity, message: String, suggestions: &[&str]) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed: false,

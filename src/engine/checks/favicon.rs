@@ -86,6 +86,7 @@ pub fn run(ctx: &Context) -> CheckResult {
 
 fn result(passed: bool, message: String, suggestions: Vec<&str>) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed,

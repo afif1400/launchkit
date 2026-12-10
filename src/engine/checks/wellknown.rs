@@ -140,6 +140,7 @@ pub struct LiveFile {
 impl WellKnownFile {
     pub fn result(&self, passed: bool, message: String, suggestions: &[&str]) -> CheckResult {
         CheckResult {
+            details: Vec::new(),
             id: self.id,
             title: self.name,
             passed,

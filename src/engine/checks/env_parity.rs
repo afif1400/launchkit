@@ -22,6 +22,7 @@ pub struct EnvKeys {
 
 pub fn run(ctx: &Context) -> CheckResult {
     let result = |passed, skipped, severity, message: String| CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed,
@@ -102,6 +103,7 @@ pub fn run(ctx: &Context) -> CheckResult {
 
 fn read_failure(err: String) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed: false,

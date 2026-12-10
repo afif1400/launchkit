@@ -256,6 +256,7 @@ pub(super) fn valid_header(name: &str, value: &str) -> bool {
 
 fn result(severity: Severity, message: String, suggestions: Vec<&str>) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: ID,
         title: TITLE,
         passed: false,

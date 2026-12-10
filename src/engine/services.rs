@@ -531,6 +531,7 @@ fn outcome(
     suggestions: &[&str],
 ) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: e.id,
         title: e.title,
         passed,

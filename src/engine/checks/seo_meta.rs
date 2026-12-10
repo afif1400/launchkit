@@ -98,6 +98,7 @@ pub(super) fn verdict(
     suggestions: &[&str],
 ) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id,
         title,
         passed,

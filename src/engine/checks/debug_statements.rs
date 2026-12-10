@@ -306,6 +306,7 @@ pub fn run(ctx: &Context) -> CheckResult {
         SHOWN,
     );
     let mut result = CheckResult {
+        details: Vec::new(),
         id: "debug_statements",
         title: "Debug statements",
         passed: true,

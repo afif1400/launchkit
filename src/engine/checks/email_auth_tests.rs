@@ -48,6 +48,7 @@ fn run_domain(records: &[(&str, &[&[u8]])]) -> CheckResult {
 
 fn result(passed: bool, severity: Severity, message: &str, suggestions: &[&str]) -> CheckResult {
     CheckResult {
+        details: Vec::new(),
         id: "email_auth",
         title: "Email authentication (SPF/DMARC)",
         passed,
