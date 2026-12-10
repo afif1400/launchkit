@@ -348,6 +348,13 @@ fn review(args: Review) -> Result<i32> {
         .map(decode)
         .transpose()?;
     let project = args.project.canonicalize()?;
+    let history = match args.history_dir {
+        Some(dir) => std::path::absolute(dir)?,
+        None => default_history(&project)?,
+    };
+    // Scan from inside the project, as a shell user would, so no verbatim
+    // Windows path reaches git or the audit tools.
+    env::set_current_dir(&project)?;
     let mut scan_args: Vec<OsString> = vec!["--ci".into(), "--format".into(), "json".into()];
     if let Some(ids) = args.only {
         scan_args.extend(["--only".into(), ids.into()]);
@@ -355,7 +362,6 @@ fn review(args: Review) -> Result<i32> {
     if let Some(ids) = args.skip {
         scan_args.extend(["--skip".into(), ids.into()]);
     }
-    scan_args.extend(["--".into(), project.clone().into()]);
     let mut stdout = Vec::new();
     let code: i32 = engine::scan_command(&scan_args, &mut stdout, &mut io::stderr(), false).into();
     if !matches!(code, 0..=2) {
@@ -365,10 +371,6 @@ fn review(args: Review) -> Result<i32> {
     if baseline.as_ref().is_some_and(|b| b.project != scan.project) {
         return Err("Baseline project name differs from current scan".into());
     }
-    let history = match args.history_dir {
-        Some(dir) => dir,
-        None => default_history(&project)?,
-    };
     fs::create_dir_all(&history)?;
     let tmp = tempfile::Builder::new()
         .prefix(".pending-")
