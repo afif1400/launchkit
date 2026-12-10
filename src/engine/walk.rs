@@ -39,18 +39,16 @@ impl Tracked {
         self.0
             .get_or_init(|| {
                 #[cfg(test)]
-                LISTINGS.set(LISTINGS.get() + 1);
+                LISTINGS.lock().unwrap().push(root.to_path_buf());
                 load_tracked_upto(root, git::MAX_LISTING_BYTES)
             })
             .as_ref()
     }
 }
 
+/// The root of every listing asked of git, on any thread.
 #[cfg(test)]
-thread_local! {
-    /// How many times this thread asked git for the tracked files.
-    pub static LISTINGS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-}
+pub static LISTINGS: std::sync::Mutex<Vec<std::path::PathBuf>> = std::sync::Mutex::new(Vec::new());
 
 fn load_tracked_upto(root: &Path, max_bytes: u64) -> Option<Paths> {
     git::output(root, &["ls-files", "-z"], Duration::from_secs(5), max_bytes)

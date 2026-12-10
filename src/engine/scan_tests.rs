@@ -105,7 +105,7 @@ fn refuses_checks_that_are_not_ported() {
         Run {
             exit: 64,
             stdout: String::new(),
-            stderr: "Error: check ssl is not ported to Rust yet; pass --only with ported checks (ads_txt, debug_statements, env_parity, error_pages, favicon, humans_txt, image_optimization, legal_pages, license, llms_txt, robots_txt, secrets, sitemap, seo_meta, canonical, og_twitter, viewport, lang, structured_data)\n".into(),
+            stderr: "Error: check ssl is not ported to Rust yet; pass --only with ported checks (ads_txt, debug_statements, env_parity, error_pages, favicon, humans_txt, image_optimization, legal_pages, license, llms_txt, robots_txt, secrets, sitemap, seo_meta, canonical, og_twitter, viewport, lang, structured_data, vulnerability)\n".into(),
         }
     );
 }
@@ -482,13 +482,18 @@ fn a_scan_lists_the_tracked_files_once() {
     };
     git(&["init", "-q"]);
     git(&["add", "."]);
-    walk::LISTINGS.set(0);
+    let root = tmp.path().canonicalize().unwrap();
+    let listings = || {
+        let all = walk::LISTINGS.lock().unwrap();
+        all.iter()
+            .filter(|p| p.canonicalize().is_ok_and(|p| p == root))
+            .count()
+    };
     run(
         tmp.path(),
         &["--only", "debug_statements,structured_data,sentry"],
     );
-    assert_eq!(walk::LISTINGS.get(), 1);
-    walk::LISTINGS.set(0);
+    assert_eq!(listings(), 1);
     run(tmp.path(), &["--only", "env_parity,license"]);
-    assert_eq!(walk::LISTINGS.get(), 0);
+    assert_eq!(listings(), 1);
 }

@@ -1762,5 +1762,59 @@
     "tests": [
       "the_verbose_report_does_not_say_where_structured_data_was_found"
     ]
+  },
+  {
+    "id": "vulnerability-verbose-details",
+    "reason": "With --verbose, Go's human report repeats each target summary of the vulnerability check as a detail line under its message. Rust prints the message once: it already carries every target summary. JSON output and the default human output are the same.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "the_verbose_report_does_not_repeat_the_target_summaries"
+    ]
+  },
+  {
+    "id": "vulnerability-symlinked-project-dir",
+    "reason": "Go walks the project directory without following a symlink at its root, so a scan of a path that is a symlink to a project found no manifests and reported the vulnerability check skipped as not applicable. Rust follows that one symlink and audits the project; symlinks below it are still not followed.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_symlinked_project_directory_is_audited"
+    ]
+  },
+  {
+    "id": "audit-output-bytes-in-message",
+    "reason": "An audit tool's output can hold bytes that are not UTF-8, and an inconclusive result quotes it in its message. Go's JSON writes each such byte as the escape \\ufffd; Rust's message is text, so it writes the U+FFFD character itself. The decoded JSON and the human report are the same (see homepage-link-bytes-in-message).",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "tool_output_bytes_that_are_not_utf8_show_as_replacement_characters"
+    ]
+  },
+  {
+    "id": "audit-json-decoding",
+    "reason": "Audit tool JSON is read with serde_json, which refuses a lone surrogate escape (\\ud800) and nesting deeper than 128 levels where Go's decoder accepts both; such a report reads as unparseable, so the target is inconclusive, never a pass. A field name the tool prints twice under different case (count and Count) takes the exact spelling in Rust and the last one in Go. The tools print fixed key names; project-controlled names (package names) appear only as map keys, which are not matched against fields.",
+    "changes_exit": false,
+    "cases": [],
+    "tests": [
+      "a_json_report_serde_cannot_read_is_never_a_pass"
+    ]
+  },
+  {
+    "id": "vulnerability-git-ignored-listing-cap",
+    "reason": "The vulnerability check skips directories git ignores, from git ls-files --others --ignored --directory, which Go reads whole. Rust reads at most 64 MiB of it (MAX_LISTING_BYTES in src/engine/git.rs), as the secrets check does (secrets-git-listing-cap); past that no directory counts as git-ignored, so its manifests are audited.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_listing_past_the_cap_is_a_failure"
+    ]
+  },
+  {
+    "id": "vulnerability-ancestor-search-from-a-dot-root",
+    "reason": "Go's ancestorHas stops when the parent no longer starts with the scan root. Scanned as \".\", a parent such as \"packages\" fails that test, so Go never reaches the project root from two or more levels down: a root .yarnrc.yml is missed for packages/a/yarn.lock, and a member at a/b/c is reported as having no lockfile. Rust walks every relative ancestor up to the project root, as Go does for any other spelling of the root, so the verdict can differ.",
+    "changes_exit": true,
+    "cases": [],
+    "tests": [
+      "a_member_three_deep_is_covered_by_the_root_lockfile"
+    ]
   }
 ]
