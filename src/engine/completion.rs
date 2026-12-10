@@ -4,8 +4,7 @@
 //! (https://www.apache.org/licenses/LICENSE-2.0).
 //!
 //! The scripts ask for each completion by calling the root command
-//! `__complete` (or `__completeNoDesc`), which is not implemented here; it
-//! must exist before the public `completion` command runs this code.
+//! `__complete` (or `__completeNoDesc`), which `complete` answers.
 
 use std::ffi::OsString;
 use std::io::Write;
@@ -44,6 +43,294 @@ pub fn run(args: &[OsString], out: &mut dyn Write) -> Result<u8, super::CommandE
         "__complete "
     };
     super::write_out(out, &script.replacen("__complete ", request, 1))
+}
+
+struct Flag {
+    long: &'static str,
+    short: Option<char>,
+    usage: &'static str,
+    value: Value,
+}
+
+#[derive(PartialEq)]
+enum Value {
+    None,
+    Text,
+    /// Check IDs; the flag may be given more than once.
+    CheckIds,
+}
+
+/// What a command's positional arguments complete to.
+enum Args {
+    Files,
+    Nothing,
+    Commands(&'static [Command]),
+}
+
+struct Command {
+    name: &'static str,
+    short: &'static str,
+    /// Sorted by long name, the order the answer lists them in.
+    flags: &'static [Flag],
+    args: Args,
+}
+
+const fn bool_flag(long: &'static str, short: Option<char>, usage: &'static str) -> Flag {
+    Flag {
+        long,
+        short,
+        usage,
+        value: Value::None,
+    }
+}
+
+const fn help(usage: &'static str) -> Flag {
+    bool_flag("help", Some('h'), usage)
+}
+
+const NO_DESCRIPTIONS: Flag = bool_flag("no-descriptions", None, "disable completion descriptions");
+
+const ROOT: Command = Command {
+    name: "launchkit",
+    short: "",
+    flags: &[
+        help("help for launchkit"),
+        bool_flag("version", Some('V'), "version for launchkit"),
+    ],
+    args: Args::Commands(&[
+        Command {
+            name: "checks",
+            short: "List all available check and service IDs that can be ignored",
+            flags: &[help("help for checks")],
+            args: Args::Files,
+        },
+        Command {
+            name: "completion",
+            short: "Generate the autocompletion script for the specified shell",
+            flags: &[help("help for completion")],
+            args: Args::Commands(&[
+                Command {
+                    name: "bash",
+                    short: "Generate the autocompletion script for bash",
+                    flags: &[help("help for bash"), NO_DESCRIPTIONS],
+                    args: Args::Nothing,
+                },
+                Command {
+                    name: "fish",
+                    short: "Generate the autocompletion script for fish",
+                    flags: &[help("help for fish"), NO_DESCRIPTIONS],
+                    args: Args::Nothing,
+                },
+                Command {
+                    name: "powershell",
+                    short: "Generate the autocompletion script for powershell",
+                    flags: &[help("help for powershell"), NO_DESCRIPTIONS],
+                    args: Args::Nothing,
+                },
+                Command {
+                    name: "zsh",
+                    short: "Generate the autocompletion script for zsh",
+                    flags: &[help("help for zsh"), NO_DESCRIPTIONS],
+                    args: Args::Nothing,
+                },
+            ]),
+        },
+        Command {
+            name: "ignore",
+            short: "Add a check to the ignore list",
+            flags: &[help("help for ignore")],
+            args: Args::Files,
+        },
+        Command {
+            name: "init",
+            short: "Initialize preflight configuration for your project",
+            flags: &[
+                bool_flag("force", None, "Overwrite an existing preflight.yml"),
+                help("help for init"),
+                bool_flag(
+                    "yes",
+                    None,
+                    "Accept every detected default without asking (for scripts and CI)",
+                ),
+            ],
+            args: Args::Files,
+        },
+        Command {
+            name: "review",
+            short: "Save a local HTML and JSON report",
+            flags: &[],
+            args: Args::Files,
+        },
+        Command {
+            name: "runs",
+            short: "List local reports, newest first",
+            flags: &[],
+            args: Args::Files,
+        },
+        Command {
+            name: "scan",
+            short: "Scan your project for launch readiness",
+            flags: &[
+                bool_flag("ci", None, "Run in CI mode (no interactivity)"),
+                Flag {
+                    long: "format",
+                    short: None,
+                    usage: "Output format: human or json",
+                    value: Value::Text,
+                },
+                help("help for scan"),
+                Flag {
+                    long: "only",
+                    short: None,
+                    usage:
+                        "Run only these check/service IDs (comma-separated; see 'preflight checks')",
+                    value: Value::CheckIds,
+                },
+                Flag {
+                    long: "skip",
+                    short: None,
+                    usage: "Skip these check/service IDs for this run (comma-separated)",
+                    value: Value::CheckIds,
+                },
+                bool_flag(
+                    "verbose",
+                    Some('v'),
+                    "Show detailed information about each check",
+                ),
+            ],
+            args: Args::Files,
+        },
+        Command {
+            name: "skill",
+            short: "Install the project agent skill",
+            flags: &[],
+            args: Args::Nothing,
+        },
+        Command {
+            name: "unignore",
+            short: "Remove a check from the ignore list",
+            flags: &[help("help for unignore")],
+            args: Args::Files,
+        },
+    ]),
+};
+
+/// Lets the shell complete file names as well.
+const DEFAULT: u8 = 0;
+/// Offers only the listed candidates.
+const NO_FILE: u8 = 4;
+
+/// `__complete <words>... <partial word>`: one candidate per line, with a
+/// tab before its description, then the directive line `:<n>` that the
+/// scripts read.
+pub fn complete(
+    args: &[OsString],
+    descriptions: bool,
+    out: &mut dyn Write,
+) -> Result<u8, super::CommandError> {
+    let words: Vec<_> = args.iter().map(|a| a.to_string_lossy()).collect();
+    let (partial, words) = match words.split_last() {
+        Some((last, rest)) => (last.as_ref(), rest),
+        None => ("", &[][..]),
+    };
+    let mut lines = Vec::new();
+    let directive = candidates(words.iter().map(|w| w.as_ref()), partial, &mut lines);
+    let mut text = String::new();
+    for (name, about) in lines {
+        text.push_str(&name);
+        if descriptions && !about.is_empty() {
+            text.push('\t');
+            text.push_str(about);
+        }
+        text.push('\n');
+    }
+    text.push_str(&format!(":{directive}\n"));
+    super::write_out(out, &text)
+}
+
+fn candidates<'a>(
+    words: impl Iterator<Item = &'a str>,
+    partial: &str,
+    lines: &mut Vec<(String, &'static str)>,
+) -> u8 {
+    let mut command = &ROOT;
+    let mut given = Vec::new();
+    let mut awaiting = None;
+    let mut flags_ended = false;
+    for word in words {
+        let flag_word = !flags_ended && word.len() > 1 && word.starts_with('-');
+        if awaiting.take().is_some() {
+        } else if flag_word && word == "--" {
+            flags_ended = true;
+        } else if let (true, Some(long)) = (flag_word, word.strip_prefix("--")) {
+            let name = long.split('=').next().unwrap_or_default();
+            if let Some(flag) = command.flags.iter().find(|f| f.long == name) {
+                given.push(flag.long);
+                if flag.value != Value::None && !long.contains('=') {
+                    awaiting = Some(flag);
+                }
+            }
+        } else if flag_word {
+            for c in word[1..].chars() {
+                if let Some(flag) = command.flags.iter().find(|f| f.short == Some(c)) {
+                    given.push(flag.long);
+                }
+            }
+        } else if let Args::Commands(subcommands) = command.args {
+            let Some(found) = subcommands.iter().find(|c| c.name == word) else {
+                return DEFAULT;
+            };
+            command = found;
+            given.clear();
+            flags_ended = false;
+        }
+    }
+    let value = |flag: &Flag, lines: &mut Vec<_>| {
+        if flag.value != Value::CheckIds {
+            return DEFAULT;
+        }
+        let checks = super::catalog::CHECKS.iter().map(|c| c.id);
+        let services = super::catalog::SERVICES.iter().map(|s| s.0);
+        let ids = checks
+            .chain(services)
+            .filter(|&id| super::catalog::canonical(id) == id);
+        lines.extend(ids.map(|id| (id.to_owned(), "")));
+        NO_FILE
+    };
+    if let Some(flag) = awaiting {
+        return value(flag, lines);
+    }
+    if !flags_ended {
+        if let Some((name, _)) = partial.strip_prefix("--").and_then(|p| p.split_once('=')) {
+            return match command.flags.iter().find(|f| f.long == name) {
+                Some(flag) => value(flag, lines),
+                None => DEFAULT,
+            };
+        }
+        if partial.starts_with('-') {
+            for flag in command.flags {
+                if given.contains(&flag.long) && flag.value != Value::CheckIds {
+                    continue;
+                }
+                let names = std::iter::once(format!("--{}", flag.long))
+                    .chain(flag.short.map(|c| format!("-{c}")));
+                for name in names.filter(|n| n.starts_with(partial)) {
+                    lines.push((name, flag.usage));
+                }
+            }
+            return NO_FILE;
+        }
+    }
+    match command.args {
+        Args::Files => DEFAULT,
+        Args::Nothing => NO_FILE,
+        Args::Commands(subcommands) => {
+            for c in subcommands.iter().filter(|c| c.name.starts_with(partial)) {
+                lines.push((c.name.to_owned(), c.short));
+            }
+            NO_FILE
+        }
+    }
 }
 
 const HELP: &str = r#"Generate the autocompletion script for preflight for the specified shell.
@@ -1311,3 +1598,4 @@ filter __preflight_escapeStringWithSpecialChars {
 
 Register-ArgumentCompleter -CommandName 'preflight' -ScriptBlock ${__preflightCompleterBlock}
 "#;
+

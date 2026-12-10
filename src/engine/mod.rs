@@ -228,13 +228,15 @@ pub enum CommandError {
     Failed(String),
 }
 
-/// `launchkit __engine <command>`: `checks`, `completion`, `ignore`,
-/// `unignore` and `init`.
+/// `launchkit <command>`: `checks`, `completion`, `ignore`, `unignore`,
+/// `init` and the `__complete` callback.
 pub fn engine_command(args: &[OsString], stdout: &mut dyn Write, stderr: &mut dyn Write) -> u8 {
     let rest = args.get(1..).unwrap_or_default();
     let result = match args.first().and_then(|a| a.to_str()) {
         Some("checks") => checks_command(rest, stdout),
         Some("completion") => completion::run(rest, stdout),
+        Some("__complete") => completion::complete(rest, true, stdout),
+        Some("__completeNoDesc") => completion::complete(rest, false, stdout),
         Some("ignore") => ignore::ignore_command(rest, stdout),
         Some("unignore") => ignore::unignore_command(rest, stdout),
         Some("init") => init::init_command(rest, &mut std::io::stdin().lock(), stdout, stderr),
