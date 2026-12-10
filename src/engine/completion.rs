@@ -1599,3 +1599,112 @@ filter __preflight_escapeStringWithSpecialChars {
 Register-ArgumentCompleter -CommandName 'preflight' -ScriptBlock ${__preflightCompleterBlock}
 "#;
 
+#[cfg(test)]
+mod tests {
+    use std::ffi::OsString;
+
+    fn run(args: &[&str]) -> (u8, String, String) {
+        let args: Vec<OsString> = args.iter().map(OsString::from).collect();
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let code = super::super::engine_command(&args, &mut out, &mut err);
+        (
+            code,
+            String::from_utf8(out).unwrap(),
+            String::from_utf8(err).unwrap(),
+        )
+    }
+
+    #[test]
+    fn the_root_offers_every_command() {
+        let (code, out, _) = run(&["__complete", ""]);
+        assert_eq!(code, 0);
+        assert_eq!(
+            out,
+            "checks\tList all available check and service IDs that can be ignored
+completion\tGenerate the autocompletion script for the specified shell
+ignore\tAdd a check to the ignore list
+init\tInitialize preflight configuration for your project
+review\tSave a local HTML and JSON report
+runs\tList local reports, newest first
+scan\tScan your project for launch readiness
+skill\tInstall the project agent skill
+unignore\tRemove a check from the ignore list
+:4
+"
+        );
+        let (_, out, _) = run(&["__completeNoDesc", "s"]);
+        assert_eq!(out, "scan\nskill\n:4\n");
+        let (_, out, _) = run(&["__complete", "auth", ""]);
+        assert_eq!(out, ":0\n");
+    }
+
+    #[test]
+    fn a_subcommand_offers_its_own_subcommands_or_files() {
+        let (_, out, _) = run(&["__complete", "completion", "f"]);
+        assert_eq!(
+            out,
+            "fish\tGenerate the autocompletion script for fish\n:4\n"
+        );
+        let (_, out, _) = run(&["__complete", "completion", "fish", ""]);
+        assert_eq!(out, ":4\n");
+        let (_, out, _) = run(&["__complete", "scan", ""]);
+        assert_eq!(out, ":0\n");
+    }
+
+    #[test]
+    fn flags_are_offered_once_unless_they_repeat() {
+        let (_, out, _) = run(&["__complete", "scan", "--ci", "-v", "-"]);
+        assert_eq!(
+            out,
+            "--format\tOutput format: human or json
+--help\thelp for scan
+-h\thelp for scan
+--only\tRun only these check/service IDs (comma-separated; see 'preflight checks')
+--skip\tSkip these check/service IDs for this run (comma-separated)
+:4
+"
+        );
+        let (_, out, _) = run(&["__complete", "init", "--f"]);
+        assert_eq!(out, "--force\tOverwrite an existing preflight.yml\n:4\n");
+        let (_, out, _) = run(&["__complete", "scan", "--", "-"]);
+        assert_eq!(out, ":0\n");
+    }
+
+    #[test]
+    fn only_and_skip_offer_check_ids() {
+        for args in [
+            &["__complete", "scan", "--only", "s"][..],
+            &["__complete", "scan", "--skip=s"],
+            &["__complete", "scan", "--only", "x", "--skip", ""],
+        ] {
+            let (_, out, _) = run(args);
+            assert!(
+                out.starts_with("seo_meta\ncanonical\nstructured_data\n"),
+                "{args:?}: {out}"
+            );
+            assert!(
+                out.contains("\nindex_now\n") && !out.contains("\nindexnow\n"),
+                "{args:?}"
+            );
+            assert!(
+                out.ends_with("\ncookieyes\niubenda\n:4\n"),
+                "{args:?}: {out}"
+            );
+            assert_eq!(out.lines().count(), 99, "{args:?}");
+        }
+        let (_, out, _) = run(&["__complete", "scan", "--format", ""]);
+        assert_eq!(out, ":0\n");
+    }
+
+    #[test]
+    fn a_removed_command_is_unknown() {
+        for name in ["auth", "history", "publish"] {
+            let (code, out, err) = run(&[name]);
+            assert_eq!((code, out.as_str()), (64, ""));
+            assert_eq!(
+                err,
+                format!("Error: unknown command \"{name}\" for \"preflight\"\nRun 'preflight --help' for usage.\n")
+            );
+        }
+    }
+}

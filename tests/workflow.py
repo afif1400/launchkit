@@ -1,9 +1,10 @@
-"""Exercise both shipped executables on a disposable application."""
+"""Exercise the shipped executable, alone in its directory, on a disposable application."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 import json
 import os
 from pathlib import Path
+import shutil
 from subprocess import run
 from tempfile import TemporaryDirectory
 
@@ -12,13 +13,13 @@ if os.name == "nt":
     binary = binary.with_suffix(".exe")
 
 with TemporaryDirectory() as temporary:
+    binary = Path(shutil.copy2(binary, temporary))
     root = Path(temporary) / "store"
     root.mkdir()
     history = Path(temporary) / "reports"
 
     def invoke(*args, expected):
-        result = run([binary, *args], cwd=root, text=True, capture_output=True,
-                     env={**os.environ, "PREFLIGHT_NO_UPDATE_CHECK": "1"})
+        result = run([binary, *args], cwd=root, text=True, capture_output=True)
         assert result.returncode in expected, (args, result.returncode, result.stdout, result.stderr)
         return result.stdout.strip()
 
@@ -226,4 +227,17 @@ with TemporaryDirectory() as temporary:
     assert checks["secrets"]["inconclusive"]
     assert checks["secrets"]["file_coverage"]["excluded_lockfiles"] == 1
     assert "yarn.lock" in report.read_text()
-    print("Verified CLI installation, review, history, evidence and file coverage.")
+
+    root = Path(temporary) / "commands"
+    root.mkdir()
+    invoke("init", "--yes", expected={0})
+    assert "sitemap" in invoke("checks", expected={0})
+    invoke("ignore", "sitemap", expected={0})
+    assert "- sitemap" in (root / "preflight.yml").read_text()
+    invoke("unignore", "sitemap", expected={0})
+    assert "- sitemap" not in (root / "preflight.yml").read_text()
+    assert "__start_preflight" in invoke("completion", "bash", expected={0})
+    assert invoke("__complete", "sc", expected={0}) == "scan\tScan your project for launch readiness\n:4"
+    for removed in ("auth", "history", "publish"):
+        invoke(removed, expected={64})
+    print("Verified CLI installation, review, history, evidence, file coverage and every command.")
