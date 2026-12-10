@@ -15,10 +15,10 @@ use super::seo_meta::{
 };
 use super::{CheckResult, Context, Severity};
 use crate::engine::fsutil;
-use crate::engine::go_to_lower;
 use crate::engine::html::parse_rendered_html;
 use crate::engine::http::{Client, Url, MAX_RESPONSE_BODY, TIMEOUT};
 use crate::engine::text::go_re;
+use crate::engine::{go_quote, go_to_lower};
 
 const ID: &str = "og_twitter";
 const TITLE: &str = "OG & Twitter cards configured";
@@ -103,22 +103,32 @@ pub fn run(ctx: &Context) -> CheckResult {
     // loads the OS root certificates, so it is built only for a fetch.
     let mut client = None;
     let mut warnings = Vec::new();
+    let mut details = Vec::new();
     for (name, url, local) in [
         ("og:image", og_image_url, og_local),
         ("twitter:image", twitter_image_url, twitter_local),
     ] {
         let dims = if !url.is_empty() {
             let full = resolve_image_url(&url, "");
-            (!full.is_empty())
-                .then(|| {
-                    let client = client.get_or_insert_with(|| Client::new(TIMEOUT, &[]));
-                    fetch_dimensions(client, &full)
-                })
-                .flatten()
+            if full.is_empty() {
+                continue;
+            }
+            let client = client.get_or_insert_with(|| Client::new(TIMEOUT, &[]));
+            match fetch_dimensions(client, &full) {
+                Ok(dims) => dims,
+                Err(e) => {
+                    details.push(format!("{name} fetch error: {e}").into());
+                    continue;
+                }
+            }
         } else {
-            local.and_then(|p| local_dimensions(&p))
+            let Some(dims) = local.and_then(|p| local_dimensions(&p)) else {
+                continue;
+            };
+            dims
         };
-        let Some((w, h)) = dims else { continue };
+        let (w, h) = dims;
+        details.push(format!("{name} dimensions: {w}x{h}").into());
         let ((mw, mh), (rw, rh)) = sizes(name);
         if w < mw || h < mh {
             warnings.push(format!("{name} too small ({w}x{h}, min {mw}x{mh})"));
@@ -130,13 +140,16 @@ pub fn run(ctx: &Context) -> CheckResult {
     }
 
     if missing.is_empty() && warnings.is_empty() {
-        return verdict(
-            ID,
-            TITLE,
-            true,
-            "OG and Twitter card metadata configured",
-            &[],
-        );
+        return CheckResult {
+            details,
+            ..verdict(
+                ID,
+                TITLE,
+                true,
+                "OG and Twitter card metadata configured",
+                &[],
+            )
+        };
     }
     let mut parts = Vec::new();
     if !missing.is_empty() {
@@ -153,7 +166,10 @@ pub fn run(ctx: &Context) -> CheckResult {
     if !warnings.is_empty() {
         suggestions.push("Use 1200x630 for OG images, 1200x600 for Twitter");
     }
-    verdict(ID, TITLE, false, &parts.join("; "), &suggestions)
+    CheckResult {
+        details,
+        ..verdict(ID, TITLE, false, &parts.join("; "), &suggestions)
+    }
 }
 
 /// The rendered verdict, then the size of each image the page names.
@@ -193,7 +209,7 @@ fn run_rendered(ctx: &Context) -> CheckResult {
         let url = resolve_image_url(raw, &base);
         let dims = *measured.entry(url.clone()).or_insert_with(|| {
             (!url.is_empty())
-                .then(|| fetch_dimensions(&site.client, &url))
+                .then(|| fetch_dimensions(&site.client, &url).ok())
                 .flatten()
         });
         let Some((w, h)) = dims else {
@@ -203,6 +219,7 @@ fn run_rendered(ctx: &Context) -> CheckResult {
             r.message += &format!("; {name} could not be verified");
             continue;
         };
+        r.details.push(format!("{name} dimensions: {w}x{h}").into());
         let ((mw, mh), (rw, rh)) = sizes(name);
         if w < mw || h < mh {
             r.passed = false;
@@ -365,16 +382,21 @@ pub(super) fn resolve_image_url(image: &str, base: &str) -> String {
     resolved.to_string()
 }
 
-/// The size of the image at `url`, or None when it does not answer 200
-/// or is not a PNG, JPEG, GIF or WebP.
-fn fetch_dimensions(client: &Client, url: &str) -> Option<(i64, i64)> {
-    let response = client.get(url).ok()?;
+/// The size of the image at `url`, or why it could not be measured: no
+/// 200 answer, or not a PNG, JPEG, GIF or WebP.
+fn fetch_dimensions(client: &Client, url: &str) -> Result<(i64, i64), String> {
+    let response = client
+        .get(url)
+        .map_err(|e| format!("fetch {url}: Get {}: {e}", go_quote(url)))?;
     if response.status != 200 {
-        return None;
+        return Err(format!("fetch {url}: HTTP {}", response.status));
     }
     let mut body = Vec::new();
-    response.into_body().read_to_end(&mut body).ok()?;
-    image_size(&body)
+    response
+        .into_body()
+        .read_to_end(&mut body)
+        .map_err(|e| format!("decode {url}: {e}"))?;
+    image_size(&body).ok_or_else(|| format!("decode {url}: image: unknown format"))
 }
 
 /// The size of a local image, read only if it is a regular file.
