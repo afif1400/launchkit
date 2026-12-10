@@ -89,23 +89,23 @@ fn matches_go_on_scan_cases() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// Known difference scan-refuses-unported-checks: layout detection is not
-/// ported, so a run that could include an SEO check is refused.
+/// Known difference scan-refuses-unported-checks: a run whose selection holds
+/// a check Launchkit does not run yet is refused.
 #[test]
 fn refuses_checks_that_are_not_ported() {
     let tmp = tempfile::tempdir().unwrap();
     fs::write(
         tmp.path().join("preflight.yml"),
-        "projectName: demo\nstack: node\n",
+        "projectName: demo\nstack: node\nurls:\n  production: http://127.0.0.1:9\nchecks:\n  emailAuth:\n    enabled: true\n",
     )
     .unwrap();
-    let got = run(tmp.path(), &["--only", "debug_statements,seo_meta"]);
+    let got = run(tmp.path(), &["--only", "debug_statements,email_auth"]);
     assert_eq!(
         got,
         Run {
             exit: 64,
             stdout: String::new(),
-            stderr: "Error: check seo_meta is not ported to Rust yet; pass --only with ported checks (ads_txt, debug_statements, env_parity, error_pages, favicon, health_endpoint, humans_txt, image_optimization, legal_pages, license, llms_txt, robots_txt, secrets, security_headers, sitemap, ssl, www_redirect)\n".into(),
+            stderr: "Error: check email_auth is not ported to Rust yet; pass --only with ported checks (ads_txt, canonical, debug_statements, env_parity, error_pages, favicon, health_endpoint, humans_txt, image_optimization, lang, legal_pages, license, llms_txt, og_twitter, robots_txt, secrets, security_headers, seo_meta, sitemap, ssl, structured_data, viewport, vulnerability, www_redirect)\n".into(),
         }
     );
 }
@@ -461,4 +461,34 @@ fn a_service_result_carries_its_live_probe_and_evidence_in_report_order() {
     }
   ]"#;
     assert!(check.starts_with(want), "{check}");
+}
+
+#[test]
+fn a_scan_lists_the_tracked_files_once() {
+    let tmp = tempfile::tempdir().unwrap();
+    fs::write(
+        tmp.path().join("preflight.yml"),
+        "projectName: demo\nstack: node\nservices:\n  sentry:\n    declared: true\n",
+    )
+    .unwrap();
+    fs::write(tmp.path().join("app.js"), "console.log('hi');\n").unwrap();
+    let git = |args: &[&str]| {
+        let ok = std::process::Command::new("git")
+            .arg("-C")
+            .arg(tmp.path())
+            .args(args)
+            .status();
+        assert!(ok.unwrap().success(), "git {args:?}");
+    };
+    git(&["init", "-q"]);
+    git(&["add", "."]);
+    walk::LISTINGS.set(0);
+    run(
+        tmp.path(),
+        &["--only", "debug_statements,structured_data,sentry"],
+    );
+    assert_eq!(walk::LISTINGS.get(), 1);
+    walk::LISTINGS.set(0);
+    run(tmp.path(), &["--only", "env_parity,license"]);
+    assert_eq!(walk::LISTINGS.get(), 0);
 }

@@ -1299,3 +1299,234 @@ def build_slow_config(root):
     config = CONFIG + "ignore:\n" + "".join(f'  - "l{i}/**/*.{{a,b}}"\n' for i in range(400000))
     config_read_limit = 8 << 20
     return tree(root / "slow-config", {}, config[:config.rfind("\n", 0, config_read_limit - 1) + 1])
+
+
+_spec = importlib.util.spec_from_file_location("fixture_images", HERE / "site.py")
+fixture_site = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fixture_site)
+
+# SEO checks. One corpus per stack layout, each the layout the stack is
+# known by (with tags present, partly present, or in an include), plus the
+# configured-layout, unreadable-layout and Next.js metadata cases.
+FULL_HEAD = ('<html lang="en"><head><title>Acme</title><meta name="description" content="d">'
+             '<meta property="og:title" content="t"><meta property="og:description" content="d">'
+             '<meta property="og:image" content="/og.png"><meta property="og:url" content="https://example.com/">'
+             '<meta property="og:type" content="website"><meta name="twitter:card" content="summary">'
+             '<meta name="twitter:image" content="/og.png"><meta name="viewport" content="width=device-width">'
+             '<link rel="canonical" href="https://example.com/"></head></html>')
+NEXT_METADATA = ('export const metadata = {\n  title: { default: "Acme", template: "%s | Acme" },\n  description: site.description,\n'
+                 '  metadataBase: new URL("https://example.com"),\n  alternates: { canonical: "/" },\n'
+                 '  openGraph: { title: "Acme", description: "d", images: ["/og.png"], type: "website" },\n'
+                 '  twitter: { card: "summary_large_image", images: ["/og.png"] },\n}\n'
+                 'export default function RootLayout({ children }) { return <html lang="en"><body>{children}</body></html> }\n')
+SEO_LAYOUTS = {
+    "rails": {"app/views/layouts/application.html.erb": '<html lang="<%= I18n.locale %>"><head><%= render "shared/head" %>'
+                                                      '<%= render "shared/schema" %></head></html>',
+              "app/views/shared/_head.html.erb": '<meta name="viewport" content="width=device-width"><title>x</title>'},
+    "next": {"app/layout.tsx": NEXT_METADATA, "src/lib/json-ld.ts": 'export const jsonLd = { "@context": "https://schema.org" }'},
+    "node": {"views/layout.ejs": "<html><head><title><%= title %></title><!-- <meta name=\"viewport\" content=\"x\"> --></head></html>"},
+    "react": {"public/index.html": FULL_HEAD.replace('lang="en"', "")},
+    "vite": {"index.html": FULL_HEAD.replace("/og.png", "http://127.0.0.1:9/og.png")},
+    "vue": {"src/App.vue": "<script setup>\nuseHead({ title: 'Acme', htmlAttrs: { lang: 'en' }, link: [{ rel: 'canonical', href: '/' }] })\n"
+                           "</script>\n<template><div/></template><style lang=\"scss\"></style>\n"},
+    "svelte": {"src/app.html": '<html lang="en"><head>%sveltekit.head%<meta name="viewport" content="width=device-width"></head></html>'},
+    "angular": {"src/index.html": '<html><head><meta content="width=device-width" name="viewport"><base href="/"></head></html>'},
+    "remix": {"app/root.tsx": 'export const meta = () => [{ title: "Acme" }, { name: "description", content: "d" }]\n'
+                              'export default function App() { return <html lang="en"><head><Meta /><Links /></head></html> }\n'},
+    "nuxt": {"app.vue": "<template><NuxtPage /></template>", "nuxt.config.ts": "export default defineNuxtConfig({ app: { head: "
+                                                                               "{ htmlAttrs: { lang: 'en' }, title: 'Acme' } } })"},
+    "laravel": {"resources/views/layouts/app.blade.php": "<html lang=\"{{ str_replace('_', '-', app()->getLocale()) }}\">"
+                                                         "<head>@include('partials.head') @yield('canonical')</head></html>",
+                "resources/views/partials/head.blade.php": '<meta name="viewport" content="width=device-width">'},
+    "django": {"templates/base.html": '{% load static %}<html lang="{{ LANGUAGE_CODE }}"><head><title>{% block title %}{% endblock %}'
+                                      "</title>{% include \"partials/seo.html\" %}</head></html>"},
+    "static": {"index.html": "<html><head><title>x</title></head></html>"},
+    "wordpress": {"wp-content/themes/acme/header.php": "<?php wp_head(); ?><html <?php language_attributes(); ?>>"},
+    "craft": {"templates/_layout.twig": '{% extends "_partials/base.twig" %}{{ seomatic.link.get("canonical") }}',
+              "templates/_partials/base.twig": '<html lang="{{ craft.app.language }}"><head>{% include "_partials/head.twig" %}</head>',
+              "templates/_partials/head.twig": '<meta name="viewport" content="width=device-width">{{ craft.seomatic.jsonLd }}'},
+    "drupal": {"web/themes/custom/acme/templates/html.html.twig": "<html{{ html_attributes }}><head><head-placeholder></head>"},
+    "ghost": {"content/themes/casper/default.hbs": "<html lang=\"{{@site.locale}}\"><head>{{ghost_head}}</head></html>"},
+    "hugo": {"layouts/_default/baseof.html": '<html lang="{{ .Site.Language.Lang }}"><head>{{ partial "head.html" . }}</head></html>',
+             "layouts/partials/head.html": '<link rel="canonical" href="{{ .Permalink }}"><meta name="viewport" content="x">'},
+    "jekyll": {"_layouts/default.html": "<html>{% include head.html %}</html>",
+               "_includes/head.html": "<head>{% seo %}<meta name=\"viewport\" content=\"x\"></head>"},
+    "gatsby": {"src/components/layout.js": 'export default () => <Helmet htmlAttributes={{ lang: "en" }}><title>x</title>'
+                                           '<link rel="canonical" href="/" /></Helmet>'},
+    "eleventy": {"_includes/base.njk": '<html lang="{{ lang }}"><head><title>{{ title }}</title>{% include "schema.njk" %}</head></html>'},
+    "astro": {"src/layouts/Layout.astro": "---\nconst canonicalURL = new URL(Astro.url.pathname, Astro.site)\n---\n"
+                                          '<html lang="en"><head><link rel="canonical" href={canonicalURL} /><Seo title="x" /></head></html>'},
+}
+SEO_OTHER = {
+    "no-layout": ({"lib/x.py": "x = 1\n"}, "static", ""),
+    "disabled": ({"index.html": FULL_HEAD}, "static", "checks:\n  seoMeta:\n    enabled: false\n"),
+    "fallback-only": ({"templates/base.twig": "<html></html>"}, "static", ""),
+    "monorepo-app": ({"apps/web/app/layout.tsx": NEXT_METADATA}, "next", ""),
+    "theme-hugo": ({"themes/paper/layouts/_default/baseof.html": "<html></html>"}, "hugo", ""),
+    "main-layout": ({"site/head.html": FULL_HEAD, "index.html": "<html></html>"}, "static", MAIN_LAYOUT.format("site/head.html")),
+    "main-layout-missing": ({}, "static", MAIN_LAYOUT.format("missing.html")),
+    "main-layout-dir": ({"layouts/x.html": "x"}, "static", MAIN_LAYOUT.format("layouts")),
+    "layout-is-dir": ({"index.html/x": "x", "public/index.html": FULL_HEAD}, "react", ""),
+    "next-root-page": ({"app/layout.tsx": "export default function L() { return <html/> }", "app/page.tsx": NEXT_METADATA}, "next", ""),
+    "next-route-group": ({"app/layout.tsx": "export default function L() { return <html/> }",
+                          "app/(site)/layout.tsx": NEXT_METADATA, "app/(site)/x/page.tsx": "x"}, "next", ""),
+    "next-nested-only": ({"src/app/layout.tsx": "export default function L() { return <html/> }",
+                          "src/app/blog/page.tsx": NEXT_METADATA}, "next", ""),
+    "next-generated": ({"app/layout.tsx": "export async function generateMetadata() { return {} }\n" + NEXT_METADATA}, "next", ""),
+    "next-pages": ({"pages/_document.tsx": '<Html lang="en"><Head><meta name="viewport" content="x" /></Head></Html>'}, "next", ""),
+    "og-local-images": ({"index.html": FULL_HEAD.replace('<meta property="og:image" content="/og.png">', "").replace(
+                             '<meta name="twitter:image" content="/og.png">', ""),
+                         "public/og.png": fixture_site.png(100, 50), "app/(x)/twitter-image.jpg": fixture_site.jpeg(1200, 600),
+                         "app/node_modules/opengraph-image.png": fixture_site.png(1, 1)}, "static", ""),
+    "og-local-formats": ({"index.html": "<html><head></head></html>", "app/opengraph-image.png": fixture_site.png(1200, 630, color=3),
+                          "app/a/twitter-image.jpg": fixture_site.jpeg(300, 200, jfif=False),
+                          "app/b/opengraph-image.webp": fixture_site.VP8}, "static", ""),
+    "og-local-dir": ({"index.html": "<html></html>", "public/og-image.png/x": "x"}, "static", ""),
+    "schema-deep-source": ({"index.html": "<html></html>", "src/a/b/c/seo.ts": '"@type": "Organization"'}, "static", ""),
+    "schema-graphql": ({"index.html": "<html></html>", "src/schema.js": "import { makeExecutableSchema } from '@graphql-tools/schema'\n"
+                                                                        "const schema = makeExecutableSchema({})\n"}, "node", ""),
+    "schema-manifest": ({"package.json": '{"dependencies": {"next-seo": "1"}}', "index.html": "<html></html>"}, "static", ""),
+}
+
+
+def build_seo(root, site):
+    corpora = {f"seo-{stack}": tree(root / f"seo-{stack}", files, stack_config(stack)) for stack, files in SEO_LAYOUTS.items()}
+    for name, (files, stack, extra) in SEO_OTHER.items():
+        corpora[f"seo-{name}"] = tree(root / f"seo-{name}", files, stack_config(stack, extra))
+    pairs = {
+        "prod-full-staging-bare": (site.url("seo-full"), site.url("present")),
+        "prod-down-staging-full": (site.dead_url, site.url("seo-full")),
+        "prod-blocked-staging-full": (site.url("blocked"), site.url("seo-full")),
+        "staging-only-images": ("", site.url("seo-small-jpeg")),
+    }
+    for name, (production, staging) in pairs.items():
+        corpora[f"seo-{name}"] = tree(root / f"seo-{name}", {"index.html": FULL_HEAD}, site_config(production, staging))
+    if os.name != "nt":
+        special = tree(root / "seo-special", {"outside.html": FULL_HEAD}, stack_config("static"))
+        os.symlink("outside.html", special / "index.html")
+        fifo = tree(root / "seo-fifo", {}, stack_config("svelte"))
+        (fifo / "src").mkdir()
+        os.mkfifo(fifo / "src" / "app.html")
+        escape = tree(root / "seo-escape", {}, stack_config("static", MAIN_LAYOUT.format("linked/head.html")))
+        os.symlink(special, escape / "linked", target_is_directory=True)
+        (special / "head.html").write_text(FULL_HEAD)
+        corpora.update({"seo-special": special, "seo-fifo": fifo, "seo-escape": escape})
+    return corpora
+
+
+# Audit tool stubs. Each prints the stdout and stderr a corpus recorded and
+# exits with its code, so no real tool and no network is involved. A stub's
+# optional shell lines run first (Unix only) to show its arguments or
+# environment in the report.
+NPM_COUNTS = '{{"auditReportVersion":2,"vulnerabilities":{{}},"metadata":{{"vulnerabilities":{{"info":{},"low":{},"moderate":{},"high":{},"critical":{},"total":0}}}}}}\n'
+YARN_SUMMARY = '{{"type":"auditSummary","data":{{"vulnerabilities":{{"info":0,"low":{},"moderate":{},"high":{},"critical":0}}}}}}\n'
+CLEAN_AUDIT = {
+    "npm": (NPM_COUNTS.format(0, 0, 0, 0, 0), "", 0),
+    "yarn": (YARN_SUMMARY.format(0, 0, 0), "", 0),
+    "composer": ('{"advisories": [], "abandoned": []}\n', "", 0),
+    "pip-audit": ("No known vulnerabilities found\n", "", 0),
+    "govulncheck": ("No vulnerabilities found.\n", "", 0),
+    "bundle-audit": ("Updating ruby-advisory-db ...\nNo vulnerabilities found\n", "", 0),
+    "cargo-audit": ('{"vulnerabilities":{"found":false,"count":0,"list":[]},"warnings":{}}\n', "", 0),
+}
+
+
+def audit_bin(path, tools):
+    path.mkdir(parents=True, exist_ok=True)
+    for name, (out, err, code, *shell) in tools.items():
+        write(path, f"{name}.out", out)
+        write(path, f"{name}.err", err)
+        write(path, name, "#!/bin/sh\n" + "".join(f"{line}\n" for line in shell)
+              + f'/bin/cat "${{0%/*}}/{name}.out"\n/bin/cat "${{0%/*}}/{name}.err" >&2\nexit {code}\n', 0o755)
+        write(path, f"{name}.cmd", f'@echo off\r\ntype "%~dp0{name}.out"\r\ntype "%~dp0{name}.err" 1>&2\r\nexit /b {code}\r\n')
+    return path
+
+
+def build_vulnerability(root, bins):
+    """Returns {name: (corpus, PATH)}. A corpus's PATH holds only its own
+    stubs, so a tool it leaves out is not installed."""
+    from shutil import which
+    corpora = {}
+    git_dir = os.path.dirname(which("git") or "")
+
+    def add(name, files, tools=(), config=CONFIG, path_extra=""):
+        corpus = tree(root / f"vuln-{name}", files, config)
+        if not isinstance(tools, dict):
+            tools = {t: CLEAN_AUDIT[t] for t in tools}
+        corpora[f"vuln-{name}"] = (corpus, str(audit_bin(bins / name, tools)) + path_extra)
+        return corpus
+
+    js = {"package.json": '{"name": "app"}\n'}
+    lock = {**js, "package-lock.json": '{"lockfileVersion": 3}\n'}
+    args = 'echo "args: $*"'
+    add("npm-clean", lock, ("npm",))
+    add("npm-findings", lock, {"npm": (NPM_COUNTS.format(1, 3, 0, 2, 1), "", 1)})
+    add("npm-low-only", lock, {"npm": (NPM_COUNTS.format(2, 3, 0, 0, 0), "", 1)})
+    add("npm-one", {**js, "npm-shrinkwrap.json": "{}\n"}, {"npm": (NPM_COUNTS.format(0, 0, 1, 0, 0), "", 1)})
+    add("npm-enolock", lock, {"npm": ('{"error":{"code":"ENOLOCK","summary":"This command requires an existing lockfile.","detail":"Try creating one first"}}\n', "npm error code ENOLOCK\n", 1)})
+    add("npm-garbage", lock, {"npm": ("", "npm ERR! " + "é " * 150 + "\n", 1)})
+    add("npm-args", lock, {"npm": ("", "", 1, args, 'echo "notifier=$npm_config_update_notifier ignore=${YARN_IGNORE_PATH-unset}"')})
+    add("npm-missing", lock)
+    add("pnpm", {**js, "pnpm-lock.yaml": "lockfileVersion: '9.0'\n"}, ("npm",))
+    add("pnpm-workspace", {**js, "pnpm-lock.yaml": "lockfileVersion: '9.0'\n", "pnpm-workspace.yaml": "packages: ['packages/*']\n",
+                           "packages/a/package.json": "{}\n", "packages/b/package.json": "{}\n"})
+    add("pnpm-only", {"pnpm-lock.yaml": "lockfileVersion: '9.0'\n"})
+    add("bun", {**js, "bun.lockb": "x"})
+    add("js-no-lockfile", {**js, "web/package.json": "{}\n"})
+    add("yarn-classic", {**js, "yarn.lock": "# yarn lockfile v1\n"},
+        {"yarn": ('{"type":"auditAdvisory","data":{}}\n' + YARN_SUMMARY.format(1, 2, 0), "", 4, args + " >&2")})
+    add("yarn-berry", {**js, "yarn.lock": "__metadata:\n  version: 8\n"},
+        {"yarn": ('{"value":"a","children":{"Severity":"high"}}\n{"value":"b","children":{"Severity":"low"}}\n', "", 1)})
+    add("yarn-berry-clean", {"package.json": '{"packageManager": "yarn@4.5.0"}\n', "yarn.lock": "# yarn lockfile v1\n"},
+        {"yarn": ("➤ YN0001: No audit suggestions\n", "", 0)})
+    add("yarn-yarnrc", {**js, ".yarnrc.yml": "yarnPath: .yarn/releases/evil.cjs\n", "yarn.lock": "# yarn lockfile v1\n"},
+        {"yarn": ("ran\n", "", 1)})
+    add("yarn-and-npm", {**js, "yarn.lock": "# yarn lockfile v1\n", "package-lock.json": "{}\n"}, ("yarn", "npm"))
+    go = {"go.mod": "module example.com/app\n\ngo 1.22\n"}
+    env = 'echo "GOFLAGS=$GOFLAGS GOTOOLCHAIN=$GOTOOLCHAIN CGO_ENABLED=$CGO_ENABLED GOENV=$GOENV args=$*"'
+    add("go-clean", go, ("govulncheck",))
+    add("go-findings", go, {"govulncheck": ("=== Symbol Results ===\n\nVulnerability #1: GO-2026-0001\n    A thing in net/http\n\nYour code is affected by 2 vulnerabilities from 1 module and the Go standard library.\n", "", 3)})
+    add("go-error", go, {"govulncheck": ("", "govulncheck: loading packages: There are errors with the provided package patterns:\n\n\t-: vulnerability database unreachable\n", 1)})
+    add("go-env", go, {"govulncheck": ("", "", 1, env)})
+    add("go-vendor", {**go, "vendor/modules.txt": "# example.com/x v1.0.0\n"}, {"govulncheck": ("", "", 1, env)})
+    add("go-missing", {**go, "a/go.mod": go["go.mod"], "b/go.sum": ""})
+    add("go-too-many", {f"m{i:02d}/go.mod": go["go.mod"] for i in range(66)})
+    pinned = {"requirements.txt": "# pinned\nrequests==2.31.0 \\\n    --hash=sha256:abc\nurllib3[socks]==2.2.1 ; python_version >= \"3.8\"\n"}
+    add("pip-clean", pinned, ("pip-audit",))
+    add("pip-findings", pinned, {"pip-audit": ("Found 2 known vulnerabilities in 1 package\nName     Version ID\n-------- ------- ---\nrequests 2.31.0  PYSEC-1\n", "", 1)})
+    add("pip-args", pinned, {"pip-audit": ("", "ERROR: service unavailable\n", 1, args)})
+    add("pip-unpinned", {"requirements.txt": "flask==3.0.0\nrequests>=2.0\n"}, ("pip-audit",))
+    add("pip-missing", pinned)
+    add("pipfile-lock", {"Pipfile": "[packages]\n", "Pipfile.lock": "{}\n"}, ("pip-audit",))
+    add("pyproject-deps", {"pyproject.toml": "[project]\nname = \"x\"\ndependencies = [\"requests\"]\n", "poetry.lock": "x\n"})
+    add("pyproject-tools-only", {"pyproject.toml": "[tool.ruff]\nline-length = 100\n", "uv.lock": "x\n"})
+    gems = {"Gemfile": "source 'https://rubygems.org'\n", "Gemfile.lock": "GEM\n"}
+    add("ruby-clean", gems, ("bundle-audit",))
+    add("ruby-findings", gems, {"bundle-audit": ("Name: actionpack\nVersion: 5.0.0\nCVE: CVE-2020-8164\nCriticality: High\n\nName: rack\nVersion: 2.0.1\n\nVulnerabilities found!\n", "", 1)})
+    add("ruby-insecure-source", gems, {"bundle-audit": ("Insecure Source URI found: http://rubygems.org/\nVulnerabilities found!\n", "", 1)})
+    add("ruby-db-failure", gems, {"bundle-audit": ("Updating ruby-advisory-db ...\n", "fatal: unable to access 'https://github.com/rubysec/ruby-advisory-db.git/': Could not resolve host\nFailed updating ruby-advisory-db!\n", 1)})
+    add("ruby-shim", gems, {"bundle-audit": ("", "rbenv: bundle-audit: command not found\n\nThe `bundle-audit' command exists in these Ruby versions:\n  3.2.0\n", 127)})
+    add("ruby-no-lock", {"Gemfile": gems["Gemfile"]})
+    php = {"composer.json": "{}\n", "composer.lock": "{}\n"}
+    add("composer-advisories", php, {"composer": ('{"advisories": {"guzzlehttp/guzzle": [{"advisoryId": "PKSA-1", "severity": "high"}, {"severity": "medium"}], "twig/twig": {"1": {"advisoryId": "PKSA-3"}}}, "abandoned": {"old/thing": null}}\n', "", 1)})
+    add("composer-notices", php, {"composer": ("PHP Deprecated: something in phar\n", "PHP Warning: x\nThe advisories endpoint could not be reached\n", 1)})
+    add("composer-empty", php, {"composer": ("", "No packages - skipping audit.\n", 0)})
+    rust = {"Cargo.toml": "[package]\nname = \"x\"\n", "Cargo.lock": "version = 3\n"}
+    add("cargo-found", rust, {"cargo-audit": ('{"vulnerabilities":{"found":true,"count":3,"list":[]}}\n', "", 1)})
+    add("cargo-db-error", rust, {"cargo-audit": ("", "    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`\nerror: error loading advisory database: git operation failed\n", 1)})
+    add("monorepo", {**lock, **{f"apps/api/{k}": v for k, v in go.items()}, **{f"services/ml/{k}": v for k, v in pinned.items()},
+                     **{f"ruby/{k}": v for k, v in gems.items()}, "java/pom.xml": "<project/>\n", "java/core/pom.xml": "<project/>\n",
+                     "packages/ui/package.json": "{}\n", "tools/mix.exs": "x\n", "crates/a/Cargo.toml": "x\n",
+                     "node_modules/x/package.json": "{}\n", "target/go.mod": "x\n", "examples/demo/go.mod": "x\n",
+                     "wp-content/plugins/akismet/composer.json": "{}\n", "web/modules/contrib/token/composer.json": "{}\n"},
+        ("npm", "govulncheck"), CONFIG + "ignore:\n  - examples/**\n  - services/ml/requirements.txt\n")
+    c = add("gitignored", {**go, "app/package-lock.json": "{}\n", ".scratch/package.json": "{}\n", ".gitignore": ".scratch/\n"},
+            ("govulncheck", "npm"), path_extra=os.pathsep + git_dir)
+    git(c, "init", "-q")
+    return corpora
+
+
+def build_slow_audit(root, bins):
+    """A project whose audit tool hangs, for a Ctrl-C during the audit."""
+    corpus = tree(root / "slow-audit", {"go.mod": "module example.com/app\n"})
+    return corpus, str(audit_bin(bins / "slow-audit", {"govulncheck": ("", "", 0, "/bin/sleep 30")}))

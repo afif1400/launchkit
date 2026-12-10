@@ -463,6 +463,7 @@ mod live {
                     },
                     ..Default::default()
                 },
+                tracked: Default::default(),
             });
             assert_eq!(
                 verdict(&r),

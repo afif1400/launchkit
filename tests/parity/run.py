@@ -16,6 +16,11 @@ expects it; any other exit, a signal death, or a run over 2 GiB RSS or 30 s
 is a DIFF. A Ctrl-C one second into a slow scan, and one while a large
 config loads, must print exactly `Scan cancelled.` and exit 130 in both.
 
+Audit tools are stubs that print recorded output: every corpus has a clean
+stub for each tool first on PATH, and each vulnerability corpus has only its
+own stubs on PATH, so no real audit tool runs. A Ctrl-C while a stub hangs
+must cancel the scan the same way.
+
 Corpora with a staging or production URL point it at site.py, a local
 fixture site run.py starts on 127.0.0.1 and stops at the end, so no scan
 reaches any other host.
@@ -99,11 +104,11 @@ def ported():
     return ",".join(re.findall(r'id: "(\w+)"', table) + corpora.SERVICE_IDS)
 
 
-def run(cmd, cwd, interrupt_after=None):
+def run(cmd, cwd, interrupt_after=None, env=None):
     with TemporaryFile() as out, TemporaryFile() as err:
         group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
         start = time.perf_counter()
-        proc = subprocess.Popen(cmd, cwd=cwd, stdout=out, stderr=err, env=ENV, **group)
+        proc = subprocess.Popen(cmd, cwd=cwd, stdout=out, stderr=err, env=env or ENV, **group)
         done = threading.Event()
         killed = []
 
@@ -174,12 +179,12 @@ def outcome(r, json):
     return r.code, stripped if n == len(dropped) else r.stdout, r.stderr, dumps(doc)
 
 
-def compare(name, path, only, usage=()):
+def compare(name, path, only, usage=(), env=None):
     same = True
     for mode, extra in (("json", ["--ci", "--format", "json"]), ("human", [])):
         json = mode == "json"
         allowed = REPORTED | ({64} if mode in usage else set())
-        results = {e: run([*ENGINES[e], "--only", only, *extra, "."], path) for e in ENGINES}
+        results = {e: run([*ENGINES[e], "--only", only, *extra, "."], path, env=env) for e in ENGINES}
         problems = {e: problem(r, json, allowed) for e, r in results.items()}
         go, rust = (outcome(results[e], json) for e in ENGINES)
         if go != rust or any(problems.values()):
@@ -195,8 +200,8 @@ def compare(name, path, only, usage=()):
     return same
 
 
-def cancel(path, only, after):
-    results = {e: run([*ENGINES[e], "--only", only, "--ci", "--format", "json", "."], path, after) for e in ENGINES}
+def cancel(path, only, after, env=None):
+    results = {e: run([*ENGINES[e], "--only", only, "--ci", "--format", "json", "."], path, after, env) for e in ENGINES}
     ok = True
     for e, r in results.items():
         why = problem(r, True, {130}) or ("" if (r.stdout, r.stderr) == (b"", CANCELLED) else "not the cancel transcript")
@@ -241,19 +246,27 @@ def main():
     site = fixture_site.start()
     with TemporaryDirectory() as temp:
         tmp = Path(temp).resolve()
+        ENV["PATH"] = str(corpora.audit_bin(tmp / "audit-bin" / "default", corpora.CLEAN_AUDIT)) + os.pathsep + ENV.get("PATH", "")
+        audits = corpora.build_vulnerability(tmp / "corpus", tmp / "audit-bin")
+        envs = {name: {**ENV, "PATH": path} for name, (_, path) in audits.items()}
         found = {**corpora.build_parity(tmp / "corpus"), **corpora.build_generated(tmp / "corpus")}
+        found.update({name: corpus for name, (corpus, _) in audits.items()})
         found.update(corpora.build_well_known(tmp / "corpus"))
         found.update(corpora.build_site(tmp / "corpus", site))
         found.update(corpora.build_network(tmp / "corpus", site))
         found.update(corpora.build_pages(tmp / "corpus"))
+        found.update(corpora.build_seo(tmp / "corpus", site))
         found.update(corpora.build_self(tmp))
         configs, usage = corpora.build_config(tmp / "config")
         found.update(configs)
         repos = {} if opts.skip_repos else corpora.build_repos((opts.repos_dir or tmp / "repos").resolve())
         found.update(repos)
-        results = [compare(name, path, only, usage.get(name, ())) for name, path in found.items()]
+        results = [compare(name, path, only, usage.get(name, ()), envs.get(name)) for name, path in found.items()]
         results.append(cancel(corpora.build_slow(tmp), only, 1.0))
         results.append(cancel(corpora.build_slow_config(tmp), only, 0.1))
+        if os.name != "nt":
+            slow, slow_path = corpora.build_slow_audit(tmp, tmp / "audit-bin")
+            results.append(cancel(slow, only, 1.0, {**ENV, "PATH": slow_path}))
         fast = perf(repos, only, opts.runs) if opts.runs and repos else True
     site.close()
     print(f"identical: {sum(results)}/{len(results)}")

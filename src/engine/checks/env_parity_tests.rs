@@ -5,6 +5,7 @@ use super::env_parity::{parse_env, run, ScanError};
 use super::{CheckResult, Context};
 use crate::engine::config::{EnvParityConfig, OptIn, PreflightConfig};
 use crate::engine::fsutil::{open_regular_file_in, ReadError};
+use crate::engine::walk::Tracked;
 use crate::engine::GoString;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -43,6 +44,7 @@ fn check_bytes(root: &Path, env: &[u8], example: &[u8]) -> CheckResult {
     run(&Context {
         root,
         config: &config,
+        tracked: Tracked::default(),
     })
 }
 

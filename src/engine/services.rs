@@ -31,7 +31,7 @@ use super::config::PreflightConfig;
 use super::fsutil::ReadError;
 use super::page::Homepages;
 use super::text::{go_re, trim_space, CommentRes};
-use super::walk::{self, read_source_file, Policy, MAX_SOURCE_FILE_SIZE};
+use super::walk::{self, read_source_file, Policy, Tracked, MAX_SOURCE_FILE_SIZE};
 use super::{cancel, go_to_lower, GoString};
 
 /// An env-name prefix and the fields it usually configures. A name counts
@@ -173,6 +173,7 @@ static COMMENTS: LazyLock<CommentRes> = LazyLock::new(CommentRes::new);
 pub struct ServiceScan<'a> {
     root: &'a Path,
     config: &'a PreflightConfig,
+    tracked: &'a Tracked,
     /// None when the scan fetched no homepage.
     homepages: Option<&'a Homepages>,
     entries: &'static [ServiceEntry],
@@ -207,12 +208,14 @@ impl<'a> ServiceScan<'a> {
     pub fn new(
         root: &'a Path,
         config: &'a PreflightConfig,
+        tracked: &'a Tracked,
         homepages: Option<&'a Homepages>,
         entries: &'static [ServiceEntry],
     ) -> Self {
         ServiceScan {
             root,
             config,
+            tracked,
             homepages,
             entries,
             shared: OnceCell::new(),
@@ -234,10 +237,10 @@ impl<'a> ServiceScan<'a> {
         let found = if self.declared(entry.id) {
             self.shared.get_or_init(|| {
                 let declared = self.entries.iter().filter(|e| self.declared(e.id));
-                search(self.root, &self.config.stack, declared)
+                search(self.root, &self.config.stack, self.tracked, declared)
             })
         } else {
-            alone = search(self.root, &self.config.stack, [entry]);
+            alone = search(self.root, &self.config.stack, self.tracked, [entry]);
             &alone
         };
         found
@@ -1310,6 +1313,7 @@ struct Search<'a> {
 fn search<'e>(
     root: &Path,
     stack: &[u8],
+    tracked: &Tracked,
     entries: impl IntoIterator<Item = &'e ServiceEntry>,
 ) -> Found {
     let mut groups: Vec<Group> = entries.into_iter().map(Group::new).collect();
@@ -1332,7 +1336,7 @@ fn search<'e>(
         probed: HashSet::new(),
     };
     if !s.groups.is_empty() {
-        s.run(stack);
+        s.run(stack, tracked);
     }
     Found {
         matches: s.found,
@@ -1341,12 +1345,12 @@ fn search<'e>(
     }
 }
 
-impl Search<'_> {
+impl<'a> Search<'a> {
     fn done(&self) -> bool {
         self.found.len() == self.groups.len()
     }
 
-    fn run(&mut self, stack: &[u8]) {
+    fn run(&mut self, stack: &[u8], tracked: &'a Tracked) {
         let root = self.policy.root;
         for name in DEPENDENCY_MANIFESTS {
             let Some(content) = self.read(&root.join(name), true) else {
@@ -1377,7 +1381,7 @@ impl Search<'_> {
                 self.match_file(&path, &content, true);
             }
         }
-        self.policy.tracked = walk::load_tracked(root);
+        self.policy.tracked = tracked.get(root);
         self.walk();
     }
 
@@ -1448,19 +1452,13 @@ impl Search<'_> {
     /// each is a directory (symlinks are not followed), or None when it
     /// cannot be listed.
     fn list(&mut self, dir: &Path) -> Option<std::vec::IntoIter<(PathBuf, bool)>> {
-        let listed: Result<Vec<_>, _> = fs::read_dir(dir).and_then(|rd| rd.collect());
-        let Ok(mut entries) = listed else {
+        let Ok(entries) = walk::list_dir(dir) else {
             self.unreadable(dir);
             return None;
         };
-        entries.sort_by(|a, b| {
-            a.file_name()
-                .as_encoded_bytes()
-                .cmp(b.file_name().as_encoded_bytes())
-        });
         let entries: Vec<_> = entries
             .into_iter()
-            .map(|e| (e.path(), e.file_type().is_ok_and(|t| t.is_dir())))
+            .map(|(path, t)| (path, t.is_ok_and(|t| t.is_dir())))
             .collect();
         Some(entries.into_iter())
     }

@@ -12,6 +12,7 @@ pub mod html;
 pub mod http;
 mod human;
 mod isprint;
+mod layouts;
 #[allow(dead_code, reason = "no check uses the site probes yet")]
 pub mod page;
 pub mod report;
@@ -28,7 +29,9 @@ pub mod yaml;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::thread;
 
 /// A Go `string`: bytes that are usually UTF-8. A `!!binary` value in the
 /// config can decode to any bytes, and Go keeps them as they are. Clones
@@ -218,6 +221,45 @@ enum Job {
     Service(&'static services::ServiceEntry),
 }
 
+/// How many core checks run at once, so one that waits on an audit tool
+/// does not hold up the rest. More workers, or service checks alongside
+/// them, raise the scan's peak memory.
+const SCAN_WORKERS: usize = 2;
+
+/// Each job's result, in list order: the core checks on SCAN_WORKERS
+/// threads, then the service checks, which share one search, in turn. No
+/// job starts once the scan is cancelled.
+fn run_jobs(
+    list: &[Job],
+    ctx: &checks::Context,
+    service_scan: &services::ServiceScan,
+) -> Vec<checks::CheckResult> {
+    let slots: Vec<OnceLock<checks::CheckResult>> = list.iter().map(|_| OnceLock::new()).collect();
+    let next = AtomicUsize::new(0);
+    thread::scope(|s| {
+        for _ in 0..SCAN_WORKERS {
+            s.spawn(|| {
+                while !cancel::requested() {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(job) = list.get(i) else { break };
+                    if let Job::Core(c) = job {
+                        let _ = slots[i].set(checks::run_one(c, ctx));
+                    }
+                }
+            });
+        }
+    });
+    for (job, slot) in list.iter().zip(&slots) {
+        if cancel::requested() {
+            break;
+        }
+        if let Job::Service(e) = job {
+            let _ = slot.set(checks::guarded(e.id, e.title, || service_scan.run(e)));
+        }
+    }
+    slots.into_iter().filter_map(OnceLock::into_inner).collect()
+}
+
 /// What `launchkit __scan` was asked to do: Go's `scan` flags.
 struct ScanArgs {
     path: Option<OsString>,
@@ -302,10 +344,9 @@ fn scan(
     }
     let _ = stderr.write_all(config::render_notes(&cfg.notes).as_bytes());
 
-    // ponytail: layout detection is not ported, so SEO checks count as
-    // enabled; a run that would include one is refused below. Port
-    // findMainLayout with the SEO checks.
-    let seo_default = true;
+    let seo_default = !cfg.urls.production.is_empty()
+        || !cfg.urls.staging.is_empty()
+        || layouts::find_main_layout(&root, &cfg.stack).is_some();
     let enabled = select::enabled(&cfg, seo_default, &flags)?;
     let mut list = Vec::new();
     for id in enabled {
@@ -323,21 +364,20 @@ fn scan(
     let ctx = checks::Context {
         root: &root,
         config: &cfg,
+        tracked: walk::Tracked::default(),
     };
     let urls = &cfg.urls;
     let any_url = !urls.production.is_empty() || !urls.staging.is_empty();
     let homepages = (any_url && list.iter().any(|j| matches!(j, Job::Service(_))))
         .then(|| page::prefetch_homepages(urls, &page::scan_client(urls)));
-    let service_scan =
-        services::ServiceScan::new(&root, &cfg, homepages.as_ref(), catalog_services::SERVICES);
-    let results: Vec<_> = list
-        .into_iter()
-        .take_while(|_| !cancel::requested())
-        .map(|job| match job {
-            Job::Core(c) => checks::run_one(c, &ctx),
-            Job::Service(e) => checks::guarded(e.id, e.title, || service_scan.run(e)),
-        })
-        .collect();
+    let service_scan = services::ServiceScan::new(
+        &root,
+        &cfg,
+        &ctx.tracked,
+        homepages.as_ref(),
+        catalog_services::SERVICES,
+    );
+    let results = run_jobs(&list, &ctx, &service_scan);
     if cancel::requested() {
         let _ = writeln!(stderr, "\nScan cancelled.");
         return Ok(EXIT_CANCELED);
