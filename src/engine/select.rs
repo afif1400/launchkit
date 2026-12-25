@@ -156,7 +156,7 @@ pub fn enabled(
         .find(|id| !id.as_str().is_some_and(catalog::is_known))
     {
         return Err(format!(
-            "unknown check ID {} (run 'preflight checks' to list IDs)",
+            "unknown check ID {} (run 'launchkit checks' to list IDs)",
             go_quote(id)
         ));
     }
@@ -245,9 +245,9 @@ fn omitted_reason(
     } else if !flags.only.is_empty() && !names(&flags.only, id) {
         "Outside --only selection"
     } else if ignored {
-        "Ignored in preflight.yml"
+        "Ignored in launchkit.yml"
     } else if check.opt_in {
-        "Optional check disabled in preflight.yml"
+        "Optional check disabled in launchkit.yml"
     } else if id == "ssl" || id == "www_redirect" {
         "No production URL configured"
     } else if id == "health_endpoint" && cfg.checks.health_endpoint.runs(true) {

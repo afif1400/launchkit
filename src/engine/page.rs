@@ -187,8 +187,8 @@ pub fn is_challenge_page(headers: &HeaderMap, body: &[u8]) -> bool {
 }
 
 pub const CATCH_ALL_PROBE_PATHS: [&str; 2] = [
-    "/preflight-404-probe-please-do-not-exist",
-    "/preflight-404-probe-also-does-not-exist",
+    "/launchkit-404-probe-please-do-not-exist",
+    "/launchkit-404-probe-also-does-not-exist",
 ];
 
 /// What a host serves for paths that cannot exist.

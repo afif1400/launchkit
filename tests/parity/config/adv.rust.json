@@ -2,271 +2,271 @@
   "adv_allow_map_form": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: checks.secrets.allowlist must be a list, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: checks.secrets.allowlist must be a list, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: checks.secrets.allowlist must be a list, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: checks.secrets.allowlist must be a list, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_allow_scalar_entry": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: checks.secrets.allowlist entry must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: checks.secrets.allowlist entry must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: checks.secrets.allowlist entry must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: checks.secrets.allowlist entry must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_allow_unknown_field_second": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 6: unknown key \"extra\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 6: unknown key \"extra\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 6: unknown key \"extra\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 6: unknown key \"extra\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_anchor_seq_ignore": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_anchor_unused_key": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_block_scalar_bad_indicator": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while scanning a block scalar, found an indentation indicator equal to 0\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while scanning a block scalar, found an indentation indicator equal to 0\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while scanning a block scalar, found an indentation indicator equal to 0\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while scanning a block scalar, found an indentation indicator equal to 0\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_bom_mid": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_cr_only": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_crlf_unknown": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\"; line 4: unknown key \"zzz\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"bogus\"; line 4: unknown key \"zzz\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\"; line 4: unknown key \"zzz\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"bogus\"; line 4: unknown key \"zzz\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_dotted_keys": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"checks.security\"; line 3: unknown top-level key \"services.stripe\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"checks.security\"; line 3: unknown top-level key \"services.stripe\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"checks.security\"; line 3: unknown top-level key \"services.stripe\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"checks.security\"; line 3: unknown top-level key \"services.stripe\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_dup_after_merge": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 6: services.stripe.declared is already set at line 5. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 6: services.stripe.declared is already set at line 5. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 6: services.stripe.declared is already set at line 5. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 6: services.stripe.declared is already set at line 5. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_dup_checks_block": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks is already set at line 1\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks is already set at line 1\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks is already set at line 1\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks is already set at line 1\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_dup_nested": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: checks.security.enabled is already set at line 3\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: checks.security.enabled is already set at line 3\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: checks.security.enabled is already set at line 3\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: checks.security.enabled is already set at line 3\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_dup_services": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: services.stripe is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: services.stripe is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: services.stripe is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: services.stripe is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_dup_services_unknown": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: services.zz is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: services.zz is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: services.zz is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: services.zz is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_emoji_unknown_key": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"😀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"😀\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"😀\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"😀\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_alias_bomb": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\"; line 3: unknown top-level key \"c\"; line 4: unknown top-level key \"d\"; line 5: unknown top-level key \"e\"; line 6: unknown top-level key \"f\"; line 7: unknown top-level key \"g\"; line 8: unknown top-level key \"h\"; line 9: unknown top-level key \"i\"; line 8: each ignore entry must be a single value, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\"; line 3: unknown top-level key \"c\"; line 4: unknown top-level key \"d\"; line 5: unknown top-level key \"e\"; line 6: unknown top-level key \"f\"; line 7: unknown top-level key \"g\"; line 8: unknown top-level key \"h\"; line 9: unknown top-level key \"i\"; line 8: each ignore entry must be a single value, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\"; line 3: unknown top-level key \"c\"; line 4: unknown top-level key \"d\"; line 5: unknown top-level key \"e\"; line 6: unknown top-level key \"f\"; line 7: unknown top-level key \"g\"; line 8: unknown top-level key \"h\"; line 9: unknown top-level key \"i\"; line 8: each ignore entry must be a single value, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\"; line 3: unknown top-level key \"c\"; line 4: unknown top-level key \"d\"; line 5: unknown top-level key \"e\"; line 6: unknown top-level key \"f\"; line 7: unknown top-level key \"g\"; line 8: unknown top-level key \"h\"; line 9: unknown top-level key \"i\"; line 8: each ignore entry must be a single value, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_alias_bomb_ignore": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\"; line 3: unknown top-level key \"c\"; line 4: unknown top-level key \"d\"; line 3: each ignore entry must be a single value, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\"; line 3: unknown top-level key \"c\"; line 4: unknown top-level key \"d\"; line 3: each ignore entry must be a single value, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\"; line 3: unknown top-level key \"c\"; line 4: unknown top-level key \"d\"; line 3: each ignore entry must be a single value, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\"; line 3: unknown top-level key \"c\"; line 4: unknown top-level key \"d\"; line 3: each ignore entry must be a single value, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_alias_cycle": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: this alias names the mapping or list that contains it\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: this alias names the mapping or list that contains it\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: this alias names the mapping or list that contains it\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: this alias names the mapping or list that contains it\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_alias_to_scalar_as_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 1: checks must be a mapping, got a single value. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 1: checks must be a mapping, got a single value. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 1: checks must be a mapping, got a single value. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 1: checks must be a mapping, got a single value. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_anchor_dup_use_before": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 4: while parsing node, found unknown anchor\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 4: while parsing node, found unknown anchor\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 4: while parsing node, found unknown anchor\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 4: while parsing node, found unknown anchor\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_anchor_on_key_and_value": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_astral_in_unknown": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"😀x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"😀x\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"😀x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"😀x\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_block_in_flow": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: each ignore entry must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_block_nested_overdeep": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_bool_key_lookup": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"yes\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"yes\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"yes\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"yes\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_bool_to_str_all": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_c1_char": {
@@ -282,141 +282,141 @@
   "adv_errors_checks_scalar": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_checks_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_colon_in_value": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 15: mapping values are not allowed in this context\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 15: mapping values are not allowed in this context\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 15: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 15: mapping values are not allowed in this context\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_colon_no_space": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_complex_key_explicit": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: keys under the top level must be plain names\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: keys under the top level must be plain names\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_dash_no_space": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: ignore must be a list, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: ignore must be a list, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_dash_scalars": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: block sequence entries are not allowed in this context\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 9: block sequence entries are not allowed in this context\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 9: block sequence entries are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 9: block sequence entries are not allowed in this context\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_del_char": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+007F)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+007F)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+007F)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+007F)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_alias": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while parsing node, found unknown anchor\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 1: while parsing node, found unknown anchor\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 1: while parsing node, found unknown anchor\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 1: while parsing node, found unknown anchor\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_anchor_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_binary": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_bool": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_directive_dup": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: duplicate version directive\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: duplicate version directive\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: duplicate version directive\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: duplicate version directive\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_directive_no_start": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: did not find expected <document start>\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: did not find expected <document start>\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: did not find expected <document start>\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_directive_unknown": {
@@ -432,81 +432,81 @@
   "adv_errors_doc_empty_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_int": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_merge_tag": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_multiline_string": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_scalar_tag": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_start_bad": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: mapping values are not allowed in this context\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 10: mapping values are not allowed in this context\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 10: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 10: mapping values are not allowed in this context\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_str_tag_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_doc_string": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_dots_then_content": {
@@ -522,285 +522,285 @@
   "adv_errors_emailauth_scalar": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: checks.emailAuth must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: checks.emailAuth must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: checks.emailAuth must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: checks.emailAuth must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_enabled_float": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got \"1.0\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got \"1.0\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got \"1.0\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got \"1.0\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_enabled_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_enabled_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_enabled_truthy_variants": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5: checks.license.enabled must be true or false, got \"tRue\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5: checks.license.enabled must be true or false, got \"tRue\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5: checks.license.enabled must be true or false, got \"tRue\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5: checks.license.enabled must be true or false, got \"tRue\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_flow_in_flow_nested_deep": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_flow_nested_overdeep": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 259: recursion limit exceeded\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 259: recursion limit exceeded\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 259: recursion limit exceeded\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 259: recursion limit exceeded\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_formfeed": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+000C)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+000C)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+000C)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+000C)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_indent_inconsistent": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4 column 4: while parsing a block mapping, did not find expected key\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4 column 4: while parsing a block mapping, did not find expected key\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4 column 4: while parsing a block mapping, did not find expected key\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4 column 4: while parsing a block mapping, did not find expected key\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_key_case": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"ProjectName\" (did you mean \"projectName\"?); line 2: unknown top-level key \"PROJECTNAME\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"ProjectName\" (did you mean \"projectName\"?); line 2: unknown top-level key \"PROJECTNAME\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"ProjectName\" (did you mean \"projectName\"?); line 2: unknown top-level key \"PROJECTNAME\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"ProjectName\" (did you mean \"projectName\"?); line 2: unknown top-level key \"PROJECTNAME\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_key_int_like_known": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"0x10\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"0x10\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"0x10\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"0x10\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_key_multiline": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a b\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a b\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_key_with_spaces": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"project name\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"project name\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"project name\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"project name\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_latin1_in_key": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 4 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 4 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 4 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 4 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_latin1_in_value": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 17 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 17 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 17 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 17 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_long_unknown_key_line": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"zzz\"; line 50002: unknown top-level key \"yyy\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"zzz\"; line 50002: unknown top-level key \"yyy\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"zzz\"; line 50002: unknown top-level key \"yyy\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"zzz\"; line 50002: unknown top-level key \"yyy\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_ls_linebreak": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 21: mapping values are not allowed in this context\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 21: mapping values are not allowed in this context\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 21: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 21: mapping values are not allowed in this context\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_many_type_errors": {
     "ci": {
       "exit": 64,
       "stderr_bytes": 27605,
-      "stderr_sha256": "d54f06ff27c12880b067bc7ab0c5e87eb28b5789fae0f7ba769b3b7b94d6a724"
+      "stderr_sha256": "782f209c91624b42741ed362343ff7ae5a00b1834d1220b644ec2de39190cd20"
     },
     "local": {
       "exit": 64,
       "stderr_bytes": 27658,
-      "stderr_sha256": "60cd080405e4f76906246f7f6a2f719b0ea298146aae0faf8d6e6ad5fb63d24e"
+      "stderr_sha256": "c2e1acc622715984cabf6010e5fe39eb4d32299730c301c964d7b45a698a59f1"
     }
   },
   "adv_errors_many_unknown_keys": {
     "ci": {
       "exit": 64,
       "stderr_bytes": 123904,
-      "stderr_sha256": "5216b04d749e8ab821d54da0865bcdac8f265306cc010c1d1e025ac2af04f75c"
+      "stderr_sha256": "1157f0002d7640772b473ad4ae1ae5c429146b441eda51846eb5e44a6c6ab71a"
     },
     "local": {
       "exit": 64,
       "stderr_bytes": 123957,
-      "stderr_sha256": "0b92bda3b2f002ddaf1ffd80b2e9a7ec30e0b4573e1c1d8910f103d4109c12be"
+      "stderr_sha256": "0354573df1ff55c46030ce20b6462f9b069828de315f97d77b6037258af82eba"
     }
   },
   "adv_errors_map_in_seq_same_line": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: each ignore entry must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: each ignore entry must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: each ignore entry must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_multidoc_first_bad_second_ok": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_multiple_types": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 2: stack must be a single value, got a mapping; line 5: checks.security.enabled must be true or false, got \"maybe\"; line 7: checks.license.enabled must be true or false, got \"3\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 2: stack must be a single value, got a mapping; line 5: checks.security.enabled must be true or false, got \"maybe\"; line 7: checks.license.enabled must be true or false, got \"3\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 2: stack must be a single value, got a mapping; line 5: checks.security.enabled must be true or false, got \"maybe\"; line 7: checks.license.enabled must be true or false, got \"3\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 2: stack must be a single value, got a mapping; line 5: checks.security.enabled must be true or false, got \"maybe\"; line 7: checks.license.enabled must be true or false, got \"3\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_multiple_unknown_nested": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 3: unknown key \"zz\" under checks; line 5: unknown key \"q\" under checks.security; line 6: unknown key \"r\" under checks.security; line 8: unknown key \"w\" under urls; line 11: unknown key \"k\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 3: unknown key \"zz\" under checks; line 5: unknown key \"q\" under checks.security; line 6: unknown key \"r\" under checks.security; line 8: unknown key \"w\" under urls; line 11: unknown key \"k\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 3: unknown key \"zz\" under checks; line 5: unknown key \"q\" under checks.security; line 6: unknown key \"r\" under checks.security; line 8: unknown key \"w\" under urls; line 11: unknown key \"k\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 3: unknown key \"zz\" under checks; line 5: unknown key \"q\" under checks.security; line 6: unknown key \"r\" under checks.security; line 8: unknown key \"w\" under urls; line 11: unknown key \"k\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_nbsp": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_nel_linebreak": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 21: mapping values are not allowed in this context\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 21: mapping values are not allowed in this context\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 21: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 21: mapping values are not allowed in this context\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_noncharacter": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFE)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+FFFE)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+FFFE)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+FFFE)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_nul_at_start": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0000)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0000)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_nul_byte": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0000)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0000)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_only_dots": {
@@ -826,41 +826,41 @@
   "adv_errors_overlong_in_comment": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 3 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 3 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 3 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 3 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_quoted_bad_escape": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a quoted scalar, found unknown escape character\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while parsing a quoted scalar, found unknown escape character\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a quoted scalar, found unknown escape character\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while parsing a quoted scalar, found unknown escape character\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_quoted_bad_hex": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a quoted scalar, did not find expected hexadecimal number\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while parsing a quoted scalar, did not find expected hexadecimal number\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while parsing a quoted scalar, did not find expected hexadecimal number\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_quoted_bad_unicode": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a quoted scalar, found invalid Unicode character escape code\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while parsing a quoted scalar, found invalid Unicode character escape code\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing a quoted scalar, found invalid Unicode character escape code\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while parsing a quoted scalar, found invalid Unicode character escape code\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_quoted_escapes": {
@@ -876,401 +876,401 @@
   "adv_errors_seq_wrong_indent": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3 column 2: while parsing a block mapping, did not find expected key\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3 column 2: while parsing a block mapping, did not find expected key\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3 column 2: while parsing a block mapping, did not find expected key\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3 column 2: while parsing a block mapping, did not find expected key\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_service_in_checks": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"sentry\" under checks (sentry is a service; declare it under services:); line 3: unknown key \"stripe\" under checks (stripe is a service; declare it under services:). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"sentry\" under checks (sentry is a service; declare it under services:); line 3: unknown key \"stripe\" under checks (stripe is a service; declare it under services:). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"sentry\" under checks (sentry is a service; declare it under services:); line 3: unknown key \"stripe\" under checks (stripe is a service; declare it under services:). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"sentry\" under checks (sentry is a service; declare it under services:); line 3: unknown key \"stripe\" under checks (stripe is a service; declare it under services:). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_service_in_checks_nested": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"sentry\" under urls. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"sentry\" under urls. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"sentry\" under urls. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"sentry\" under urls. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_tag_bool_on_int": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: cannot decode !!int `1` as a !!bool\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: cannot decode !!int `1` as a !!bool\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: cannot decode !!int `1` as a !!bool\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: cannot decode !!int `1` as a !!bool\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_tag_bool_on_str": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: cannot decode !!str `yes` as a !!bool\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: cannot decode !!str `yes` as a !!bool\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: cannot decode !!str `yes` as a !!bool\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: cannot decode !!str `yes` as a !!bool\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_tag_empty_ignore": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_tag_handle_undefined": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: the handle wasn't declared\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: the handle wasn't declared\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: the handle wasn't declared\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: the handle wasn't declared\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_tag_int_on_bool": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: cannot decode !!bool `true` as a !!int\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: cannot decode !!bool `true` as a !!int\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: cannot decode !!bool `true` as a !!int\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: cannot decode !!bool `true` as a !!int\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_tag_on_key_int": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"5\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"5\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"5\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"5\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_tag_str_on_bool": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false without quotes, got \"true\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false without quotes, got \"true\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false without quotes, got \"true\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false without quotes, got \"true\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_tag_verbatim_bad": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while scanning a verbatim tag, did not find the expected '>'\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while scanning a verbatim tag, did not find the expected '>'\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while scanning a verbatim tag, did not find the expected '>'\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while scanning a verbatim tag, did not find the expected '>'\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unclosed_after_unknown": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unclosed_dq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_and_type": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: projectName must be a single value, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: projectName must be a single value, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: projectName must be a single value, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: projectName must be a single value, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_dup_names": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"a\" under checks; line 4: unknown key \"a\" under checks.security. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"a\" under checks; line 4: unknown key \"a\" under checks.security. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"a\" under checks; line 4: unknown key \"a\" under checks.security. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"a\" under checks; line 4: unknown key \"a\" under checks.security. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_in_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 7: unknown key \"zz\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 7: unknown key \"zz\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 7: unknown key \"zz\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 7: unknown key \"zz\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_key_after_merge": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"base\"; line 1: unknown key \"zz\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"base\"; line 1: unknown key \"zz\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"base\"; line 1: unknown key \"zz\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"base\"; line 1: unknown key \"zz\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_key_alias": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 1: unknown top-level key \"key\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 1: unknown top-level key \"key\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 1: unknown top-level key \"key\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 1: unknown top-level key \"key\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_key_anchored": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"x\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_key_empty": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_key_flow_multiline": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_key_int": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"1\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"1\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"1\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"1\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_key_quoted": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a b\"; line 2: unknown top-level key \"c\\n\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a b\"; line 2: unknown top-level key \"c\\n\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a b\"; line 2: unknown top-level key \"c\\n\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a b\"; line 2: unknown top-level key \"c\\n\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_key_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: keys under the top level must be plain names\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: keys under the top level must be plain names\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_line_numbers_blank": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5: unknown top-level key \"zzz\"; line 8: unknown top-level key \"yyy\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5: unknown top-level key \"zzz\"; line 8: unknown top-level key \"yyy\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5: unknown top-level key \"zzz\"; line 8: unknown top-level key \"yyy\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5: unknown top-level key \"zzz\"; line 8: unknown top-level key \"yyy\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_unknown_same_name_nested_line": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"a\" under urls; line 5: unknown key \"a\" under checks.seoMeta. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"a\" under urls; line 5: unknown key \"a\" under checks.seoMeta. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"a\" under urls; line 5: unknown key \"a\" under checks.seoMeta. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"a\" under urls; line 5: unknown key \"a\" under checks.seoMeta. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_url_nested_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: urls.staging must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: urls.staging must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: urls.staging must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: urls.staging must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_utf16_bad_surrogate_pair": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_utf16_odd_len": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 and ends in half a character; save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: the file is UTF-16 and ends in half a character; save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 and ends in half a character; save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: the file is UTF-16 and ends in half a character; save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_utf16le_bom_valid": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_utf16le_nobom": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0000)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0000)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_utf32_bom": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0000)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0000)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0000)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_errors_vtab": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+000B)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+000B)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+000B)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+000B)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_flow_unclosed": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: while parsing a flow sequence, expected ',' or ']' (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_flow_unclosed_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 6: while parsing a flow mapping, did not find expected ',' or '}' (the { at line 1 column 11 is still open here; is a } or a comma missing?)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 6: while parsing a flow mapping, did not find expected ',' or '}' (the { at line 1 column 11 is still open here; is a } or a comma missing?)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 6: while parsing a flow mapping, did not find expected ',' or '}' (the { at line 1 column 11 is still open here; is a } or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 6: while parsing a flow mapping, did not find expected ',' or '}' (the { at line 1 column 11 is still open here; is a } or a comma missing?)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_health_default_with_extra_dup": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5: checks.healthEndpoint.path is already set at line 4\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5: checks.healthEndpoint.path is already set at line 4\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5: checks.healthEndpoint.path is already set at line 4\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5: checks.healthEndpoint.path is already set at line 4\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_health_merge_default": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_health_merge_enabled": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_ignore_map_item": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: each ignore entry must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_ignore_nested_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: each ignore entry must be a single value, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: each ignore entry must be a single value, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_ignore_note_dedup": {
@@ -1286,291 +1286,291 @@
   "adv_ignore_scalar": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_int_to_bool": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got \"1\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got \"1\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got \"1\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got \"1\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_long_key": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 5001: mapping values are not allowed in this context\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 5001: mapping values are not allowed in this context\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 5001: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 5001: mapping values are not allowed in this context\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_long_line": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_map_to_string": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_merge_in_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: each ignore entry must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: each ignore entry must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: each ignore entry must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_merge_list_of_maps": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 2: unknown top-level key \"b\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_merge_nested": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"base\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"base\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"base\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"base\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_merge_override_dup": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_merge_quoted": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown key \"<<\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown key \"<<\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown key \"<<\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown key \"<<\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_merge_tagged_str": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown key \"<<\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown key \"<<\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown key \"<<\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown key \"<<\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_merge_top_known": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"base\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"base\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"base\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"base\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_merge_top_unknown": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"foo\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"foo\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"foo\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"foo\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_optin_merge_enabled": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 5: unknown key \"x\" under checks.license. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 5: unknown key \"x\" under checks.license. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\"; line 5: unknown key \"x\" under checks.license. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\"; line 5: unknown key \"x\" under checks.license. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_seo_enabled_via_merge": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"a\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_seq_to_string": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_services_decl_key_dup_ids": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: services.sentry.declared must be true or false, got \"nope\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: services.sentry.declared must be true or false, got \"nope\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: services.sentry.declared must be true or false, got \"nope\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: services.sentry.declared must be true or false, got \"nope\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_services_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services must be a mapping, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services must be a mapping, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services must be a mapping, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_services_unknown_field": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: unknown key \"extra\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: unknown key \"extra\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: unknown key \"extra\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: unknown key \"extra\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_services_unknown_field_in_unknown": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: unknown key \"extra\" under services.zz. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: unknown key \"extra\" under services.zz. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: unknown key \"extra\" under services.zz. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: unknown key \"extra\" under services.zz. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_services_value_scalar": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_services_value_seq": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe must be a mapping, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe must be a mapping, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe must be a mapping, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_string_to_bool": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false without quotes, got \"true\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false without quotes, got \"true\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false without quotes, got \"true\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false without quotes, got \"true\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_tab_indent": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 2: tabs disallowed within this context (block indentation)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 2: tabs disallowed within this context (block indentation)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 2: tabs disallowed within this context (block indentation)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 2: tabs disallowed within this context (block indentation)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_tag_set": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"a\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown key \"a\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"a\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown key \"a\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_unicode_keys": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"プロジェクト\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"プロジェクト\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"プロジェクト\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"プロジェクト\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_url_scalar": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: urls must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: urls must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: urls must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: urls must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_url_unknown": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"dev\" under urls. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"dev\" under urls. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"dev\" under urls. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"dev\" under urls. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "adv_utf8_bom_unknown": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"bogus\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   }
 }

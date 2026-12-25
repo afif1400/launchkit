@@ -70,7 +70,7 @@ with TemporaryDirectory() as temporary:
     scope = {entry["id"]: entry for entry in default["core_coverage"]}
     assert scope["ssl"]["reason"] == "No production URL configured"
     assert scope["seo_meta"]["reason"] == "No supported layout or site URL detected"
-    assert scope["email_auth"]["reason"] == "Optional check disabled in preflight.yml"
+    assert scope["email_auth"]["reason"] == "Optional check disabled in launchkit.yml"
 
     # Same check and severity, but a different variable now needs repair.
     (root / ".env.example").write_text("KEY_A=\nKEY_B=\n")
@@ -135,7 +135,7 @@ with TemporaryDirectory() as temporary:
         worker = Thread(target=site.serve_forever, daemon=True)
         worker.start()
         try:
-            (root / "preflight.yml").write_text(
+            (root / "launchkit.yml").write_text(
                 f"projectName: sample\nstack: static\nurls:\n  production: http://127.0.0.1:{site.server_port}\n"
                 "services:\n  cookiebot:\n    declared: true\nchecks:\n  indexNow:\n    enabled: true\n    key: fixture123\n")
             (root / ".env.example").write_text("COOKIEBOT_CBID=\n")
@@ -159,7 +159,7 @@ with TemporaryDirectory() as temporary:
         app.mkdir(parents=True)
     config = "projectName: fixture\nstack: static\nignore: [apps/shop/ignored.js]\n"
     for project in (root, api):
-        (project / "preflight.yml").write_text(config)
+        (project / "launchkit.yml").write_text(config)
     limit = 500 * 1024
     statement = b"\nconsole.log(1);\n"
     def source(size):
@@ -197,7 +197,7 @@ with TemporaryDirectory() as temporary:
     root = Path(temporary) / "layout-only"
     (root / "dist").mkdir(parents=True)
     (root / "dist/index.html").write_bytes(b"x" * ((2 << 20) + 1))
-    (root / "preflight.yml").write_text(
+    (root / "launchkit.yml").write_text(
         "projectName: layout\nstack: static\nservices:\n  sentry:\n    declared: true\n  posthog:\n    declared: true\n")
     report = Path(invoke("review", ".", "--only", "sentry,posthog", "--history-dir", history, expected={1}))
     results = {c["id"]: c for c in json.loads(report.with_name("scan.json").read_text())["checks"]}
@@ -206,7 +206,7 @@ with TemporaryDirectory() as temporary:
 
     # Neither source walking nor the secret scanner should hide an excluded file.
     root = shop
-    (root / "preflight.yml").write_text(
+    (root / "launchkit.yml").write_text(
         "projectName: shop\nstack: static\nchecks:\n  secrets:\n    enabled: true\n"
         "services:\n  posthog:\n    declared: true\n  mixpanel:\n    declared: true\n")
     (root / "large.js").write_bytes(source((2 << 20) + 1))
@@ -233,10 +233,10 @@ with TemporaryDirectory() as temporary:
     invoke("init", "--yes", expected={0})
     assert "sitemap" in invoke("checks", expected={0})
     invoke("ignore", "sitemap", expected={0})
-    assert "- sitemap" in (root / "preflight.yml").read_text()
+    assert "- sitemap" in (root / "launchkit.yml").read_text()
     invoke("unignore", "sitemap", expected={0})
-    assert "- sitemap" not in (root / "preflight.yml").read_text()
-    assert "__start_preflight" in invoke("completion", "bash", expected={0})
+    assert "- sitemap" not in (root / "launchkit.yml").read_text()
+    assert "__start_launchkit" in invoke("completion", "bash", expected={0})
     assert invoke("__complete", "sc", expected={0}) == "scan\tScan your project for launch readiness\n:4"
     for removed in ("auth", "history", "publish"):
         invoke(removed, expected={64})

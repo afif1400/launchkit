@@ -16,11 +16,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"\"\n"
+    "stderr": "Error: invalid launchkit.yml: invalid secrets allowlist path \"\"\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"\"\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: invalid launchkit.yml: invalid secrets allowlist path \"\"\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"src/a\"}\n      - {\"path\": \"\"}\n      - *entry\n"
@@ -55,11 +55,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"[\"\n"
+    "stderr": "Error: invalid launchkit.yml: invalid secrets allowlist path \"[\"\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: invalid secrets allowlist path \"[\"\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: invalid launchkit.yml: invalid secrets allowlist path \"[\"\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks:\n  secrets:\n    allowlist:\n      - &entry {\"path\": \"src/a\"}\n      - {\"path\": \"[\"}\n      - *entry\n"
@@ -250,11 +250,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n  unknown check ID \"robotsTxt\" in ignore: renamed to \"robots_txt\" in v0.22.0; run 'preflight ignore robots_txt' to update the ignore list\n"
+    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'launchkit ignore seo_meta' to update the ignore list\n  unknown check ID \"robotsTxt\" in ignore: renamed to \"robots_txt\" in v0.22.0; run 'launchkit ignore robots_txt' to update the ignore list\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n  unknown check ID \"robotsTxt\" in ignore: renamed to \"robots_txt\" in v0.22.0; run 'preflight ignore robots_txt' to update the ignore list\n"
+    "stderr": "Error: pre-1.0 check IDs are not accepted:\n  unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'launchkit ignore seo_meta' to update the ignore list\n  unknown check ID \"robotsTxt\" in ignore: renamed to \"robots_txt\" in v0.22.0; run 'launchkit ignore robots_txt' to update the ignore list\n"
    }
   },
   "yaml": "ignore: [widget, seoMeta, robotsTxt, seoMeta]\n"
@@ -263,11 +263,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'launchkit ignore seo_meta' to update the ignore list\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'launchkit ignore seo_meta' to update the ignore list\n"
    }
   },
   "yaml": "ignore: [seoMeta, seoMeta, widget]\n"
@@ -341,11 +341,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true, declared: true}\n  cache: &t {<<: *s}\n  mail: {<<: *t}\n"
@@ -354,11 +354,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true, declared: true}\n  cache: {declared: false, <<: *s}\n"
@@ -367,11 +367,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true, declared: true}\n  cache: {<<: [*s, *s]}\n"
@@ -380,11 +380,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true, declared: true}\n  cache: {<<: *s}\n"
@@ -393,11 +393,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: [false]}\n  cache: &t {<<: *s}\n  mail: {<<: *t}\n"
@@ -406,11 +406,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: [false]}\n  cache: {declared: false, <<: *s}\n"
@@ -419,11 +419,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: [false]}\n  cache: {<<: [*s, *s]}\n"
@@ -432,11 +432,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: [false]}\n  cache: {<<: *s}\n"
@@ -445,11 +445,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {tier: paid}\n  cache: &t {<<: *s}\n  mail: {<<: *t}\n"
@@ -458,11 +458,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {tier: paid}\n  cache: {declared: false, <<: *s}\n"
@@ -471,11 +471,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {tier: paid}\n  cache: {<<: [*s, *s]}\n"
@@ -484,11 +484,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"tier\" under services.stripe: at line 2; unknown key \"tier\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {tier: paid}\n  cache: {<<: *s}\n"
@@ -497,11 +497,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"cache\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"cache\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true}\n  cache: &t {<<: *s}\n  mail: {<<: *t}\n"
@@ -510,11 +510,11 @@
   "go": {
    "ci": {
     "exit": 0,
-    "stderr": "Note: skipping undeclared service IDs this version does not know: \"cache\" (a newer Preflight may support them).\n"
+    "stderr": "Note: skipping undeclared service IDs this version does not know: \"cache\" (a newer Launchkit may support them).\n"
    },
    "local": {
     "exit": 0,
-    "stderr": "Note: skipping undeclared service IDs this version does not know: \"cache\" (a newer Preflight may support them).\n"
+    "stderr": "Note: skipping undeclared service IDs this version does not know: \"cache\" (a newer Launchkit may support them).\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true}\n  cache: {declared: false, <<: *s}\n"
@@ -523,11 +523,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"cache\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"cache\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true}\n  cache: {<<: [*s, *s]}\n"
@@ -536,11 +536,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"cache\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"cache\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"cache\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true}\n  cache: {<<: *s}\n"
@@ -549,11 +549,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!bool `true` into []string; line 1: cannot unmarshal !!bool `true` into config.URLConfig\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!bool `true` into []string; line 1: cannot unmarshal !!bool `true` into config.URLConfig\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!bool `true` into []string; line 1: cannot unmarshal !!bool `true` into config.URLConfig\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!bool `true` into []string; line 1: cannot unmarshal !!bool `true` into config.URLConfig\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v true\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
@@ -562,11 +562,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!bool `true` into config.URLConfig; line 1: cannot unmarshal !!bool `true` into []string\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!bool `true` into config.URLConfig; line 1: cannot unmarshal !!bool `true` into []string\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!bool `true` into config.URLConfig; line 1: cannot unmarshal !!bool `true` into []string\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!bool `true` into config.URLConfig; line 1: cannot unmarshal !!bool `true` into []string\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v true\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
@@ -601,11 +601,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into []string; line 1: cannot unmarshal !!map into bool; unknown key \"declared\" under projectName: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into []string; line 1: cannot unmarshal !!map into bool; unknown key \"declared\" under projectName: at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into []string; line 1: cannot unmarshal !!map into bool; unknown key \"declared\" under projectName: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into []string; line 1: cannot unmarshal !!map into bool; unknown key \"declared\" under projectName: at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v {declared: true}\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
@@ -614,11 +614,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; unknown key \"declared\" under projectName: at line 1; line 1: cannot unmarshal !!map into bool; line 1: cannot unmarshal !!map into []string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!map into string; unknown key \"declared\" under projectName: at line 1; line 1: cannot unmarshal !!map into bool; line 1: cannot unmarshal !!map into []string. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; unknown key \"declared\" under projectName: at line 1; line 1: cannot unmarshal !!map into bool; line 1: cannot unmarshal !!map into []string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!map into string; unknown key \"declared\" under projectName: at line 1; line 1: cannot unmarshal !!map into bool; line 1: cannot unmarshal !!map into []string. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v {declared: true}\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
@@ -627,11 +627,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `23` into []string; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into config.URLConfig\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `23` into []string; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into config.URLConfig\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `23` into []string; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into config.URLConfig\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `23` into []string; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into config.URLConfig\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v 23\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
@@ -640,11 +640,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `23` into config.URLConfig; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into []string\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `23` into config.URLConfig; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into []string\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `23` into config.URLConfig; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into []string\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `23` into config.URLConfig; line 1: cannot unmarshal !!int `23` into bool; line 1: cannot unmarshal !!int `23` into []string\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v 23\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
@@ -653,11 +653,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into config.URLConfig\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into config.URLConfig\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into config.URLConfig\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into config.URLConfig\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v [src/**]\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
@@ -666,11 +666,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into config.URLConfig; line 1: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into config.URLConfig; line 1: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into config.URLConfig; line 1: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into config.URLConfig; line 1: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v [src/**]\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
@@ -679,11 +679,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `release` into []string; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into config.URLConfig\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `release` into []string; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into config.URLConfig\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `release` into []string; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into config.URLConfig\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `release` into []string; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into config.URLConfig\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v release\nignore: *v\nservices: {stripe: {declared: *v}}\nurls: *v\n"
@@ -692,11 +692,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `release` into config.URLConfig; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into []string\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `release` into config.URLConfig; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into []string\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `release` into config.URLConfig; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into []string\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `release` into config.URLConfig; line 1: cannot unmarshal !!str `release` into bool; line 1: cannot unmarshal !!str `release` into []string\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &v release\nurls: *v\nservices: {stripe: {declared: *v}}\nignore: *v\n"
@@ -861,11 +861,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: mapping key \"declared\" already defined at line 1; line 2: cannot unmarshal !!seq into string\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: mapping key \"declared\" already defined at line 1; line 2: cannot unmarshal !!seq into string\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: mapping key \"declared\" already defined at line 1; line 2: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: mapping key \"declared\" already defined at line 1; line 2: cannot unmarshal !!seq into string\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services: {stripe: &s {declared: true, declared: false}, mail: *s}\nstack: [go]\n"
@@ -874,11 +874,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "stack: [go]\nservices: {stripe: &s {declared: true, declared: false}, mail: *s}\n"
@@ -887,11 +887,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: cannot unmarshal !!seq into bool; line 1: mapping key \"declared\" already defined at line 1\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: cannot unmarshal !!seq into bool; line 1: mapping key \"declared\" already defined at line 1\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: cannot unmarshal !!seq into bool; line 1: mapping key \"declared\" already defined at line 1\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: mapping key \"declared\" already defined at line 1; line 1: cannot unmarshal !!seq into bool; line 1: mapping key \"declared\" already defined at line 1\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services: {stripe: &s {declared: true, declared: false}, mail: {declared: [x]}, cache: *s}\n"
@@ -900,11 +900,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into string\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into string\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into string\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services: {stripe: &s {declared: [true]}, mail: *s}\nstack: [go]\n"
@@ -913,11 +913,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "stack: [go]\nservices: {stripe: &s {declared: [true]}, mail: *s}\n"
@@ -926,11 +926,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool; line 1: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services: {stripe: &s {declared: [true]}, mail: {declared: [x]}, cache: *s}\n"
@@ -939,11 +939,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 1; unknown key \"unexpected\" under services.stripe: at line 1; line 2: cannot unmarshal !!seq into string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 1; unknown key \"unexpected\" under services.stripe: at line 1; line 2: cannot unmarshal !!seq into string. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 1; unknown key \"unexpected\" under services.stripe: at line 1; line 2: cannot unmarshal !!seq into string. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 1; unknown key \"unexpected\" under services.stripe: at line 1; line 2: cannot unmarshal !!seq into string. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services: {stripe: &s {unexpected: true}, mail: *s}\nstack: [go]\n"
@@ -952,11 +952,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "stack: [go]\nservices: {stripe: &s {unexpected: true}, mail: *s}\n"
@@ -965,11 +965,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 1; line 1: cannot unmarshal !!seq into bool; unknown key \"unexpected\" under services.stripe: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 1; line 1: cannot unmarshal !!seq into bool; unknown key \"unexpected\" under services.stripe: at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 1; line 1: cannot unmarshal !!seq into bool; unknown key \"unexpected\" under services.stripe: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 1; line 1: cannot unmarshal !!seq into bool; unknown key \"unexpected\" under services.stripe: at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services: {stripe: &s {unexpected: true}, mail: {declared: [x]}, cache: *s}\n"
@@ -991,11 +991,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!seq into string\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &x [one]\nstack: *x\nurls: {staging: &x [two], production: *x}\n"
@@ -1004,11 +1004,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!map into string; line 1: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &x {declared: true}\nstack: *x\nurls: {staging: &x {declared: false}, production: *x}\n"
@@ -1017,11 +1017,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string; line 3: cannot unmarshal !!map into string; line 3: cannot unmarshal !!map into string\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &x [one]\nstack: *x\nurls: {staging: &x {declared: true}, production: *x}\n"
@@ -1043,11 +1043,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &svc {declared: true, declared: false}\n"
@@ -1056,11 +1056,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &svc {declared: true, declared: false}\n  svc0: *svc\n"
@@ -1069,11 +1069,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &svc {declared: true, declared: false}\n  svc0: *svc\n  svc1: *svc\n  svc2: *svc\n"
@@ -1082,11 +1082,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &svc {declared: [true]}\n"
@@ -1095,11 +1095,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &svc {declared: [true]}\n  svc0: *svc\n"
@@ -1108,11 +1108,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool; line 2: cannot unmarshal !!seq into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &svc {declared: [true]}\n  svc0: *svc\n  svc1: *svc\n  svc2: *svc\n"
@@ -1121,11 +1121,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &svc {unexpected: true}\n"
@@ -1134,11 +1134,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &svc {unexpected: true}\n  svc0: *svc\n"
@@ -1147,11 +1147,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2; unknown key \"unexpected\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &svc {unexpected: true}\n  svc0: *svc\n  svc1: *svc\n  svc2: *svc\n"

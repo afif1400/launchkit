@@ -37,7 +37,7 @@ const MIN_DIAL: Duration = Duration::from_millis(10);
 /// `input_buffer_size` must be larger than this.
 const MAX_RESPONSE_HEADER: usize = 1 << 20;
 
-const USER_AGENT: &str = "Preflight/1.0";
+const USER_AGENT: &str = "Launchkit/0.1";
 
 const PRIVATE_V4: [(Ipv4Addr, u8); 8] = [
     (Ipv4Addr::new(0, 0, 0, 0), 8),

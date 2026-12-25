@@ -3,7 +3,7 @@
 Each engine runs `init` on a pseudo-terminal in its own copy of the same
 project. Each answer is typed only once its prompt is on the screen, as
 a person would. The transcripts (with each directory written as
-<project>) and the written preflight.yml and .gitignore must match byte
+<project>) and the written launchkit.yml and .gitignore must match byte
 for byte.
 
     python3 tests/parity/init_pty.py
@@ -38,7 +38,7 @@ ANSWERS = [
     ("(SPF/DMARC)? [y/N]: ", "y"),
     ("(e.g. mail.example.com): ", "Mail.Example.com"),
     ("crediting the team? [y/N]: ", "n"),
-    ("Create .gitignore with preflight.yml? [Y/n]: ", "y"),
+    ("Create .gitignore with launchkit.yml? [Y/n]: ", "y"),
 ]
 
 
@@ -51,7 +51,7 @@ def transcript(engine, root):
     pid, fd = os.forkpty()
     if pid == 0:
         os.chdir(project)
-        env = {**os.environ, "HOME": str(project / ".home"), "NO_COLOR": "1", "PREFLIGHT_NO_UPDATE_CHECK": "1"}
+        env = {**os.environ, "HOME": str(project / ".home"), "NO_COLOR": "1"}
         cmd = [*ENGINES[engine], "init"]
         os.execve(cmd[0], cmd, env)
     seen = b""
@@ -72,7 +72,7 @@ def transcript(engine, root):
     os.close(fd)
     _, status = os.waitpid(pid, 0)
     text = seen.replace(b"\r\n", b"\n").replace(str(project).encode(), b"<project>")
-    files = {name: (project / name).read_bytes() for name in ("preflight.yml", ".gitignore") if (project / name).exists()}
+    files = {name: (project / name).read_bytes() for name in ("launchkit.yml", ".gitignore") if (project / name).exists()}
     return os.waitstatus_to_exitcode(status), not pending, text, files
 
 
@@ -83,8 +83,8 @@ def run_all():
     with TemporaryDirectory() as temp:
         root = Path(temp).resolve()
         rust = transcript("rust", root)
-        go = reference("pty-init", rust, lambda: transcript("go", root), ("exit", "done", "stdout", "files"))
-    same = go == rust and go[1] and "preflight.yml" in go[3]
+        go = reference("pty-init", rust, ("exit", "done", "stdout", "files"))
+    same = go == rust and go[1] and "launchkit.yml" in go[3]
     if go is None:
         print("   pty-init: no recorded output")
     elif not same:

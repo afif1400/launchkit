@@ -119,7 +119,7 @@ fn a_configured_path_that_is_missing_warns() {
                 format!("Site reachable, but no health endpoint at {base}/healthz").as_str()
             ),
             vec![
-                "Check that the health path is correct in preflight.yml",
+                "Check that the health path is correct in launchkit.yml",
                 "Or remove the healthEndpoint block to rely on root URL reachability"
             ]
         )

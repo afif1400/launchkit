@@ -338,7 +338,7 @@ pub fn renamed_ids_message(ids: &[RenamedId]) -> String {
         .map(|r| {
             let fix = if r.place == "ignore" {
                 format!(
-                    "run 'preflight ignore {}' to update the ignore list",
+                    "run 'launchkit ignore {}' to update the ignore list",
                     r.current
                 )
             } else {

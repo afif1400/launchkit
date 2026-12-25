@@ -241,7 +241,7 @@ pub fn engine_command(args: &[OsString], stdout: &mut dyn Write, stderr: &mut dy
         Some("unignore") => ignore::unignore_command(rest, stdout),
         Some("init") => init::init_command(rest, &mut std::io::stdin().lock(), stdout, stderr),
         Some(name) => Err(CommandError::Usage(format!(
-            "unknown command {} for \"preflight\"",
+            "unknown command {} for \"launchkit\"",
             go_quote(name)
         ))),
         None => Err(CommandError::Usage("missing command".into())),
@@ -251,7 +251,7 @@ pub fn engine_command(args: &[OsString], stdout: &mut dyn Write, stderr: &mut dy
         Err(CommandError::Usage(message)) => {
             let _ = write!(
                 stderr,
-                "Error: {}\nRun 'preflight --help' for usage.\n",
+                "Error: {}\nRun 'launchkit --help' for usage.\n",
                 sanitize_lines(&message)
             );
             EXIT_USAGE
@@ -268,7 +268,7 @@ fn checks_command(args: &[OsString], out: &mut dyn Write) -> Result<u8, CommandE
     if parsed.help {
         return write_out(out, checks_cmd::HELP);
     }
-    parsed.no_args("preflight checks")?;
+    parsed.no_args("launchkit checks")?;
     checks_cmd::print(out).map_err(|e| CommandError::Failed(format!("Error: {e}")))?;
     Ok(0)
 }
@@ -491,7 +491,7 @@ fn scan(
     color: bool,
 ) -> Result<u8, String> {
     let args = parse_scan_args(args)
-        .map_err(|e| format!("Error: {e}\nRun 'preflight --help' for usage."))?;
+        .map_err(|e| format!("Error: {e}\nRun 'launchkit --help' for usage."))?;
     if args.help {
         let _ = stdout.write_all(SCAN_HELP.as_bytes());
         return Ok(0);
@@ -606,18 +606,17 @@ const SCAN_HELP: &str = "Run all enabled checks against your project and report 
 If path is provided, scans that directory. Otherwise scans current directory.
 Exits 0 on success, 1 for warnings only (or when no check verified
 anything), 2 when checks find errors,
-64 when preflight could not run (bad path, unreadable config, unknown
+64 when launchkit could not run (bad path, unreadable config, unknown
 check ID, or a bad flag), and 130 when the scan is cancelled (Ctrl-C).
 
 Usage:
-  preflight scan [path] [flags]
+  launchkit scan [path] [flags]
 
 Flags:
       --ci              Run in CI mode (no interactivity)
       --format string   Output format: human or json (default \"human\")
   -h, --help            help for scan
-      --only strings    Run only these check/service IDs (comma-separated; see 'preflight checks')
-      --publish         Publish results to your Preflight dashboard (requires 'preflight auth login')
+      --only strings    Run only these check/service IDs (comma-separated; see 'launchkit checks')
       --skip strings    Skip these check/service IDs for this run (comma-separated)
   -v, --verbose         Show detailed information about each check
 ";

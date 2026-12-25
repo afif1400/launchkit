@@ -14,14 +14,14 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
-const HELP: &str = "Initialize preflight by detecting your stack and services,
-then generating a preflight.yml configuration file.
+const HELP: &str = "Initialize launchkit by detecting your stack and services,
+then generating a launchkit.yml configuration file.
 
 Usage:
-  preflight init [flags]
+  launchkit init [flags]
 
 Flags:
-      --force   Overwrite an existing preflight.yml
+      --force   Overwrite an existing launchkit.yml
   -h, --help    help for init
       --yes     Accept every detected default without asking (for scripts and CI)
 ";
@@ -50,7 +50,7 @@ pub fn init_command(
     if parsed.help {
         return super::write_out(out, HELP);
     }
-    parsed.no_args("preflight init")?;
+    parsed.no_args("launchkit init")?;
     let root = std::env::current_dir().map_err(|e| {
         CommandError::Failed(format!(
             "Error: failed to get current directory: {}",
@@ -59,7 +59,7 @@ pub fn init_command(
     })?;
     Init {
         root,
-        config: PathBuf::from("preflight.yml"),
+        config: PathBuf::from("launchkit.yml"),
         home: home_dir(),
         force: parsed.flag("force"),
         yes: parsed.flag("yes"),
@@ -108,17 +108,17 @@ struct Answers {
 
 impl Init<'_> {
     fn run(&mut self) -> Result<u8, CommandError> {
-        say!(self.out, "🚀 Initializing Preflight...\n\n");
+        say!(self.out, "🚀 Initializing Launchkit...\n\n");
         let root = self.root.clone();
-        if fs::symlink_metadata(root.join("preflight.yml")).is_ok() && !self.force {
+        if fs::symlink_metadata(root.join("launchkit.yml")).is_ok() && !self.force {
             say!(
                 self.out,
-                "preflight.yml already exists. Init would replace it, dropping your ignore list,\nsecrets allowlist and comments.\n"
+                "launchkit.yml already exists. Init would replace it, dropping your ignore list,\nsecrets allowlist and comments.\n"
             );
-            if !self.yes_no("Overwrite preflight.yml?", false) {
+            if !self.yes_no("Overwrite launchkit.yml?", false) {
                 say!(
                     self.out,
-                    "Kept the existing preflight.yml. Edit it directly, or use 'preflight ignore'.\n"
+                    "Kept the existing launchkit.yml. Edit it directly, or use 'launchkit ignore'.\n"
                 );
                 return Ok(0);
             }
@@ -212,11 +212,11 @@ impl Init<'_> {
             &answers,
         );
         if self.ended && !self.yes {
-            return Err(CommandError::Failed("Error: input ended before every question was answered, so nothing was written; run 'preflight init' in a terminal, or pass --yes to accept the detected defaults".into()));
+            return Err(CommandError::Failed("Error: input ended before every question was answered, so nothing was written; run 'launchkit init' in a terminal, or pass --yes to accept the detected defaults".into()));
         }
         ignore::write_file(&self.config, text.as_bytes())
             .map_err(|e| CommandError::Failed(format!("Error: failed to write config: {e}")))?;
-        say!(self.out, "\n✅ Created preflight.yml\n");
+        say!(self.out, "\n✅ Created launchkit.yml\n");
 
         if write_key_file {
             self.create_key_file(stack, &answers.index_now_key);
@@ -224,12 +224,12 @@ impl Init<'_> {
         if !self.offer_gitignore() {
             say!(
                 self.out,
-                "\n⚠️  Remember: preflight.yml may contain sensitive URLs.\n   Consider adding it to your .gitignore\n"
+                "\n⚠️  Remember: launchkit.yml may contain sensitive URLs.\n   Consider adding it to your .gitignore\n"
             );
         }
         say!(
             self.out,
-            "\nNext steps:\n  1. Review and customize preflight.yml\n  2. Run 'preflight scan' to check your project\n\n"
+            "\nNext steps:\n  1. Review and customize launchkit.yml\n  2. Run 'launchkit review .' to check your project\n\n"
         );
         self.star_once();
         Ok(0)
@@ -380,30 +380,30 @@ impl Init<'_> {
                 if gitignore_covers_config(&content) {
                     return true;
                 }
-                if !self.yes_no("Add preflight.yml to .gitignore?", true) {
+                if !self.yes_no("Add launchkit.yml to .gitignore?", true) {
                     return false;
                 }
                 let mut updated = content;
                 if updated.last().is_some_and(|&b| b != b'\n') {
                     updated.push(b'\n');
                 }
-                updated.extend_from_slice(b"preflight.yml\n");
+                updated.extend_from_slice(b"launchkit.yml\n");
                 if let Err(e) = ignore::write_file(&path, &updated) {
                     say!(self.err, "⚠️  Could not update .gitignore: {e}\n");
                     return false;
                 }
-                say!(self.out, "✅ Added preflight.yml to .gitignore\n");
+                say!(self.out, "✅ Added launchkit.yml to .gitignore\n");
                 true
             }
             Err(ReadError::NotFound) => {
-                if !self.yes_no("Create .gitignore with preflight.yml?", true) {
+                if !self.yes_no("Create .gitignore with launchkit.yml?", true) {
                     return false;
                 }
-                if let Err(e) = ignore::write_file(&path, b"preflight.yml\n") {
+                if let Err(e) = ignore::write_file(&path, b"launchkit.yml\n") {
                     say!(self.err, "⚠️  Could not create .gitignore: {e}\n");
                     return false;
                 }
-                say!(self.out, "✅ Created .gitignore with preflight.yml\n");
+                say!(self.out, "✅ Created .gitignore with launchkit.yml\n");
                 true
             }
             Err(ReadError::Failed(_)) => false,
@@ -412,7 +412,7 @@ impl Init<'_> {
 
     /// Asks for a GitHub star the first time init runs for this user.
     fn star_once(&mut self) {
-        let Some(dir) = self.home.as_ref().map(|h| h.join(".preflight")) else {
+        let Some(dir) = self.home.as_ref().map(|h| h.join(".launchkit")) else {
             return;
         };
         let marker = dir.join("init_done");
@@ -421,7 +421,7 @@ impl Init<'_> {
         }
         say!(
             self.out,
-            "⭐ If you found this useful, please star us on GitHub:\n   https://github.com/preflightsh/preflight\n\n"
+            "⭐ If you found this useful, please star us on GitHub:\n   https://github.com/afif1400/launchkit\n\n"
         );
         let mut builder = fs::DirBuilder::new();
         builder.recursive(true);
@@ -532,7 +532,7 @@ fn needs_health_endpoint(stack: &str) -> bool {
 /// `!` negations count, later rules overriding earlier ones. `**` is not
 /// understood; a project that relies on it is just asked again.
 fn gitignore_covers_config(content: &[u8]) -> bool {
-    const TARGET: &str = "preflight.yml";
+    const TARGET: &str = "launchkit.yml";
     let mut ignored = false;
     for raw in content.split(|&b| b == b'\n') {
         let line = String::from_utf8_lossy(go_trim_space(raw));
@@ -1833,8 +1833,8 @@ fn dynamic_index_now(root: &Path) -> (bool, String) {
     };
     walk(root, &enter, &mut |path, name| {
         if !INDEX_NOW_EXTS.contains(&ext(name).as_str())
-            || name == "preflight.yml"
-            || name == "preflight.yaml"
+            || name == "launchkit.yml"
+            || name == "launchkit.yaml"
         {
             return true;
         }

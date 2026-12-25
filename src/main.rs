@@ -115,7 +115,7 @@ fn escape(value: &str) -> String {
 fn decode(bytes: &[u8]) -> Result<Scan> {
     let scan: Scan = serde_json::from_slice(bytes)?;
     if scan.schema_version != 2 {
-        return Err("Expected Preflight report schema 2".into());
+        return Err("Expected Launchkit report schema 2".into());
     }
     Ok(scan)
 }
@@ -448,7 +448,7 @@ fn run() -> Result<i32> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     match args.first().and_then(|v| v.to_str()) {
         None | Some("--help" | "-h" | "help") if args.len() <= 1 => {
-            println!("Launchkit · launch readiness\n\n  init              Configure checks\n  skill             Install the project agent skill\n  checks            List checks and integrations\n  scan              Run checks in the terminal or CI\n  review [project]   Save a local HTML and JSON report (see review --help)\n  runs [directory]   List local reports, newest first\n  ignore / unignore  Manage check selection\n  completion         Generate engine CLI completions");
+            println!("Launchkit · launch readiness\n\n  init              Configure checks\n  skill             Install the project agent skill\n  checks            List checks and integrations\n  scan              Run checks in the terminal or CI\n  review [project]   Save a local HTML and JSON report (see review --help)\n  runs [directory]   List local reports, newest first\n  ignore / unignore  Manage check selection\n  completion         Generate shell completions");
             Ok(0)
         }
         Some("skill") if args.len() == 1 => {
@@ -460,7 +460,7 @@ fn run() -> Result<i32> {
             Ok(0)
         }
         Some("review") => review(Review::parse_from(&args)),
-        Some("scan" | "__scan") => {
+        Some("scan") => {
             let color = io::stdout().is_terminal()
                 && env::var_os("NO_COLOR").is_none()
                 && env::var_os("TERM").is_none_or(|t| t != "dumb");
@@ -468,9 +468,6 @@ fn run() -> Result<i32> {
                 engine::scan_command(&args[1..], &mut io::stdout(), &mut io::stderr(), color)
                     .into(),
             )
-        }
-        Some("__engine") => {
-            Ok(engine::engine_command(&args[1..], &mut io::stdout(), &mut io::stderr()).into())
         }
         Some("runs") if args.len() <= 2 => {
             let directory = match args.get(1) {

@@ -54,7 +54,7 @@ pub(super) fn judge(
         // "example.com" parses as a bare path: the config is missing the
         // scheme, which says nothing about whether the site uses HTTPS.
         let fix = format!(
-            "Write the production URL in preflight.yml with its scheme, e.g. https://{}",
+            "Write the production URL in launchkit.yml with its scheme, e.g. https://{}",
             production.strip_prefix("//").unwrap_or(production)
         );
         return result(
@@ -92,7 +92,7 @@ fn https_upgrade(url: &Url) -> Option<Url> {
 /// A good certificate behind an http:// URL is still a warning: every
 /// other check requests the URL as written.
 fn plain_http_result(mut graded: CheckResult) -> CheckResult {
-    let fix = "Write the production URL in preflight.yml with https://";
+    let fix = "Write the production URL in launchkit.yml with https://";
     if !graded.passed {
         graded.message += " (production URL is written with http:// and redirects to HTTPS)";
         graded.suggestions.push(fix.into());

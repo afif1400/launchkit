@@ -256,16 +256,16 @@ fn run_case(name: &str, case: &Case, ci: bool) -> (i64, String) {
         Err(exit) => (i64::from(exit.code), exit.stderr),
     };
     let at = format!("{CASES}/{name}");
-    let file = project.join("preflight.yml").display().to_string();
+    let file = project.join("launchkit.yml").display().to_string();
     let stderr = stderr
-        .replace(&file, &format!("{at}/preflight.yml"))
+        .replace(&file, &format!("{at}/launchkit.yml"))
         .replace(&project.display().to_string(), &at);
     (code, stderr)
 }
 
 fn build(project: &Path, case: &Case) {
     fs::create_dir(project).unwrap();
-    let file = project.join("preflight.yml");
+    let file = project.join("launchkit.yml");
     if let Some(recipe) = &case.recipe {
         let mut yaml = String::new();
         expand(recipe, 0, &mut yaml);

@@ -296,7 +296,7 @@ fn from_source(root: &Path, key: &[u8]) -> Option<String> {
     if let Some((path, found)) = any_key_file(root) {
         if !key.is_empty() && key != found.as_bytes() {
             return Some(format!(
-                "IndexNow key file found at {path} (update preflight.yml key to: {found})"
+                "IndexNow key file found at {path} (update launchkit.yml key to: {found})"
             ));
         }
         return Some(format!("IndexNow key file found at {path}"));

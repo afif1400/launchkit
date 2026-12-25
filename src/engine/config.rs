@@ -177,7 +177,7 @@ impl std::fmt::Display for LoadError {
         match self {
             LoadError::Renamed(ids) => write!(
                 f,
-                "invalid preflight.yml: {}",
+                "invalid launchkit.yml: {}",
                 catalog::renamed_ids_message(ids)
             ),
             LoadError::Failed(msg) => f.write_str(msg),
@@ -211,7 +211,7 @@ fn config_exit(error: &LoadError, ci: bool, flag_renamed: &[RenamedId]) -> Confi
         }
         LoadError::Failed(msg) if ci => format!("Error: {msg}"),
         LoadError::Failed(msg) => {
-            format!("Error: {msg}\nRun 'preflight init' to create a configuration file.")
+            format!("Error: {msg}\nRun 'launchkit init' to create a configuration file.")
         }
     };
     ConfigExit {
@@ -236,13 +236,13 @@ pub fn load(root: &Path) -> Result<PreflightConfig, LoadError> {
         Ok(data) => data,
         Err(ReadError::NotFound) => {
             return Err(LoadError::Failed(format!(
-                "preflight.yml not found in {}",
+                "launchkit.yml not found in {}",
                 root.display()
             )))
         }
         Err(ReadError::Failed(msg)) => {
             if std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {
-                return Err(LoadError::Failed("preflight.yml is a symlink, which Preflight does not follow; replace it with a real file (copy the target into the project root)".into()));
+                return Err(LoadError::Failed("launchkit.yml is a symlink, which Launchkit does not follow; replace it with a real file (copy the target into the project root)".into()));
             }
             return Err(LoadError::Failed(format!("failed to read config: {msg}")));
         }
@@ -252,11 +252,11 @@ pub fn load(root: &Path) -> Result<PreflightConfig, LoadError> {
 
 fn load_bytes(data: &[u8]) -> Result<PreflightConfig, LoadError> {
     let mut cfg = parse(data)
-        .map_err(|e| LoadError::Failed(format!("failed to parse preflight.yml: {e}")))?;
+        .map_err(|e| LoadError::Failed(format!("failed to parse launchkit.yml: {e}")))?;
     drop_repeats(&mut cfg);
     apply_defaults(&mut cfg);
     validate(&mut cfg).map_err(|e| match e {
-        LoadError::Failed(msg) => LoadError::Failed(format!("invalid preflight.yml: {msg}")),
+        LoadError::Failed(msg) => LoadError::Failed(format!("invalid launchkit.yml: {msg}")),
         renamed => renamed,
     })?;
     Ok(cfg)
@@ -304,7 +304,7 @@ impl Symbols {
 /// file as the Go engine does.
 #[cfg(unix)]
 fn config_path(root: &Path) -> PathBuf {
-    let joined = format!("{}/preflight.yml", root.display());
+    let joined = format!("{}/launchkit.yml", root.display());
     let rooted = joined.starts_with('/');
     let mut parts: Vec<&str> = Vec::new();
     for part in joined.split('/') {
@@ -326,7 +326,7 @@ fn config_path(root: &Path) -> PathBuf {
 // messages; port Clean's volume handling with Windows support.
 #[cfg(not(unix))]
 fn config_path(root: &Path) -> PathBuf {
-    root.join("preflight.yml")
+    root.join("launchkit.yml")
 }
 
 fn parse(data: &[u8]) -> Result<PreflightConfig, String> {
@@ -336,7 +336,7 @@ fn parse(data: &[u8]) -> Result<PreflightConfig, String> {
     }
 }
 
-const LEGACY_HEALTH_NOTE: &str = "checks.healthEndpoint has enabled: false with the default path, which preflight init used to write for CMS and static sites. health_endpoint still runs when a URL is set, as it did before 0.24; run 'preflight ignore health_endpoint' to turn it off, or delete the block to silence this note.";
+const LEGACY_HEALTH_NOTE: &str = "checks.healthEndpoint has enabled: false with the default path, which launchkit init used to write for CMS and static sites. health_endpoint still runs when a URL is set, as it did before 0.24; run 'launchkit ignore health_endpoint' to turn it off, or delete the block to silence this note.";
 
 fn apply_defaults(cfg: &mut PreflightConfig) {
     cfg.urls.staging = normalize_url(&cfg.urls.staging);
@@ -539,7 +539,7 @@ fn validate_services(cfg: &mut PreflightConfig, notes: &mut Notes) -> Result<(),
             cfg.services.remove(&id);
             notes.push(|| {
                 format!(
-                    "service ID {} is now {}; rename it under services: in preflight.yml.",
+                    "service ID {} is now {}; rename it under services: in launchkit.yml.",
                     go_quote("groq"),
                     go_quote("grok")
                 )
@@ -554,7 +554,7 @@ fn validate_services(cfg: &mut PreflightConfig, notes: &mut Notes) -> Result<(),
             if let Some(near) = catalog::suggest(&id) {
                 msg.push_str(&format!(" (did you mean {}?)", go_quote(near)));
             }
-            return Err(format!("{msg}; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight"));
+            return Err(format!("{msg}; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit"));
         }
         cfg.services.remove(&id);
         unknown.push(go_quote(&id));
@@ -562,7 +562,7 @@ fn validate_services(cfg: &mut PreflightConfig, notes: &mut Notes) -> Result<(),
     if !unknown.is_empty() {
         notes.push(|| {
             format!(
-                "skipping undeclared service IDs this version does not know: {} (a newer Preflight may support them).",
+                "skipping undeclared service IDs this version does not know: {} (a newer Launchkit may support them).",
                 unknown.join(", ")
             )
         });

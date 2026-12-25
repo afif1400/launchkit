@@ -2,111 +2,111 @@
   "alias_contains_itself": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: this alias names the mapping or list that contains it\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: this alias names the mapping or list that contains it\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: this alias names the mapping or list that contains it\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: this alias names the mapping or list that contains it\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "alias_key_sets_field_twice": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: stack is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: stack is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: stack is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: stack is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "anchor_redefined": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown key \"declard\" under services.sentry (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown key \"declard\" under services.sentry (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown key \"declard\" under services.sentry (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown key \"declard\" under services.sentry (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "binary_tag": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: this !!binary value is not valid base64\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: this !!binary value is not valid base64\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: this !!binary value is not valid base64\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: this !!binary value is not valid base64\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "bool_scalar_forms": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: services.s0.declared must be true or false, got \"1\"; line 5: services.s1.declared must be true or false, got \"0x1F\"; line 7: services.s2.declared must be true or false, got \"0o17\"; line 9: services.s3.declared must be true or false, got \"017\"; line 11: services.s4.declared must be true or false, got \"09\"; line 13: services.s5.declared must be true or false, got \"1_000\"; line 15: services.s6.declared must be true or false, got \"+1\"; line 17: services.s7.declared must be true or false, got \"-1\"; line 19: services.s8.declared must be true or false, got \"-0b1\"; line 21: services.s9.declared must be true or false, got \"0b\"; line 23: services.s10.declared must be true or false, got \".5\"; line 25: services.s11.declared must be true or false, got \"1e5\"; line 27: services.s12.declared must be true or false, got \"1e999\"; line 29: services.s13.declared must be true or false, got \"+.inf\"; line 31: services.s14.declared must be true or false, got \".NaN\"; line 33: services.s15.declared must be true or false, got \"2024-1-2\"; line 35: services.s16.declared must be true or false, got \"2024-02-30\"; line 37: services.s17.declared must be true or false, got \"2024-01-02T10:20:30Z\"; line 39: services.s18.declared must be true or false, got \"2024-01-02 10:20:30\"; line 41: services.s19.declared must be true or false, got \"2024-01-02t1:2:3+05:30\"; line 43: services.s20.declared must be true or false, got \"2024-13-01\"; line 45: services.s21.declared must be true or false, got \"2024-01-02T10:20:30\"; line 53: services.s25.declared must be true or false without quotes, got \"true\"; line 57: services.s27.declared must be true or false without quotes, got \"abcdefghijk\"; line 59: services.s28.declared must be true or false without quotes, got \"true\"; line 61: services.s29.declared must be true or false, got \"<<\"; line 63: services.s30.declared must be true or false without quotes, got \"1\"; line 65: services.s31.declared must be true or false without quotes, got \"2024-01-02\"; line 67: services.s32.declared must be true or false, got \"-9223372036854775808\"; line 69: services.s33.declared must be true or false, got \"-9223372036854775809\"; line 71: services.s34.declared must be true or false, got \"18446744073709551615\"; line 73: services.s35.declared must be true or false, got \"18446744073709551616\"; line 75: services.s36.declared must be true or false, got \"+18446744073709551615\"; line 77: services.s37.declared must be true or false, got \"0x\"; line 79: services.s38.declared must be true or false, got \"1.\"; line 81: services.s39.declared must be true or false, got \"1.e5\"; line 83: services.s40.declared must be true or false, got \"-.5\"; line 85: services.lit.declared must be true or false without quotes, got \"true\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: services.s0.declared must be true or false, got \"1\"; line 5: services.s1.declared must be true or false, got \"0x1F\"; line 7: services.s2.declared must be true or false, got \"0o17\"; line 9: services.s3.declared must be true or false, got \"017\"; line 11: services.s4.declared must be true or false, got \"09\"; line 13: services.s5.declared must be true or false, got \"1_000\"; line 15: services.s6.declared must be true or false, got \"+1\"; line 17: services.s7.declared must be true or false, got \"-1\"; line 19: services.s8.declared must be true or false, got \"-0b1\"; line 21: services.s9.declared must be true or false, got \"0b\"; line 23: services.s10.declared must be true or false, got \".5\"; line 25: services.s11.declared must be true or false, got \"1e5\"; line 27: services.s12.declared must be true or false, got \"1e999\"; line 29: services.s13.declared must be true or false, got \"+.inf\"; line 31: services.s14.declared must be true or false, got \".NaN\"; line 33: services.s15.declared must be true or false, got \"2024-1-2\"; line 35: services.s16.declared must be true or false, got \"2024-02-30\"; line 37: services.s17.declared must be true or false, got \"2024-01-02T10:20:30Z\"; line 39: services.s18.declared must be true or false, got \"2024-01-02 10:20:30\"; line 41: services.s19.declared must be true or false, got \"2024-01-02t1:2:3+05:30\"; line 43: services.s20.declared must be true or false, got \"2024-13-01\"; line 45: services.s21.declared must be true or false, got \"2024-01-02T10:20:30\"; line 53: services.s25.declared must be true or false without quotes, got \"true\"; line 57: services.s27.declared must be true or false without quotes, got \"abcdefghijk\"; line 59: services.s28.declared must be true or false without quotes, got \"true\"; line 61: services.s29.declared must be true or false, got \"<<\"; line 63: services.s30.declared must be true or false without quotes, got \"1\"; line 65: services.s31.declared must be true or false without quotes, got \"2024-01-02\"; line 67: services.s32.declared must be true or false, got \"-9223372036854775808\"; line 69: services.s33.declared must be true or false, got \"-9223372036854775809\"; line 71: services.s34.declared must be true or false, got \"18446744073709551615\"; line 73: services.s35.declared must be true or false, got \"18446744073709551616\"; line 75: services.s36.declared must be true or false, got \"+18446744073709551615\"; line 77: services.s37.declared must be true or false, got \"0x\"; line 79: services.s38.declared must be true or false, got \"1.\"; line 81: services.s39.declared must be true or false, got \"1.e5\"; line 83: services.s40.declared must be true or false, got \"-.5\"; line 85: services.lit.declared must be true or false without quotes, got \"true\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: services.s0.declared must be true or false, got \"1\"; line 5: services.s1.declared must be true or false, got \"0x1F\"; line 7: services.s2.declared must be true or false, got \"0o17\"; line 9: services.s3.declared must be true or false, got \"017\"; line 11: services.s4.declared must be true or false, got \"09\"; line 13: services.s5.declared must be true or false, got \"1_000\"; line 15: services.s6.declared must be true or false, got \"+1\"; line 17: services.s7.declared must be true or false, got \"-1\"; line 19: services.s8.declared must be true or false, got \"-0b1\"; line 21: services.s9.declared must be true or false, got \"0b\"; line 23: services.s10.declared must be true or false, got \".5\"; line 25: services.s11.declared must be true or false, got \"1e5\"; line 27: services.s12.declared must be true or false, got \"1e999\"; line 29: services.s13.declared must be true or false, got \"+.inf\"; line 31: services.s14.declared must be true or false, got \".NaN\"; line 33: services.s15.declared must be true or false, got \"2024-1-2\"; line 35: services.s16.declared must be true or false, got \"2024-02-30\"; line 37: services.s17.declared must be true or false, got \"2024-01-02T10:20:30Z\"; line 39: services.s18.declared must be true or false, got \"2024-01-02 10:20:30\"; line 41: services.s19.declared must be true or false, got \"2024-01-02t1:2:3+05:30\"; line 43: services.s20.declared must be true or false, got \"2024-13-01\"; line 45: services.s21.declared must be true or false, got \"2024-01-02T10:20:30\"; line 53: services.s25.declared must be true or false without quotes, got \"true\"; line 57: services.s27.declared must be true or false without quotes, got \"abcdefghijk\"; line 59: services.s28.declared must be true or false without quotes, got \"true\"; line 61: services.s29.declared must be true or false, got \"<<\"; line 63: services.s30.declared must be true or false without quotes, got \"1\"; line 65: services.s31.declared must be true or false without quotes, got \"2024-01-02\"; line 67: services.s32.declared must be true or false, got \"-9223372036854775808\"; line 69: services.s33.declared must be true or false, got \"-9223372036854775809\"; line 71: services.s34.declared must be true or false, got \"18446744073709551615\"; line 73: services.s35.declared must be true or false, got \"18446744073709551616\"; line 75: services.s36.declared must be true or false, got \"+18446744073709551615\"; line 77: services.s37.declared must be true or false, got \"0x\"; line 79: services.s38.declared must be true or false, got \"1.\"; line 81: services.s39.declared must be true or false, got \"1.e5\"; line 83: services.s40.declared must be true or false, got \"-.5\"; line 85: services.lit.declared must be true or false without quotes, got \"true\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: services.s0.declared must be true or false, got \"1\"; line 5: services.s1.declared must be true or false, got \"0x1F\"; line 7: services.s2.declared must be true or false, got \"0o17\"; line 9: services.s3.declared must be true or false, got \"017\"; line 11: services.s4.declared must be true or false, got \"09\"; line 13: services.s5.declared must be true or false, got \"1_000\"; line 15: services.s6.declared must be true or false, got \"+1\"; line 17: services.s7.declared must be true or false, got \"-1\"; line 19: services.s8.declared must be true or false, got \"-0b1\"; line 21: services.s9.declared must be true or false, got \"0b\"; line 23: services.s10.declared must be true or false, got \".5\"; line 25: services.s11.declared must be true or false, got \"1e5\"; line 27: services.s12.declared must be true or false, got \"1e999\"; line 29: services.s13.declared must be true or false, got \"+.inf\"; line 31: services.s14.declared must be true or false, got \".NaN\"; line 33: services.s15.declared must be true or false, got \"2024-1-2\"; line 35: services.s16.declared must be true or false, got \"2024-02-30\"; line 37: services.s17.declared must be true or false, got \"2024-01-02T10:20:30Z\"; line 39: services.s18.declared must be true or false, got \"2024-01-02 10:20:30\"; line 41: services.s19.declared must be true or false, got \"2024-01-02t1:2:3+05:30\"; line 43: services.s20.declared must be true or false, got \"2024-13-01\"; line 45: services.s21.declared must be true or false, got \"2024-01-02T10:20:30\"; line 53: services.s25.declared must be true or false without quotes, got \"true\"; line 57: services.s27.declared must be true or false without quotes, got \"abcdefghijk\"; line 59: services.s28.declared must be true or false without quotes, got \"true\"; line 61: services.s29.declared must be true or false, got \"<<\"; line 63: services.s30.declared must be true or false without quotes, got \"1\"; line 65: services.s31.declared must be true or false without quotes, got \"2024-01-02\"; line 67: services.s32.declared must be true or false, got \"-9223372036854775808\"; line 69: services.s33.declared must be true or false, got \"-9223372036854775809\"; line 71: services.s34.declared must be true or false, got \"18446744073709551615\"; line 73: services.s35.declared must be true or false, got \"18446744073709551616\"; line 75: services.s36.declared must be true or false, got \"+18446744073709551615\"; line 77: services.s37.declared must be true or false, got \"0x\"; line 79: services.s38.declared must be true or false, got \"1.\"; line 81: services.s39.declared must be true or false, got \"1.e5\"; line 83: services.s40.declared must be true or false, got \"-.5\"; line 85: services.lit.declared must be true or false without quotes, got \"true\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "checks_sequence": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "complex_key": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: keys under the top level must be plain names\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: keys under the top level must be plain names\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: keys under the top level must be plain names\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "control_character": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0001)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0001)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: control characters are not allowed (U+0001)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: control characters are not allowed (U+0001)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "deep_block_nesting": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: each ignore entry must be a single value, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: each ignore entry must be a single value, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: each ignore entry must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: each ignore entry must be a single value, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "deep_flow_nesting_later_line": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1029: recursion limit exceeded\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1029: recursion limit exceeded\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1029: recursion limit exceeded\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1029: recursion limit exceeded\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "deep_nesting": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 264: recursion limit exceeded\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 264: recursion limit exceeded\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 264: recursion limit exceeded\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 264: recursion limit exceeded\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "document_end_only": {
@@ -122,31 +122,31 @@
   "duplicate_key": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: projectName is already set at line 1\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: projectName is already set at line 1\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: projectName is already set at line 1\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: projectName is already set at line 1\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "duplicate_key_quoted": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: projectName is already set at line 1\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: projectName is already set at line 1\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: projectName is already set at line 1\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: projectName is already set at line 1\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "explicit_tag_mismatch": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: cannot decode !!str `abc` as a !!int\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: cannot decode !!str `abc` as a !!int\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: cannot decode !!str `abc` as a !!int\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: cannot decode !!str `abc` as a !!int\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "flow_and_block_scalars": {
@@ -162,281 +162,281 @@
   "fullwidth_first_char": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"～projectName\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"～projectName\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"～projectName\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"～projectName\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "invalid_utf8": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "key_mapping_value_in_list": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: each ignore entry must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: each ignore entry must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: each ignore entry must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "merge_keys": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 8: unknown key \"allowlist\" under checks.envParity. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 8: unknown key \"allowlist\" under checks.envParity. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 8: unknown key \"allowlist\" under checks.envParity. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 8: unknown key \"allowlist\" under checks.envParity. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "merge_not_a_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: << under checks.security must merge a mapping or a list of mappings\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: << under checks.security must merge a mapping or a list of mappings\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: << under checks.security must merge a mapping or a list of mappings\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: << under checks.security must merge a mapping or a list of mappings\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "null_tag_mismatch": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!null\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: cannot decode !!str `x` as a !!null\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: cannot decode !!str `x` as a !!null\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: cannot decode !!str `x` as a !!null\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "odd_keys": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"<<\"; line 3: unknown top-level key \"1\"; line 4: unknown top-level key \"true\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"<<\"; line 3: unknown top-level key \"1\"; line 4: unknown top-level key \"true\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"<<\"; line 3: unknown top-level key \"1\"; line 4: unknown top-level key \"true\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"<<\"; line 3: unknown top-level key \"1\"; line 4: unknown top-level key \"true\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "secrets_allowlist_unknown_field": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5: unknown key \"why\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5: unknown key \"why\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5: unknown key \"why\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5: unknown key \"why\" under checks.secrets.allowlist entry. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "top_level_scalar": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "top_level_sequence": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file must be a mapping, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "unknown_anchor": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing node, found unknown anchor\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while parsing node, found unknown anchor\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while parsing node, found unknown anchor\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while parsing node, found unknown anchor\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "unknown_key_with_newline": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bad\\nkey\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"bad\\nkey\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown top-level key \"bad\\nkey\". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown top-level key \"bad\\nkey\". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "unknown_keys_several": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 7: unknown key \"sentry\" under checks (sentry is a service; declare it under services:); line 6: unknown key \"pth\" under checks.secrets.allowlist entry (did you mean \"path\"?); line 11: unknown key \"declard\" under services.stripe (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 7: unknown key \"sentry\" under checks (sentry is a service; declare it under services:); line 6: unknown key \"pth\" under checks.secrets.allowlist entry (did you mean \"path\"?); line 11: unknown key \"declard\" under services.stripe (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 7: unknown key \"sentry\" under checks (sentry is a service; declare it under services:); line 6: unknown key \"pth\" under checks.secrets.allowlist entry (did you mean \"path\"?); line 11: unknown key \"declard\" under services.stripe (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 7: unknown key \"sentry\" under checks (sentry is a service; declare it under services:); line 6: unknown key \"pth\" under checks.secrets.allowlist entry (did you mean \"path\"?); line 11: unknown key \"declard\" under services.stripe (did you mean \"declared\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "unknown_nested_key": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown key \"enabeld\" under checks.healthEndpoint (did you mean \"enabled\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown key \"enabeld\" under checks.healthEndpoint (did you mean \"enabled\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: unknown key \"enabeld\" under checks.healthEndpoint (did you mean \"enabled\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: unknown key \"enabeld\" under checks.healthEndpoint (did you mean \"enabled\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "unknown_service_under_checks": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"sentry\" under checks (sentry is a service; declare it under services:). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"sentry\" under checks (sentry is a service; declare it under services:). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"sentry\" under checks (sentry is a service; declare it under services:). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"sentry\" under checks (sentry is a service; declare it under services:). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "unknown_top_level_key": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"projctName\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"projctName\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"projctName\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"projctName\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "utf16_be_bom": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: stack must be a single value, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: stack must be a single value, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: stack must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: stack must be a single value, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "utf16_bom": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"projctName\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"projctName\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown top-level key \"projctName\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown top-level key \"projctName\" (did you mean \"projectName\"?). Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "utf16_lone_low_surrogate": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: the file is UTF-16 with an unpaired surrogate; save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "utf8_after_syntax_error": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 122: the file is not valid UTF-8 (byte 1216 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 122: the file is not valid UTF-8 (byte 1216 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 122: the file is not valid UTF-8 (byte 1216 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 122: the file is not valid UTF-8 (byte 1216 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "utf8_bad_trailing": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "utf8_incomplete_at_end": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: the file is not valid UTF-8 (byte 17 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: the file is not valid UTF-8 (byte 17 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: the file is not valid UTF-8 (byte 17 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: the file is not valid UTF-8 (byte 17 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "utf8_out_of_range": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "utf8_overlong": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "utf8_surrogate": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: the file is not valid UTF-8 (byte 14 is not part of a character); save it as UTF-8\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "wrong_value_type": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: checks.security.enabled must be true or false, got \"1\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: checks.security.enabled must be true or false, got \"1\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 4: checks.security.enabled must be true or false, got \"1\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 4: checks.security.enabled must be true or false, got \"1\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "wrong_value_types_several": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 2: urls must be a mapping, got a single value; line 5: checks.security.enabled must be true or false without quotes, got \"true\"; line 7: checks.license.enabled must be true or false, got \"abcdefghijklmnop\"; line 9: checks.adsTxt.enabled must be true or false, got \"2024-01-31\"; line 11: checks.humansTxt.enabled must be true or false, got \"1.5\"; line 12: checks.secrets must be a mapping, got a single value; line 13: ignore must be a list, got a mapping; line 15: services.stripe must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 2: urls must be a mapping, got a single value; line 5: checks.security.enabled must be true or false without quotes, got \"true\"; line 7: checks.license.enabled must be true or false, got \"abcdefghijklmnop\"; line 9: checks.adsTxt.enabled must be true or false, got \"2024-01-31\"; line 11: checks.humansTxt.enabled must be true or false, got \"1.5\"; line 12: checks.secrets must be a mapping, got a single value; line 13: ignore must be a list, got a mapping; line 15: services.stripe must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 2: urls must be a mapping, got a single value; line 5: checks.security.enabled must be true or false without quotes, got \"true\"; line 7: checks.license.enabled must be true or false, got \"abcdefghijklmnop\"; line 9: checks.adsTxt.enabled must be true or false, got \"2024-01-31\"; line 11: checks.humansTxt.enabled must be true or false, got \"1.5\"; line 12: checks.secrets must be a mapping, got a single value; line 13: ignore must be a list, got a mapping; line 15: services.stripe must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 2: urls must be a mapping, got a single value; line 5: checks.security.enabled must be true or false without quotes, got \"true\"; line 7: checks.license.enabled must be true or false, got \"abcdefghijklmnop\"; line 9: checks.adsTxt.enabled must be true or false, got \"2024-01-31\"; line 11: checks.humansTxt.enabled must be true or false, got \"1.5\"; line 12: checks.secrets must be a mapping, got a single value; line 13: ignore must be a list, got a mapping; line 15: services.stripe must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "wrong_value_utf8_cut": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got \"abcdefééé\"\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got \"abcdefééé\"\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3: checks.security.enabled must be true or false, got \"abcdefééé\"\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3: checks.security.enabled must be true or false, got \"abcdefééé\"\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "yaml_directive_2_0": {
@@ -452,51 +452,51 @@
   "yaml_syntax_bad_indent": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 8: mapping values are not allowed in this context\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 8: mapping values are not allowed in this context\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 8: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 8: mapping values are not allowed in this context\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "yaml_syntax_error": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5 column 4: while parsing a block mapping, did not find expected key\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5 column 4: while parsing a block mapping, did not find expected key\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 5 column 4: while parsing a block mapping, did not find expected key\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 5 column 4: while parsing a block mapping, did not find expected key\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "yaml_syntax_mapping_in_scalar": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 15: mapping values are not allowed in this context\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 15: mapping values are not allowed in this context\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 15: mapping values are not allowed in this context\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 15: mapping values are not allowed in this context\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "yaml_syntax_tab": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 2: tabs disallowed within this context (block indentation)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 2: tabs disallowed within this context (block indentation)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 2: tabs disallowed within this context (block indentation)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 2: tabs disallowed within this context (block indentation)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "yaml_syntax_unclosed_quote": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto\nRun 'launchkit init' to create a configuration file.\n"
     }
   }
 }

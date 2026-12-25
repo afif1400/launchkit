@@ -33,11 +33,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 8: mapping key \"k0\" already defined at line 1; line 15: mapping key \"k0\" already defined at line 1; line 22: mapping key \"k0\" already defined at line 1; line 29: mapping key \"k0\" already defined at line 1; line 36: mapping key \"k0\" already defined at line 1; line 9: mapping key \"k1\" already defined at line 2; line 16: mapping key \"k1\" already defined at line 2; line 23: mapping key \"k1\" already defined at line 2; line 30: mapping key \"k1\" already defined at line 2; line 37: mapping key \"k1\" already defined at line 2; line 10: mapping key \"k2\" already defined at line 3; line 17: mapping key \"k2\" already defined at line 3; line 24: mapping key \"k2\" already defined at line 3; line 31: mapping key \"k2\" already defined at line 3; line 38: mapping key \"k2\" already defined at line 3; line 11: mapping key \"k3\" already defined at line 4; line 18: mapping key \"k3\" already defined at line 4; line 25: mapping key \"k3\" already defined at line 4; line 32: mapping key \"k3\" already defined at line 4; line 39: mapping key \"k3\" already defined at line 4; line 12: mapping key \"k4\" already defined at line 5; line 19: mapping key \"k4\" already defined at line 5; line 26: mapping key \"k4\" already defined at line 5; line 33: mapping key \"k4\" already defined at line 5; line 40: mapping key \"k4\" already defined at line 5; line 13: mapping key \"k5\" already defined at line 6; line 20: mapping key \"k5\" already defined at line 6; line 27: mapping key \"k5\" already defined at line 6; line 34: mapping key \"k5\" already defined at line 6; line 14: mapping key \"k6\" already defined at line 7; line 21: mapping key \"k6\" already defined at line 7; line 28: mapping key \"k6\" already defined at line 7; line 35: mapping key \"k6\" already defined at line 7; line 15: mapping key \"k0\" already defined at line 8; line 22: mapping key \"k0\" already defined at line 8; line 29: mapping key \"k0\" already defined at line 8; line 36: mapping key \"k0\" already defined at line 8; line 16: mapping key \"k1\" already defined at line 9; line 23: mapping key \"k1\" already defined at line 9; line 30: mapping key \"k1\" already defined at line 9; line 37: mapping key \"k1\" already defined at line 9; line 17: mapping key \"k2\" already defined at line 10; line 24: mapping key \"k2\" already defined at line 10; line 31: mapping key \"k2\" already defined at line 10; line 38: mapping key \"k2\" already defined at line 10; line 18: mapping key \"k3\" already defined at line 11; line 25: mapping key \"k3\" already defined at line 11; line 32: mapping key \"k3\" already defined at line 11; line 39: mapping key \"k3\" already defined at line 11; line 19: mapping key \"k4\" already defined at line 12; line 26: mapping key \"k4\" already defined at line 12; line 33: mapping key \"k4\" already defined at line 12; line 40: mapping key \"k4\" already defined at line 12; line 20: mapping key \"k5\" already defined at line 13; line 27: mapping key \"k5\" already defined at line 13; line 34: mapping key \"k5\" already defined at line 13; line 21: mapping key \"k6\" already defined at line 14; line 28: mapping key \"k6\" already defined at line 14; line 35: mapping key \"k6\" already defined at line 14; line 22: mapping key \"k0\" already defined at line 15; line 29: mapping key \"k0\" already defined at line 15; line 36: mapping key \"k0\" already defined at line 15; line 23: mapping key \"k1\" already defined at line 16; line 30: mapping key \"k1\" already defined at line 16; line 37: mapping key \"k1\" already defined at line 16; line 24: mapping key \"k2\" already defined at line 17; line 31: mapping key \"k2\" already defined at line 17; line 38: mapping key \"k2\" already defined at line 17; line 25: mapping key \"k3\" already defined at line 18; line 32: mapping key \"k3\" already defined at line 18; line 39: mapping key \"k3\" already defined at line 18; line 26: mapping key \"k4\" already defined at line 19; line 33: mapping key \"k4\" already defined at line 19; line 40: mapping key \"k4\" already defined at line 19; line 27: mapping key \"k5\" already defined at line 20; line 34: mapping key \"k5\" already defined at line 20; line 28: mapping key \"k6\" already defined at line 21; line 35: mapping key \"k6\" already defined at line 21; line 29: mapping key \"k0\" already defined at line 22; line 36: mapping key \"k0\" already defined at line 22; line 30: mapping key \"k1\" already defined at line 23; line 37: mapping key \"k1\" already defined at line 23; line 31: mapping key \"k2\" already defined at line 24; line 38: mapping key \"k2\" already defined at line 24; line 32: mapping key \"k3\" already defined at line 25; line 39: mapping key \"k3\" already defined at line 25; line 33: mapping key \"k4\" already defined at line 26; line 40: mapping key \"k4\" already defined at line 26; line 34: mapping key \"k5\" already defined at line 27; line 35: mapping key \"k6\" already defined at line 28; line 36: mapping key \"k0\" already defined at line 29; line 37: mapping key \"k1\" already defined at line 30; line 38: mapping key \"k2\" already defined at line 31; line 39: mapping key \"k3\" already defined at line 32; line 40: mapping key \"k4\" already defined at line 33\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 8: mapping key \"k0\" already defined at line 1; line 15: mapping key \"k0\" already defined at line 1; line 22: mapping key \"k0\" already defined at line 1; line 29: mapping key \"k0\" already defined at line 1; line 36: mapping key \"k0\" already defined at line 1; line 9: mapping key \"k1\" already defined at line 2; line 16: mapping key \"k1\" already defined at line 2; line 23: mapping key \"k1\" already defined at line 2; line 30: mapping key \"k1\" already defined at line 2; line 37: mapping key \"k1\" already defined at line 2; line 10: mapping key \"k2\" already defined at line 3; line 17: mapping key \"k2\" already defined at line 3; line 24: mapping key \"k2\" already defined at line 3; line 31: mapping key \"k2\" already defined at line 3; line 38: mapping key \"k2\" already defined at line 3; line 11: mapping key \"k3\" already defined at line 4; line 18: mapping key \"k3\" already defined at line 4; line 25: mapping key \"k3\" already defined at line 4; line 32: mapping key \"k3\" already defined at line 4; line 39: mapping key \"k3\" already defined at line 4; line 12: mapping key \"k4\" already defined at line 5; line 19: mapping key \"k4\" already defined at line 5; line 26: mapping key \"k4\" already defined at line 5; line 33: mapping key \"k4\" already defined at line 5; line 40: mapping key \"k4\" already defined at line 5; line 13: mapping key \"k5\" already defined at line 6; line 20: mapping key \"k5\" already defined at line 6; line 27: mapping key \"k5\" already defined at line 6; line 34: mapping key \"k5\" already defined at line 6; line 14: mapping key \"k6\" already defined at line 7; line 21: mapping key \"k6\" already defined at line 7; line 28: mapping key \"k6\" already defined at line 7; line 35: mapping key \"k6\" already defined at line 7; line 15: mapping key \"k0\" already defined at line 8; line 22: mapping key \"k0\" already defined at line 8; line 29: mapping key \"k0\" already defined at line 8; line 36: mapping key \"k0\" already defined at line 8; line 16: mapping key \"k1\" already defined at line 9; line 23: mapping key \"k1\" already defined at line 9; line 30: mapping key \"k1\" already defined at line 9; line 37: mapping key \"k1\" already defined at line 9; line 17: mapping key \"k2\" already defined at line 10; line 24: mapping key \"k2\" already defined at line 10; line 31: mapping key \"k2\" already defined at line 10; line 38: mapping key \"k2\" already defined at line 10; line 18: mapping key \"k3\" already defined at line 11; line 25: mapping key \"k3\" already defined at line 11; line 32: mapping key \"k3\" already defined at line 11; line 39: mapping key \"k3\" already defined at line 11; line 19: mapping key \"k4\" already defined at line 12; line 26: mapping key \"k4\" already defined at line 12; line 33: mapping key \"k4\" already defined at line 12; line 40: mapping key \"k4\" already defined at line 12; line 20: mapping key \"k5\" already defined at line 13; line 27: mapping key \"k5\" already defined at line 13; line 34: mapping key \"k5\" already defined at line 13; line 21: mapping key \"k6\" already defined at line 14; line 28: mapping key \"k6\" already defined at line 14; line 35: mapping key \"k6\" already defined at line 14; line 22: mapping key \"k0\" already defined at line 15; line 29: mapping key \"k0\" already defined at line 15; line 36: mapping key \"k0\" already defined at line 15; line 23: mapping key \"k1\" already defined at line 16; line 30: mapping key \"k1\" already defined at line 16; line 37: mapping key \"k1\" already defined at line 16; line 24: mapping key \"k2\" already defined at line 17; line 31: mapping key \"k2\" already defined at line 17; line 38: mapping key \"k2\" already defined at line 17; line 25: mapping key \"k3\" already defined at line 18; line 32: mapping key \"k3\" already defined at line 18; line 39: mapping key \"k3\" already defined at line 18; line 26: mapping key \"k4\" already defined at line 19; line 33: mapping key \"k4\" already defined at line 19; line 40: mapping key \"k4\" already defined at line 19; line 27: mapping key \"k5\" already defined at line 20; line 34: mapping key \"k5\" already defined at line 20; line 28: mapping key \"k6\" already defined at line 21; line 35: mapping key \"k6\" already defined at line 21; line 29: mapping key \"k0\" already defined at line 22; line 36: mapping key \"k0\" already defined at line 22; line 30: mapping key \"k1\" already defined at line 23; line 37: mapping key \"k1\" already defined at line 23; line 31: mapping key \"k2\" already defined at line 24; line 38: mapping key \"k2\" already defined at line 24; line 32: mapping key \"k3\" already defined at line 25; line 39: mapping key \"k3\" already defined at line 25; line 33: mapping key \"k4\" already defined at line 26; line 40: mapping key \"k4\" already defined at line 26; line 34: mapping key \"k5\" already defined at line 27; line 35: mapping key \"k6\" already defined at line 28; line 36: mapping key \"k0\" already defined at line 29; line 37: mapping key \"k1\" already defined at line 30; line 38: mapping key \"k2\" already defined at line 31; line 39: mapping key \"k3\" already defined at line 32; line 40: mapping key \"k4\" already defined at line 33\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 8: mapping key \"k0\" already defined at line 1; line 15: mapping key \"k0\" already defined at line 1; line 22: mapping key \"k0\" already defined at line 1; line 29: mapping key \"k0\" already defined at line 1; line 36: mapping key \"k0\" already defined at line 1; line 9: mapping key \"k1\" already defined at line 2; line 16: mapping key \"k1\" already defined at line 2; line 23: mapping key \"k1\" already defined at line 2; line 30: mapping key \"k1\" already defined at line 2; line 37: mapping key \"k1\" already defined at line 2; line 10: mapping key \"k2\" already defined at line 3; line 17: mapping key \"k2\" already defined at line 3; line 24: mapping key \"k2\" already defined at line 3; line 31: mapping key \"k2\" already defined at line 3; line 38: mapping key \"k2\" already defined at line 3; line 11: mapping key \"k3\" already defined at line 4; line 18: mapping key \"k3\" already defined at line 4; line 25: mapping key \"k3\" already defined at line 4; line 32: mapping key \"k3\" already defined at line 4; line 39: mapping key \"k3\" already defined at line 4; line 12: mapping key \"k4\" already defined at line 5; line 19: mapping key \"k4\" already defined at line 5; line 26: mapping key \"k4\" already defined at line 5; line 33: mapping key \"k4\" already defined at line 5; line 40: mapping key \"k4\" already defined at line 5; line 13: mapping key \"k5\" already defined at line 6; line 20: mapping key \"k5\" already defined at line 6; line 27: mapping key \"k5\" already defined at line 6; line 34: mapping key \"k5\" already defined at line 6; line 14: mapping key \"k6\" already defined at line 7; line 21: mapping key \"k6\" already defined at line 7; line 28: mapping key \"k6\" already defined at line 7; line 35: mapping key \"k6\" already defined at line 7; line 15: mapping key \"k0\" already defined at line 8; line 22: mapping key \"k0\" already defined at line 8; line 29: mapping key \"k0\" already defined at line 8; line 36: mapping key \"k0\" already defined at line 8; line 16: mapping key \"k1\" already defined at line 9; line 23: mapping key \"k1\" already defined at line 9; line 30: mapping key \"k1\" already defined at line 9; line 37: mapping key \"k1\" already defined at line 9; line 17: mapping key \"k2\" already defined at line 10; line 24: mapping key \"k2\" already defined at line 10; line 31: mapping key \"k2\" already defined at line 10; line 38: mapping key \"k2\" already defined at line 10; line 18: mapping key \"k3\" already defined at line 11; line 25: mapping key \"k3\" already defined at line 11; line 32: mapping key \"k3\" already defined at line 11; line 39: mapping key \"k3\" already defined at line 11; line 19: mapping key \"k4\" already defined at line 12; line 26: mapping key \"k4\" already defined at line 12; line 33: mapping key \"k4\" already defined at line 12; line 40: mapping key \"k4\" already defined at line 12; line 20: mapping key \"k5\" already defined at line 13; line 27: mapping key \"k5\" already defined at line 13; line 34: mapping key \"k5\" already defined at line 13; line 21: mapping key \"k6\" already defined at line 14; line 28: mapping key \"k6\" already defined at line 14; line 35: mapping key \"k6\" already defined at line 14; line 22: mapping key \"k0\" already defined at line 15; line 29: mapping key \"k0\" already defined at line 15; line 36: mapping key \"k0\" already defined at line 15; line 23: mapping key \"k1\" already defined at line 16; line 30: mapping key \"k1\" already defined at line 16; line 37: mapping key \"k1\" already defined at line 16; line 24: mapping key \"k2\" already defined at line 17; line 31: mapping key \"k2\" already defined at line 17; line 38: mapping key \"k2\" already defined at line 17; line 25: mapping key \"k3\" already defined at line 18; line 32: mapping key \"k3\" already defined at line 18; line 39: mapping key \"k3\" already defined at line 18; line 26: mapping key \"k4\" already defined at line 19; line 33: mapping key \"k4\" already defined at line 19; line 40: mapping key \"k4\" already defined at line 19; line 27: mapping key \"k5\" already defined at line 20; line 34: mapping key \"k5\" already defined at line 20; line 28: mapping key \"k6\" already defined at line 21; line 35: mapping key \"k6\" already defined at line 21; line 29: mapping key \"k0\" already defined at line 22; line 36: mapping key \"k0\" already defined at line 22; line 30: mapping key \"k1\" already defined at line 23; line 37: mapping key \"k1\" already defined at line 23; line 31: mapping key \"k2\" already defined at line 24; line 38: mapping key \"k2\" already defined at line 24; line 32: mapping key \"k3\" already defined at line 25; line 39: mapping key \"k3\" already defined at line 25; line 33: mapping key \"k4\" already defined at line 26; line 40: mapping key \"k4\" already defined at line 26; line 34: mapping key \"k5\" already defined at line 27; line 35: mapping key \"k6\" already defined at line 28; line 36: mapping key \"k0\" already defined at line 29; line 37: mapping key \"k1\" already defined at line 30; line 38: mapping key \"k2\" already defined at line 31; line 39: mapping key \"k3\" already defined at line 32; line 40: mapping key \"k4\" already defined at line 33\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 8: mapping key \"k0\" already defined at line 1; line 15: mapping key \"k0\" already defined at line 1; line 22: mapping key \"k0\" already defined at line 1; line 29: mapping key \"k0\" already defined at line 1; line 36: mapping key \"k0\" already defined at line 1; line 9: mapping key \"k1\" already defined at line 2; line 16: mapping key \"k1\" already defined at line 2; line 23: mapping key \"k1\" already defined at line 2; line 30: mapping key \"k1\" already defined at line 2; line 37: mapping key \"k1\" already defined at line 2; line 10: mapping key \"k2\" already defined at line 3; line 17: mapping key \"k2\" already defined at line 3; line 24: mapping key \"k2\" already defined at line 3; line 31: mapping key \"k2\" already defined at line 3; line 38: mapping key \"k2\" already defined at line 3; line 11: mapping key \"k3\" already defined at line 4; line 18: mapping key \"k3\" already defined at line 4; line 25: mapping key \"k3\" already defined at line 4; line 32: mapping key \"k3\" already defined at line 4; line 39: mapping key \"k3\" already defined at line 4; line 12: mapping key \"k4\" already defined at line 5; line 19: mapping key \"k4\" already defined at line 5; line 26: mapping key \"k4\" already defined at line 5; line 33: mapping key \"k4\" already defined at line 5; line 40: mapping key \"k4\" already defined at line 5; line 13: mapping key \"k5\" already defined at line 6; line 20: mapping key \"k5\" already defined at line 6; line 27: mapping key \"k5\" already defined at line 6; line 34: mapping key \"k5\" already defined at line 6; line 14: mapping key \"k6\" already defined at line 7; line 21: mapping key \"k6\" already defined at line 7; line 28: mapping key \"k6\" already defined at line 7; line 35: mapping key \"k6\" already defined at line 7; line 15: mapping key \"k0\" already defined at line 8; line 22: mapping key \"k0\" already defined at line 8; line 29: mapping key \"k0\" already defined at line 8; line 36: mapping key \"k0\" already defined at line 8; line 16: mapping key \"k1\" already defined at line 9; line 23: mapping key \"k1\" already defined at line 9; line 30: mapping key \"k1\" already defined at line 9; line 37: mapping key \"k1\" already defined at line 9; line 17: mapping key \"k2\" already defined at line 10; line 24: mapping key \"k2\" already defined at line 10; line 31: mapping key \"k2\" already defined at line 10; line 38: mapping key \"k2\" already defined at line 10; line 18: mapping key \"k3\" already defined at line 11; line 25: mapping key \"k3\" already defined at line 11; line 32: mapping key \"k3\" already defined at line 11; line 39: mapping key \"k3\" already defined at line 11; line 19: mapping key \"k4\" already defined at line 12; line 26: mapping key \"k4\" already defined at line 12; line 33: mapping key \"k4\" already defined at line 12; line 40: mapping key \"k4\" already defined at line 12; line 20: mapping key \"k5\" already defined at line 13; line 27: mapping key \"k5\" already defined at line 13; line 34: mapping key \"k5\" already defined at line 13; line 21: mapping key \"k6\" already defined at line 14; line 28: mapping key \"k6\" already defined at line 14; line 35: mapping key \"k6\" already defined at line 14; line 22: mapping key \"k0\" already defined at line 15; line 29: mapping key \"k0\" already defined at line 15; line 36: mapping key \"k0\" already defined at line 15; line 23: mapping key \"k1\" already defined at line 16; line 30: mapping key \"k1\" already defined at line 16; line 37: mapping key \"k1\" already defined at line 16; line 24: mapping key \"k2\" already defined at line 17; line 31: mapping key \"k2\" already defined at line 17; line 38: mapping key \"k2\" already defined at line 17; line 25: mapping key \"k3\" already defined at line 18; line 32: mapping key \"k3\" already defined at line 18; line 39: mapping key \"k3\" already defined at line 18; line 26: mapping key \"k4\" already defined at line 19; line 33: mapping key \"k4\" already defined at line 19; line 40: mapping key \"k4\" already defined at line 19; line 27: mapping key \"k5\" already defined at line 20; line 34: mapping key \"k5\" already defined at line 20; line 28: mapping key \"k6\" already defined at line 21; line 35: mapping key \"k6\" already defined at line 21; line 29: mapping key \"k0\" already defined at line 22; line 36: mapping key \"k0\" already defined at line 22; line 30: mapping key \"k1\" already defined at line 23; line 37: mapping key \"k1\" already defined at line 23; line 31: mapping key \"k2\" already defined at line 24; line 38: mapping key \"k2\" already defined at line 24; line 32: mapping key \"k3\" already defined at line 25; line 39: mapping key \"k3\" already defined at line 25; line 33: mapping key \"k4\" already defined at line 26; line 40: mapping key \"k4\" already defined at line 26; line 34: mapping key \"k5\" already defined at line 27; line 35: mapping key \"k6\" already defined at line 28; line 36: mapping key \"k0\" already defined at line 29; line 37: mapping key \"k1\" already defined at line 30; line 38: mapping key \"k2\" already defined at line 31; line 39: mapping key \"k3\" already defined at line 32; line 40: mapping key \"k4\" already defined at line 33\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "k0: 1\nk1: 1\nk2: 1\nk3: 1\nk4: 1\nk5: 1\nk6: 1\nk0: 1\nk1: 1\nk2: 1\nk3: 1\nk4: 1\nk5: 1\nk6: 1\nk0: 1\nk1: 1\nk2: 1\nk3: 1\nk4: 1\nk5: 1\nk6: 1\nk0: 1\nk1: 1\nk2: 1\nk3: 1\nk4: 1\nk5: 1\nk6: 1\nk0: 1\nk1: 1\nk2: 1\nk3: 1\nk4: 1\nk5: 1\nk6: 1\nk0: 1\nk1: 1\nk2: 1\nk3: 1\nk4: 1\n"
@@ -46,11 +46,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1; line 5: mapping key \"\" already defined at line 3; line 9: mapping key \"x\" already defined at line 7. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1; line 5: mapping key \"\" already defined at line 3; line 9: mapping key \"x\" already defined at line 7. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1; line 5: mapping key \"\" already defined at line 3; line 9: mapping key \"x\" already defined at line 7. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1; line 5: mapping key \"\" already defined at line 3; line 9: mapping key \"x\" already defined at line 7. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x: &x a\nservices:\n  ? [a]\n  : 1\n  ? [b]\n  : 2\n  *x : 3\n  a: 4\n  *x : 5\n"
@@ -59,11 +59,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kĀ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kĀ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kĀ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kĀ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u0100\": 1\n"
@@ -72,11 +72,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𐀀\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𐀀\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𐀀\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𐀀\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U00010000\": 1\n"
@@ -85,11 +85,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U0001000c\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U0001000c\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U0001000c\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U0001000c\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U0001000c\": 1\n"
@@ -98,11 +98,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𐀍\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𐀍\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𐀍\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𐀍\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U0001000d\": 1\n"
@@ -111,11 +111,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U0010fffd\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U0010fffd\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U0010fffd\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U0010fffd\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U0010fffd\": 1\n"
@@ -124,11 +124,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u1680\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u1680\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u1680\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u1680\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u1680\": 1\n"
@@ -137,11 +137,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k😀\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k😀\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k😀\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k😀\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U0001f600\": 1\n"
@@ -150,11 +150,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U0001fffd\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U0001fffd\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U0001fffd\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U0001fffd\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U0001fffd\": 1\n"
@@ -163,11 +163,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u2000\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u2000\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u2000\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u2000\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u2000\": 1\n"
@@ -176,11 +176,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𠀀\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𠀀\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𠀀\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𠀀\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U00020000\": 1\n"
@@ -189,11 +189,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u200b\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u200b\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u200b\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u200b\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u200b\": 1\n"
@@ -202,11 +202,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u2028\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u2028\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u2028\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u2028\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u2028\": 1\n"
@@ -215,11 +215,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u202f\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u202f\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u202f\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u202f\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u202f\": 1\n"
@@ -228,11 +228,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𪛟\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𪛟\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𪛟\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𪛟\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U0002a6df\": 1\n"
@@ -241,11 +241,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U0002a6e0\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U0002a6e0\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U0002a6e0\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U0002a6e0\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U0002a6e0\": 1\n"
@@ -254,11 +254,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u3000\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u3000\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u3000\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u3000\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u3000\": 1\n"
@@ -267,11 +267,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𱍊\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𱍊\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k𱍊\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k𱍊\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U0003134a\": 1\n"
@@ -280,11 +280,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kͷ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kͷ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kͷ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kͷ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u0377\": 1\n"
@@ -293,11 +293,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u0378\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u0378\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u0378\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u0378\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u0378\": 1\n"
@@ -306,11 +306,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kͺ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kͺ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kͺ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kͺ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u037a\": 1\n"
@@ -319,11 +319,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u0380\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u0380\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u0380\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u0380\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u0380\": 1\n"
@@ -332,11 +332,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k΄\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k΄\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k΄\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k΄\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u0384\": 1\n"
@@ -345,11 +345,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u0557\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u0557\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u0557\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u0557\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u0557\": 1\n"
@@ -358,11 +358,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kׇ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kׇ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kׇ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kׇ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u05c7\": 1\n"
@@ -371,11 +371,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u05c8\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u05c8\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u05c8\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u05c8\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u05c8\": 1\n"
@@ -384,11 +384,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u061c\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u061c\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u061c\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u061c\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u061c\": 1\n"
@@ -397,11 +397,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k~\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k~\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k~\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k~\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u007e\": 1\n"
@@ -410,11 +410,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\x7f\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\x7f\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\x7f\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\x7f\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u007f\": 1\n"
@@ -423,11 +423,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u00a0\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u00a0\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u00a0\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u00a0\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u00a0\": 1\n"
@@ -436,11 +436,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k¡\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k¡\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k¡\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k¡\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u00a1\": 1\n"
@@ -449,11 +449,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u00ad\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u00ad\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\u00ad\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\u00ad\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u00ad\": 1\n"
@@ -462,11 +462,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k®\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k®\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k®\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k®\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u00ae\": 1\n"
@@ -475,11 +475,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\ud7ff\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\ud7ff\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\ud7ff\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\ud7ff\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\ud7ff\": 1\n"
@@ -488,11 +488,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\ue000\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\ue000\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\ue000\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\ue000\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\ue000\": 1\n"
@@ -501,11 +501,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U000e0001\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U000e0001\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U000e0001\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U000e0001\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U000e0001\": 1\n"
@@ -514,11 +514,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k󠄀\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k󠄀\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k󠄀\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k󠄀\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U000e0100\": 1\n"
@@ -527,11 +527,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k󠇯\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k󠇯\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k󠇯\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k󠇯\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U000e01ef\": 1\n"
@@ -540,11 +540,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U000e01f0\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U000e01f0\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\U000e01f0\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\U000e01f0\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\U000e01f0\": 1\n"
@@ -553,11 +553,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\uf8ff\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\uf8ff\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\uf8ff\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\uf8ff\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\uf8ff\": 1\n"
@@ -566,11 +566,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\ufeff\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\ufeff\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\ufeff\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\ufeff\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\ufeff\": 1\n"
@@ -579,11 +579,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kÿ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kÿ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"kÿ\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"kÿ\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\u00ff\": 1\n"
@@ -592,11 +592,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k�\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k�\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k�\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k�\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\ufffd\": 1\n"
@@ -605,11 +605,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\ufffe\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\ufffe\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"k\\ufffe\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"k\\ufffe\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "\"k\\ufffe\": 1\n"
@@ -618,11 +618,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x: &a [{path: /a}]\nchecks:\n  healthEndpoint: {<<: *a}\n"
@@ -631,11 +631,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x:\n- &b {declared: true}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\n- &b {<<: *a}\n- &a {<<: *b}\nservices:\n  s0: {}\n  s1: {}\n  s2: {}\n  s3: {}\n  s4: {}\n  s5: {}\n  s6: {}\n  s7: {}\n  s8: {}\n  s9: {}\n  s10: {}\n  s11: {}\n  s12: {}\n  s13: {}\n  s14: {}\n  s15: {}\n  s16: {}\n  s17: {}\n  s18: {}\n  s19: {}\n  s20: {}\n  s21: {}\n  s22: {}\n  s23: {}\n  s24: {}\n  s25: {}\n  s26: {}\n  s27: {}\n  s28: {}\n  s29: {}\n  s30: {}\n  s31: {}\n  s32: {}\n  s33: {}\n  s34: {}\n  s35: {}\n  s36: {}\n  s37: {}\n  s38: {}\n  s39: {}\n  z: *a\n"
@@ -644,11 +644,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x:\n- &a {declared: true}\n- &b {<<: *a, declared: false}\n- &c {<<: *b}\nservices: {grok: *c, groq: {<<: [*c, *a]}}\n"
@@ -657,11 +657,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: anchor 'a' value contains itself\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: anchor 'a' value contains itself\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: anchor 'a' value contains itself\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: anchor 'a' value contains itself\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks:\n  healthEndpoint: &a {path: /p, <<: {<<: *a}}\n"
@@ -670,11 +670,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1; unknown top-level key \"y\" at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1; unknown top-level key \"y\" at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1; unknown top-level key \"y\" at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1; unknown top-level key \"y\" at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x: &a {path: /a}\ny: &b {<<: [*a, *b]}\n"
@@ -683,11 +683,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1; line 1: mapping key \"path\" already defined at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1; line 1: mapping key \"path\" already defined at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1; line 1: mapping key \"path\" already defined at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1; line 1: mapping key \"path\" already defined at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x: &a {path: /a, path: /b}\nchecks:\n  healthEndpoint: {<<: *a, enabled: true}\n"
@@ -696,11 +696,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"1\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"1\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"1\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"1\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  1: {declared: false}\n  <<: {\"1\": {declared: true}}\n"
@@ -722,11 +722,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x: &a str\nchecks:\n  healthEndpoint: {<<: *a}\n"
@@ -735,11 +735,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: anchor 'a' value contains itself\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: anchor 'a' value contains itself\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: anchor 'a' value contains itself\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: anchor 'a' value contains itself\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks:\n  healthEndpoint: &a {<<: *a}\n"
@@ -748,11 +748,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x: &a {pth: /a}\nchecks:\n  healthEndpoint: {<<: [*a, [1]]}\n"
@@ -761,11 +761,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x: &a {path: /a}\nchecks:\n  healthEndpoint: {<<: [*a, 1]}\n"
@@ -774,11 +774,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x:\n- &a {path: /a}\n- &b {<<: *a}\nchecks:\n  healthEndpoint: {<<: [*b, {path: /c, enabled: true}]}\n"
@@ -787,11 +787,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1; unknown key \"nope\" under x: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1; unknown key \"nope\" under x: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown top-level key \"x\" at line 1; unknown key \"nope\" under x: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown top-level key \"x\" at line 1; unknown key \"nope\" under x: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "x:\n- &a {nope: 1}\n- &b {<<: *a}\nchecks:\n  healthEndpoint: {<<: *b}\n"
@@ -800,11 +800,11 @@
   "go": {
    "ci": {
     "exit": 0,
-    "stderr": "Note: service ID \"groq\" is now \"grok\"; rename it under services: in preflight.yml.\n"
+    "stderr": "Note: service ID \"groq\" is now \"grok\"; rename it under services: in launchkit.yml.\n"
    },
    "local": {
     "exit": 0,
-    "stderr": "Note: service ID \"groq\" is now \"grok\"; rename it under services: in preflight.yml.\n"
+    "stderr": "Note: service ID \"groq\" is now \"grok\"; rename it under services: in launchkit.yml.\n"
    }
   },
   "yaml": "services: !!null {groq: {declared: true}}\n"
@@ -813,11 +813,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!null `` into *config.HealthEndpointConfig\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!null `` into *config.HealthEndpointConfig\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!null `` into *config.HealthEndpointConfig\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!null `` into *config.HealthEndpointConfig\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: !!null {path: x}}\n"
@@ -839,11 +839,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"a\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"a\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: invalid preflight.yml: unknown service ID \"a\" under services:; run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: invalid launchkit.yml: unknown service ID \"a\" under services:; run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  a: &a !!null {declared: true}\n  b: {<<: *a}\n"
@@ -852,11 +852,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!null `` into *config.HealthEndpointConfig\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!null `` into *config.HealthEndpointConfig\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!null `` into *config.HealthEndpointConfig\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!null `` into *config.HealthEndpointConfig\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: !!null [a]}\n"
@@ -891,11 +891,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `00` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `00` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `00` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `00` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 00}}\n"
@@ -904,11 +904,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0777` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0777` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0777` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0777` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0777}}\n"
@@ -917,11 +917,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `0778` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `0778` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `0778` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `0778` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0778}}\n"
@@ -930,11 +930,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0B+1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0B+1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0B+1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0B+1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0B+1}}\n"
@@ -943,11 +943,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0O+17` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0O+17` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0O+17` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0O+17` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0O+17}}\n"
@@ -956,11 +956,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0b` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0b` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0b` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0b` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0b}}\n"
@@ -969,11 +969,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0b10000...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0b10000...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0b10000...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0b10000...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0b10000000000000000000000000000000000000000000000000000000000000000}}\n"
@@ -982,11 +982,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b11111...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b11111...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b11111...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b11111...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0b1111111111111111111111111111111111111111111111111111111111111111}}\n"
@@ -995,11 +995,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0b2` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0b2` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0b2` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0b2` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0b2}}\n"
@@ -1008,11 +1008,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b-1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b-1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b-1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b-1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0b-1}}\n"
@@ -1021,11 +1021,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b+1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b+1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b+1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b+1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0b+1}}\n"
@@ -1034,11 +1034,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b_1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b_1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b_1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b_1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0b_1}}\n"
@@ -1047,11 +1047,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0o` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0o` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0o` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0o` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0o}}\n"
@@ -1060,11 +1060,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o17777...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o17777...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o17777...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o17777...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0o1777777777777777777777}}\n"
@@ -1073,11 +1073,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o1_7` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o1_7` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o1_7` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o1_7` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0o1_7}}\n"
@@ -1086,11 +1086,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0o20000...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0o20000...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0o20000...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0o20000...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0o2000000000000000000000}}\n"
@@ -1099,11 +1099,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0o8` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0o8` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0o8` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0o8` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0o8}}\n"
@@ -1112,11 +1112,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o-17` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o-17` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o-17` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o-17` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0o-17}}\n"
@@ -1125,11 +1125,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o+17` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o+17` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o+17` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o+17` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0o+17}}\n"
@@ -1138,11 +1138,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0x` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0x` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0x` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0x` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0x}}\n"
@@ -1151,11 +1151,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0x1F` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0x1F` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0x1F` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0x1F` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0x1F}}\n"
@@ -1164,11 +1164,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0x1p-2` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0x1p-2` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0x1p-2` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0x1p-2` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0x1p-2}}\n"
@@ -1177,11 +1177,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0x+1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0x+1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `0x+1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `0x+1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 0x+1}}\n"
@@ -1190,11 +1190,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `1844674...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `1844674...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `1844674...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `1844674...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 18446744073709551615}}\n"
@@ -1203,11 +1203,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1844674...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1844674...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1844674...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1844674...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 18446744073709551616}}\n"
@@ -1216,11 +1216,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `1900-02-29` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `1900-02-29` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `1900-02-29` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `1900-02-29` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 1900-02-29}}\n"
@@ -1229,11 +1229,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1.` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1.` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1.` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1.` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 1.}}\n"
@@ -1242,11 +1242,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1.5e3` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1.5e3` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1.5e3` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1.5e3` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 1.5e3}}\n"
@@ -1255,11 +1255,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `1e999` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `1e999` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `1e999` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `1e999` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 1e999}}\n"
@@ -1268,11 +1268,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1e-999` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1e-999` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1e-999` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1e-999` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 1e-999}}\n"
@@ -1281,11 +1281,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1_000.5` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1_000.5` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `1_000.5` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `1_000.5` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 1_000.5}}\n"
@@ -1294,11 +1294,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `1__2` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `1__2` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `1__2` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `1__2` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 1__2}}\n"
@@ -1307,11 +1307,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2000-02-29` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2000-02-29` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2000-02-29` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2000-02-29` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2000-02-29}}\n"
@@ -1320,11 +1320,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `20010-0...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `20010-0...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `20010-0...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `20010-0...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 20010-01-01}}\n"
@@ -1333,11 +1333,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-00...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-00...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-00...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-00...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-001-01}}\n"
@@ -1346,11 +1346,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-00-01` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-00-01` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-00-01` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-00-01` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-00-01}}\n"
@@ -1359,11 +1359,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01-00` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01-00` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01-00` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01-00` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-00}}\n"
@@ -1372,11 +1372,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T}}\n"
@@ -1385,11 +1385,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T001:2:3Z}}\n"
@@ -1398,11 +1398,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03Z}}\n"
@@ -1411,11 +1411,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03-05:80}}\n"
@@ -1424,11 +1424,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03+0500}}\n"
@@ -1437,11 +1437,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03+05:00}}\n"
@@ -1450,11 +1450,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03+05:00x}}\n"
@@ -1463,11 +1463,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03+05:0a}}\n"
@@ -1476,11 +1476,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03+24:60}}\n"
@@ -1489,11 +1489,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03+24:61}}\n"
@@ -1502,11 +1502,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03+25:00}}\n"
@@ -1515,11 +1515,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03+99:99}}\n"
@@ -1528,11 +1528,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03*05:00}}\n"
@@ -1541,11 +1541,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T01:02:03z}}\n"
@@ -1554,11 +1554,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T1:2}}\n"
@@ -1567,11 +1567,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T1:2:3Z}}\n"
@@ -1580,11 +1580,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T1:2:3.123456789012Z}}\n"
@@ -1593,11 +1593,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T1:2:3.5Z}}\n"
@@ -1606,11 +1606,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T1:2:3.Z}}\n"
@@ -1619,11 +1619,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool; unknown key \"5Z\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool; unknown key \"5Z\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool; unknown key \"5Z\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool; unknown key \"5Z\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T1:2:3,5Z}}\n"
@@ -1632,11 +1632,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T23:59:60Z}}\n"
@@ -1645,11 +1645,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T23:60:00Z}}\n"
@@ -1658,11 +1658,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01T24:00:00Z}}\n"
@@ -1671,11 +1671,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01 01:02:03Z}}\n"
@@ -1684,11 +1684,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01 01:02:03.5}}\n"
@@ -1697,11 +1697,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool; unknown key \"5\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool; unknown key \"5\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool; unknown key \"5\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool; unknown key \"5\" under checks.healthEndpoint: at line 1. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01 01:02:03,5}}\n"
@@ -1710,11 +1710,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01 1:2:3}}\n"
@@ -1723,11 +1723,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-01t01:02:03Z}}\n"
@@ -1736,11 +1736,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01-1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01-1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01-1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01-1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-1}}\n"
@@ -1749,11 +1749,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01-32` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01-32` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-01-32` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-01-32` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-01-32}}\n"
@@ -1762,11 +1762,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-02-29` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-02-29` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-02-29` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-02-29` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-02-29}}\n"
@@ -1775,11 +1775,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-04-31` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-04-31` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-04-31` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-04-31` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-04-31}}\n"
@@ -1788,11 +1788,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-13-01` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-13-01` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `2001-13-01` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `2001-13-01` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-13-01}}\n"
@@ -1801,11 +1801,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-1-1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-1-1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-1-1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-1-1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 2001-1-1}}\n"
@@ -1814,11 +1814,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `201-01-01` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `201-01-01` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `201-01-01` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `201-01-01` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 201-01-01}}\n"
@@ -1827,11 +1827,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `9223372...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `9223372...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `9223372...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `9223372...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 9223372036854775807}}\n"
@@ -1840,11 +1840,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `9223372...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `9223372...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `9223372...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `9223372...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: 9223372036854775808}}\n"
@@ -1853,11 +1853,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.1e999` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.1e999` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.1e999` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.1e999` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .1e999}}\n"
@@ -1866,11 +1866,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.1e-999` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.1e-999` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.1e-999` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.1e-999` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .1e-999}}\n"
@@ -1879,11 +1879,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5e` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5e` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .5e}}\n"
@@ -1892,11 +1892,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.5e1_0` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.5e1_0` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.5e1_0` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.5e1_0` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .5e1_0}}\n"
@@ -1905,11 +1905,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e+` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5e+` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e+` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5e+` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .5e+}}\n"
@@ -1918,11 +1918,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e+_1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5e+_1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e+_1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5e+_1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .5e+_1}}\n"
@@ -1931,11 +1931,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e_1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5e_1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5e_1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5e_1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .5e_1}}\n"
@@ -1944,11 +1944,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5_` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5_` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5_` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5_` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .5_}}\n"
@@ -1957,11 +1957,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.5_1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.5_1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.5_1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.5_1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .5_1}}\n"
@@ -1970,11 +1970,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5__1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5__1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.5__1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.5__1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .5__1}}\n"
@@ -1983,11 +1983,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.694718_26` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.694718_26` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.694718_26` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.694718_26` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .694718_26}}\n"
@@ -1996,11 +1996,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.e1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.e1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `.e1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `.e1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: .e1}}\n"
@@ -2009,11 +2009,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `._5` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `._5` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `._5` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `._5` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: ._5}}\n"
@@ -2022,11 +2022,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `-0` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `-0` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `-0` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `-0` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -0}}\n"
@@ -2035,11 +2035,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `-0b1000...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `-0b1000...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `-0b1000...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `-0b1000...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -0b1000000000000000000000000000000000000000000000000000000000000000}}\n"
@@ -2048,11 +2048,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-0b-1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-0b-1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-0b-1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-0b-1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -0b-1}}\n"
@@ -2061,11 +2061,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-0b+1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-0b+1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-0b+1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-0b+1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -0b+1}}\n"
@@ -2074,11 +2074,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `-0o17` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `-0o17` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `-0o17` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `-0o17` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -0o17}}\n"
@@ -2087,11 +2087,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-0o-17` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-0o-17` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-0o-17` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-0o-17` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -0o-17}}\n"
@@ -2100,11 +2100,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `-184467...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `-184467...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `-184467...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `-184467...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -18446744073709551616}}\n"
@@ -2113,11 +2113,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-1e999` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-1e999` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-1e999` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-1e999` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -1e999}}\n"
@@ -2126,11 +2126,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-2001-0...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-2001-0...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `-2001-0...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `-2001-0...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -2001-01-01}}\n"
@@ -2139,11 +2139,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `-922337...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `-922337...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `-922337...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `-922337...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -9223372036854775808}}\n"
@@ -2152,11 +2152,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `-922337...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `-922337...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `-922337...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `-922337...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -9223372036854775809}}\n"
@@ -2165,11 +2165,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `-.5` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `-.5` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `-.5` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `-.5` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: -.5}}\n"
@@ -2178,11 +2178,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `+1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `+1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `+1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `+1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: +1}}\n"
@@ -2191,11 +2191,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `+1_0.5e1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `+1_0.5e1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `+1_0.5e1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `+1_0.5e1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: +1_0.5e1}}\n"
@@ -2204,11 +2204,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `+2001-0...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `+2001-0...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!str `+2001-0...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!str `+2001-0...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: +2001-01-01}}\n"
@@ -2217,11 +2217,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `+.5` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `+.5` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `+.5` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `+.5` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: +.5}}\n"
@@ -2230,11 +2230,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `0b-1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `0b-1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `0b-1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `0b-1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: !!float 0b-1}}\n"
@@ -2243,11 +2243,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `0o8` as a !!float\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!str `0o8` as a !!float\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `0o8` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!str `0o8` as a !!float\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: !!float 0o8}}\n"
@@ -2256,11 +2256,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.5_1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.5_1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!float `.5_1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!float `.5_1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: !!float .5_1}}\n"
@@ -2269,11 +2269,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b+1` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b+1` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0b+1` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0b+1` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: !!int 0b+1}}\n"
@@ -2282,11 +2282,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o-17` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o-17` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!int `0o-17` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!int `0o-17` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: !!int 0o-17}}\n"
@@ -2295,11 +2295,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!float `.5_1` as a !!int\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!float `.5_1` as a !!int\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!float `.5_1` as a !!int\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!float `.5_1` as a !!int\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: !!int .5_1}}\n"
@@ -2308,11 +2308,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `2001-01-01T01:02:03-05:80` as a !!timestamp\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!str `2001-01-01T01:02:03-05:80` as a !!timestamp\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `2001-01-01T01:02:03-05:80` as a !!timestamp\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!str `2001-01-01T01:02:03-05:80` as a !!timestamp\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: !!timestamp 2001-01-01T01:02:03-05:80}}\n"
@@ -2321,11 +2321,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: !!timestamp 2001-01-01  1:2:3}}\n"
@@ -2334,11 +2334,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 3: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 3: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks:\n  healthEndpoint:\n    enabled: 2001-01-01   1:2:3.5\n"
@@ -2347,11 +2347,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `2001-01-01 ` as a !!timestamp\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!str `2001-01-01 ` as a !!timestamp\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!str `2001-01-01 ` as a !!timestamp\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!str `2001-01-01 ` as a !!timestamp\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks: {healthEndpoint: {enabled: !!timestamp \"2001-01-01 \"}}\n"
@@ -2360,11 +2360,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!timestamp `2001-01...` into bool\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 3: cannot unmarshal !!timestamp `2001-01...` into bool\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 3: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 3: cannot unmarshal !!timestamp `2001-01...` into bool\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks:\n  healthEndpoint:\n    enabled: 2001-01-01  1:2:3\n"

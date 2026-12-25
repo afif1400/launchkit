@@ -31,7 +31,7 @@ fn decodes_the_longest_merge_chain_on_a_small_stack() {
         .unwrap();
     assert_eq!(
         got.unwrap_err(),
-        format!("failed to parse preflight.yml: line 1: unknown top-level key \"x\"{NEWER}")
+        format!("failed to parse launchkit.yml: line 1: unknown top-level key \"x\"{NEWER}")
     );
 }
 
@@ -71,7 +71,7 @@ fn reports_each_repeated_key_once() {
 }
 
 fn capped_unknown_keys(lines: impl Iterator<Item = String>) -> String {
-    format!("failed to parse preflight.yml: {}{NEWER}", capped(lines))
+    format!("failed to parse launchkit.yml: {}{NEWER}", capped(lines))
 }
 
 #[test]
@@ -82,7 +82,7 @@ fn caps_type_error_and_note_text() {
     assert_eq!(
         load_quickly(&allowlist),
         format!(
-            "failed to parse preflight.yml: {}",
+            "failed to parse launchkit.yml: {}",
             capped(std::iter::repeat_n(error.to_string(), N))
         )
     );
@@ -111,7 +111,7 @@ fn notes_share_one_budget() {
     };
     let service = |n: usize| {
         format!(
-            "skipping undeclared service IDs this version does not know: \"{}\" (a newer Preflight may support them).",
+            "skipping undeclared service IDs this version does not know: \"{}\" (a newer Launchkit may support them).",
             "\\x01".repeat(3 * n)
         )
     };
@@ -241,7 +241,7 @@ const ALIAS_SHAPES: [(&str, Shape, Outcome); 5] = [
             )
         },
         |_| {
-            "failed to parse preflight.yml: line 1: services.s0 must be a mapping, got a single value".into()
+            "failed to parse launchkit.yml: line 1: services.s0 must be a mapping, got a single value".into()
         },
     ),
     (
@@ -268,7 +268,7 @@ const ALIAS_SHAPES: [(&str, Shape, Outcome); 5] = [
             )
         },
         |size| {
-            format!("failed to parse preflight.yml: line 1: unknown top-level key \"x\"; line 3: services.{} must be a mapping, got a single value{NEWER}", "k".repeat(size))
+            format!("failed to parse launchkit.yml: line 1: unknown top-level key \"x\"; line 3: services.{} must be a mapping, got a single value{NEWER}", "k".repeat(size))
         },
     ),
     (
@@ -281,7 +281,7 @@ const ALIAS_SHAPES: [(&str, Shape, Outcome); 5] = [
             )
         },
         |size| {
-            format!("failed to parse preflight.yml: line 1: services.s0.declared must be true or false without quotes, got \"{}\"", "ABC".repeat(size / 4))
+            format!("failed to parse launchkit.yml: line 1: services.s0.declared must be true or false without quotes, got \"{}\"", "ABC".repeat(size / 4))
         },
     ),
     (
@@ -665,7 +665,7 @@ fn stops_reading_tags_past_64_mib() {
     );
     assert_eq!(
         load_quickly(&tags_to_the_byte("!<x> z,")),
-        "failed to parse preflight.yml: line 3: the tags in this file add up to more than 67108864 bytes"
+        "failed to parse launchkit.yml: line 3: the tags in this file add up to more than 67108864 bytes"
     );
 }
 
@@ -916,10 +916,10 @@ fn hostile_inputs_stay_within_limits() {
                 .map(|entry| entry.unwrap().path())
                 .filter_map(|path| match path.extension() {
                     Some(e) if e == "yml" => Some(path),
-                    _ => Some(path.join("preflight.yml")).filter(|p| p.is_file()),
+                    _ => Some(path.join("launchkit.yml")).filter(|p| p.is_file()),
                 })
                 .collect();
-            assert!(!files.is_empty(), "{dir} holds no .yml or */preflight.yml");
+            assert!(!files.is_empty(), "{dir} holds no .yml or */launchkit.yml");
             files.sort();
             runs.extend(files.into_iter().map(|file| {
                 let file = file.display().to_string();

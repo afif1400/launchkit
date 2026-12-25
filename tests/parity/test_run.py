@@ -58,10 +58,9 @@ sys.exit(code)
 REAL = dict(run.ENGINES)
 
 
-def check(label, want_same, call, go=None, rust=None, **limits):
+def check(label, want_same, call, rust=None, **limits):
     saved = run.LIMIT_S, run.LIMIT_MIB
-    run.ENGINES = {e: [sys.executable, str(wrapper), mode, *REAL[e]] if mode else REAL[e]
-                   for e, mode in (("go", go), ("rust", rust))}
+    run.ENGINES = {"rust": [sys.executable, str(wrapper), rust, *REAL["rust"]] if rust else REAL["rust"]}
     run.LIMIT_S, run.LIMIT_MIB = limits.get("seconds", run.LIMIT_S), limits.get("mib", run.LIMIT_MIB)
     log = io.StringIO()
     try:
@@ -89,43 +88,39 @@ with TemporaryDirectory() as temp:
     def cancel():
         return run.cancel(clean, only, 0.5)
 
-    check("real engines", True, row)
-    check("a revision only Go reports", True, row, go="revision")
-    check("corrupted JSON metadata byte", False, row, rust="json-byte")
-    check("changed exit code", False, row, rust="exit")
-    check("different stderr", False, row, rust="stderr")
-    check("both killed by a signal", False, row, go="crash", rust="crash")
-    check("both exit 2 without a report", False, row, go="panic", rust="panic")
-    check("timeout", False, row, rust="hang", seconds=2)
-    path, started = run.os.environ["PATH"], run.time.perf_counter()
-    run.os.environ["PATH"] = ""
-    try:
-        check("timeout without ps on PATH", False, row, rust="hang", seconds=2)
-    finally:
-        run.os.environ["PATH"] = path
-    if run.time.perf_counter() - started > 15:
-        failures.append("timeout without ps on PATH: the deadline was not enforced")
-    check("a cli_version inside a nested object", False, row, go="nested-a", rust="nested-b")
-    check("an escaped nested cli_version", False, row, go="nested-a", rust="nested-escaped")
-    check("NaN in both JSON reports", False, row, go="nan", rust="nan")
-    check("blank human reports", False, row, go="blank", rust="blank")
-    check("a metadata line on a usage error", False,
-          lambda: run.compare("parity-clean", clean, only, usage=("json", "human")), go="usage", rust="usage-stray")
-    check("over the RSS limit", False, row, mib=1)
-    check("matching cancel transcripts", True, cancel, go="cancel", rust="cancel")
-    check("cancel transcript with a stderr prefix", False, cancel, go="cancel", rust="cancel-junk")
     try:
         golden.MODE = "record"
         check("recording", True, row)
+        check("matching cancel recording", True, cancel, rust="cancel")
         golden.MODE = "golden"
         check("its own recording", True, row)
+        check("a revision only recorded has", True, row, rust="revision")
+        check("corrupted JSON metadata byte", False, row, rust="json-byte")
+        check("changed exit code", False, row, rust="exit")
+        check("different stderr", False, row, rust="stderr")
+        check("killed by a signal", False, row, rust="crash")
+        check("exit 2 without a report", False, row, rust="panic")
+        check("timeout", False, row, rust="hang", seconds=2)
+        path, started = run.os.environ["PATH"], run.time.perf_counter()
+        run.os.environ["PATH"] = ""
+        try:
+            check("timeout without ps on PATH", False, row, rust="hang", seconds=2)
+        finally:
+            run.os.environ["PATH"] = path
+        if run.time.perf_counter() - started > 15:
+            failures.append("timeout without ps on PATH: the deadline was not enforced")
+        check("NaN in JSON report", False, row, rust="nan")
+        check("blank human report", False, row, rust="blank")
+        check("over the RSS limit", False, row, mib=1)
+        check("matching cancel transcripts", True, cancel, rust="cancel")
+        check("cancel transcript with a stderr prefix", False, cancel, rust="cancel-junk")
         recorded = golden.get("scan", "parity-clean/human")
         recorded["stdout"] = recorded["stdout"].replace("Project", "Projekt", 1)
         check("a recording with one byte changed", False, row)
         del golden.suite("scan")["parity-clean/human"]
         check("a case with no recording", False, row)
     finally:
-        golden.MODE = "live"
+        golden.MODE = "golden"
 
 print("\n".join(failures) or "fault injection ok")
 sys.exit(1 if failures else 0)

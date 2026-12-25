@@ -72,431 +72,431 @@
   "r5adv_merge_duplicate_nested": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_duplicate_override": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_duplicate_sequence": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_duplicate_single": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_type_nested": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_type_override": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_type_sequence": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_type_single": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_unknown_nested": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_unknown_override": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_unknown_sequence": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_merge_unknown_single": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"tier\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_bool_list_bool_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value; line 1: urls must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value; line 1: urls must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value; line 1: urls must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value; line 1: urls must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_bool_map_bool_list": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: urls must be a mapping, got a single value; line 1: ignore must be a list, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: urls must be a mapping, got a single value; line 1: ignore must be a list, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: urls must be a mapping, got a single value; line 1: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: urls must be a mapping, got a single value; line 1: ignore must be a list, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_mapping_list_bool_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping; line 1: ignore must be a list, got a mapping; line 1: services.stripe.declared must be true or false, got a mapping; line 1: unknown key \"declared\" under urls. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a mapping; line 1: ignore must be a list, got a mapping; line 1: services.stripe.declared must be true or false, got a mapping; line 1: unknown key \"declared\" under urls. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping; line 1: ignore must be a list, got a mapping; line 1: services.stripe.declared must be true or false, got a mapping; line 1: unknown key \"declared\" under urls. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a mapping; line 1: ignore must be a list, got a mapping; line 1: services.stripe.declared must be true or false, got a mapping; line 1: unknown key \"declared\" under urls. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_mapping_map_bool_list": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping; line 1: unknown key \"declared\" under urls; line 1: services.stripe.declared must be true or false, got a mapping; line 1: ignore must be a list, got a mapping. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a mapping; line 1: unknown key \"declared\" under urls; line 1: services.stripe.declared must be true or false, got a mapping; line 1: ignore must be a list, got a mapping. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping; line 1: unknown key \"declared\" under urls; line 1: services.stripe.declared must be true or false, got a mapping; line 1: ignore must be a list, got a mapping. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a mapping; line 1: unknown key \"declared\" under urls; line 1: services.stripe.declared must be true or false, got a mapping; line 1: ignore must be a list, got a mapping. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_number_list_bool_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value; line 1: services.stripe.declared must be true or false, got \"23\"; line 1: urls must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value; line 1: services.stripe.declared must be true or false, got \"23\"; line 1: urls must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value; line 1: services.stripe.declared must be true or false, got \"23\"; line 1: urls must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value; line 1: services.stripe.declared must be true or false, got \"23\"; line 1: urls must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_number_map_bool_list": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: urls must be a mapping, got a single value; line 1: services.stripe.declared must be true or false, got \"23\"; line 1: ignore must be a list, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: urls must be a mapping, got a single value; line 1: services.stripe.declared must be true or false, got \"23\"; line 1: ignore must be a list, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: urls must be a mapping, got a single value; line 1: services.stripe.declared must be true or false, got \"23\"; line 1: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: urls must be a mapping, got a single value; line 1: services.stripe.declared must be true or false, got \"23\"; line 1: ignore must be a list, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_sequence_list_bool_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 1: services.stripe.declared must be true or false, got a list; line 1: urls must be a mapping, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 1: services.stripe.declared must be true or false, got a list; line 1: urls must be a mapping, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 1: services.stripe.declared must be true or false, got a list; line 1: urls must be a mapping, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 1: services.stripe.declared must be true or false, got a list; line 1: urls must be a mapping, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_sequence_map_bool_list": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 1: urls must be a mapping, got a list; line 1: services.stripe.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 1: urls must be a mapping, got a list; line 1: services.stripe.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 1: urls must be a mapping, got a list; line 1: services.stripe.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 1: urls must be a mapping, got a list; line 1: services.stripe.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_word_list_bool_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value; line 1: services.stripe.declared must be true or false, got \"release\"; line 1: urls must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value; line 1: services.stripe.declared must be true or false, got \"release\"; line 1: urls must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: ignore must be a list, got a single value; line 1: services.stripe.declared must be true or false, got \"release\"; line 1: urls must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: ignore must be a list, got a single value; line 1: services.stripe.declared must be true or false, got \"release\"; line 1: urls must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_mixed_word_map_bool_list": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: urls must be a mapping, got a single value; line 1: services.stripe.declared must be true or false, got \"release\"; line 1: ignore must be a list, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: urls must be a mapping, got a single value; line 1: services.stripe.declared must be true or false, got \"release\"; line 1: ignore must be a list, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: urls must be a mapping, got a single value; line 1: services.stripe.declared must be true or false, got \"release\"; line 1: ignore must be a list, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: urls must be a mapping, got a single value; line 1: services.stripe.declared must be true or false, got \"release\"; line 1: ignore must be a list, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_order_duplicate_after": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: services.stripe.declared is already set at line 1; line 2: stack must be a single value, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: services.stripe.declared is already set at line 1; line 2: stack must be a single value, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: services.stripe.declared is already set at line 1; line 2: stack must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: services.stripe.declared is already set at line 1; line 2: stack must be a single value, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_order_duplicate_before": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: stack must be a single value, got a list; line 2: services.stripe.declared is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: stack must be a single value, got a list; line 2: services.stripe.declared is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: stack must be a single value, got a list; line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: stack must be a single value, got a list; line 2: services.stripe.declared is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_order_duplicate_between": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: services.stripe.declared is already set at line 1; line 1: services.mail.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: services.stripe.declared is already set at line 1; line 1: services.mail.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: services.stripe.declared is already set at line 1; line 1: services.mail.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: services.stripe.declared is already set at line 1; line 1: services.mail.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_order_type_after": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: services.stripe.declared must be true or false, got a list; line 2: stack must be a single value, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: services.stripe.declared must be true or false, got a list; line 2: stack must be a single value, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: services.stripe.declared must be true or false, got a list; line 2: stack must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: services.stripe.declared must be true or false, got a list; line 2: stack must be a single value, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_order_type_before": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: stack must be a single value, got a list; line 2: services.stripe.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: stack must be a single value, got a list; line 2: services.stripe.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: stack must be a single value, got a list; line 2: services.stripe.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: stack must be a single value, got a list; line 2: services.stripe.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_order_type_between": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: services.stripe.declared must be true or false, got a list; line 1: services.mail.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: services.stripe.declared must be true or false, got a list; line 1: services.mail.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: services.stripe.declared must be true or false, got a list; line 1: services.mail.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: services.stripe.declared must be true or false, got a list; line 1: services.mail.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_order_unknown_after": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"unexpected\" under services.stripe; line 2: stack must be a single value, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown key \"unexpected\" under services.stripe; line 2: stack must be a single value, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"unexpected\" under services.stripe; line 2: stack must be a single value, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown key \"unexpected\" under services.stripe; line 2: stack must be a single value, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_order_unknown_before": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: stack must be a single value, got a list; line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: stack must be a single value, got a list; line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: stack must be a single value, got a list; line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: stack must be a single value, got a list; line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_order_unknown_between": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"unexpected\" under services.stripe; line 1: services.mail.declared must be true or false, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown key \"unexpected\" under services.stripe; line 1: services.mail.declared must be true or false, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: unknown key \"unexpected\" under services.stripe; line 1: services.mail.declared must be true or false, got a list. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: unknown key \"unexpected\" under services.stripe; line 1: services.mail.declared must be true or false, got a list. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_redefine_list": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 3: urls.staging must be a single value, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 3: urls.staging must be a single value, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 3: urls.staging must be a single value, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 3: urls.staging must be a single value, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_redefine_map": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping; line 3: urls.staging must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a mapping; line 3: urls.staging must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a mapping; line 3: urls.staging must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a mapping; line 3: urls.staging must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_redefine_shape": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 3: urls.staging must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 3: urls.staging must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: projectName must be a single value, got a list; line 3: urls.staging must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: projectName must be a single value, got a list; line 3: urls.staging must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_service_duplicate_0": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_service_duplicate_1": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_service_duplicate_3": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared is already set at line 2\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared is already set at line 2\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_service_type_0": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_service_type_1": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_service_type_3": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: services.stripe.declared must be true or false, got a list\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_service_unknown_0": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_service_unknown_1": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "r5adv_service_unknown_3": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"unexpected\" under services.stripe. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   }
 }

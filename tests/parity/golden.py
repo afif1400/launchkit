@@ -18,8 +18,7 @@ from pathlib import Path
 import sys
 
 DIR = Path(__file__).resolve().parent / "golden"
-STAMP = Path(__file__).resolve().parents[2] / "target" / "parity-identical"
-MODE = "live"
+MODE = "golden"
 BASE = "darwin"
 _suites = {}
 

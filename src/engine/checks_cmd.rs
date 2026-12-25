@@ -124,7 +124,7 @@ pub fn service_name(id: &str) -> &str {
 pub const HELP: &str = "List all available check and service IDs that can be ignored
 
 Usage:
-  preflight checks [flags]
+  launchkit checks [flags]
 
 Flags:
   -h, --help   help for checks
@@ -158,8 +158,8 @@ pub fn print(out: &mut dyn Write) -> std::io::Result<()> {
         }
         text.push_str(&format!("  - {id}: {description}\n"));
     }
-    text.push_str("\nUse 'preflight ignore <id>' to silence a check or service\n");
-    text.push_str("Use 'preflight unignore <id>' to re-enable it\n");
+    text.push_str("\nUse 'launchkit ignore <id>' to silence a check or service\n");
+    text.push_str("Use 'launchkit unignore <id>' to re-enable it\n");
     out.write_all(text.as_bytes())
 }
 
@@ -189,7 +189,7 @@ mod tests {
             "Payments:\n  - stripe: Verifies API keys, webhook secret, SDK initialization\n"
         ));
         assert!(text.ends_with(
-            "  - iubenda: Verifies Iubenda script in templates\n\nUse 'preflight ignore <id>' to silence a check or service\nUse 'preflight unignore <id>' to re-enable it\n"
+            "  - iubenda: Verifies Iubenda script in templates\n\nUse 'launchkit ignore <id>' to silence a check or service\nUse 'launchkit unignore <id>' to re-enable it\n"
         ));
     }
 }

@@ -17,7 +17,7 @@ fn run_init(dir: &Path, input: &str, yes: bool) -> (Result<u8, CommandError>, St
     let (mut out, mut err) = (Vec::new(), Vec::new());
     let result = Init {
         root: dir.to_path_buf(),
-        config: dir.join("preflight.yml"),
+        config: dir.join("launchkit.yml"),
         home: None,
         force: false,
         yes,
@@ -47,9 +47,9 @@ fn init_refuses_to_write_when_input_ends() {
     let (result, _) = run_init(dir.path(), "", false);
     assert_eq!(
         result,
-        Err(CommandError::Failed("Error: input ended before every question was answered, so nothing was written; run 'preflight init' in a terminal, or pass --yes to accept the detected defaults".into()))
+        Err(CommandError::Failed("Error: input ended before every question was answered, so nothing was written; run 'launchkit init' in a terminal, or pass --yes to accept the detected defaults".into()))
     );
-    assert!(!dir.path().join("preflight.yml").exists());
+    assert!(!dir.path().join("launchkit.yml").exists());
     assert!(!dir.path().join(".gitignore").exists());
 }
 
@@ -58,19 +58,19 @@ fn a_last_answer_without_a_newline_still_counts() {
     let dir = project(&[]);
     let (result, _) = run_init(dir.path(), "demo\n\n\n\n\n\n\n\nn", false);
     assert_eq!(result, Ok(0));
-    let text = fs::read_to_string(dir.path().join("preflight.yml")).unwrap();
+    let text = fs::read_to_string(dir.path().join("launchkit.yml")).unwrap();
     assert!(text.starts_with("projectName: demo\nstack: unknown\nservices:\n"));
     assert!(!dir.path().join(".gitignore").exists());
 }
 
 #[test]
 fn yes_keeps_an_existing_config_without_force() {
-    let dir = project(&[("preflight.yml", "projectName: mine\n")]);
+    let dir = project(&[("launchkit.yml", "projectName: mine\n")]);
     let (result, out) = run_init(dir.path(), "", true);
     assert_eq!(result, Ok(0));
-    assert!(out.ends_with("Overwrite preflight.yml? [y/N]: \nKept the existing preflight.yml. Edit it directly, or use 'preflight ignore'.\n"));
+    assert!(out.ends_with("Overwrite launchkit.yml? [y/N]: \nKept the existing launchkit.yml. Edit it directly, or use 'launchkit ignore'.\n"));
     assert_eq!(
-        fs::read_to_string(dir.path().join("preflight.yml")).unwrap(),
+        fs::read_to_string(dir.path().join("launchkit.yml")).unwrap(),
         "projectName: mine\n"
     );
 }
@@ -86,7 +86,7 @@ fn yes_writes_every_field_in_order() {
     assert!(out.contains(
         "Detecting stack... detected: Node.js\nDetecting services...\n  ✓ Stripe detected\n\n"
     ));
-    let text = fs::read_to_string(dir.path().join("preflight.yml")).unwrap();
+    let text = fs::read_to_string(dir.path().join("launchkit.yml")).unwrap();
     let name = dir.path().file_name().unwrap().to_str().unwrap();
     assert!(text.starts_with(&format!(
         "projectName: {name}\nstack: node\nservices:\n  activecampaign:\n    declared: false\n"
@@ -108,7 +108,7 @@ fn yes_writes_every_field_in_order() {
     )));
     assert_eq!(
         fs::read_to_string(dir.path().join(".gitignore")).unwrap(),
-        "preflight.yml\n"
+        "launchkit.yml\n"
     );
 }
 
@@ -124,7 +124,7 @@ fn answers_are_quoted_only_when_yaml_needs_it() {
         let dir = project(&[]);
         let input = format!("{name}\nstaging.example.com\n\n\n\n\n\n\n\n");
         assert_eq!(run_init(dir.path(), &input, false).0, Ok(0));
-        let text = fs::read_to_string(dir.path().join("preflight.yml")).unwrap();
+        let text = fs::read_to_string(dir.path().join("launchkit.yml")).unwrap();
         assert!(
             text.starts_with(&format!("projectName: {written}\nstack: unknown\nurls:\n  staging: https://staging.example.com\nservices:\n")),
             "{name}: {text}"
@@ -139,7 +139,7 @@ fn a_bad_mail_domain_is_asked_again() {
     let (result, out) = run_init(dir.path(), input, false);
     assert_eq!(result, Ok(0));
     assert!(out.contains("Email sending domain (e.g. mail.example.com):   \"http://x\" is not a domain name: enter just the domain, such as mail.example.com, or leave it empty to skip.\nEmail sending domain (e.g. mail.example.com): "));
-    let text = fs::read_to_string(dir.path().join("preflight.yml")).unwrap();
+    let text = fs::read_to_string(dir.path().join("launchkit.yml")).unwrap();
     assert!(text.contains("  emailAuth:\n    enabled: true\n    domain: mail.example.com\n"));
 }
 
@@ -186,7 +186,7 @@ fn key_file_goes_where_each_stack_serves_its_root() {
         let (mut input, mut out, mut err) = (&b""[..], Vec::new(), Vec::new());
         Init {
             root: dir.path().to_path_buf(),
-            config: dir.path().join("preflight.yml"),
+            config: dir.path().join("launchkit.yml"),
             home: None,
             force: false,
             yes: true,
@@ -223,7 +223,7 @@ fn a_symlinked_web_root_gets_no_key_file() {
         let (mut input, mut out, mut err) = (&b""[..], Vec::new(), Vec::new());
         Init {
             root: dir.path().to_path_buf(),
-            config: dir.path().join("preflight.yml"),
+            config: dir.path().join("launchkit.yml"),
             home: None,
             force: false,
             yes: true,
@@ -276,23 +276,23 @@ fn gitignore_rules_decide_whether_the_config_is_listed() {
     for (content, want) in [
         ("", false),
         ("node_modules\n", false),
-        ("preflight.yml\n", true),
-        ("/preflight.yml\n", true),
-        ("  preflight.yml  \n", true),
-        ("# preflight.yml\n", false),
+        ("launchkit.yml\n", true),
+        ("/launchkit.yml\n", true),
+        ("  launchkit.yml  \n", true),
+        ("# launchkit.yml\n", false),
         ("*.yml\n", true),
-        ("preflight.*\n", true),
+        ("launchkit.*\n", true),
         ("*.yaml\n", false),
-        ("preflight.yml/\n", false),
-        ("*.yml\n!preflight.yml\n", false),
-        ("!preflight.yml\npreflight.yml\n", true),
-        ("preflight.yml\r\n", true),
-        ("preflight.[x-z]ml\n", true),
-        ("preflight.[^y]ml\n", false),
-        ("pre?light.yml\n", true),
-        ("preflight.yml[\n", false),
-        ("pre*.y*\n", true),
-        ("**/preflight.yml\n", false),
+        ("launchkit.yml/\n", false),
+        ("*.yml\n!launchkit.yml\n", false),
+        ("!launchkit.yml\nlaunchkit.yml\n", true),
+        ("launchkit.yml\r\n", true),
+        ("launchkit.[x-z]ml\n", true),
+        ("launchkit.[^y]ml\n", false),
+        ("lau?chkit.yml\n", true),
+        ("launchkit.yml[\n", false),
+        ("lau*.y*\n", true),
+        ("**/launchkit.yml\n", false),
     ] {
         assert_eq!(
             gitignore_covers_config(content.as_bytes()),
@@ -567,7 +567,7 @@ fn index_now_is_found_from_key_files_and_code() {
         ("internal/web/handlers.go".into(), format!("const indexNowKey = \"{key}\"\n// mux.HandleFunc(\"GET /\"+indexNowKey+\".txt\", s.indexNowVerify)\n"), true, &key),
         ("bin/deploy".into(), format!("INDEXNOW_KEY=\"{}\"\ncurl \"https://api.indexnow.org/indexnow?key=$INDEXNOW_KEY\"\n", key.to_uppercase()), true, &key),
         ("lib/indexnow.rb".into(), format!("class IndexNow\n  key = \"{key}-us6\"\nend\n"), true, ""),
-        ("preflight.yml".into(), format!("checks:\n  indexNow:\n    key: {key}\n"), false, ""),
+        ("launchkit.yml".into(), format!("checks:\n  indexNow:\n    key: {key}\n"), false, ""),
     ];
     for (rel, body, found, want) in cases {
         let dir = project(&[(&rel, &body)]);

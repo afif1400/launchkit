@@ -1,10 +1,43 @@
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Built_with-Rust-09090b" alt="Built with Rust">
+  <img src="https://img.shields.io/badge/Checks-26_core_%2B_73_services-111111" alt="26 core checks and 73 service integrations">
+</p>
+
 # Launchkit
 
-Check an app before its first launch and after each release. Use the terminal, ask a coding agent, or save a report for a release review. Scans work locally without an account.
+**Local launch-readiness reviews for web apps and coding agents.**
+Run one command — or ask your coding agent — before your first share and after each release. Everything runs locally as a single Rust binary with no account and no upload.
 
-## Build and use
+<p>
+  <a href="https://launchkit.pages.dev"><strong>Website</strong></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#compare-runs-and-gate-ci">CI Gating</a> ·
+  <a href="#agent-skill">Agent Skill</a>
+</p>
 
-Install Rust with Cargo, Go with automatic toolchain selection, and Make. From this directory run `make build`. Put both executables from `target/release` together on your PATH. On Windows you can run the two build commands from the Makefile directly and give the scanner the filename launchkit-engine.exe.
+---
+
+## Install
+
+On macOS (Apple Silicon or Intel) and Linux (`x86_64` or `arm64`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/afif1400/launchkit/master/install.sh | bash
+```
+
+This downloads the latest GitHub release, verifies `SHA256SUMS`, installs `launchkit` to `~/.local/bin`, and adds it to your `PATH`. Pass `-s -- --uninstall` to remove it. See [install.sh](install.sh) for `--version`, `--prefix`, and `--no-modify-path`.
+
+To build from source instead (requires Rust 1.87+):
+
+```sh
+git clone https://github.com/afif1400/launchkit.git && cd launchkit
+cargo build --release --locked
+export PATH="$PWD/target/release:$PATH"
+```
+
+## Quick Start
 
 From an application directory:
 
@@ -15,20 +48,97 @@ launchkit review .
 launchkit runs
 ```
 
-Review prints the path to a standalone HTML report. Expand any check for evidence and suggested repairs. The adjoining scan.json is the machine-readable record. Compare with an earlier run using `launchkit review . --baseline PATH/scan.json`. Environment parity also identifies individual missing or undocumented variables in baseline comparisons. Checks omitted from a later run appear separately. Use a baseline from the same application and scope. Reports may contain local paths and diagnostic details. The default history is private to the local workflow and lives under your user data directory, grouped by project path. Use --history-dir to choose an artifact directory for CI.
+- `launchkit init` detects your stack, layout, and declared services, then writes `launchkit.yml`.
+- `launchkit checks` lists all **26 core checks** and **73 service checks**.
+- `launchkit review .` scans the project, writes a standalone HTML report (`report.html`) beside machine-readable `scan.json`, and prints the report path.
+- `launchkit runs` lists saved local reports for the current project, newest first.
 
-Use `launchkit scan --ci --format json` for automation. Exit 0 means selected checks passed, 1 means warnings or incomplete coverage without errors, 2 means errors, 64 means invocation failure, and 130 means cancellation. The local review uses the same scan decision. To gate CI on changes, run `launchkit review . --baseline PATH/scan.json --gate-changes` with a trusted base-branch report. Newly failing or worsening checks and lost coverage fail the gate. Existing findings still appear in the HTML report. For environment parity, a newly missing or undocumented key fails the gate even when another key was repaired. Local reports store the variable name and mismatch type in `finding_ids`. Other checks and older baselines without finding IDs use check-level comparisons. When Go embeds version-control information, `engine_revision` identifies the scanner build. Run `launchkit scan --help` for all scanner options. Dependency checks run ecosystem tools from your machine. For untrusted repositories use `--skip vulnerability`.
+Every check carries its evidence, file coverage, and suggested repairs. An unverified or incomplete check is reported as **Unverified** (`inconclusive`), never silently passed.
 
-## Agent skill
+## What It Checks
 
-Run `launchkit skill` in your project to install the bundled agent skill into .agents/skills/launch-review. With the binaries on PATH, ask “Is this app ready to share?”, “What changed since the last release?”, or “Verify the fix for the missing payment configuration.” The skill reads the same structured results as CI.
+- **Security & hygiene:** committed secrets, `.env` / `.env.example` parity, debug statements, dependency vulnerabilities, TLS certificates, security headers, `www` redirect, health endpoint, SPF and DMARC.
+- **Metadata & discovery:** SEO metadata, canonical URLs, Open Graph & Twitter cards, JSON-LD structured data, viewport, HTML `lang`, IndexNow, favicon & app icons, custom 404/500 pages, privacy & terms pages, oversized images, `robots.txt`, `sitemap.xml`, `llms.txt`, `ads.txt`, `humans.txt`, and `LICENSE`.
+- **73 service integrations:** payments (Stripe, Paddle, Lemon Squeezy, PayPal, Braintree), error tracking (Sentry, Datadog, Bugsnag, LogRocket), email (Resend, Postmark, SendGrid, Mailgun, SES), analytics (PostHog, Plausible, Fathom, Mixpanel, Amplitude), auth (Clerk, Auth0, Supabase, Firebase, WorkOS), AI SDKs, cookie consent, search, and infrastructure.
 
-## Implementation
+Use `launchkit ignore <id>` and `launchkit unignore <id>` to manage `launchkit.yml`, or allowlist an individual file from the secrets scan with `launchkit ignore secrets path/to/file`.
 
-Rust implements local review, release comparisons and history. The companion engine is the MIT-licensed Preflight scanner based on c077806375a66c0511ca8bd3c7ec19fcaeea0df2. Its 26 core checks, 73 service entries, YAML configuration and scan options remain available. Its auth, history and explicit publish commands use Preflight's hosted service. Launchkit's local workflow requires none of those commands. Launchkit adds core check coverage to local JSON and HTML reports. They list each catalog check and explain omissions, skips and inconclusive results. Terminal scans show the count and `--verbose` gives the breakdown. Upstream attribution is in engine/LICENSE.
+## Compare Runs and Gate CI
 
-Run `make test` for Rust and engine tests.
+Save a baseline report from your base branch and compare a later run against it:
 
-## License
+```sh
+launchkit review . --baseline path/to/base/scan.json --gate-changes --history-dir ./launchkit-report
+```
 
-Launchkit is released under the MIT License in LICENSE. Code from other projects keeps its original license in LICENSE-go, LICENSE-doublestar, LICENSE-yaml, engine/LICENSE and vendor/saphyr-parser.
+- Existing findings still appear in the HTML report, but `--gate-changes` fails CI only on **newly failing or worsening checks, newly added finding IDs, and lost coverage**.
+- For `env_parity`, Launchkit tracks each missing or undocumented variable in `finding_ids`, so replacing one broken key with another still fails the gate.
+- For pure JSON output without saving HTML history, use `launchkit scan --ci --format json`.
+
+### Exit codes
+
+| Exit | Meaning |
+| ---: | --- |
+| `0` | Selected checks passed (or `--gate-changes` found no regressions) |
+| `1` | Warnings or incomplete coverage, with no errors |
+| `2` | One or more error-severity findings |
+| `64` | Invocation error (bad path, invalid `launchkit.yml`, unknown check ID) |
+| `130` | Scan cancelled (`Ctrl-C`) |
+
+## Agent Skill
+
+Install the bundled skill into `.agents/skills/launch-review` in your project:
+
+```sh
+launchkit skill
+```
+
+Or install it via `skills`:
+
+```sh
+npx skills add afif1400/launchkit --skill launch-review
+```
+
+With `launchkit` on `PATH`, ask your coding agent:
+- *"Is this app ready to share?"*
+- *"What changed since the last release?"*
+- *"Verify the fix for the missing Stripe configuration."*
+
+The skill reads the exact same `scan.json` structure used by the HTML report and CI.
+
+## Shell Completions
+
+```sh
+launchkit completion zsh > "${fpath[1]}/_launchkit"
+launchkit completion bash > /etc/bash_completion.d/launchkit
+launchkit completion fish > ~/.config/fish/completions/launchkit.fish
+```
+
+## Privacy & Limits
+
+- **Local first:** Scans run on your machine with no account and no telemetry. Default run history is stored locally under your user data directory, grouped by project path (override with `--history-dir`).
+- **Untrusted repositories:** Dependency vulnerability checks run ecosystem audit tools already installed on your machine (`npm`, `yarn`, `govulncheck`, `pip-audit`, `bundle-audit`, `composer`, `cargo-audit`). When scanning an untrusted repository, pass `--skip vulnerability`.
+- **Reports may contain local paths:** Avoid publishing raw `report.html` or `scan.json` artifacts without reviewing them first.
+
+## Platform Support
+
+| Platform | Status |
+| --- | --- |
+| macOS (`arm64`, `x86_64`) | Tested, prebuilt releases |
+| Linux (`x86_64`, `arm64`) | Tested, prebuilt releases |
+| Windows (`x86_64`) | Built in CI (experimental) |
+
+## Development
+
+```sh
+make build    # builds target/release/launchkit
+make test     # runs workflow, unit, limit, and golden regression suites
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License & Credits
+
+Launchkit is released under the MIT License in [LICENSE](LICENSE).
+
+Launchkit's Rust scanner engine was ported from the MIT-licensed [Preflight](https://github.com/preflightsh/preflight) scanner (commit `c077806375a66c0511ca8bd3c7ec19fcaeea0df2`); its original copyright notice is preserved in [LICENSE-preflight](LICENSE-preflight). Additional third-party licenses live in [LICENSE-go](LICENSE-go), [LICENSE-doublestar](LICENSE-doublestar), [LICENSE-yaml](LICENSE-yaml), and [vendor/saphyr-parser](vendor/saphyr-parser).

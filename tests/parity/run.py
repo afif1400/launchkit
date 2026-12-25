@@ -70,7 +70,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import commands  # noqa: E402
 import corpora  # noqa: E402
-import gen_services  # noqa: E402
 import golden  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("fixture_site", HERE / "site.py")
@@ -80,16 +79,16 @@ import zone as fixture_zone  # noqa: E402
 
 BIN = corpora.REPO / "target" / "release"
 EXE = ".exe" if os.name == "nt" else ""
-ENGINES = {"go": [str(BIN / f"launchkit-engine{EXE}"), "scan"], "rust": [str(BIN / f"launchkit{EXE}"), "__scan"]}
+ENGINES = {"rust": [str(BIN / f"launchkit{EXE}"), "scan"]}
 METADATA = re.compile(rb'^  "(?:engine_revision|cli_version)": "(?:[^"\\\n]|\\.)*",\n', re.M)
 REPORTED = {0, 1, 2}
 CANCELLED = b"\nScan cancelled.\n"
 NO_MATCH = b"no enabled checks match --only"
 LIMIT_MIB, LIMIT_S = 2048, 30
-ENV = {**os.environ, "NO_COLOR": "1", "PREFLIGHT_NO_UPDATE_CHECK": "1"}
+ENV = {**os.environ, "NO_COLOR": "1"}
 # Per-run text written as a fixed token: the temp directory and the fixture ports.
 PLACES = []
-SHOWN = {"go": "go", "rust": "rust"}
+SHOWN = {"go": "recorded", "rust": "rust"}
 REPO_KEYS = {f"repo-{name}": f"repo-{name}@{sha}" for name, _, sha in corpora.REPOS}
 
 if os.name == "nt":
@@ -176,20 +175,17 @@ def normal(r, project):
 
 
 def scans(key, args, cwd, json, interrupt=None, env=None):
-    """Runs `launchkit __scan` and returns it with the reference result:
-    the reference engine's live run, or the recorded one."""
+    """Runs `launchkit scan` and returns it with its recorded reference result."""
     suite = "repos" if key.startswith("repo-") else "scan"
-    if golden.MODE == "live":
-        go = normal(run([*ENGINES["go"], *args], cwd, interrupt, env), cwd)
     rust = normal(run([*ENGINES["rust"], *args], cwd, interrupt, env), cwd)
     if golden.MODE == "record":
         golden.put(suite, key, golden.encode({"exit": rust.code, "stdout": outcome(rust, json)[1], "stderr": rust.stderr}))
-        go = rust
-    elif golden.MODE == "golden":
+        ref = rust
+    else:
         rec = golden.get(suite, key)
-        go = (Result(rec["exit"], *map(golden.raw, (rec["stdout"], rec["stderr"])), 0, 0, "")
-              if rec else Result(0, b"", b"", 0, 0, "no recorded output"))
-    return {"go": go, "rust": rust}
+        ref = (Result(rec["exit"], *map(golden.raw, (rec["stdout"], rec["stderr"])), 0, 0, "")
+               if rec else Result(0, b"", b"", 0, 0, "no recorded output"))
+    return {"go": ref, "rust": rust}
 
 
 def problem(r, json, allowed):
@@ -238,7 +234,7 @@ def compare(name, path, only, usage=(), env=None, narrowed=False):
         unmatched = narrowed and all(r.code == 64 and NO_MATCH in r.stderr for r in results.values())
         allowed = REPORTED | ({64} if mode.replace("verbose", "human") in usage or unmatched else set())
         problems = {e: problem(r, json, allowed) for e, r in results.items()}
-        go, rust = (outcome(results[e], json) for e in ENGINES)
+        go, rust = (outcome(results[e], json) for e in ("go", "rust"))
         if go != rust or any(problems.values()):
             same = False
             print(f"   {name} {mode}: {SHOWN['go']} exit {go[0]}, rust exit {rust[0]}")
@@ -322,23 +318,14 @@ def main():
     parser.add_argument("--runs", type=int, default=0, help="timed runs per engine on each pinned repository")
     parser.add_argument("--only", help="comma-separated IDs to run instead of every ported check and service")
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--golden", action="store_true", help="compare `launchkit __scan` with the recorded output in tests/parity/golden")
-    modes.add_argument("--record", action="store_true", help="record `launchkit __scan` output in tests/parity/golden")
+    modes.add_argument("--golden", action="store_true", help="compare `launchkit scan` with the recorded output in tests/parity/golden (default)")
+    modes.add_argument("--record", action="store_true", help="record `launchkit scan` output in tests/parity/golden")
     opts = parser.parse_args()
-    if (opts.golden or opts.record) and (opts.only or opts.runs):
-        parser.error("--golden and --record run every check once; leave out --only and --runs")
-    golden.MODE = "golden" if opts.golden else "record" if opts.record else "live"
-    rust_bin = ENGINES["rust"][0]
-    with_repos = not opts.skip_repos and (opts.repos_dir is not None or golden.MODE == "live")
-    if opts.record:
-        stamp = golden.STAMP.read_text() if golden.STAMP.exists() else ""
-        if stamp not in {golden.build_id(rust_bin, with_repos), golden.build_id(rust_bin, True)}:
-            sys.exit(f"--record needs a live comparison that was identical on this build first: run.py{'' if with_repos else ' --skip-repos'}")
-    if golden.MODE == "live":
-        golden.STAMP.unlink(missing_ok=True)
-        live_id = golden.build_id(rust_bin, with_repos)
-    if opts.golden:
-        SHOWN["go"] = "recorded"
+    if opts.only or opts.runs:
+        parser.error("golden mode runs every check once; leave out --only and --runs")
+    golden.MODE = "record" if opts.record else "golden"
+    with_repos = not opts.skip_repos and opts.repos_dir is not None
+    SHOWN["go"] = "recorded"
     only = opts.only or ported()
 
     site = fixture_site.start()
@@ -381,11 +368,9 @@ def main():
     zone.close()
     results.extend(commands.run_all())
     print(f"identical: {sum(results)}/{len(results)}")
-    ok = all(results) and fast and gen_services.is_current()
+    ok = all(results) and fast
     if ok and golden.MODE == "record":
         golden.save()
-    if ok and golden.MODE == "live" and not opts.only and golden.build_id(rust_bin, with_repos) == live_id:
-        golden.STAMP.write_text(live_id)
     sys.exit(0 if ok else 1)
 
 

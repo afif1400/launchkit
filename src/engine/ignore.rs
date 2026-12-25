@@ -13,33 +13,33 @@ use std::path::{Path, PathBuf};
 
 const MAX_CONFIG_BYTES: u64 = 8 << 20;
 
-pub const IGNORE_HELP: &str = r#"Add a check ID to the ignore list in preflight.yml.
+pub const IGNORE_HELP: &str = r#"Add a check ID to the ignore list in launchkit.yml.
 The check will be skipped in future scans.
 
 Example:
-  preflight ignore sitemap
-  preflight ignore llms_txt
-  preflight ignore debug_statements
+  launchkit ignore sitemap
+  launchkit ignore llms_txt
+  launchkit ignore debug_statements
 
 To allowlist a single file from the secrets scan (rather than silencing
 the whole check), pass "secrets" and a project-relative path:
 
-  preflight ignore secrets web/js/golden-hour.js
+  launchkit ignore secrets web/js/golden-hour.js
 
 Usage:
-  preflight ignore <check-id> [path] [flags]
+  launchkit ignore <check-id> [path] [flags]
 
 Flags:
   -h, --help   help for ignore
 "#;
 
-pub const UNIGNORE_HELP: &str = "Remove a check ID from the ignore list in preflight.yml.
+pub const UNIGNORE_HELP: &str = "Remove a check ID from the ignore list in launchkit.yml.
 
 Example:
-  preflight unignore sitemap
+  launchkit unignore sitemap
 
 Usage:
-  preflight unignore <check-id> [flags]
+  launchkit unignore <check-id> [flags]
 
 Flags:
   -h, --help   help for unignore
@@ -167,7 +167,7 @@ fn failed(message: impl Into<String>) -> CommandError {
 
 fn refuse(why: &str) -> CommandError {
     failed(format!(
-        "preflight.yml could not be edited in place ({why}); edit the file by hand"
+        "launchkit.yml could not be edited in place ({why}); edit the file by hand"
     ))
 }
 
@@ -231,7 +231,7 @@ fn ignore(root: &Path, args: &[String], out: &mut dyn Write) -> Result<u8, Comma
     }
     if !catalog::is_known(id) && !config::looks_like_glob(id.as_bytes()) {
         return Err(failed(format!(
-            "unknown check ID {} (run 'preflight checks' to list IDs)",
+            "unknown check ID {} (run 'launchkit checks' to list IDs)",
             go_quote(id)
         )));
     }
@@ -538,12 +538,12 @@ impl Value<'_> {
 
 impl Doc {
     fn load(root: &Path) -> Result<Doc, CommandError> {
-        let path = root.join("preflight.yml");
+        let path = root.join("launchkit.yml");
         let data = match fsutil::read_file(&path, MAX_CONFIG_BYTES) {
             Ok(data) => data,
             Err(fsutil::ReadError::NotFound) => {
                 return Err(failed(
-                    "preflight.yml not found. Run 'preflight init' first",
+                    "launchkit.yml not found. Run 'launchkit init' first",
                 ))
             }
             Err(fsutil::ReadError::Failed(e)) => {
@@ -551,7 +551,7 @@ impl Doc {
             }
         };
         yaml::Tree::parse(&data)
-            .map_err(|e| failed(format!("failed to parse preflight.yml: {e}")))?;
+            .map_err(|e| failed(format!("failed to parse launchkit.yml: {e}")))?;
         let mut text = String::from_utf8(data).map_err(|_| refuse("the file is not UTF-8 text"))?;
         let bom = if text.starts_with('\u{feff}') {
             text.drain(..3);
@@ -564,7 +564,7 @@ impl Doc {
             .as_ref()
             .is_some_and(|r| !matches!(r.shape, Shape::Map(_)))
         {
-            return Err(failed("preflight.yml is not a mapping"));
+            return Err(failed("launchkit.yml is not a mapping"));
         }
         let ending = match text.split_inclusive('\n').next() {
             Some(line) if line.ends_with("\r\n") => "\r\n",
@@ -862,7 +862,7 @@ impl Doc {
 /// first.
 fn parse(text: &str) -> Result<Option<Node>, CommandError> {
     let multi = || {
-        failed("preflight.yml holds more than one YAML document (a \"---\" separator); Preflight reads only the first, so edit the file by hand or remove the extra documents")
+        failed("launchkit.yml holds more than one YAML document (a \"---\" separator); Launchkit reads only the first, so edit the file by hand or remove the extra documents")
     };
     let bom = if text.starts_with('\u{feff}') { 3 } else { 0 };
     let body = &text[bom..];
@@ -881,7 +881,7 @@ fn parse(text: &str) -> Result<Option<Node>, CommandError> {
         let (event, span) = match event {
             Ok(e) => e,
             Err(_) if ended => return Err(multi()),
-            Err(e) => return Err(failed(format!("failed to parse preflight.yml: {e}"))),
+            Err(e) => return Err(failed(format!("failed to parse launchkit.yml: {e}"))),
         };
         let (start, end) = (byte(span.start.index()), byte(span.end.index()));
         let tag = |t: Option<std::borrow::Cow<saphyr_parser::Tag>>| {

@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE))
 import golden  # noqa: E402
 BIN = REPO / "target" / "release"
 EXE = ".exe" if os.name == "nt" else ""
-ENGINES = {"go": [str(BIN / f"launchkit-engine{EXE}")], "rust": [str(BIN / f"launchkit{EXE}"), "__engine"]}
+ENGINES = {"rust": [str(BIN / f"launchkit{EXE}")]}
 LIMIT_S = 30
 
 COMMENTED = """# Config for Example
@@ -51,12 +51,12 @@ SIMPLE = "projectName: demo\n"
 
 
 def case(args, files=None, stdin="", random_key=False):
-    return {"args": args, "files": {"preflight.yml": SIMPLE} if files is None else files, "stdin": stdin,
+    return {"args": args, "files": {"launchkit.yml": SIMPLE} if files is None else files, "stdin": stdin,
             "random_key": random_key}
 
 
 def cfg(text):
-    return {"preflight.yml": text}
+    return {"launchkit.yml": text}
 
 # A 32-hex IndexNow key built at run time, never stored as a literal.
 KEY = "".join("0123456789abcdef"[(i * 7) % 16] for i in range(32))
@@ -87,9 +87,9 @@ INIT_CASES = {
     "init-full-list": init([], {}, "\n\n\n2\n" + FULL_LIST + "y\nn\ny\nbad domain\nMail.Example.COM.\nyes\n1\npasted-key\nn\n"),
     "init-email-domain-then-eof": init([], {}, "\n\n\n\nn\nn\ny\nhttp://x\n"),
     "init-email-domain-empty": init([], {}, "\n\n\n\nn\nn\ny\n\nn\nn\n"),
-    "init-existing-kept": init(files={"preflight.yml": SIMPLE}),
-    "init-existing-overwritten": init([], {"preflight.yml": SIMPLE}, "y\n" + ANSWERS + "\n\n\n\n\n\n"),
-    "init-existing-force": init(["--force", "--yes"], {"preflight.yml": SIMPLE}),
+    "init-existing-kept": init(files={"launchkit.yml": SIMPLE}),
+    "init-existing-overwritten": init([], {"launchkit.yml": SIMPLE}, "y\n" + ANSWERS + "\n\n\n\n\n\n"),
+    "init-existing-force": init(["--force", "--yes"], {"launchkit.yml": SIMPLE}),
     "init-services": init(files={"package.json": PACKAGE_SERVICES, ".env": "\ufeffexport POSTHOG_KEY=x\n# SLACK_TOKEN=x\n",
                                  "apps/web/.env.local": "TWILIO_SID=1\n", "Gemfile": "# gem 'rollbar'\ngem \"bugsnag\" # errors\n",
                                  "composer.json": '{"description": "mailgun", "require": {"algolia/algoliasearch-client-php": "^4"}}'}),
@@ -123,11 +123,11 @@ INIT_CASES = {
     "init-indexnow-generated": init(files={"package.json": '{"dependencies": {"indexnow": "^1"}}', "public/.keep": ""}, random_key=True),
     "init-indexnow-eleventy": init(files={".eleventy.js": "", "src/index.njk": "", ".env": "INDEXNOW_KEY=\n"}, random_key=True),
     "init-indexnow-pasted": init([], {".env.example": "INDEXNOW_KEY=your_key_here\n"}, "\n\n\ny\n1\n\n\n\n\n1\nmy key\n\n"),
-    "init-gitignore-covered": init(files={".gitignore": "node_modules\n/preflight.yml\n"}),
-    "init-gitignore-negated": init(files={".gitignore": "*.yml\n!preflight.yml\n"}),
+    "init-gitignore-covered": init(files={".gitignore": "node_modules\n/launchkit.yml\n"}),
+    "init-gitignore-negated": init(files={".gitignore": "*.yml\n!launchkit.yml\n"}),
     "init-gitignore-no-newline": init(files={".gitignore": "node_modules"}),
     "init-gitignore-class": init(files={".gitignore": "preflight.[x-z]ml\n"}),
-    "init-gitignore-bad-glob": init(files={".gitignore": "preflight.yml[\n# preflight.yml\n"}),
+    "init-gitignore-bad-glob": init(files={".gitignore": "launchkit.yml[\n# launchkit.yml\n"}),
     "init-gitignore-declined": init([], {".gitignore": "x\n"}, "\n\n\n\n\n\n\n\nn\n"),
     **{f"init-name-{i}": init([], {}, f"{name}\n\n\n\n\n\n\n\n\n") for i, name in enumerate(
         ["yes", "a: b #c", "it's", "123", "-dash", "x" * 150 + " y", "~", "[x]", "été"])},
@@ -220,7 +220,7 @@ CASES = {
     "ignore-trailing-comment": case(["ignore", "llms_txt"], cfg("a: 1\n# end\n")),
     "ignore-list-in-middle": case(["ignore", "llms_txt"], cfg("ignore:\n  - sitemap\nb: 2\n")),
     "ignore-list-unindented": case(["ignore", "llms_txt"], cfg("ignore:\n- sitemap\nb: 2\n")),
-    "ignore-bom": case(["ignore", "llms_txt"], {"preflight.yml": b"\xef\xbb\xbfa: 1\n"}),
+    "ignore-bom": case(["ignore", "llms_txt"], {"launchkit.yml": b"\xef\xbb\xbfa: 1\n"}),
     "ignore-secrets-flow-allowlist": case(["ignore", "secrets", "x.js"], cfg("checks:\n  secrets:\n    allowlist: [{path: a.js}]\n")),
     "ignore-secrets-null-checks": case(["ignore", "secrets", "x.js"], cfg("a: 1\nchecks:\nb: 2\n")),
     "ignore-secrets-null-secrets": case(["ignore", "secrets", "x.js"], cfg("checks:\n  secrets:\n  b: {}\n")),
@@ -261,7 +261,7 @@ def run_one(engine, spec, root):
         path = project / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(body.encode() if isinstance(body, str) else body)
-    env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home), "NO_COLOR": "1", "PREFLIGHT_NO_UPDATE_CHECK": "1"}
+    env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home), "NO_COLOR": "1"}
     proc = subprocess.run([*ENGINES[engine], *spec["args"]], cwd=project, input=spec["stdin"].encode(),
                           capture_output=True, env=env, timeout=LIMIT_S)
     def norm(b):
@@ -271,11 +271,8 @@ def run_one(engine, spec, root):
     return proc.returncode, norm(proc.stdout), norm(proc.stderr), files
 
 
-def reference(key, rust, live, fields=("exit", "stdout", "stderr", "files")):
-    """The reference result for a case: live() in live mode, else the
-    recorded one (recording it first in record mode); None when none is recorded."""
-    if golden.MODE == "live":
-        return live()
+def reference(key, rust, fields=("exit", "stdout", "stderr", "files")):
+    """The recorded reference result for a case (recording it first in record mode)."""
     if golden.MODE == "record":
         golden.put("commands", key, golden.encode(dict(zip(fields, rust))))
     rec = golden.get("commands", key)
@@ -286,8 +283,8 @@ def compare(name, spec):
     with TemporaryDirectory() as temp:
         root = Path(temp).resolve()
         rust = run_one("rust", spec, root)
-        go = reference(name, rust, lambda: run_one("go", spec, root))
-    shown = "go" if golden.MODE == "live" else "recorded"
+        go = reference(name, rust)
+    shown = "recorded"
     same = go == rust
     if go is None:
         print(f"   {name}: no recorded output")

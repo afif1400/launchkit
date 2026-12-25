@@ -109,7 +109,7 @@ fn reports_a_bad_path() {
         (two.exit, two.stderr.as_str()),
         (
             64,
-            "Error: accepts at most 1 arg(s), received 2\nRun 'preflight --help' for usage.\n"
+            "Error: accepts at most 1 arg(s), received 2\nRun 'launchkit --help' for usage.\n"
         )
     );
 }
@@ -245,7 +245,7 @@ fn summarizes_and_exits_like_go() {
 
 fn config(yaml: &str) -> PreflightConfig {
     let tmp = tempfile::tempdir().unwrap();
-    fs::write(tmp.path().join("preflight.yml"), yaml).unwrap();
+    fs::write(tmp.path().join("launchkit.yml"), yaml).unwrap();
     config::load(tmp.path()).unwrap()
 }
 
@@ -299,7 +299,7 @@ fn explains_every_omitted_check() {
         .map(|c| (c.id, c.status.as_str(), c.reason.as_str()))
         .collect();
     let seo = "No supported layout or site URL detected";
-    let disabled = "Optional check disabled in preflight.yml";
+    let disabled = "Optional check disabled in launchkit.yml";
     assert_eq!(
         got,
         [
@@ -313,7 +313,7 @@ fn explains_every_omitted_check() {
             ("index_now", "omitted", disabled),
             ("og_twitter", "omitted", seo),
             ("viewport", "omitted", seo),
-            ("lang", "omitted", "Ignored in preflight.yml"),
+            ("lang", "omitted", "Ignored in launchkit.yml"),
             ("security_headers", "omitted", disabled),
             ("ssl", "omitted", "No production URL configured"),
             ("www_redirect", "omitted", "No production URL configured"),
@@ -381,7 +381,7 @@ fn renders_services_and_useful_passed_messages() {
     );
     let want = [
         "",
-        " ✈  Preflight Scan Results",
+        " ▸  Launchkit Scan Results",
         "   Project: demo",
         "",
         "  📜  LICENSE    License                                       ✓ OK",
@@ -441,7 +441,7 @@ fn only_the_verbose_report_prints_detail_lines_after_the_suggestions() {
         "",
         "",
     ];
-    let head = ["", " ✈  Preflight Scan Results", "   Project: demo", ""];
+    let head = ["", " ▸  Launchkit Scan Results", "   Project: demo", ""];
     let render = |verbose| {
         human::render(
             &"demo".into(),
@@ -499,7 +499,7 @@ fn a_service_result_carries_its_live_probe_and_evidence_in_report_order() {
 fn a_scan_lists_the_tracked_files_once() {
     let tmp = tempfile::tempdir().unwrap();
     fs::write(
-        tmp.path().join("preflight.yml"),
+        tmp.path().join("launchkit.yml"),
         "projectName: demo\nstack: node\nservices:\n  sentry:\n    declared: true\n",
     )
     .unwrap();

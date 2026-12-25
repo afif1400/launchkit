@@ -18,12 +18,12 @@ checks:
 
 fn project(config: &str) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
-    std::fs::write(dir.path().join("preflight.yml"), config).unwrap();
+    std::fs::write(dir.path().join("launchkit.yml"), config).unwrap();
     dir
 }
 
 fn read(dir: &tempfile::TempDir) -> String {
-    std::fs::read_to_string(dir.path().join("preflight.yml")).unwrap()
+    std::fs::read_to_string(dir.path().join("launchkit.yml")).unwrap()
 }
 
 fn run_ignore(dir: &tempfile::TempDir, args: &[&str]) -> Result<String, CommandError> {
@@ -131,7 +131,7 @@ fn unknown_ids_are_refused_and_globs_accepted() {
     assert_eq!(
         run_ignore(&dir, &["sitemapp"]).unwrap_err(),
         CommandError::Failed(
-            "unknown check ID \"sitemapp\" (run 'preflight checks' to list IDs)".into()
+            "unknown check ID \"sitemapp\" (run 'launchkit checks' to list IDs)".into()
         )
     );
     assert_eq!(read(&dir), COMMENTED);
@@ -244,7 +244,7 @@ fn files_that_are_not_mappings_are_refused() {
         let dir = project(config);
         assert_eq!(
             run_ignore(&dir, &["sitemap"]).unwrap_err(),
-            CommandError::Failed("preflight.yml is not a mapping".into())
+            CommandError::Failed("launchkit.yml is not a mapping".into())
         );
     }
 }
@@ -278,7 +278,7 @@ fn a_symlinked_config_is_never_written_through() {
     let dir = tempfile::tempdir().unwrap();
     let target = dir.path().join("target.yml");
     std::fs::write(&target, "projectName: x\n").unwrap();
-    std::os::unix::fs::symlink(&target, dir.path().join("preflight.yml")).unwrap();
+    std::os::unix::fs::symlink(&target, dir.path().join("launchkit.yml")).unwrap();
     let mut out = Vec::new();
     let err = ignore(dir.path(), &["sitemap".into()], &mut out).unwrap_err();
     let CommandError::Failed(message) = err else {
@@ -337,7 +337,7 @@ fn syntax_errors_read_as_the_config_loader_words_them() {
     let dir = project("a: [\n");
     assert_eq!(
         run_ignore(&dir, &["sitemap"]).unwrap_err(),
-        CommandError::Failed("failed to parse preflight.yml: line 2 column 1: while parsing a node, did not find expected node content (the [ at line 1 column 4 is still open here; is a ] or a comma missing?)".into())
+        CommandError::Failed("failed to parse launchkit.yml: line 2 column 1: while parsing a node, did not find expected node content (the [ at line 1 column 4 is still open here; is a ] or a comma missing?)".into())
     );
 }
 
@@ -347,7 +347,7 @@ fn a_value_that_cannot_be_edited_as_text_leaves_the_file_alone() {
     let dir = project(config);
     assert_eq!(
         run_ignore(&dir, &["secrets", "x.js"]).unwrap_err(),
-        CommandError::Failed("preflight.yml could not be edited in place (checks holds a value that cannot be replaced); edit the file by hand".into())
+        CommandError::Failed("launchkit.yml could not be edited in place (checks holds a value that cannot be replaced); edit the file by hand".into())
     );
     assert_eq!(read(&dir), config);
 }

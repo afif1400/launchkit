@@ -810,7 +810,7 @@ mod tests {
         );
         write(&web.join("objects/.keep"), "");
         write(&web.join("refs/.keep"), "");
-        write(&web.join("preflight.yml"), "projectName: web\n");
+        write(&web.join("launchkit.yml"), "projectName: web\n");
         git(&upstream, &["add", "-A"]);
         git(&upstream, &["commit", "-qm", "init"]);
         git(&base, &["clone", "-q", "upstream", "clone"]);
