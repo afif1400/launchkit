@@ -51,13 +51,13 @@ detect_asset() {
     printf 'launchkit-%s-%s.tar.gz' "$os_part" "$arch_part"
 }
 
+# GitHub redirects /releases/latest to the newest release's page. Unlike its
+# API, that has no hourly limit per IP address.
 latest_tag() {
-    body=$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=20" < /dev/null)
-    if command -v python3 > /dev/null 2>&1; then
-        printf '%s' "$body" | python3 -c 'import json, sys; print(next((r["tag_name"] for r in json.load(sys.stdin) if not r.get("draft")), ""))'
-    else
-        printf '%s\n' "$body" | grep -m1 -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' | sed 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/'
-    fi
+    url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" < /dev/null) || true
+    case "$url" in
+        */releases/tag/*) printf '%s' "${url##*/}" ;;
+    esac
 }
 
 # Wrapped in a function so a download cut short by the pipe runs nothing.
@@ -100,7 +100,7 @@ main() {
     verify_sha256 "$asset"
 
     mkdir -p "$bin"
-    tar -xzf "$work/$asset" -C "$work" launchkit
+    tar -xzf "$work/$asset" -C "$work"
     install -m 0755 "$work/launchkit" "$bin/launchkit"
 
     case ":$PATH:" in
@@ -131,7 +131,7 @@ main() {
     esac
 
     say "installed $("$bin/launchkit" --version) to $bin/launchkit"
-    say "next: cd your-app && launchkit init --yes && launchkit review ."
+    say "next: cd your-app && launchkit review . --open"
 }
 
 main "$@"
