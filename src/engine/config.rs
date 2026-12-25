@@ -195,12 +195,18 @@ pub struct ConfigExit {
 /// Go engine prints when loading fails. A renamed ID in the config is
 /// reported together with `flag_renamed`, the ones in `--only` and
 /// `--skip`. The caller prints `cfg.notes` with `render_notes`.
+/// `detected` is the config to use in place of the project's file.
 pub fn load_for_scan(
     project_dir: &Path,
+    detected: Option<&[u8]>,
     ci: bool,
     flag_renamed: &[RenamedId],
 ) -> Result<PreflightConfig, ConfigExit> {
-    load(project_dir).map_err(|e| config_exit(&e, ci, flag_renamed))
+    match detected {
+        Some(data) => load_bytes(data),
+        None => load(project_dir),
+    }
+    .map_err(|e| config_exit(&e, ci, flag_renamed))
 }
 
 fn config_exit(error: &LoadError, ci: bool, flag_renamed: &[RenamedId]) -> ConfigExit {

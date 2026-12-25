@@ -5,7 +5,7 @@ description: Use Launchkit when someone wants to check an app before sharing it,
 
 # Launch review
 
-Use the project directory containing `launchkit.yml`. For a new project, run `launchkit init --yes` there when setup is in scope. The `launchkit` CLI must be on `PATH` (see the Launchkit README for install instructions).
+Use the project directory containing `launchkit.yml`. A project without one is reviewed with detected settings; run `launchkit init --yes` there when setup is in scope. The `launchkit` CLI must be on `PATH` (see the Launchkit README for install instructions).
 
 Use `launchkit checks` to discover rule and service IDs. Start a full review with `launchkit review .`. For a question about specific services or an individual fix, add `--only id,id`. Identify the narrower scope when reporting results. A missing configured URL can leave live behavior unverified.
 

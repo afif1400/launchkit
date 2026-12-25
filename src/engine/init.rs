@@ -95,7 +95,35 @@ struct Init<'a> {
     err: &'a mut dyn Write,
 }
 
+/// The config `init --yes` would write for `root` and a line naming what it
+/// was built from, or None when `root` does not look like an app.
+pub fn detected_config(root: &Path, err: &mut dyn Write) -> Option<(String, String)> {
+    let stack = detect_stack(root);
+    if stack == "unknown" {
+        return None;
+    }
+    let mut declared: BTreeSet<_> = detect_services(root, err).into_iter().collect();
+    let mut found = vec![stack_name(stack).to_string()];
+    let version = stack_version(root, stack);
+    if !version.is_empty() {
+        found[0] += &format!(" {version}");
+    }
+    found.extend(declared.iter().map(|id| service_name(id).to_string()));
+    let answers = Answers {
+        index_now_key: if declared.remove("indexnow") {
+            detect_index_now_key(root)
+        } else {
+            String::new()
+        },
+        ..Answers::default()
+    };
+    let name = default_project_name(root);
+    let text = config_text(root, &name, stack, "", "", &declared, &answers);
+    Some((text, found.join(", ")))
+}
+
 /// The answers that shape `checks:`.
+#[derive(Default)]
 struct Answers {
     production_url: String,
     license: bool,
@@ -224,7 +252,7 @@ impl Init<'_> {
         if !self.offer_gitignore() {
             say!(
                 self.out,
-                "\n⚠️  Remember: launchkit.yml may contain sensitive URLs.\n   Consider adding it to your .gitignore\n"
+                "\nCommit launchkit.yml so CI and your team run the same checks.\nIf its staging URL is private, add it to .gitignore instead.\n"
             );
         }
         say!(
@@ -380,7 +408,7 @@ impl Init<'_> {
                 if gitignore_covers_config(&content) {
                     return true;
                 }
-                if !self.yes_no("Add launchkit.yml to .gitignore?", true) {
+                if !self.yes_no("Add launchkit.yml to .gitignore?", false) {
                     return false;
                 }
                 let mut updated = content;
@@ -396,7 +424,7 @@ impl Init<'_> {
                 true
             }
             Err(ReadError::NotFound) => {
-                if !self.yes_no("Create .gitignore with launchkit.yml?", true) {
+                if !self.yes_no("Create .gitignore with launchkit.yml?", false) {
                     return false;
                 }
                 if let Err(e) = ignore::write_file(&path, b"launchkit.yml\n") {

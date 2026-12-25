@@ -43,7 +43,7 @@ fn run(project: &Path, args: &[&str]) -> Run {
     let mut argv: Vec<OsString> = args.iter().map(OsString::from).collect();
     argv.push(project.into());
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let exit = scan_command(&argv, &mut out, &mut err, false);
+    let exit = scan_command(&argv, None, &mut out, &mut err, false);
     let shown = |b: Vec<u8>| {
         String::from_utf8(b)
             .unwrap()

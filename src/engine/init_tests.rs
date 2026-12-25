@@ -106,10 +106,31 @@ fn yes_writes_every_field_in_order() {
         "  emailAuth:\n    enabled: false\n",
         "  humansTxt:\n    enabled: false\n",
     )));
-    assert_eq!(
-        fs::read_to_string(dir.path().join(".gitignore")).unwrap(),
-        "launchkit.yml\n"
+    assert!(
+        !dir.path().join(".gitignore").exists(),
+        "CI needs the config in the repository"
     );
+}
+
+#[test]
+fn a_review_without_a_config_uses_what_init_would_write() {
+    let files = [
+        (
+            "package.json",
+            r#"{"dependencies":{"next":"15.1.0","stripe":"^17"}}"#,
+        ),
+        ("app/layout.tsx", "export default function L() {}"),
+    ];
+    let dir = project(&files);
+    let (config, found) = detected_config(dir.path(), &mut Vec::new()).unwrap();
+    assert_eq!(found, "Next.js 15.1.0, Stripe");
+    assert!(!dir.path().join("launchkit.yml").exists());
+    assert_eq!(run_init(dir.path(), "", true).0, Ok(0));
+    let written = fs::read_to_string(dir.path().join("launchkit.yml")).unwrap();
+    assert_eq!(config, written);
+
+    let notes = project(&[("notes.txt", "not an app")]);
+    assert_eq!(detected_config(notes.path(), &mut Vec::new()), None);
 }
 
 #[test]

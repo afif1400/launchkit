@@ -145,10 +145,10 @@ const EXIT_CODES = [
 ] as const;
 
 const FIRST_REVIEW_CMD = `cd your-app
-launchkit init --yes
-launchkit checks
-launchkit review .
-launchkit runs`;
+launchkit review . --open
+
+# Save the detected settings, then add your site URL
+launchkit init`;
 
 const CI_GATE_CMD = `# 1. Save a baseline on your default branch
 launchkit review . --history-dir ./baseline
@@ -159,7 +159,7 @@ launchkit review . \\
   --gate-changes \\
   --history-dir ./pr-report`;
 
-const AGENT_SKILL_CMD = `# Install into the current repo (.agents/skills/launch-review)
+const AGENT_SKILL_CMD = `# Install into the current repo, for Claude Code and other agents
 launchkit skill
 
 # Or install globally via skills

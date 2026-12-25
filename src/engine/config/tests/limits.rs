@@ -328,7 +328,7 @@ fn alias_uses_cost_the_same_whatever_the_value_size() {
 #[ignore]
 fn load_config_dir_from_env() {
     let dir = std::env::var_os("PREFLIGHT_CONFIG_DIR").expect("set PREFLIGHT_CONFIG_DIR");
-    let stderr = match load_for_scan(Path::new(&dir), true, &[]) {
+    let stderr = match load_for_scan(Path::new(&dir), None, true, &[]) {
         Ok(cfg) => render_notes(&cfg.notes),
         Err(exit) => exit.stderr,
     };

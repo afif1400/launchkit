@@ -38,7 +38,7 @@ ANSWERS = [
     ("(SPF/DMARC)? [y/N]: ", "y"),
     ("(e.g. mail.example.com): ", "Mail.Example.com"),
     ("crediting the team? [y/N]: ", "n"),
-    ("Create .gitignore with launchkit.yml? [Y/n]: ", "y"),
+    ("Create .gitignore with launchkit.yml? [y/N]: ", "y"),
 ]
 
 

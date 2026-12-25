@@ -39,19 +39,24 @@ export PATH="$PWD/target/release:$PATH"
 
 ## Quick Start
 
-From an application directory:
+In your app's folder:
 
 ```sh
-launchkit init --yes
-launchkit checks
-launchkit review .
-launchkit runs
+launchkit review . --open
 ```
 
-- `launchkit init` detects your stack, layout, and declared services, then writes `launchkit.yml`.
+No setup needed. Launchkit detects your stack and services, sums up the result in the terminal, and opens a standalone HTML report. The report's **Copy prompt** button turns every finding into one prompt for Claude Code, Cursor, or any coding agent.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/report-dark.png">
+  <img alt="A Launchkit report: launch blockers found, with 1 failed check, 13 warnings and a button that copies one fix prompt for a coding agent" src=".github/assets/report-light.png">
+</picture>
+
+Then make it yours:
+
+- `launchkit init` saves the detected settings to `launchkit.yml`, where you add your site URL and pick checks. Commit the file so CI and your team run the same checks.
 - `launchkit checks` lists all **26 core checks** and **73 service checks**.
-- `launchkit review .` scans the project, writes a standalone HTML report (`report.html`) beside machine-readable `scan.json`, and prints the report path.
-- `launchkit runs` lists saved local reports for the current project, newest first.
+- `launchkit runs` lists this project's saved reports, newest first. Each one has a machine-readable `scan.json` beside it.
 
 Every check carries its evidence, file coverage, and suggested repairs. An unverified or incomplete check is reported as **Unverified** (`inconclusive`), never silently passed.
 
@@ -87,7 +92,7 @@ launchkit review . --baseline path/to/base/scan.json --gate-changes --history-di
 
 ## Agent Skill
 
-Install the bundled skill into `.agents/skills/launch-review` in your project:
+Install the bundled skill in your project, for Claude Code (`.claude/skills`) and other coding agents (`.agents/skills`):
 
 ```sh
 launchkit skill

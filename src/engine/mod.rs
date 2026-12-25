@@ -15,7 +15,7 @@ pub mod html;
 pub mod http;
 mod human;
 mod ignore;
-mod init;
+pub mod init;
 mod isprint;
 mod layouts;
 #[allow(dead_code, reason = "no check uses the site probes yet")]
@@ -469,13 +469,16 @@ struct ScanArgs {
 }
 
 /// `launchkit __scan`: Go's `scan` command for the checks ported to Rust.
+///
+/// `detected` is a config to use in place of the project's launchkit.yml.
 pub fn scan_command(
     args: &[OsString],
+    detected: Option<&[u8]>,
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
     color: bool,
 ) -> u8 {
-    match scan(args, stdout, stderr, color) {
+    match scan(args, detected, stdout, stderr, color) {
         Ok(code) => code,
         Err(message) => {
             let _ = writeln!(stderr, "{}", sanitize_lines(&message));
@@ -486,6 +489,7 @@ pub fn scan_command(
 
 fn scan(
     args: &[OsString],
+    detected: Option<&[u8]>,
     stdout: &mut dyn Write,
     stderr: &mut dyn Write,
     color: bool,
@@ -526,7 +530,7 @@ fn scan(
     ]
     .concat();
     cancel::watch();
-    let cfg = match config::load_for_scan(&root, args.ci, &flag_renamed) {
+    let cfg = match config::load_for_scan(&root, detected, args.ci, &flag_renamed) {
         Ok(cfg) => cfg,
         Err(exit) => {
             let _ = stderr.write_all(exit.stderr.as_bytes());

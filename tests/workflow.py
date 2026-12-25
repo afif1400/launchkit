@@ -25,7 +25,30 @@ with TemporaryDirectory() as temporary:
 
     for _ in range(2):
         invoke("skill", expected={0})
-    assert (root / ".agents/skills/launch-review/SKILL.md").is_file()
+    for skills in (".agents", ".claude"):
+        assert (root / skills / "skills/launch-review/SKILL.md").is_file()
+    assert invoke("version", expected={0}) == invoke("--version", expected={0})
+    for command in ("init", "skill", "checks", "scan", "review", "runs", "ignore", "unignore", "completion", "version"):
+        usage = invoke("help", command, expected={0})
+        assert "Usage:" in usage and command in usage, (command, usage)
+    invoke("help", "unknown", expected={64})
+
+    # A folder that holds no app is not scanned; an app needs no setup.
+    invoke("review", ".", "--history-dir", history, expected={64})
+    assert not history.exists()
+    trial = Path(temporary) / "trial"
+    trial.mkdir()
+    (trial / "package.json").write_text('{"dependencies": {"next": "15.1.0", "openai": "^4"}}')
+    (trial / "page.js").write_text("console.log('</pre><script>1</script>');\n")
+    result = run([binary, "review", ".", "--only", "debug_statements,openai", "--history-dir", Path(temporary) / "trial-runs"],
+                 cwd=trial, text=True, capture_output=True, encoding="utf-8")
+    assert result.returncode == 1, result
+    assert "what was detected: Next.js 15.1.0, OpenAI" in result.stderr
+    assert "Review required" in result.stderr and "Debug statements" in result.stderr
+    page, = result.stdout.splitlines()
+    page = Path(page).read_text(encoding="utf-8")
+    assert "launchkit review . --only debug_statements" in page and "</pre><script>1" not in page
+    assert sorted(p.name for p in trial.iterdir()) == ["package.json", "page.js"]
     invoke("init", "--yes", expected={0})
     (root / ".env.example").write_text("STORE_REGION=\n")
     (root / ".env").write_text("OTHER=value\n")

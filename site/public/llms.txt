@@ -10,7 +10,8 @@
 
 ## Core Commands
 
-- `launchkit init --yes`: Detect stack and services and write `launchkit.yml`.
+- `launchkit review . --open`: Review the app with detected settings (no setup) and open the report.
+- `launchkit init --yes`: Save the detected stack and services to `launchkit.yml`.
 - `launchkit checks`: List all 26 core checks and 73 service integrations.
 - `launchkit review .`: Run enabled checks and save standalone `report.html` beside `scan.json`.
 - `launchkit review . --baseline PATH/scan.json --gate-changes`: Compare against an earlier scan and fail CI only on new findings, regressions, or lost coverage.
