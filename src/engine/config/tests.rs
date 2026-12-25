@@ -662,3 +662,31 @@ fn keeps_each_set_entry_once() {
 
 mod limits;
 mod parity;
+
+#[cfg(windows)]
+#[test]
+fn windows_paths_that_leave_the_project_are_refused() {
+    for path in [
+        r"..\..\secret",
+        r"C:\x",
+        r"C:x",
+        r"\x",
+        r"\\host\share\x",
+        "NUL",
+        "conf/COM1.txt",
+    ] {
+        for key in [
+            "envParity:\n    envFile",
+            "envParity:\n    exampleFile",
+            "seoMeta:\n    mainLayout",
+        ] {
+            let body = format!("checks:\n  {key}: '{path}'\n");
+            let error = format!("{:?}", load_body(&body).unwrap_err());
+            assert!(
+                error.contains("must be a path inside the project"),
+                "{body}{error}"
+            );
+        }
+    }
+    load_body("checks:\n  envParity:\n    envFile: 'config\\.env'\n").unwrap();
+}

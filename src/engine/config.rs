@@ -455,7 +455,7 @@ fn validate_project_paths(cfg: &PreflightConfig) -> Result<(), String> {
         paths.push(("checks.seoMeta.mainLayout", &c.main_layout));
     }
     for (key, value) in paths {
-        if !value.is_empty() && !is_local(value) {
+        if !value.is_empty() && !fsutil::is_local(value) {
             return Err(format!(
                 "{key} must be a path inside the project, without a leading / or any .. (got {})",
                 go_quote(value)
@@ -463,26 +463,6 @@ fn validate_project_paths(cfg: &PreflightConfig) -> Result<(), String> {
         }
     }
     Ok(())
-}
-
-// PORT: Go's filepath.IsLocal for Unix. Windows also rejects drive
-// letters, backslash roots and reserved names; port those with Windows support.
-fn is_local(path: &[u8]) -> bool {
-    if path.is_empty() || path.starts_with(b"/") {
-        return false;
-    }
-    let mut depth = 0usize;
-    for part in path.split(|&c| c == b'/') {
-        match part {
-            b"" | b"." => {}
-            b".." => match depth.checked_sub(1) {
-                Some(d) => depth = d,
-                None => return false,
-            },
-            _ => depth += 1,
-        }
-    }
-    true
 }
 
 pub fn normalize_mail_domain(raw: &[u8]) -> Result<GoString, &'static str> {
