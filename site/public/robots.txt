@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://launchkit.pages.dev/sitemap.xml
+Sitemap: https://launchkit.afifish.dev/sitemap.xml

@@ -20,6 +20,6 @@
 
 ## Links
 
-- Site: https://launchkit.pages.dev
+- Site: https://launchkit.afifish.dev
 - Repository: https://github.com/afif1400/launchkit
 - Author: https://afifish.dev

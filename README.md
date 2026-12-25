@@ -10,7 +10,7 @@
 Run one command — or ask your coding agent — before your first share and after each release. Everything runs locally as a single Rust binary with no account and no upload.
 
 <p>
-  <a href="https://launchkit.pages.dev"><strong>Website</strong></a> ·
+  <a href="https://launchkit.afifish.dev"><strong>Website</strong></a> ·
   <a href="#install">Install</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#compare-runs-and-gate-ci">CI Gating</a> ·
