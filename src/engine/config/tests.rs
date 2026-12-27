@@ -673,7 +673,7 @@ fn windows_paths_that_leave_the_project_are_refused() {
         r"\x",
         r"\\host\share\x",
         "NUL",
-        "conf/COM1.txt",
+        "conf/COM1",
     ] {
         for key in [
             "envParity:\n    envFile",

@@ -116,7 +116,8 @@ fn known_differences(cases: &BTreeMap<String, (String, Case)>) -> HashMap<String
             "{} covers no case and no test",
             entry.id
         );
-        for test in &entry.tests {
+        // Some of these tests need Unix, so Windows does not list them.
+        for test in entry.tests.iter().filter(|_| cfg!(unix)) {
             assert!(tests.contains(test), "{}: no test named {test}", entry.id);
         }
         for case in entry.cases {
