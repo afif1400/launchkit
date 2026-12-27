@@ -159,9 +159,14 @@ fn rust_output(name: &str, case: &Case) -> Expected {
         .collect()
 }
 
-/// Goldens captured on Unix whose globs hold a `\`, which Go on Windows
-/// reads as a separator (config.go:228).
-const SLASH_CASES: &[&str] = &["adv_allow_backslash_path"];
+/// Goldens captured on Unix that hold a `\`, which Windows reads as a
+/// separator. windows_paths_that_leave_the_project_are_refused covers the
+/// last two there.
+const SLASH_CASES: &[&str] = &[
+    "adv_allow_backslash_path",
+    "adv_path_backslash_abs",
+    "adv_path_drive",
+];
 
 #[test]
 fn matches_the_go_engine_on_parity_cases() {
