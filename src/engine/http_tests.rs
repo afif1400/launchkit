@@ -455,26 +455,22 @@ fn one_deadline_covers_every_redirect_hop() {
     assert!(elapsed < Duration::from_millis(1600), "took {elapsed:?}");
 }
 
-#[test]
-fn no_connection_starts_once_the_deadline_has_passed() {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    listener.set_nonblocking(true).unwrap();
-    let uri = format!("http://{}/", listener.local_addr().unwrap())
-        .parse()
-        .unwrap();
+/// Dials `addrs` in order, and returns the error text if none answered.
+fn dial(dial: &Dial, addrs: &[SocketAddr], after: Duration) -> Option<String> {
+    let uri = format!("http://{}/", addrs[0]).parse().unwrap();
     let config = ureq::Agent::config_builder().build();
     let resolver = DefaultResolver::default();
-    let mut addrs = resolver.empty();
-    addrs.push(listener.local_addr().unwrap());
+    let mut resolved = resolver.empty();
+    addrs.iter().for_each(|addr| resolved.push(*addr));
     let details = ConnectionDetails {
         uri: &uri,
-        addrs,
+        addrs: resolved,
         config: &config,
         request_level: false,
         resolver: &resolver,
         now: time::Instant::now(),
         timeout: NextTimeout {
-            after: Duration::ZERO.into(),
+            after: after.into(),
             ..NextTimeout::default()
         },
         current_time: Arc::new(time::Instant::now),
@@ -483,18 +479,37 @@ fn no_connection_starts_once_the_deadline_has_passed() {
         ),
         register_shutdown: Arc::new(|_| Ok(())),
     };
+    dial.connect(&details, None).err().map(|e| e.to_string())
+}
+
+fn dialed(listener: &TcpListener) -> bool {
+    listener.set_nonblocking(true).unwrap();
+    listener.accept().is_ok()
+}
+
+#[test]
+fn no_connection_starts_once_the_deadline_has_passed() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
     assert_eq!(
-        Dial::default()
-            .connect(&details, None)
-            .err()
-            .map(|e| e.to_string())
-            .as_deref(),
+        dial(&Dial::default(), &[addr], Duration::ZERO).as_deref(),
         Some("timeout: global")
     );
-    assert_eq!(
-        listener.accept().err().map(|e| e.kind()),
-        Some(std::io::ErrorKind::WouldBlock)
-    );
+    assert!(!dialed(&listener));
+}
+
+#[test]
+fn an_address_that_answered_is_dialed_first_from_then_on() {
+    let live = TcpListener::bind("127.0.0.1:0").unwrap();
+    let dead = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addrs = [dead.local_addr().unwrap(), live.local_addr().unwrap()];
+    drop(dead);
+    let client = Dial::default();
+    assert_eq!(dial(&client, &addrs, Duration::from_secs(10)), None);
+    assert!(dialed(&live));
+    let dead = TcpListener::bind(addrs[0]).unwrap();
+    assert_eq!(dial(&client, &addrs, Duration::from_secs(10)), None);
+    assert!(dialed(&live) && !dialed(&dead));
 }
 
 #[test]

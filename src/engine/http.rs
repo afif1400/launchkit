@@ -8,8 +8,8 @@
 use std::collections::HashSet;
 use std::fmt;
 use std::io::{self, Read};
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-use std::sync::Arc;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use ureq::config::Config;
@@ -229,8 +229,27 @@ impl Resolver for Guard {
     }
 }
 
+/// Tries the addresses that answered before ahead of the others, so a host
+/// with one dead address costs its wait once, not on every request.
 #[derive(Debug, Default)]
-struct Dial(DefaultConnector);
+struct Dial {
+    inner: DefaultConnector,
+    answered: Mutex<HashSet<SocketAddr>>,
+}
+
+impl Dial {
+    fn order(&self, addrs: &[SocketAddr]) -> Vec<SocketAddr> {
+        let answered = self.answered.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut addrs = addrs.to_vec();
+        addrs.sort_by_key(|addr| !answered.contains(addr));
+        addrs
+    }
+
+    fn remember(&self, addr: SocketAddr) {
+        let mut answered = self.answered.lock().unwrap_or_else(PoisonError::into_inner);
+        answered.insert(addr);
+    }
+}
 
 impl Connector for Dial {
     type Out = Box<dyn Transport>;
@@ -242,7 +261,7 @@ impl Connector for Dial {
     ) -> Result<Option<Self::Out>, ureq::Error> {
         let deadline = Instant::now() + *details.timeout.after;
         let mut last = ureq::Error::Timeout(details.timeout.reason);
-        for (i, addr) in details.addrs.iter().enumerate() {
+        for (i, addr) in self.order(&details.addrs).into_iter().enumerate() {
             if cancel::requested() {
                 return Err(ureq::Error::Io(io::Error::new(
                     io::ErrorKind::Interrupted,
@@ -255,7 +274,7 @@ impl Connector for Dial {
             }
             let share = halving_share(left, details.addrs.len() - i);
             let mut addrs = details.resolver.empty();
-            addrs.push(*addr);
+            addrs.push(addr);
             let attempt = ConnectionDetails {
                 uri: details.uri,
                 addrs,
@@ -271,9 +290,14 @@ impl Connector for Dial {
                 run_connector: details.run_connector.clone(),
                 register_shutdown: details.register_shutdown.clone(),
             };
-            match self.0.connect(&attempt, None) {
+            match self.inner.connect(&attempt, None) {
                 Err(e @ (ureq::Error::Timeout(_) | ureq::Error::Io(_))) => last = e,
-                done => return done,
+                done => {
+                    if done.is_ok() {
+                        self.remember(addr);
+                    }
+                    return done;
+                }
             }
         }
         Err(last)
