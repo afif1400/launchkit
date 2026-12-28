@@ -188,6 +188,8 @@ pub struct Hit {
     pub line: usize,
     pub label: &'static str,
     pub fingerprint: String,
+    /// The type and a short hash, to tell keys apart in a report.
+    pub name: String,
     /// A Google API key used from the browser (Maps, a Firebase web
     /// config), public by design and secured by referrer restrictions.
     pub browser: bool,
@@ -255,6 +257,7 @@ pub fn find_secrets(rules: &Rules, content: &[u8], name: &[u8], path: &[u8]) -> 
             line: line + 1,
             label,
             fingerprint,
+            name: short_name(label, m),
             browser: label == GOOGLE_API_KEY && {
                 if browser_line.0 != line {
                     browser_line = (line, is_browser_key(path, lines.text(line)));
@@ -341,6 +344,19 @@ fn fingerprint(m: &[u8]) -> String {
         out.push_str(&format!("{b:02x}"));
     }
     out
+}
+
+/// Hashes the key, but not a password in a URL: people choose those, and a
+/// weak one could be guessed from its hash in a shared report.
+fn short_name(label: &str, m: &[u8]) -> String {
+    let hash = if label == URL_CREDENTIALS {
+        let at = m.iter().position(|&b| b == b'@').unwrap_or(m.len());
+        let colon = m[..at].iter().rposition(|&b| b == b':').unwrap_or(at);
+        fingerprint(&[&m[..colon], &m[at..]].concat())
+    } else {
+        fingerprint(m)
+    };
+    format!("{label} {}", &hash[.."sha256:".len() + 12])
 }
 
 const PLACEHOLDER_WORDS: &[&str] = &[

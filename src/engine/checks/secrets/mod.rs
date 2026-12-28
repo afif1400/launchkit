@@ -7,6 +7,7 @@ use crate::engine::git::{self, Status};
 use crate::engine::text::{contains, go_lower};
 use crate::engine::walk::{read_source_file, TOOLCHAIN_DIRS};
 use crate::engine::{cancel, fsutil, glob, go_trim_space, GoString};
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Component, Path};
 
@@ -203,6 +204,7 @@ struct Found {
     browser: usize,
     example: usize,
     shown: Vec<Vec<u8>>,
+    ids: BTreeSet<Vec<u8>>,
 }
 
 struct Walk<'a> {
@@ -369,6 +371,8 @@ impl Walk<'_> {
             } else if example {
                 found.example += 1;
             }
+            let id = format!(": {}", hit.name);
+            found.ids.insert([rel, id.as_bytes()].concat());
             if found.shown.len() < SHOWN {
                 let place = format!(":{} ({}){}", hit.line, hit.label, state.tag());
                 found.shown.push([rel, place.as_bytes()].concat());
@@ -501,6 +505,7 @@ fn result(w: Walk, git: &Status) -> CheckResult {
         ];
     }
     r.message = format!("{message} ({summary})");
+    r.finding_ids = found.ids.into_iter().map(GoString::from).collect();
     r.suggestions = shown.into_iter().map(GoString::from).collect();
     r.suggestions.extend(advice.into_iter().map(GoString::from));
     r

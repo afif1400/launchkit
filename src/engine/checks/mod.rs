@@ -326,6 +326,14 @@ pub fn fetch_failure(status: u16) -> String {
     }
 }
 
+/// One finding per missing item, so a later run can tell which are new.
+fn missing_ids(items: &[&str]) -> Vec<GoString> {
+    items
+        .iter()
+        .map(|item| format!("missing:{item}").into())
+        .collect()
+}
+
 /// The result for a check that had a site to ask and got no usable
 /// answer: a warning, never a miss.
 pub fn inconclusive_result(

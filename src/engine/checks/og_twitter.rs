@@ -13,7 +13,7 @@ use regex::bytes::Regex;
 use super::seo_meta::{
     metadata_object, nested_block, read_layout, rendered_result, verdict, COMMENTS,
 };
-use super::{CheckResult, Context, Severity};
+use super::{missing_ids, CheckResult, Context, Severity};
 use crate::engine::fsutil;
 use crate::engine::html::parse_rendered_html;
 use crate::engine::http::{Client, Url, MAX_RESPONSE_BODY, TIMEOUT};
@@ -103,6 +103,7 @@ pub fn run(ctx: &Context) -> CheckResult {
     // loads the OS root certificates, so it is built only for a fetch.
     let mut client = None;
     let mut warnings = Vec::new();
+    let mut finding_ids = missing_ids(&missing);
     let mut details = Vec::new();
     for (name, url, local) in [
         ("og:image", og_image_url, og_local),
@@ -131,10 +132,12 @@ pub fn run(ctx: &Context) -> CheckResult {
         let ((mw, mh), (rw, rh)) = sizes(name);
         if w < mw || h < mh {
             warnings.push(format!("{name} too small ({w}x{h}, min {mw}x{mh})"));
+            finding_ids.push(format!("too small:{name}").into());
         } else if w < rw || h < rh {
             warnings.push(format!(
                 "{name} below recommended ({w}x{h}, recommended {rw}x{rh})"
             ));
+            finding_ids.push(format!("below recommended:{name}").into());
         }
     }
 
@@ -167,6 +170,7 @@ pub fn run(ctx: &Context) -> CheckResult {
     }
     CheckResult {
         details,
+        finding_ids,
         ..verdict(ID, TITLE, false, &parts.join("; "), &suggestions)
     }
 }
@@ -224,11 +228,14 @@ fn run_rendered(ctx: &Context) -> CheckResult {
             r.passed = false;
             r.severity = Severity::Warn;
             r.message += &format!("; {name} too small ({w}x{h}, min {mw}x{mh})");
+            r.finding_ids.push(format!("too small:{name}").into());
         } else if (w as f64) < rw as f64 * SIZE_TOLERANCE || (h as f64) < rh as f64 * SIZE_TOLERANCE
         {
             r.passed = false;
             r.severity = Severity::Warn;
             r.message += &format!("; {name} below recommended ({w}x{h}, recommended {rw}x{rh})");
+            r.finding_ids
+                .push(format!("below recommended:{name}").into());
         }
     }
     r.message = r.message.trim().to_string();

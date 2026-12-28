@@ -9,6 +9,7 @@ use crate::engine::walk::{self, looks_bundled, read_source_file, Policy, Tracked
 use crate::engine::GoString;
 use crate::engine::{fsutil, glob};
 use regex::bytes::Regex;
+use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
@@ -296,6 +297,7 @@ impl Res {
 pub fn run(ctx: &Context) -> CheckResult {
     let Scan {
         shown,
+        ids,
         total: count,
         coverage,
     } = scan(
@@ -325,6 +327,7 @@ pub fn run(ctx: &Context) -> CheckResult {
         result.severity = Severity::Warn;
         result.message = format!("Found {count} debug statement(s)");
         result.suggestions = shown;
+        result.finding_ids = ids;
         if count > SHOWN {
             result
                 .suggestions
@@ -361,6 +364,9 @@ const SHOWN: usize = 5;
 #[derive(Default)]
 pub struct Scan {
     pub shown: Vec<GoString>,
+    /// Every finding by file, statement and count in that file, so moving a
+    /// line does not make it a new finding.
+    pub ids: Vec<GoString>,
     pub total: usize,
     pub coverage: FileCoverage,
 }
@@ -479,8 +485,15 @@ impl Walker<'_> {
             return cov.example(&rel, "suspected bundle (long source line)");
         }
         cov.scanned += 1;
+        let mut seen = HashMap::new();
         for (line, description) in findings_in_file(self.res, &ext, &content, &patterns) {
             self.scan.total += 1;
+            let nth = seen.entry(description).and_modify(|n| *n += 1).or_insert(1);
+            let id = match *nth {
+                1 => format!(": {description}"),
+                n => format!(": {description} #{n}"),
+            };
+            self.scan.ids.push([&rel, id.as_bytes()].concat().into());
             if self.scan.shown.len() < self.keep {
                 let place = format!(":{line} - {description}");
                 self.scan

@@ -1,6 +1,8 @@
 """Exercise the shipped executable, alone in its directory, on a disposable application."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
+import hashlib
+import html
 import json
 import os
 from pathlib import Path
@@ -127,6 +129,55 @@ with TemporaryDirectory() as temporary:
     legacy.write_text(json.dumps(legacy_scan))
     (root / ".env").write_text("KEY_A=two\n")
     invoke(*options, "--baseline", legacy, "--gate-changes", expected={0})
+
+    # A second problem in a check that already failed is still a new problem.
+    def key(seed):
+        return "sk_" + "live_" + hashlib.sha256(seed).hexdigest()[:40]
+
+    def page(*tags):
+        return "<html><head><title>Store front</title>" + "".join(tags) + "</head></html>\n"
+
+    og = [f'<meta property="og:{name}" content="{value}">'
+          for name, value in [("title", "Store"), ("description", "Shoes"), ("type", "website"), ("url", "https://example.com")]]
+    big = b"x" * 600_000
+    # (check, one problem, a harmless edit, a second problem, how the report names it)
+    for number, (rule, one, same, two, name) in enumerate([
+        ("secrets", {"a.js": f'const a = "{key(b"one")}"\n'}, {"a.js": f'\n\nconst a = "{key(b"one")}"\n'},
+         {"b.js": f'const b = "{key(b"two")}"\n'}, "b.js: Stripe live key sha256:"),
+        # A new key in place of the known one, on the same line of the same file.
+        ("secrets", {"a.js": f'const a = "{key(b"one")}"\n'}, {}, {"a.js": f'const a = "{key(b"two")}"\n'}, "a.js: Stripe live key sha256:"),
+        ("debug_statements", {"a.js": "console.log(1)\n"}, {"a.js": "\n\nconsole.log(1)\n"}, {"b.js": "console.log(2)\n"}, "b.js: console.log"),
+        ("debug_statements", {"a.js": "console.log(1)\n"}, {}, {"a.js": "console.log(1)\nconsole.log(2)\n"}, "a.js: console.log #2"),
+        ("image_optimization", {"public/a.png": big}, {"public/a.png": big + b"x"}, {"public/b.png": big}, "public/b.png"),
+        ("seo_meta", {"index.html": page(*og)}, {"index.html": page(*og[::-1])}, {"index.html": page(*og[1:])}, "missing:og:title"),
+        ("og_twitter", {"index.html": page(*og)}, {"index.html": page(*og[::-1])}, {"index.html": page(*og[:3])}, "missing:og:url"),
+        ("favicon", {"index.html": page(), "favicon.ico": "x", "site.webmanifest": "{}"}, {}, {"site.webmanifest": None}, "missing:web manifest"),
+        ("legal_pages", {"index.html": page(), "privacy.html": "<h1>Privacy policy</h1>"}, {}, {"privacy.html": None}, "missing:privacy policy"),
+    ]):
+        root = Path(temporary) / f"second-{number}"
+
+        def put(files):
+            for path, body in files.items():
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if body is None:
+                    target.unlink()
+                else:
+                    target.write_bytes(body if isinstance(body, bytes) else body.encode())
+
+        put({"package.json": '{"name": "store", "version": "1.0.0"}\n', **one})
+        check_only = ["review", ".", "--only", rule, "--history-dir", history]
+        base = Path(invoke(*check_only, expected={1, 2})).with_name("scan.json")
+        put(same)
+        invoke(*check_only, "--baseline", base, "--gate-changes", expected={0})
+        put(two)
+        caught = Path(invoke(*check_only, "--baseline", base, "--gate-changes", expected={1, 2}))
+        shown = caught.read_text(encoding="utf-8") + caught.with_name("scan.json").read_text(encoding="utf-8")
+        assert "New finding: <code>" + html.escape(name) in shown, (rule, name)
+        assert key(b"one") not in shown and key(b"two") not in shown, rule
+        # With the second problem repaired, the first one is known again.
+        put({path: one.get(path) for path in two})
+        invoke(*check_only, "--baseline", base, "--gate-changes", expected={0})
 
     # Initialize a separate app so service detection sees an example-only key.
     root = Path(temporary) / "mailer"

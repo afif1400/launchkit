@@ -1148,6 +1148,23 @@ fn credentials_in_urls() {
 }
 
 #[test]
+fn a_url_is_named_without_its_password() {
+    let ids = |user: &str, password: &str, host: &str| {
+        let url = cat(&["postgres://", user, ":", password, "@", host, "/app\n"]);
+        let r = one_file("settings.conf", &url);
+        assert_eq!(r.finding_ids.len(), 1, "{:?}", r.message);
+        r.finding_ids
+    };
+    let known = ids("admin", "Hq7mZt2w", "db.acme.io");
+    let hash = sha256("postgres://admin@db.acme.io");
+    let name = format!("settings.conf: Credentials in a URL {}", &hash[..19]);
+    assert_eq!(known, [name.as_str()]);
+    assert_eq!(ids("admin", "Vx4kPd9r", "db.acme.io"), known);
+    assert_ne!(ids("owner", "Hq7mZt2w", "db.acme.io"), known);
+    assert_ne!(ids("admin", "Hq7mZt2w", "db2.acme.io"), known);
+}
+
+#[test]
 fn drupal_and_infra_files_are_scanned() {
     for name in [
         "web/modules/custom/pay/pay.module",

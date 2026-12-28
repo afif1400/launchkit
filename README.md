@@ -80,8 +80,10 @@ Save a baseline report from your base branch and compare a later run against it:
 launchkit review . --baseline path/to/base/scan.json --gate-changes --history-dir ./launchkit-report
 ```
 
-- Existing findings still appear in the HTML report, but `--gate-changes` fails CI only on **newly failing or worsening checks, newly added finding IDs, and lost coverage**.
-- For `env_parity`, Launchkit tracks each missing or undocumented variable in `finding_ids`, so replacing one broken key with another still fails the gate.
+- Existing findings still appear in the HTML report, but `--gate-changes` fails CI only on **newly failing or worsening checks, new findings, and lost coverage**.
+- A second leaked key fails the gate even if you already knew about the first. `secrets`, `env_parity`, `debug_statements`, `image_optimization`, `seo_meta`, `og_twitter`, `favicon` and `legal_pages` compare every finding. On a live site, `canonical`, `lang`, `viewport` and `structured_data` also compare production and staging separately. Other checks compare their overall result.
+- `finding_ids` in `scan.json` names each finding. A leaked key is named by its file, type and a short hash, never the key itself. A password in a URL is left out of the hash, so changing only that password is not a new finding.
+- Baselines from v0.1.0 name findings for `env_parity` only. Save a new baseline after you update Launchkit or add a site URL.
 - For pure JSON output without saving HTML history, use `launchkit scan --ci --format json`.
 
 ### Exit codes
