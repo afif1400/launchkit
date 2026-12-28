@@ -145,6 +145,14 @@ pub fn load_root_gitignore(root: &Path) -> Vec<IgnoreRule> {
     rules
 }
 
+/// The root's .gitignore, when git itself can't say what it ignores.
+pub fn ignore_rules(root: &Path, git: &Status) -> Vec<IgnoreRule> {
+    match git {
+        Status::Inside { .. } => Vec::new(),
+        _ => load_root_gitignore(root),
+    }
+}
+
 pub fn gitignored(rules: &[IgnoreRule], rel: &[u8], is_dir: bool) -> bool {
     let mut ignored = false;
     for r in rules {
@@ -159,15 +167,42 @@ pub fn gitignored(rules: &[IgnoreRule], rel: &[u8], is_dir: bool) -> bool {
     ignored
 }
 
+/// Whether the scan stays out of the directory `rel`, whose name is the last
+/// part of `path`.
+pub fn dir_skipped(git: &Status, rules: &[IgnoreRule], path: &[u8], rel: &[u8]) -> bool {
+    let name = last(path);
+    if name == b".git" {
+        return true;
+    }
+    let agent_worktrees = name == b"worktrees" && last(parent(path)) == b".claude";
+    match git {
+        Status::Inside { .. } if git.tracks_under(rel) => false,
+        Status::Inside { .. } => git.ignores_dir(rel) || name_skipped(name) || agent_worktrees,
+        _ => name_skipped(name) || agent_worktrees || gitignored(rules, rel, true),
+    }
+}
+
+/// How git sees a file, or None when it cannot be committed and is not read.
+pub fn file_state(git: &Status, rules: &[IgnoreRule], rel: &[u8]) -> Option<State> {
+    match git {
+        Status::Inside { .. } if git.is_tracked(rel) => Some(State::Tracked),
+        Status::Inside { .. } => {
+            let skipped = git.ignores_file(rel) || under_name_skipped_dir(rel);
+            (!skipped).then_some(State::Committable)
+        }
+        _ => {
+            let skipped = gitignored(rules, rel, false) || rel.ends_with(b".local");
+            (!skipped).then_some(State::Unknown)
+        }
+    }
+}
+
 pub fn run(ctx: &Context) -> CheckResult {
     check(ctx, &git::status(ctx.root))
 }
 
 pub fn check(ctx: &Context, git: &Status) -> CheckResult {
-    let ignore_rules = match git {
-        Status::Inside { .. } => Vec::new(),
-        _ => load_root_gitignore(ctx.root),
-    };
+    let ignore_rules = ignore_rules(ctx.root, git);
     let allowlist = match ctx.config.checks.secrets.block() {
         Some(c) => &c.allowlist[..],
         None => &[],
@@ -260,19 +295,7 @@ impl Walk<'_> {
     }
 
     fn dir_skipped(&self, rel: &[u8]) -> bool {
-        let path = self.path(rel);
-        let name = last(&path);
-        if name == b".git" {
-            return true;
-        }
-        let agent_worktrees = name == b"worktrees" && last(parent(&path)) == b".claude";
-        match self.git {
-            Status::Inside { .. } if self.git.tracks_under(rel) => false,
-            Status::Inside { .. } => {
-                self.git.ignores_dir(rel) || name_skipped(name) || agent_worktrees
-            }
-            _ => name_skipped(name) || agent_worktrees || gitignored(self.ignore_rules, rel, true),
-        }
+        dir_skipped(self.git, self.ignore_rules, &self.path(rel), rel)
     }
 
     fn dir(&mut self, full: &Path, rel: &[u8]) {
@@ -317,20 +340,8 @@ impl Walk<'_> {
         if !in_scope(name) && !lockfile {
             return;
         }
-        let state = match self.git {
-            Status::Inside { .. } => {
-                let tracked = self.git.is_tracked(rel);
-                if !tracked && (self.git.ignores_file(rel) || under_name_skipped_dir(rel)) {
-                    return;
-                }
-                if tracked {
-                    State::Tracked
-                } else {
-                    State::Committable
-                }
-            }
-            _ if gitignored(self.ignore_rules, rel, false) || name.ends_with(b".local") => return,
-            _ => State::Unknown,
+        let Some(state) = file_state(self.git, self.ignore_rules, rel) else {
+            return;
         };
         if lockfile {
             self.coverage.excluded_lockfiles += 1;
@@ -390,7 +401,7 @@ impl Walk<'_> {
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum State {
+pub enum State {
     Tracked,
     Committable,
     Unknown,

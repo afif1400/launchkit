@@ -12,7 +12,7 @@ use std::{
     fs,
     io::{self, IsTerminal},
     path::{Path, PathBuf},
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    time::{Duration, SystemTime},
 };
 
 mod settings;
@@ -28,7 +28,8 @@ Usage: launchkit hook install
 
 When the agent finishes, Launchkit compares your app with how it was before. If
 there is a new problem, the agent is sent back to fix it, at most 3 times. The
-check reads the files on this computer and never goes online.";
+check reads the files on this computer and never goes online. It covers the
+folder the session started in, not other git worktrees.";
 
 const SETTINGS: &str = ".claude/settings.json";
 /// How often the agent is sent back before it may finish anyway.
@@ -57,7 +58,9 @@ struct Task {
 struct State {
     /// The project's files at the last check.
     files: String,
-    /// How often the agent was sent back since it last finished.
+    /// How often the agent was sent back since it last finished. A user who
+    /// interrupts it does not start this again: from here that looks like an
+    /// agent that waited for a subagent, and then it would never end.
     tries: u32,
     /// Whether the user was told of keys that leaked before this session.
     told: bool,
@@ -197,10 +200,10 @@ fn start(project: &Path, input: &Input) -> Result<Option<Value>> {
     }
     forget_old_sessions(&path);
     let state = State {
-        files: files(project),
+        files: engine::fingerprint(project),
         tries: 0,
         told: false,
-        before: snapshot(project)?,
+        before: snapshot(project, None)?,
     };
     save(&path, &state)?;
     Ok(None)
@@ -223,39 +226,43 @@ fn stop(project: &Path, input: &Input) -> Result<Option<Value>> {
     {
         return Ok(None);
     }
-    let files = files(project);
+    let files = engine::fingerprint(project);
     let changed = files != state.files;
     if !changed && state.tries == 0 {
         return Ok(None);
     }
-    let after = snapshot(project)?;
+    let after = snapshot(project, state.before.config.as_deref())?;
     let (old, new) = (
         decode(state.before.report.as_bytes())?,
         decode(after.report.as_bytes())?,
     );
     let problems = problems(&new, &old);
-    let mut leaked = known_keys(&new, &old);
-    state.told |= !leaked.is_empty() && warned(&input.last_assistant_message, &leaked);
-    if state.told {
-        leaked.clear();
-    }
+    let leaked = match state.told {
+        true => Vec::new(),
+        false => known_keys(&new, &old),
+    };
+    let untold = match warned(&input.last_assistant_message, &leaked) {
+        true => &[],
+        false => &leaked[..],
+    };
     state.files = files;
     // An agent that was sent back and changed nothing has given its answer.
-    let send_back = changed && !problems.is_empty() || !leaked.is_empty();
+    let send_back = changed && !(problems.is_empty() && untold.is_empty());
     if send_back && state.tries < TRIES {
         state.tries += 1;
-        state.told |= !leaked.is_empty();
+        state.told |= !untold.is_empty();
         save(&path, &state)?;
-        let reason = message_to_agent(&problems, &leaked, state.tries);
+        let reason = message_to_agent(&problems, untold, state.tries);
         return Ok(Some(json!({
             "decision": "block",
             "reason": engine::sanitize_lines(&reason),
         })));
     }
     let hidden = hidden(&state.before, &after, &new)?;
-    let message = message_to_user(&problems, &hidden, &unchecked(&new, &old, &after));
+    let unchecked = unchecked(&new, &old, state.before.saved || after.saved);
+    let message = message_to_user(&problems, &hidden, &unchecked, &leaked);
     state.tries = 0;
-    state.told |= problems.iter().any(|p| p.check.id == "secrets");
+    state.told |= !leaked.is_empty() || problems.iter().any(|p| p.check.id == "secrets");
     state.before = after;
     save(&path, &state)?;
     Ok((!message.is_empty()).then(|| tell(message)))
@@ -267,16 +274,14 @@ struct Problem<'a> {
     added: Vec<&'a str>,
 }
 
-/// What the gate of `review --gate-changes` counts as new or worse.
+/// What the gate of `review --gate-changes` counts as new or worse, and what
+/// a check found that could not read everything.
 fn problems<'a>(new: &'a Scan, old: &'a Scan) -> Vec<Problem<'a>> {
-    let failing = new
-        .checks
-        .iter()
-        .filter(|c| !c.inconclusive && c.level() > 0);
+    let failing = new.checks.iter().filter(|c| c.level() > 0);
     failing
         .filter_map(|check| {
             let old = old.checks.iter().find(|c| c.id == check.id);
-            let worse = check.level() > old.map_or(0, Check::level);
+            let worse = !check.inconclusive && check.level() > old.map_or(0, Check::level);
             let added: Vec<&str> = match old {
                 Some(old) if !worse => check.added_findings(old).map(String::as_str).collect(),
                 old => check
@@ -309,40 +314,43 @@ fn known_keys<'a>(new: &'a Scan, old: &'a Scan) -> Vec<&'a str> {
 }
 
 /// Whether the agent's answer already tells the user to replace each key:
-/// one line that names its file, calls it a key and says what to do.
+/// one paragraph that names its file and its type and says what to do.
 fn warned(answer: &str, leaked: &[&str]) -> bool {
-    const KEY: [&str; 5] = ["key", "secret", "token", "password", "credential"];
     const ACT: [&str; 6] = ["replace", "rotat", "revoke", "leak", "expos", "roll "];
     let answer = answer.to_lowercase();
     leaked.iter().all(|id| {
-        let path = id.split(": ").next().unwrap_or(id).to_lowercase();
-        let has = |line: &str, words: &[&str]| words.iter().any(|w| line.contains(w));
-        answer
-            .lines()
-            .any(|l| l.contains(&path) && has(l, &KEY) && has(l, &ACT))
+        let id = id.to_lowercase();
+        let (path, kind) = id.split_once(": ").unwrap_or((&id, ""));
+        // "stripe" of "Stripe live key".
+        let kind = kind.split(' ').next().unwrap_or(kind);
+        answer.split("\n\n").any(|part| {
+            part.contains(path) && part.contains(kind) && ACT.iter().any(|w| part.contains(w))
+        })
     })
 }
 
-/// What the settings from before still find, and the new launchkit.yml hides.
+/// What the settings from before still find, and a change to launchkit.yml
+/// hides.
 fn hidden(before: &Snapshot, after: &Snapshot, new: &Scan) -> Result<Vec<String>> {
     let Some(config) = &before.config else {
         return Ok(Vec::new());
     };
-    if !after.saved || before.config == after.config {
+    if !(before.saved || after.saved) || before.config == after.config {
         return Ok(Vec::new());
     }
     let full = decode(scan(config)?.as_bytes())?;
     Ok(problems(&full, new).iter().map(line).collect())
 }
 
-/// Checks that gave a verdict before and give none now.
-fn unchecked(new: &Scan, old: &Scan, after: &Snapshot) -> Vec<String> {
+/// Checks that gave a verdict before and give none now. `saved` is whether a
+/// launchkit.yml says what to check.
+fn unchecked(new: &Scan, old: &Scan, saved: bool) -> Vec<String> {
     let verified = old.checks.iter().filter(|c| !c.skipped && !c.inconclusive);
     verified
         .filter_map(|old| match new.checks.iter().find(|c| c.id == old.id) {
             Some(c) if c.skipped || c.inconclusive => Some(format!("{}: {}", c.title, c.message)),
             // What was only detected may be gone from the app.
-            None if after.saved => Some(old.title.clone()),
+            None if saved => Some(old.title.clone()),
             _ => None,
         })
         .collect()
@@ -394,7 +402,12 @@ fn message_to_agent(problems: &[Problem], leaked: &[&str], tries: u32) -> String
     out
 }
 
-fn message_to_user(problems: &[Problem], hidden: &[String], unchecked: &[String]) -> String {
+fn message_to_user(
+    problems: &[Problem],
+    hidden: &[String],
+    unchecked: &[String],
+    leaked: &[&str],
+) -> String {
     let mut out = String::new();
     let mut section = |title: String, lines: Vec<String>| {
         if !lines.is_empty() {
@@ -414,6 +427,10 @@ fn message_to_user(problems: &[Problem], hidden: &[String], unchecked: &[String]
     section(
         "Launchkit: these could be checked before and not now:".into(),
         unchecked.to_vec(),
+    );
+    section(
+        "Launchkit: leaked before this session. Replace it with a new key:".into(),
+        leaked.iter().map(|id| list(&[id])).collect(),
     );
     out
 }
@@ -437,15 +454,18 @@ fn list(ids: &[&str]) -> String {
 }
 
 /// Scans the current directory with its own settings, or with what `init`
-/// would detect.
-fn snapshot(project: &Path) -> Result<Snapshot> {
+/// would detect. `before` is for when it detects no app: a file that marked
+/// one may be gone for a moment.
+fn snapshot(project: &Path, before: Option<&str>) -> Result<Snapshot> {
     let saved =
         !fs::symlink_metadata("launchkit.yml").is_err_and(|e| e.kind() == io::ErrorKind::NotFound);
     let config = if saved {
         let bytes = engine::config::read(project).map_err(|e| e.to_string())?;
         Some(String::from_utf8(bytes)?)
     } else {
-        engine::init::detected_config(project, &mut io::sink()).map(|(config, _)| config)
+        engine::init::detected_config(project, &mut io::sink())
+            .map(|(config, _)| config)
+            .or(before.map(String::from))
     };
     let report = match &config {
         Some(config) => scan(config)?,
@@ -464,35 +484,6 @@ fn scan(config: &str) -> Result<String> {
         0..=2 => Ok(String::from_utf8(out)?),
         _ => Err(String::from_utf8_lossy(&err).trim().into()),
     }
-}
-
-/// A fingerprint of every file's path, size and time, without packages and
-/// build output. Git's index stands for what is staged: adding a file to it
-/// can leak a key and changes no file.
-fn files(project: &Path) -> String {
-    fn walk(dir: &Path, hash: &mut Sha256) {
-        let mut entries: Vec<_> = fs::read_dir(dir).into_iter().flatten().flatten().collect();
-        entries.sort_by_key(|e| e.file_name());
-        for entry in entries {
-            let name = entry.file_name();
-            let Ok(meta) = entry.metadata() else { continue };
-            if !meta.is_dir() {
-                let time = meta
-                    .modified()
-                    .ok()
-                    .and_then(|t| t.duration_since(UNIX_EPOCH).ok());
-                hash.update(entry.path().as_os_str().as_encoded_bytes());
-                hash.update(format!("\0{}\0{time:?}\n", meta.len()));
-            } else if !engine::is_generated_dir(name.as_encoded_bytes()) {
-                walk(&entry.path(), hash);
-            }
-        }
-    }
-    let mut hash = Sha256::new();
-    walk(project, &mut hash);
-    let index = fs::metadata(project.join(".git/index")).map_or(0, |m| m.len());
-    hash.update(index.to_le_bytes());
-    format!("{:x}", hash.finalize())
 }
 
 /// Each session of a project has its own file, next to the project's reports.

@@ -6,6 +6,7 @@ mod checks_cmd;
 mod completion;
 pub mod config;
 mod dns;
+mod fingerprint;
 pub mod fsutil;
 mod git;
 mod glob;
@@ -31,8 +32,8 @@ mod text;
 mod walk;
 pub mod yaml;
 
+pub use fingerprint::fingerprint;
 pub use ignore::write_file;
-pub use walk::is_generated_dir;
 
 use std::ffi::OsString;
 use std::io::Write;

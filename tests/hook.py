@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import socket
 from subprocess import run
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -31,7 +32,7 @@ class Session:
         self.write("package.json", '{"name": "shop", "version": "1.0.0"}\n')
         self.write("index.html", "<html><head><title>Shop</title></head></html>\n")
         for name, text in files.items():
-            self.write(name.replace("__", "."), text)
+            self.write(name.replace("___", "/").replace("__", "."), text)
         assert self.start() is None
 
     def write(self, name, text):
@@ -39,9 +40,12 @@ class Session:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
 
+    def git(self, *args):
+        run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], cwd=self.root, check=True, capture_output=True)
+
     def launchkit(self, *args, stdin=None, expected=0):
         done = run([binary, *args], cwd=self.root, env=self.env, input=stdin, text=True, capture_output=True, encoding="utf-8")
-        assert done.returncode == expected, (args, done)
+        assert expected in (done.returncode, None), (args, done)
         return done.stdout
 
     def event(self, name, **fields):
@@ -89,16 +93,21 @@ with TemporaryDirectory() as folder:
     s.write("a.js", "let a = 2\n")
     assert s.stop() is None
 
-    # An agent that has warned the user is not sent back to say it again.
+    # An agent that has warned the user is not sent back to say it again. The
+    # user hears it from Launchkit too, in case it only sounded like a warning.
     for answer, warned in [
         ("Done.\n1. **Replace your Stripe key:** it is written in `old.js:1`.", True),
         ("**Your key is written in `old.js`.** Roll it in the Stripe dashboard.", True),
+        ("Done.\n\n**Replace your Stripe key**\nIt is written in `old.js:1`.", True),
         ("I edited old.js to use your Stripe key.", False),
         ("Replace the key in `other.js`.", False),
+        ("I edited old.js.\n\nReplace the Stripe key in `other.js`.", False),
+        ("I replaced the secret-santa banner in `old.js`.", False),
     ]:
         s = Session(folder, old__js=f'const old = "{key(b"old")}"\n')
         s.write("a.js", "let a = 1\n")
-        assert (s.stop(last_assistant_message=answer) is None) == warned, answer
+        reply = s.stop(last_assistant_message=answer)
+        assert "old.js: Stripe live key" in reply["systemMessage" if warned else "reason"], (answer, reply)
         s.write("a.js", "let a = 2\n")
         assert s.stop() is None
 
@@ -128,6 +137,14 @@ with TemporaryDirectory() as folder:
     # Sent back and changed nothing: that was the agent's answer.
     s.told("Not ready", "c.js: console.log")
 
+    # The user stops an agent that was sent back and asks something: no more
+    # work for the agent, and the user hears what is left.
+    s = Session(folder)
+    s.write("b.js", debug)
+    s.sent_back("b.js: console.log")
+    s.told("Not ready", "b.js: console.log")
+    assert s.stop() is None
+
     # Two sessions of one app do not share what they saw.
     first = s.id
     s.id += "-other"
@@ -147,11 +164,80 @@ with TemporaryDirectory() as folder:
     s = Session(folder, launchkit__yml=config, a__js=debug)
     s.write("launchkit.yml", config + "ignore: [debug_statements]\n")
     s.told("now hides", "a.js: console.log")
+    s = Session(folder, launchkit__yml=config + "services:\n  sentry:\n    declared: true\n")
+    s.write("pay.js", pay)
+    (s.root / "launchkit.yml").unlink()
+    s.sent_back("pay.js: Stripe live key")
+    s.told("now hides", "Sentry is declared")
 
     # So is a check that can no longer give a verdict.
     s = Session(folder)
     s.write("big.js", "let a = 1\n" * 60_000)
     s.told("could be checked before and not now", "Debug scan incomplete")
+
+    # A key is found even when another file cannot be read.
+    for early in (True, False):
+        s = Session(folder)
+        s.git("init", "-q")
+        if early:
+            s.write("big.js", "let a = 1\n" * 600_000)
+            s.git("add", ".")
+        s.id += "-git"
+        assert s.start() is None
+        s.write("big.js", "let a = 1\n" * 600_000)
+        s.git("add", ".")
+        s.write("pay.js", pay)
+        s.sent_back("pay.js: Stripe live key", "big.js")
+        s.write("launchkit.yml", config + "    allowlist:\n      - path: pay.js\n")
+        s.told("now hides", "pay.js: Stripe live key")
+
+    # Every way a key can reach a commit counts as a change, also when the app
+    # is a folder of a repository or a linked worktree.
+    s = Session(folder, __gitignore=".env\n.nuxt/\n*.local.json\n", dist___app__js="let a = 1\n")
+    s.git("init", "-q")
+    s.git("add", "-f", ".")
+    s.git("commit", "-qm", "shop")
+    s.git("worktree", "add", "-q", "../linked")
+    whole, part = s.root, s.root / "apps/web"
+    for root in (whole, part, whole.parent / "linked"):
+        s.root = root
+        s.env["CLAUDE_PROJECT_DIR"] = str(root)
+        s.id += "-again"
+        s.write("package.json", '{"name": "shop", "version": "1.0.0"}\n')
+        s.write("index.html", "<html><head><title>Shop</title></head></html>\n")
+        s.write("old.js", f'const old = "{key(b"old")}"\n')
+        s.write(".env", f'STRIPE_SECRET_KEY={key(b"new")}\n')
+        s.write(".claude/settings.json", "{}")
+        assert s.start() is None
+        # Not these: git ignores them, and no scan reads them.
+        s.write(".nuxt/server.js", pay)
+        s.write(".claude/settings.local.json", "{}\n")
+        assert s.stop() is None
+        s.git("add", "-f", ".env")
+        s.sent_back(".env: Stripe live key", "old.js: Stripe live key")
+        s.git("rm", "-q", "--cached", ".env")
+        assert s.stop() is None
+        s.write(".claude/settings.json", json.dumps({"env": {"STRIPE": key(b"new")}}))
+        s.sent_back(".claude/settings.json: Stripe live key")
+        s.write(".claude/settings.json", "{}")
+        assert s.stop() is None
+    s.root = whole
+    s.env["CLAUDE_PROJECT_DIR"] = str(whole)
+    assert s.start() is None
+    s.write("dist/app.js", pay)
+    s.sent_back("dist/app.js: Stripe live key")
+
+    # An app that loses the file it is known by, and gets it back.
+    s = Session(folder, a__js=debug)
+    for name in ("package.json", "index.html"):
+        (s.root / name).rename(s.root / (name + ".bak"))
+    s.write("pay.js", pay)
+    s.sent_back("pay.js: Stripe live key")
+    (s.root / "pay.js").unlink()
+    s.stop()
+    for name in ("package.json", "index.html"):
+        (s.root / (name + ".bak")).rename(s.root / name)
+    assert s.stop() is None
 
     # What cannot be checked never holds the agent back.
     s = Session(folder, launchkit__yml=config)
@@ -205,6 +291,34 @@ with TemporaryDirectory() as folder:
         s.launchkit("review", ".", "--only", "seo_meta", "--history-dir", folder, expected=1)
         assert asked, "the site would have heard a request"
         site.shutdown()
+
+    # Nor a name server or the npm registry.
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as names:
+        names.bind(("127.0.0.1", 0))
+        names.setblocking(False)
+
+        def looked_up():
+            try:
+                return names.recv(512)
+            except BlockingIOError:
+                return None
+
+        mail = "projectName: shop\nstack: static\nchecks:\n  emailAuth:\n    enabled: true\n    domain: shop.example\n"
+        s = Session(folder, launchkit__yml=mail)
+        s.write("package-lock.json", '{"name": "shop", "lockfileVersion": 3, "packages": {}}\n')
+        s.write("bin/npm", '#!/bin/sh\necho "$@" >> "$0-ran"\n')
+        (s.root / "bin/npm").chmod(0o755)
+        s.env["LAUNCHKIT_DNS_SERVER"] = f"127.0.0.1:{names.getsockname()[1]}"
+        s.env["PATH"] = os.pathsep.join([str(s.root / "bin"), s.env["PATH"]])
+        s.id += "-names"
+        assert s.start() is None
+        s.write("b.js", debug)
+        s.sent_back("b.js: console.log")
+        audited = s.root / "bin/npm-ran"
+        assert not looked_up() and not audited.exists()
+        s.launchkit("review", ".", "--only", "email_auth,vulnerability", "--history-dir", folder, expected=None)
+        assert looked_up(), "the name server would have heard a question"
+        assert os.name == "nt" or audited.exists(), "npm would have run"
 
     # Setting it up keeps the user's settings, and so does taking it out.
     settings = s.root / ".claude/settings.json"
