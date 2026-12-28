@@ -129,7 +129,8 @@ launchkit completion fish > ~/.config/fish/completions/launchkit.fish
 
 | Platform | Status |
 | --- | --- |
-| macOS (`arm64`, `x86_64`) | Tested, prebuilt releases |
+| macOS (`arm64`) | Tested, prebuilt releases |
+| macOS (`x86_64`) | Prebuilt releases, not yet tested on an Intel Mac |
 | Linux (`x86_64`, `arm64`) | Tested, prebuilt releases |
 | Windows (`x86_64`) | Built in CI (experimental) |
 

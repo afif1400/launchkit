@@ -17,8 +17,10 @@ modify_path=true
 say() { printf 'launchkit: %s\n' "$*" >&2; }
 die() { say "$*"; exit 1; }
 
+# GitHub's file host has several addresses. curl spends at most half the connect
+# limit on one that does not answer, then tries the next.
 fetch() {
-    curl -fsSL --retry 3 -o "$work/$1" "https://github.com/$REPO/releases/download/$tag/$1" < /dev/null \
+    curl -fsSL --connect-timeout 10 --retry 3 -o "$work/$1" "https://github.com/$REPO/releases/download/$tag/$1" < /dev/null \
         || die "could not download $1 from $tag"
 }
 
@@ -54,7 +56,7 @@ detect_asset() {
 # GitHub redirects /releases/latest to the newest release's page. Unlike its
 # API, that has no hourly limit per IP address.
 latest_tag() {
-    url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" < /dev/null) || true
+    url=$(curl -fsSLI --connect-timeout 10 -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" < /dev/null) || true
     case "$url" in
         */releases/tag/*) printf '%s' "${url##*/}" ;;
     esac
