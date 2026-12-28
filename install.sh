@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install Launchkit from the newest GitHub release:
-#   curl -fsSL https://raw.githubusercontent.com/afif1400/launchkit/master/install.sh | bash
+#   curl -fsSL https://launchkit.afifish.dev/install.sh | bash
 # Options (after `bash -s --`):
 #   --version TAG    install this release tag instead of the newest one
 #   --prefix DIR     install under DIR (default: ~/.local)

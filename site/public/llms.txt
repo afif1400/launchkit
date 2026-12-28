@@ -4,7 +4,7 @@
 
 ## Install
 
-- macOS and Linux installer: `curl -fsSL https://raw.githubusercontent.com/afif1400/launchkit/master/install.sh | bash`
+- macOS and Linux installer: `curl -fsSL https://launchkit.afifish.dev/install.sh | bash`
 - Source build (Rust 1.87+): `cargo build --release --locked`
 - Agent skill: `launchkit skill` or `npx skills add afif1400/launchkit --skill launch-review`
 
