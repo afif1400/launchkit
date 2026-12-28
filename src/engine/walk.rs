@@ -56,6 +56,11 @@ fn load_tracked_upto(root: &Path, max_bytes: u64) -> Option<Paths> {
         .map(Paths::from_nul_list)
 }
 
+/// Whether a directory of this name holds installed packages or build output.
+pub fn is_generated_dir(name: &[u8]) -> bool {
+    one_of(name, DEPENDENCY_DIRS) || one_of(name, TOOLCHAIN_DIRS)
+}
+
 fn one_of(name: &[u8], set: &[&str]) -> bool {
     set.iter().any(|s| s.as_bytes() == name)
 }
@@ -180,10 +185,7 @@ impl Policy<'_> {
     fn skips_dir(&self, full: &Path, shipped: bool) -> bool {
         let rel = self.rel(full);
         let name = base(&rel);
-        if one_of(name, DEPENDENCY_DIRS)
-            || one_of(name, TOOLCHAIN_DIRS)
-            || is_cms_core_dir(full, &rel)
-        {
+        if is_generated_dir(name) || is_cms_core_dir(full, &rel) {
             return true;
         }
         if shipped && (one_of(name, TEST_DIRS) || is_cms_extension_dir(&rel)) {

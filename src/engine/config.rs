@@ -237,23 +237,25 @@ pub fn render_notes(notes: &[String]) -> String {
 /// Go's `config.Load`: reads, decodes, defaults and validates
 /// `<root>/launchkit.yml`.
 pub fn load(root: &Path) -> Result<LaunchkitConfig, LoadError> {
+    load_bytes(&read(root)?)
+}
+
+/// The bytes of `<root>/launchkit.yml`.
+pub fn read(root: &Path) -> Result<Vec<u8>, LoadError> {
     let path = config_path(root);
-    let data = match fsutil::read_file(&path, MAX_CONFIG_BYTES) {
-        Ok(data) => data,
-        Err(ReadError::NotFound) => {
-            return Err(LoadError::Failed(format!(
-                "launchkit.yml not found in {}",
-                root.display()
-            )))
-        }
+    match fsutil::read_file(&path, MAX_CONFIG_BYTES) {
+        Ok(data) => Ok(data),
+        Err(ReadError::NotFound) => Err(LoadError::Failed(format!(
+            "launchkit.yml not found in {}",
+            root.display()
+        ))),
         Err(ReadError::Failed(msg)) => {
             if std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {
                 return Err(LoadError::Failed("launchkit.yml is a symlink, which Launchkit does not follow; replace it with a real file (copy the target into the project root)".into()));
             }
-            return Err(LoadError::Failed(format!("failed to read config: {msg}")));
+            Err(LoadError::Failed(format!("failed to read config: {msg}")))
         }
-    };
-    load_bytes(&data)
+    }
 }
 
 fn load_bytes(data: &[u8]) -> Result<LaunchkitConfig, LoadError> {

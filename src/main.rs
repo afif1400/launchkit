@@ -13,6 +13,7 @@ use std::{
 };
 
 mod engine;
+mod hook;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -87,6 +88,16 @@ struct Check {
     live_probe: Option<String>,
 }
 impl Check {
+    /// 2 for an error, 1 for a warning, 0 when there is nothing to fix.
+    fn level(&self) -> i32 {
+        if self.skipped || self.passed {
+            0
+        } else if self.severity == "error" {
+            2
+        } else {
+            1
+        }
+    }
     fn added_findings<'a>(&'a self, old: &'a Check) -> impl Iterator<Item = &'a String> {
         // A legacy warning carries no identities. Keep the check-level gate for it.
         let comparable = old.passed || old.inconclusive || !old.finding_ids.is_empty();
@@ -127,19 +138,10 @@ fn regression_code(scan: &Scan, baseline: &Scan, scan_code: i32) -> i32 {
     let mut code = 0;
     for check in &scan.checks {
         let old = previous.remove(check.id.as_str());
-        let level = |c: &Check| -> i32 {
-            if c.skipped || c.passed {
-                0
-            } else if c.severity == "error" {
-                2
-            } else {
-                1
-            }
-        };
-        if level(check) > old.map(level).unwrap_or(0)
+        if check.level() > old.map_or(0, Check::level)
             || old.is_some_and(|c| check.added_findings(c).next().is_some())
         {
-            code = code.max(level(check));
+            code = code.max(check.level());
         }
         if old.is_some_and(|c| !c.skipped && !c.inconclusive)
             && (check.skipped || check.inconclusive)
@@ -632,7 +634,7 @@ fn local_history(dir: &Path) -> Result<()> {
 fn run(args: Vec<OsString>) -> Result<i32> {
     match args.first().and_then(|v| v.to_str()) {
         None | Some("--help" | "-h" | "help") if args.len() <= 1 => {
-            println!("Launchkit · launch readiness\n\n  init              Configure checks\n  skill             Install the project agent skill\n  checks            List checks and integrations\n  scan              Run checks in the terminal or CI\n  review [project]   Save a local HTML and JSON report (see review --help)\n  runs [directory]   List local reports, newest first\n  ignore / unignore  Manage check selection\n  completion         Generate shell completions\n  version            Print the version\n\nStart with 'launchkit review . --open' in your app's folder.\nRun 'launchkit help <command>' for a command's options.");
+            println!("Launchkit · launch readiness\n\n  init              Configure checks\n  skill             Install the project agent skill\n  hook              Check a coding agent's changes before it can finish\n  checks            List checks and integrations\n  scan              Run checks in the terminal or CI\n  review [project]   Save a local HTML and JSON report (see review --help)\n  runs [directory]   List local reports, newest first\n  ignore / unignore  Manage check selection\n  completion         Generate shell completions\n  version            Print the version\n\nStart with 'launchkit review . --open' in your app's folder.\nRun 'launchkit help <command>' for a command's options.");
             Ok(0)
         }
         Some("help") if args.len() == 2 => run(vec![args[1].clone(), "--help".into()]),
@@ -646,6 +648,7 @@ fn run(args: Vec<OsString>) -> Result<i32> {
             }
             Ok(0)
         }
+        Some("hook") => hook::command(&args[1..]),
         Some("runs") if wants_help(&args) => {
             println!("List this project's saved reports, newest first.\n\nUsage: launchkit runs [directory]\n\n  [directory]  A --history-dir used with review (default: this project's own)");
             Ok(0)

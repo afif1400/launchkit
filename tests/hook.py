@@ -1,0 +1,236 @@
+"""Run `launchkit hook` the way Claude Code does, on a disposable application."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import hashlib
+import json
+import os
+from pathlib import Path
+from subprocess import run
+from tempfile import TemporaryDirectory
+from threading import Thread
+
+binary = Path(__file__).resolve().parents[1] / "target/release/launchkit"
+if os.name == "nt":
+    binary = binary.with_suffix(".exe")
+
+
+def key(seed):
+    return "sk_" + "live_" + hashlib.sha256(seed).hexdigest()[:40]
+
+
+class Session:
+    """One Claude Code session in its own copy of a small shop."""
+
+    count = 0
+
+    def __init__(self, folder, **files):
+        Session.count += 1
+        self.id = f"{os.getpid()}-{Session.count}"
+        self.root = Path(folder) / f"shop-{Session.count}"
+        self.root.mkdir()
+        self.env = {**os.environ, "HOME": folder, "XDG_DATA_HOME": folder, "CLAUDE_PROJECT_DIR": str(self.root)}
+        self.write("package.json", '{"name": "shop", "version": "1.0.0"}\n')
+        self.write("index.html", "<html><head><title>Shop</title></head></html>\n")
+        for name, text in files.items():
+            self.write(name.replace("__", "."), text)
+        assert self.start() is None
+
+    def write(self, name, text):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def launchkit(self, *args, stdin=None, expected=0):
+        done = run([binary, *args], cwd=self.root, env=self.env, input=stdin, text=True, capture_output=True, encoding="utf-8")
+        assert done.returncode == expected, (args, done)
+        return done.stdout
+
+    def event(self, name, **fields):
+        fields = {"session_id": self.id, "cwd": str(self.root), "background_tasks": [], **fields}
+        out = self.launchkit("hook", name, stdin=json.dumps(fields))
+        for seed in (b"old", b"new"):
+            assert key(seed) not in out, "a key was printed"
+        assert "sha256:" not in out, out
+        return json.loads(out) if out else None
+
+    def start(self, source="startup"):
+        return self.event("start", source=source)
+
+    def stop(self, **fields):
+        return self.event("stop", **fields)
+
+    def sent_back(self, *parts):
+        answer = self.stop()
+        assert answer and answer.keys() == {"decision", "reason"} and answer["decision"] == "block", answer
+        for part in parts:
+            assert part in answer["reason"], (part, answer["reason"])
+        return answer["reason"]
+
+    def told(self, *parts):
+        answer = self.stop()
+        assert answer and answer.keys() == {"systemMessage"}, answer
+        for part in parts:
+            assert part in answer["systemMessage"], (part, answer["systemMessage"])
+        return answer["systemMessage"]
+
+
+pay = f'const stripe = "{key(b"new")}"\n'
+debug = "console.log(1)\n"
+
+with TemporaryDirectory() as folder:
+    # A question changes no file, so nothing is said, even with an old key.
+    s = Session(folder, old__js=f'const old = "{key(b"old")}"\n')
+    assert s.stop() is None
+
+    # The old key is told once, with the first change.
+    s.write("a.js", "let a = 1\n")
+    reason = s.sent_back("old.js: Stripe live key", "Tell the user", "Your next reply")
+    assert "new problem" not in reason and "Also" not in reason, reason
+    assert s.stop() is None
+    s.write("a.js", "let a = 2\n")
+    assert s.stop() is None
+
+    # An agent that has warned the user is not sent back to say it again.
+    for answer, warned in [
+        ("Done.\n1. **Replace your Stripe key:** it is written in `old.js:1`.", True),
+        ("**Your key is written in `old.js`.** Roll it in the Stripe dashboard.", True),
+        ("I edited old.js to use your Stripe key.", False),
+        ("Replace the key in `other.js`.", False),
+    ]:
+        s = Session(folder, old__js=f'const old = "{key(b"old")}"\n')
+        s.write("a.js", "let a = 1\n")
+        assert (s.stop(last_assistant_message=answer) is None) == warned, answer
+        s.write("a.js", "let a = 2\n")
+        assert s.stop() is None
+
+    # A new key is sent back until it is gone. A session that starts again
+    # when Claude Code compacts it does not make the key an old one.
+    s = Session(folder)
+    s.write("src/pay.js", pay)
+    assert s.start("compact") is None
+    assert s.stop(background_tasks=[{"id": "1", "type": "subagent", "status": "running"}]) is None
+    reason = s.sent_back("1 new problem", "New: src/pay.js: Stripe live key", "src/pay.js:1", "check 1 of 3")
+    assert "favicon" not in reason, reason
+    s.write("src/pay.js", "const stripe = process.env.STRIPE_SECRET_KEY\n")
+    assert "src/pay.js: Stripe" not in json.dumps(s.stop() or "")
+
+    # Never more than 3 times; then the user hears what is left, once.
+    s = Session(folder, a__js=debug)
+    for n in range(1, 4):
+        s.write("b.js", debug * n)
+        s.sent_back("b.js: console.log", f"check {n} of 3")
+    s.write("b.js", debug * 4)
+    s.told("Not ready", "1 new problem", "b.js: console.log")
+    assert s.stop() is None
+    s.write("c.js", "let c = 1\n")
+    assert s.stop() is None
+    s.write("c.js", debug)
+    s.sent_back("New: c.js: console.log\n", "check 1 of 3")
+    # Sent back and changed nothing: that was the agent's answer.
+    s.told("Not ready", "c.js: console.log")
+
+    # Two sessions of one app do not share what they saw.
+    first = s.id
+    s.id += "-other"
+    s.write("d.js", debug)
+    assert s.start() is None
+    s.write("d.js", debug + "\n")
+    assert s.stop() is None
+    s.id = first
+    s.sent_back("New: d.js: console.log\n")
+
+    # Hiding a finding is allowed, and the user is told.
+    config = "projectName: shop\nstack: static\nchecks:\n  secrets:\n    enabled: true\n"
+    s = Session(folder, launchkit__yml=config)
+    s.write("pay.js", pay)
+    s.write("launchkit.yml", config + "    allowlist:\n      - path: pay.js\n")
+    s.told("launchkit.yml was changed and now hides", "pay.js: Stripe live key")
+    s = Session(folder, launchkit__yml=config, a__js=debug)
+    s.write("launchkit.yml", config + "ignore: [debug_statements]\n")
+    s.told("now hides", "a.js: console.log")
+
+    # So is a check that can no longer give a verdict.
+    s = Session(folder)
+    s.write("big.js", "let a = 1\n" * 60_000)
+    s.told("could be checked before and not now", "Debug scan incomplete")
+
+    # What cannot be checked never holds the agent back.
+    s = Session(folder, launchkit__yml=config)
+    s.write("pay.js", pay)
+    s.write("launchkit.yml", "stack: [\n")
+    s.told("could not check this project", "launchkit.yml")
+    s.write("launchkit.yml", config)
+    s.sent_back("pay.js: Stripe live key")
+
+    # Installed in the middle of a session: from now on.
+    s = Session(folder)
+    s.id += "-late"
+    s.write("pay.js", pay)
+    assert s.stop() is None
+    s.write("b.js", debug)
+    s.sent_back("b.js: console.log", "pay.js: Stripe live key", "before your changes")
+
+    # An app that did not exist yet.
+    s = Session(folder)
+    s.id += "-empty"
+    for path in s.root.iterdir():
+        path.unlink()
+    assert s.start() is None
+    s.write("package.json", '{"dependencies": {"next": "15.1.0"}}\n')
+    s.write("pay.js", pay)
+    s.sent_back("pay.js: Stripe live key")
+
+    # It asks no site, even when one is configured.
+    asked = []
+
+    class Site(BaseHTTPRequestHandler):
+        def do_GET(self):
+            asked.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+        do_HEAD = do_GET
+
+        def log_message(self, *args):
+            pass
+
+    with HTTPServer(("127.0.0.1", 0), Site) as site:
+        Thread(target=site.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{site.server_port}"
+        live = f"projectName: shop\nstack: static\nurls:\n  production: {url}\n"
+        s = Session(folder, launchkit__yml=live, robots__txt="User-agent: *\n")
+        s.write("index.html", f'<html><head><meta property="og:image" content="{url}/og.png"></head></html>\n')
+        s.write("b.js", debug)
+        s.sent_back("b.js: console.log")
+        assert not asked, asked
+        s.launchkit("review", ".", "--only", "seo_meta", "--history-dir", folder, expected=1)
+        assert asked, "the site would have heard a request"
+        site.shutdown()
+
+    # Setting it up keeps the user's settings, and so does taking it out.
+    settings = s.root / ".claude/settings.json"
+    for text in (None, '{\n    "permissions": {"allow": ["Read"]},\n    "hooks": {"Stop": []}\n}', '{"model":"opus"}\n'):
+        if text:
+            s.write(".claude/settings.json", text)
+        assert "Added the check" in s.launchkit("hook", "install")
+        with_hook = settings.read_text()
+        hooks = json.loads(with_hook)["hooks"]
+        assert [hooks[e][-1]["hooks"][0]["command"] for e in ("SessionStart", "Stop")] == ["launchkit hook start", "launchkit hook stop"]
+        if text:
+            before = json.loads(text)
+            before.pop("hooks", None)
+            assert before.items() <= json.loads(with_hook).items()
+        assert "already" in s.launchkit("hook", "install")
+        assert settings.read_text() == with_hook
+        assert "Removed" in s.launchkit("hook", "remove")
+        assert "not in" in s.launchkit("hook", "remove")
+        if text is None:
+            assert not settings.parent.exists()
+        elif "hooks" not in text:
+            assert settings.read_text() == text
+    s.write(".claude/settings.json", "{ // mine\n}")
+    s.launchkit("hook", "install", expected=64)
+    assert settings.read_text() == "{ // mine\n}"
+    s.launchkit("hook", "what", expected=64)
+    assert "Usage: launchkit hook install" in s.launchkit("hook", "--help")
+
+print("Verified the agent hook: what is new, old, hidden, unchecked and undone.")

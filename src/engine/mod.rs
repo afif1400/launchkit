@@ -31,6 +31,9 @@ mod text;
 mod walk;
 pub mod yaml;
 
+pub use ignore::write_file;
+pub use walk::is_generated_dir;
+
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::PathBuf;
@@ -487,6 +490,21 @@ pub fn scan_command(
     }
 }
 
+/// A JSON scan of the current directory's files with `config`. It never goes
+/// online: no site, no DNS, and no dependency audit.
+pub fn local_scan(config: &[u8], stdout: &mut dyn Write, stderr: &mut dyn Write) -> u8 {
+    http::OFFLINE.store(true, Ordering::Relaxed);
+    let args = [
+        "--ci",
+        "--format",
+        "json",
+        "--skip",
+        "vulnerability,email_auth",
+    ]
+    .map(OsString::from);
+    scan_command(&args, Some(config), stdout, stderr, false)
+}
+
 fn scan(
     args: &[OsString],
     detected: Option<&[u8]>,
@@ -530,7 +548,7 @@ fn scan(
     ]
     .concat();
     cancel::watch();
-    let cfg = match config::load_for_scan(&root, detected, args.ci, &flag_renamed) {
+    let mut cfg = match config::load_for_scan(&root, detected, args.ci, &flag_renamed) {
         Ok(cfg) => cfg,
         Err(exit) => {
             let _ = stderr.write_all(exit.stderr.as_bytes());
@@ -544,6 +562,9 @@ fn scan(
         ));
     }
     let _ = stderr.write_all(config::render_notes(&cfg.notes).as_bytes());
+    if http::OFFLINE.load(Ordering::Relaxed) {
+        cfg.urls = Default::default();
+    }
 
     let seo_default = !cfg.urls.production.is_empty()
         || !cfg.urls.staging.is_empty()

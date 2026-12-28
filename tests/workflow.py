@@ -31,7 +31,7 @@ with TemporaryDirectory() as temporary:
     for skills in (".agents", ".claude"):
         assert (root / skills / "skills/launch-review/SKILL.md").is_file()
     assert invoke("version", expected={0}) == invoke("--version", expected={0})
-    for command in ("init", "skill", "checks", "scan", "review", "runs", "ignore", "unignore", "completion", "version"):
+    for command in ("init", "skill", "hook", "checks", "scan", "review", "runs", "ignore", "unignore", "completion", "version"):
         usage = invoke("help", command, expected={0})
         assert "Usage:" in usage and command in usage, (command, usage)
     invoke("help", "unknown", expected={64})
