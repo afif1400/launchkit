@@ -2,8 +2,7 @@ import { CopyButton } from "@/components/micro/copy-button";
 import { useSiteSound } from "@/components/site/SiteProviders";
 import { cn } from "@/lib/utils";
 
-export const INSTALL_COMMAND =
-  "curl -fsSL https://raw.githubusercontent.com/afif1400/launchkit/master/install.sh | bash";
+export const INSTALL_COMMAND = "curl -fsSL https://launchkit.afifish.dev/install.sh | bash";
 
 export function InstallBar({ className }: { className?: string }) {
   const { enabled: soundEnabled } = useSiteSound();

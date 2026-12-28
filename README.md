@@ -24,7 +24,7 @@ Run one command — or ask your coding agent — before your first share and aft
 On macOS (Apple Silicon or Intel) and Linux (`x86_64` or `arm64`):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/afif1400/launchkit/master/install.sh | bash
+curl -fsSL https://launchkit.afifish.dev/install.sh | bash
 ```
 
 This downloads the latest GitHub release, verifies `SHA256SUMS`, installs `launchkit` to `~/.local/bin`, and adds it to your `PATH`. Pass `-s -- --uninstall` to remove it. See [install.sh](install.sh) for `--version`, `--prefix`, and `--no-modify-path`.
