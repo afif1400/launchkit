@@ -7,11 +7,12 @@ import {
   FileDiff,
   ShieldCheck,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BentoSection } from "@/components/site/BentoSection";
 import { CatalogExplorer } from "@/components/site/CatalogExplorer";
 import { CodeCard } from "@/components/site/CodeCard";
 import { InstallBar } from "@/components/site/InstallBar";
+import { LaunchFilm } from "@/components/site/LaunchFilm";
 import { ReportWorkbench } from "@/components/site/ReportWorkbench";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -368,6 +369,11 @@ function HeroShowcase() {
 export function HomePage() {
   const { enabled: soundEnabled } = useSiteSound();
 
+  // Links such as /#film arrive before React has drawn the section they point to.
+  useEffect(() => {
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, []);
+
   return (
     <div id="top" className="min-h-screen bg-background text-foreground">
       <SiteHeader />
@@ -415,6 +421,8 @@ export function HomePage() {
             <HeroShowcase />
           </div>
         </section>
+
+        <LaunchFilm />
 
         {/* Interactive Release Report */}
         <section
