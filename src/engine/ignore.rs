@@ -1,5 +1,5 @@
 //! `ignore` and `unignore`: edit the ignore list, or the secrets
-//! allowlist, in preflight.yml. An edit rewrites only the text of the
+//! allowlist, in launchkit.yml. An edit rewrites only the text of the
 //! entries it adds, respells or removes, so comments, blank lines,
 //! indentation and line endings elsewhere keep their bytes. The edited
 //! text is parsed again and must hold exactly the intended change, or
@@ -53,7 +53,7 @@ enum Shape {
     Alias(usize),
 }
 
-/// A node of preflight.yml and the byte range of its text. Two nodes are
+/// A node of launchkit.yml and the byte range of its text. Two nodes are
 /// equal when their content is, wherever it sits.
 #[derive(Clone, Debug)]
 struct Node {
@@ -143,7 +143,7 @@ impl Node {
     }
 }
 
-/// preflight.yml as text and as a node tree.
+/// launchkit.yml as text and as a node tree.
 struct Doc {
     path: PathBuf,
     /// The file's text after any byte order mark, which `bom` keeps.
@@ -1059,7 +1059,7 @@ fn double_quoted(value: &str) -> String {
 }
 
 /// Writes `data` to `path` without following a symlink there: a cloned
-/// project can plant `preflight.yml -> ~/.bashrc`. The data goes to a
+/// project can plant `launchkit.yml -> ~/.bashrc`. The data goes to a
 /// temporary file in the same directory that is renamed into place, so a
 /// crash never leaves half a file. An existing file keeps its permissions;
 /// a new one gets 0644.

@@ -1,5 +1,5 @@
 //! Where a project keeps the file that holds its site's `<head>`. Finding
-//! one is what turns the SEO checks on when preflight.yml does not.
+//! one is what turns the SEO checks on when launchkit.yml does not.
 
 use std::ffi::OsString;
 use std::fs;

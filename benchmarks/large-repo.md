@@ -18,13 +18,13 @@ The counts describe scanner findings and do not classify them as defects in Vite
 
 ## Reproduce
 
-Build with `make build` and save the absolute path to `target/release/launchkit-engine`. Clone [Vite at the measured revision](https://github.com/vitejs/vite/tree/814120f2ad387ca3d1e16c7dd403b04ca4b97f75) into a temporary directory. Place the following `preflight.yml` in both the root and `packages/vite` of that copy:
+Build with `make build` and save the absolute path to `target/release/launchkit`. Clone [Vite at the measured revision](https://github.com/vitejs/vite/tree/814120f2ad387ca3d1e16c7dd403b04ca4b97f75) into a temporary directory. Place the following `launchkit.yml` in both the root and `packages/vite` of that copy:
 
 ```yaml
 projectName: vite
 stack: static
 ```
 
-Run `launchkit-engine scan --ci --only debug_statements --format json` from each directory. No project install is needed. The findings give exit 1 in both scopes.
+Run `launchkit scan --ci --only debug_statements --format json` from each directory. No project install is needed. The findings give exit 1 in both scopes, with the counts in the table above. The times and memory in the table come from the earlier Go engine.
 
 The CLI workflow test in `make test` creates two nested applications, plants a statement at the 500 KiB boundary and one a byte beyond it, and rescans a sibling application. It also checks two declared services against a source file above 2 MiB and an unreadable manifest, and verifies the secret report identifies an excluded lockfile. The separate 2.89 MB reproduction returned exit 0 before the change and an inconclusive warning (exit 1) afterward.

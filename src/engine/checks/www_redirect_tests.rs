@@ -51,8 +51,8 @@ fn names_with_no_www_counterpart_are_skipped_without_a_request() {
         ("http://localhost:3000", "Skipped for local URL"),
         ("https://myapp.test", "Skipped for local URL"),
         (
-            "https://app.preflight.sh",
-            "Skipped for subdomain app.preflight.sh",
+            "https://app.example.com",
+            "Skipped for subdomain app.example.com",
         ),
         ("https://10.0.0.1", "Skipped for IP address 10.0.0.1"),
         ("https://[fd00::1]:8443", "Skipped for IP address fd00::1"),

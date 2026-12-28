@@ -333,7 +333,7 @@ const LAYOUT_TEMPLATES: [&str; 24] = [
     "src/pages/_document.js",
 ];
 
-/// The layout preflight.yml names under seoMeta, or empty.
+/// The layout launchkit.yml names under seoMeta, or empty.
 pub(super) fn main_layout<'a>(ctx: &Context<'a>) -> &'a [u8] {
     match &ctx.config.checks.seo_meta {
         DefaultOn::Absent => b"",
@@ -341,7 +341,7 @@ pub(super) fn main_layout<'a>(ctx: &Context<'a>) -> &'a [u8] {
     }
 }
 
-/// A file named in preflight.yml, read only if it is a regular file inside
+/// A file named in launchkit.yml, read only if it is a regular file inside
 /// the project.
 pub(super) fn read_project_file(root: &Path, rel: &[u8]) -> Option<Vec<u8>> {
     let file = open_regular_file_in(root, rel).ok()?;

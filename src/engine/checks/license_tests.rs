@@ -3,7 +3,7 @@
 
 use super::license::{absolute, run};
 use super::{CheckResult, Context};
-use crate::engine::config::PreflightConfig;
+use crate::engine::config::LaunchkitConfig;
 use crate::engine::walk::Tracked;
 use crate::engine::GoString;
 use std::path::{Path, PathBuf};
@@ -32,7 +32,7 @@ fn write_fixture(root: &Path, rel: &str, body: &str) {
 fn license(root: &Path) -> CheckResult {
     run(&Context {
         root,
-        config: &PreflightConfig::default(),
+        config: &LaunchkitConfig::default(),
         tracked: Tracked::default(),
     })
 }

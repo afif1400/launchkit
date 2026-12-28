@@ -10,7 +10,7 @@ fn project(body: &str) -> tempfile::TempDir {
     dir
 }
 
-fn load_body(body: &str) -> Result<PreflightConfig, LoadError> {
+fn load_body(body: &str) -> Result<LaunchkitConfig, LoadError> {
     load(project(body).path())
 }
 
@@ -379,7 +379,7 @@ fn decodes_valid_full() {
     let body = base_case("valid_full");
     assert_eq!(
         load_body(&body).unwrap(),
-        PreflightConfig {
+        LaunchkitConfig {
             project_name: s("shop"),
             stack: s("next"),
             urls: UrlConfig {
@@ -434,7 +434,7 @@ fn decodes_defaults_applied() {
     let body = base_case("defaults_applied");
     assert_eq!(
         load_body(&body).unwrap(),
-        PreflightConfig {
+        LaunchkitConfig {
             project_name: s("demo"),
             stack: s("unknown"),
             urls: UrlConfig {
@@ -449,7 +449,7 @@ fn decodes_defaults_applied() {
                 health_endpoint: DefaultOn::Enabled(HealthEndpointConfig { path: s("/health") }),
                 ..ChecksConfig::default()
             },
-            ..PreflightConfig::default()
+            ..LaunchkitConfig::default()
         }
     );
 }
@@ -505,7 +505,7 @@ fn decodes_merge_keys() {
     .unwrap();
     assert_eq!(
         cfg,
-        PreflightConfig {
+        LaunchkitConfig {
             stack: s("unknown"),
             services: BTreeMap::from([
                 (s("sentry"), ServiceConfig { declared: true }),
@@ -520,7 +520,7 @@ fn decodes_merge_keys() {
                 }),
                 ..ChecksConfig::default()
             },
-            ..PreflightConfig::default()
+            ..LaunchkitConfig::default()
         }
     );
 }

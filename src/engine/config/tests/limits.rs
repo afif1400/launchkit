@@ -327,7 +327,7 @@ fn alias_uses_cost_the_same_whatever_the_value_size() {
 #[test]
 #[ignore]
 fn load_config_dir_from_env() {
-    let dir = std::env::var_os("PREFLIGHT_CONFIG_DIR").expect("set PREFLIGHT_CONFIG_DIR");
+    let dir = std::env::var_os("LAUNCHKIT_CONFIG_DIR").expect("set LAUNCHKIT_CONFIG_DIR");
     let stderr = match load_for_scan(Path::new(&dir), None, true, &[]) {
         Ok(cfg) => render_notes(&cfg.notes),
         Err(exit) => exit.stderr,
@@ -904,12 +904,12 @@ fn hostile_inputs_stay_within_limits() {
         .map(|(name, _)| {
             (
                 name.to_string(),
-                "PREFLIGHT_HOSTILE_SHAPE",
+                "LAUNCHKIT_HOSTILE_SHAPE",
                 name.to_string(),
             )
         })
         .collect();
-    if let Ok(dirs) = std::env::var("PREFLIGHT_HOSTILE_DIRS") {
+    if let Ok(dirs) = std::env::var("LAUNCHKIT_HOSTILE_DIRS") {
         for dir in dirs.split(':') {
             let mut files: Vec<PathBuf> = fs::read_dir(dir)
                 .unwrap()
@@ -923,14 +923,14 @@ fn hostile_inputs_stay_within_limits() {
             files.sort();
             runs.extend(files.into_iter().map(|file| {
                 let file = file.display().to_string();
-                (file.clone(), "PREFLIGHT_HOSTILE_FILE", file)
+                (file.clone(), "LAUNCHKIT_HOSTILE_FILE", file)
             }));
         }
     }
     let mut failures = Vec::new();
     for (name, var, value) in runs {
         let scaled = match var {
-            "PREFLIGHT_HOSTILE_SHAPE" => run_child("hostile_shape_scales_linearly", var, &value),
+            "LAUNCHKIT_HOSTILE_SHAPE" => run_child("hostile_shape_scales_linearly", var, &value),
             _ => Ok(String::new()),
         };
         let limits = run_child("hostile_input", var, &value);
@@ -987,7 +987,7 @@ const TIMER_NOISE: Duration = Duration::from_millis(20);
 #[test]
 #[ignore]
 fn hostile_shape_scales_linearly() {
-    let name = std::env::var("PREFLIGHT_HOSTILE_SHAPE").unwrap();
+    let name = std::env::var("LAUNCHKIT_HOSTILE_SHAPE").unwrap();
     let shape = HOSTILE.iter().find(|(n, _)| *n == name).unwrap().1;
     let once = fastest_of_3(shape(1 << 20).as_bytes());
     let four = fastest_of_3(shape(4 << 20).as_bytes());
@@ -1001,9 +1001,9 @@ fn hostile_shape_scales_linearly() {
 #[test]
 #[ignore]
 fn hostile_input() {
-    let input = match std::env::var("PREFLIGHT_HOSTILE_SHAPE") {
+    let input = match std::env::var("LAUNCHKIT_HOSTILE_SHAPE") {
         Ok(name) => (HOSTILE.iter().find(|(n, _)| *n == name).unwrap().1)(CAP).into_bytes(),
-        Err(_) => fs::read(std::env::var("PREFLIGHT_HOSTILE_FILE").unwrap()).unwrap(),
+        Err(_) => fs::read(std::env::var("LAUNCHKIT_HOSTILE_FILE").unwrap()).unwrap(),
     };
     assert!(input.len() <= CAP, "{} bytes", input.len());
     let start = Instant::now();

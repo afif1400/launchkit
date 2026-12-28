@@ -456,7 +456,7 @@ mod live {
         ] {
             let r = super::super::ssl::run(&crate::engine::checks::Context {
                 root: std::path::Path::new("."),
-                config: &crate::engine::config::PreflightConfig {
+                config: &crate::engine::config::LaunchkitConfig {
                     urls: crate::engine::config::UrlConfig {
                         production: url.into(),
                         ..Default::default()

@@ -2,7 +2,7 @@ use super::email_auth::{
     judge, lookup_first, mail_domain_candidates, production_host, truncate, Found,
 };
 use super::{CheckResult, Severity};
-use crate::engine::config::{EmailAuthConfig, OptIn, PreflightConfig};
+use crate::engine::config::{EmailAuthConfig, LaunchkitConfig, OptIn};
 use crate::engine::dns::Error;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -15,8 +15,8 @@ const ONE_SPF: &str = "Publish exactly one SPF record, for example: v=spf1 inclu
 const GOOD_SPF: &str = "v=spf1 include:_spf.example.net ~all";
 const GOOD_DMARC: &str = "v=DMARC1; p=reject";
 
-fn config(domain: &str, production: &str) -> PreflightConfig {
-    let mut cfg = PreflightConfig::default();
+fn config(domain: &str, production: &str) -> LaunchkitConfig {
+    let mut cfg = LaunchkitConfig::default();
     cfg.checks.email_auth = OptIn::Enabled(EmailAuthConfig {
         domain: domain.into(),
     });
@@ -27,7 +27,7 @@ fn config(domain: &str, production: &str) -> PreflightConfig {
 /// Runs the check against a fixed table of TXT records, where a name
 /// missing from the table does not exist, and returns the result with the
 /// names asked, sorted.
-fn run_with(cfg: &PreflightConfig, records: &[(&str, &[&[u8]])]) -> (CheckResult, Vec<String>) {
+fn run_with(cfg: &LaunchkitConfig, records: &[(&str, &[&[u8]])]) -> (CheckResult, Vec<String>) {
     let table: HashMap<&str, &[&[u8]]> = records.iter().copied().collect();
     let asked = Mutex::new(Vec::new());
     let result = judge(cfg, &|name: &str| {

@@ -3,7 +3,7 @@
 
 use super::env_parity::{parse_env, run, ScanError};
 use super::{CheckResult, Context};
-use crate::engine::config::{EnvParityConfig, OptIn, PreflightConfig};
+use crate::engine::config::{EnvParityConfig, LaunchkitConfig, OptIn};
 use crate::engine::fsutil::{open_regular_file_in, ReadError};
 use crate::engine::walk::Tracked;
 use crate::engine::GoString;
@@ -36,7 +36,7 @@ fn check(root: &Path, env: &str, example: &str) -> CheckResult {
 }
 
 fn check_bytes(root: &Path, env: &[u8], example: &[u8]) -> CheckResult {
-    let mut config = PreflightConfig::default();
+    let mut config = LaunchkitConfig::default();
     config.checks.env_parity = OptIn::Enabled(EnvParityConfig {
         env_file: GoString::from(env),
         example_file: GoString::from(example),

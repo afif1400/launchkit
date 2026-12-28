@@ -4,7 +4,7 @@
 use super::catalog_services::SERVICES;
 use super::checks::CheckResult;
 use super::checks::{FileCoverage, Severity};
-use super::config::{PreflightConfig, ServiceConfig, UrlConfig};
+use super::config::{LaunchkitConfig, ServiceConfig, UrlConfig};
 use super::page::{Homepages, Page, PageFetch};
 use super::services::{
     manifest_dependencies, EnvPrefix, Evidence, Live, LiveProbe, ServiceEntry, ServiceScan, Shape,
@@ -19,8 +19,8 @@ fn write(root: &Path, rel: &str, body: impl AsRef<[u8]>) {
     std::fs::write(path, body).unwrap();
 }
 
-fn config(stack: &str, declared: &[&str]) -> PreflightConfig {
-    PreflightConfig {
+fn config(stack: &str, declared: &[&str]) -> LaunchkitConfig {
+    LaunchkitConfig {
         stack: stack.into(),
         services: declared
             .iter()

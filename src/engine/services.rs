@@ -1,7 +1,7 @@
 //! The declared-service checks. Most follow one shape (`Shape::Standard`);
 //! its steps run in order and the first hit wins:
 //!
-//! 1. skip when preflight.yml does not declare the service
+//! 1. skip when launchkit.yml does not declare the service
 //! 2. pass when a root env file sets or documents one of its env names
 //! 3. pass when the live homepage shows it
 //! 4. when the code shows it: warn if a fetched homepage did not, else pass
@@ -27,7 +27,7 @@ use serde::Serialize;
 
 use super::catalog_services::SERVICES;
 use super::checks::{CheckResult, FileCoverage, Severity};
-use super::config::PreflightConfig;
+use super::config::LaunchkitConfig;
 use super::fsutil::ReadError;
 use super::page::Homepages;
 use super::text::{go_re, trim_space, CommentRes};
@@ -182,7 +182,7 @@ static COMMENTS: LazyLock<CommentRes> = LazyLock::new(CommentRes::new);
 /// One scan's view of the declared services.
 pub struct ServiceScan<'a> {
     root: &'a Path,
-    config: &'a PreflightConfig,
+    config: &'a LaunchkitConfig,
     tracked: &'a Tracked,
     /// None when the scan fetched no homepage.
     homepages: Option<&'a Homepages>,
@@ -217,7 +217,7 @@ fn source_only(e: &ServiceEntry) -> bool {
 impl<'a> ServiceScan<'a> {
     pub fn new(
         root: &'a Path,
-        config: &'a PreflightConfig,
+        config: &'a LaunchkitConfig,
         tracked: &'a Tracked,
         homepages: Option<&'a Homepages>,
         entries: &'static [ServiceEntry],

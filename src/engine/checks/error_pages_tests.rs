@@ -1,6 +1,6 @@
 use super::error_pages::{self, html_404, is_stock_error_page};
 use super::{favicon, legal_pages, CheckResult, Context, Severity, Site};
-use crate::engine::config::{DefaultOn, PreflightConfig, SeoMetaConfig};
+use crate::engine::config::{DefaultOn, LaunchkitConfig, SeoMetaConfig};
 use crate::engine::http::tests::{reply, serve};
 use crate::engine::http::{Client, TIMEOUT};
 use crate::engine::page::{Homepages, ProbeCache};
@@ -16,7 +16,7 @@ pub(super) type Files = &'static [(&'static str, &'static str)];
 
 pub(super) struct Project {
     pub dir: TempDir,
-    pub config: PreflightConfig,
+    pub config: LaunchkitConfig,
 }
 
 impl Project {
@@ -27,9 +27,9 @@ impl Project {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, body).unwrap();
         }
-        let config = PreflightConfig {
+        let config = LaunchkitConfig {
             stack: stack.into(),
-            ..PreflightConfig::default()
+            ..LaunchkitConfig::default()
         };
         Project { dir, config }
     }
