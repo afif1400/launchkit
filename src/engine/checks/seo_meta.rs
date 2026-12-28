@@ -156,11 +156,15 @@ pub(super) fn rendered_result(
             passed |= i == 0;
         } else {
             parts.push(format!("{name} missing: {}", missing.join(", ")));
-            ids.extend(
-                missing
-                    .iter()
-                    .map(|item| format!("{name} missing:{item}").into()),
-            );
+            ids.extend(missing.iter().map(|item| {
+                // Canonical adds what is wrong with its one tag.
+                let item = if item.starts_with("canonical") {
+                    "canonical"
+                } else {
+                    item
+                };
+                format!("{name} missing:{item}").into()
+            }));
         }
     }
     let shown = if urls.production.is_empty() {
@@ -170,9 +174,7 @@ pub(super) fn rendered_result(
     };
     let mut r = verdict(id, title, passed, &parts.join("; "), &[]);
     r.inconclusive = go_trim_space(&shown.html).is_empty();
-    if !passed {
-        r.finding_ids = ids;
-    }
+    r.finding_ids = ids;
     Some(r)
 }
 

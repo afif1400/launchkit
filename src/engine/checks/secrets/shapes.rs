@@ -42,6 +42,7 @@ const fn rule(pattern: &'static str, label: &'static str, edge: Edge) -> Rule {
 }
 
 const GOOGLE_API_KEY: &str = "Google API key";
+const AWS_SECRET: &str = "AWS Secret Access Key";
 const URL_CREDENTIALS: &str = "Credentials in a URL";
 const URL_CREDENTIALS_RE: &str = r#"\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|mssql|sqlserver|smtps?|s?ftp|ftps|https?)://([^\s:/@'"<>]+):([^\s@/'"<>]+)@([A-Za-z0-9.-]+)"#;
 
@@ -83,7 +84,7 @@ const RULES: &[Rule] = &[
     rule(r"ASIA[0-9A-Z]{16}", "AWS temporary Access Key ID", FIXED),
     rule(
         r#"(?i)aws.{0,20}secret.{0,20}['"][0-9a-zA-Z/+]{40}['"]"#,
-        "AWS Secret Access Key",
+        AWS_SECRET,
         Edge::Free,
     ),
     Rule {
@@ -257,7 +258,7 @@ pub fn find_secrets(rules: &Rules, content: &[u8], name: &[u8], path: &[u8]) -> 
             line: line + 1,
             label,
             fingerprint,
-            name: short_name(label, m),
+            name: short_name(label, content, s, e),
             browser: label == GOOGLE_API_KEY && {
                 if browser_line.0 != line {
                     browser_line = (line, is_browser_key(path, lines.text(line)));
@@ -346,17 +347,42 @@ fn fingerprint(m: &[u8]) -> String {
     out
 }
 
-/// Hashes the key, but not a password in a URL: people choose those, and a
-/// weak one could be guessed from its hash in a shared report.
-fn short_name(label: &str, m: &[u8]) -> String {
+/// The type and a short hash of what makes this key itself: not the code
+/// around it, so a formatter does not make it a new finding.
+fn short_name(label: &str, content: &[u8], start: usize, end: usize) -> String {
+    // Each search below ends at the next key, so the file is read once.
+    let (m, rest) = (&content[start..end], &content[end..]);
     let hash = if label == URL_CREDENTIALS {
-        let at = m.iter().position(|&b| b == b'@').unwrap_or(m.len());
-        let colon = m[..at].iter().rposition(|&b| b == b':').unwrap_or(at);
-        fingerprint(&[&m[..colon], &m[at..]].concat())
+        let next = find(rest, b"://").unwrap_or(rest.len());
+        fingerprint(&url_without_password(m, &content[start..end + next]))
+    } else if label == AWS_SECRET {
+        // The match ends in the quoted 40 characters.
+        fingerprint(&m[m.len() - 41..m.len() - 1])
+    } else if m.starts_with(b"-----BEGIN") {
+        let body = find(rest, b"-----").map_or(&rest[..0], |i| &rest[..i]);
+        let body = body.iter().filter(|b| !b.is_ascii_whitespace());
+        fingerprint(&m.iter().chain(body).copied().collect::<Vec<_>>())
     } else {
         fingerprint(m)
     };
     format!("{label} {}", &hash[.."sha256:".len() + 12])
+}
+
+/// The URL `rest` starts with, up to its query. People choose passwords, and
+/// a weak one could be guessed from its hash in a shared report, so all from
+/// the user name to the last `@` is left out.
+fn url_without_password(m: &[u8], rest: &[u8]) -> Vec<u8> {
+    let ends = |b: &u8| b.is_ascii_whitespace() || b"'\"<>`\\".contains(b);
+    let url = &rest[..rest.iter().position(ends).unwrap_or(rest.len())];
+    let user = find(m, b"://").map_or(0, |i| i + 3);
+    let user = user + m[user..].iter().position(|&b| b == b':').unwrap_or(0);
+    let at = url.iter().rposition(|&b| b == b'@').unwrap_or(url.len());
+    let site = url[at..].split(|b| b"?#".contains(b)).next();
+    [&url[..user], site.unwrap_or_default()].concat()
+}
+
+fn find(text: &[u8], part: &[u8]) -> Option<usize> {
+    text.windows(part.len()).position(|w| w == part)
 }
 
 const PLACEHOLDER_WORDS: &[&str] = &[

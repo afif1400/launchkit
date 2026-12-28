@@ -132,12 +132,12 @@ pub fn run(ctx: &Context) -> CheckResult {
         let ((mw, mh), (rw, rh)) = sizes(name);
         if w < mw || h < mh {
             warnings.push(format!("{name} too small ({w}x{h}, min {mw}x{mh})"));
-            finding_ids.push(format!("too small:{name}").into());
+            finding_ids.push(format!("small:{name}").into());
         } else if w < rw || h < rh {
             warnings.push(format!(
                 "{name} below recommended ({w}x{h}, recommended {rw}x{rh})"
             ));
-            finding_ids.push(format!("below recommended:{name}").into());
+            finding_ids.push(format!("small:{name}").into());
         }
     }
 
@@ -228,14 +228,13 @@ fn run_rendered(ctx: &Context) -> CheckResult {
             r.passed = false;
             r.severity = Severity::Warn;
             r.message += &format!("; {name} too small ({w}x{h}, min {mw}x{mh})");
-            r.finding_ids.push(format!("too small:{name}").into());
+            r.finding_ids.push(format!("small:{name}").into());
         } else if (w as f64) < rw as f64 * SIZE_TOLERANCE || (h as f64) < rh as f64 * SIZE_TOLERANCE
         {
             r.passed = false;
             r.severity = Severity::Warn;
             r.message += &format!("; {name} below recommended ({w}x{h}, recommended {rw}x{rh})");
-            r.finding_ids
-                .push(format!("below recommended:{name}").into());
+            r.finding_ids.push(format!("small:{name}").into());
         }
     }
     r.message = r.message.trim().to_string();

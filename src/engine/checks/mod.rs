@@ -518,9 +518,13 @@ pub fn ported(id: &str) -> Option<&'static Check> {
 }
 
 /// Go's `runOneCheck`: a panicking check reports itself as failed instead
-/// of taking the scan down.
+/// of taking the scan down. A check that passes has no findings.
 pub fn run_one(check: &Check, ctx: &Context) -> CheckResult {
-    guarded(check.id, check.title, || (check.run)(ctx))
+    let mut r = guarded(check.id, check.title, || (check.run)(ctx));
+    if r.passed {
+        r.finding_ids.clear();
+    }
+    r
 }
 
 thread_local! {
