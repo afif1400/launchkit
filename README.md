@@ -17,6 +17,10 @@ Run one command — or ask your coding agent — before your first share and aft
   <a href="#agent-skill">Agent Skill</a>
 </p>
 
+<p align="center">
+  <a href="https://launchkit.afifish.dev/#film"><img src=".github/assets/launch-film.png" width="800" alt="Watch the 34-second Launchkit film: strangers find a leaked Stripe key, then Launchkit finds it first"></a>
+</p>
+
 ---
 
 ## Install
