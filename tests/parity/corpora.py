@@ -31,7 +31,7 @@ def write(root, rel, body, mode=None):
 
 def tree(root, files, config=CONFIG):
     root.mkdir(parents=True)
-    write(root, "preflight.yml", config)
+    write(root, "launchkit.yml", config)
     for rel, body in files.items():
         write(root, rel, body)
     return root
@@ -234,7 +234,7 @@ def build_generated(root):
     git(g, "add", "public/js/bundle.js")
     git(g, "commit", "-qm", "bundle")
     corpora["gen-output-git-subdir"] = g / "apps" / "web"
-    write(g / "apps" / "web", "preflight.yml", CONFIG)
+    write(g / "apps" / "web", "launchkit.yml", CONFIG)
 
     ignore_files = {"legacy/a.js": "console.log(1)\n", "legacy/deep/b.js": "console.log(2)\n",
                     "src/x.generated.js": "console.log(3)\n", "src/deep/y.generated.js": "console.log(4)\n",
@@ -550,7 +550,7 @@ def build_secrets(root):
     git(sub, "init", "-q")
     write(sub, ".gitignore", "apps/web/ignored.env\n")
     write(sub, "apps/web/src/a.js", f"k = '{PAT_A}'\n")
-    write(sub, "apps/web/preflight.yml", SECRETS_ON)
+    write(sub, "apps/web/launchkit.yml", SECRETS_ON)
     git(sub, "add", "-A")
     git(sub, "commit", "-qm", "init")
     write(sub, "apps/web/ignored.env", f"K={PAT_B}\n")
@@ -561,7 +561,7 @@ def build_secrets(root):
     write(root / "secrets-worktree", "untracked.env", f"K={PAT_B}\n")
     corpora["secrets-worktree"] = root / "secrets-worktree"
     dotgit = sub / ".git"
-    write(dotgit, "preflight.yml", SECRETS_ON)
+    write(dotgit, "launchkit.yml", SECRETS_ON)
     write(dotgit, "leak.env", f"K={PAT_A}\n")
     corpora["secrets-inside-dotgit"] = dotgit
     broken = add("git-broken", {".gitignore": ".env\n", ".env": f"K={PAT_A}\n", "src/a.js": "x\n"})
@@ -596,7 +596,7 @@ def build_secrets(root):
     write(upstream, "apps/web/config", f"[core]\n\tbare = false\n\tworktree = .\n\tfsmonitor = \"{leak}\"\n")
     write(upstream, "apps/web/objects/.keep", "")
     write(upstream, "apps/web/refs/.keep", "")
-    write(upstream, "apps/web/preflight.yml", SECRETS_ON)
+    write(upstream, "apps/web/launchkit.yml", SECRETS_ON)
     git(upstream, "add", "-A")
     git(upstream, "commit", "-qm", "init")
     git(root, "clone", "-q", str(upstream), str(root / "secrets-hostile-embedded"))
@@ -679,7 +679,7 @@ def build_images(root):
             write(g, sub + rel, b"")
             os.truncate(g / sub / rel, OVER)
         if sub:
-            write(g, sub + "preflight.yml", CONFIG)
+            write(g, sub + "launchkit.yml", CONFIG)
             corpora[f"images-{name}"] = g / sub
     whole = add("git-ignored-root", {"public/a.png": OVER, "dist/a.png": OVER})
     git(whole, "init", "-q")
@@ -1436,7 +1436,7 @@ def build_repos(repos_dir, fetch=True):
         head = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
         if head != sha:
             raise RuntimeError(f"{name}: HEAD {head}, want {sha}")
-        write(path, "preflight.yml", services_config([*SERVICE_IDS, "stripe"], REPO_CHECKS))
+        write(path, "launchkit.yml", services_config([*SERVICE_IDS, "stripe"], REPO_CHECKS))
         corpora[f"repo-{name}"] = path
     return corpora
 
@@ -1454,7 +1454,7 @@ def build_self(root, required=False):
         return {}
     subprocess.run(["git", "clone", "-q", "--no-hardlinks", "--no-checkout", str(REPO), str(path)], check=True)
     subprocess.run(["git", "-C", str(path), "checkout", "-q", SELF_SHA], check=True)
-    write(path, "preflight.yml", CONFIG)
+    write(path, "launchkit.yml", CONFIG)
     return {"self-launchkit": path}
 
 

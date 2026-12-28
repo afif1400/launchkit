@@ -69,7 +69,7 @@ pub fn run(ctx: &Context) -> CheckResult {
                     trim_slash(first_base)
                 ),
                 &[
-                    "Check that the health path is correct in preflight.yml",
+                    "Check that the health path is correct in launchkit.yml",
                     "Or remove the healthEndpoint block to rely on root URL reachability",
                 ],
             );

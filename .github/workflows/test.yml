@@ -25,11 +25,19 @@ jobs:
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: engine/go.mod
-          cache-dependency-path: engine/go.sum
       - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
       - run: make test
+
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run build

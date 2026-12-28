@@ -3,11 +3,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 3: field a\nb not found in type config.ServiceConfig; line 4: field a\nb not found in type config.ServiceConfig\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 3: field a\nb not found in type config.ServiceConfig; line 4: field a\nb not found in type config.ServiceConfig\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 3: field a\nb not found in type config.ServiceConfig; line 4: field a\nb not found in type config.ServiceConfig\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 3: field a\nb not found in type config.ServiceConfig; line 4: field a\nb not found in type config.ServiceConfig\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &k \"a\\nb\"\nservices:\n  s1: {*k: true}\n  s2: {*k: true}\n"
@@ -16,11 +16,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"zz\" at line 3; unknown key \"zz\" at line 4. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"zz\" at line 3; unknown key \"zz\" at line 4. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"zz\" at line 3; unknown key \"zz\" at line 4. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"zz\" at line 3; unknown key \"zz\" at line 4. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &k zz\nservices:\n  s1: {*k: true}\n  s2: {*k: true}\n"
@@ -29,11 +29,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!mapxyz into config.ServiceConfig; line 1: cannot unmarshal !!mapxyz into config.ServiceConfig\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!mapxyz into config.ServiceConfig; line 1: cannot unmarshal !!mapxyz into config.ServiceConfig\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!mapxyz into config.ServiceConfig; line 1: cannot unmarshal !!mapxyz into config.ServiceConfig\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!mapxyz into config.ServiceConfig; line 1: cannot unmarshal !!mapxyz into config.ServiceConfig\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: &a !!map xyz\nservices: {s0: *a, s1: *a}\n"
@@ -64,11 +64,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: map merge requires map or sequence of maps as the value\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks:\n  healthEndpoint: {<<: &layers [{enabled: true}, {enabled: false}]}\n  seoMeta: {<<: *layers}\n"

@@ -363,7 +363,7 @@ fn a_key_file_on_disk_passes_offline() {
     assert_eq!(
         r.message,
         format!(
-            "IndexNow key file found at dist/{other}.txt (update preflight.yml key to: {other})"
+            "IndexNow key file found at dist/{other}.txt (update launchkit.yml key to: {other})"
         )
     );
 

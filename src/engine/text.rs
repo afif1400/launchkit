@@ -237,8 +237,8 @@ impl CommentRes {
     }
 }
 
-const SCHEME: &[u8] = b"\x00preflight-scheme\x00";
-const SLASHES: &[u8] = b"\x00preflight-slashes\x00";
+const SCHEME: &[u8] = b"\x00launchkit-scheme\x00";
+const SLASHES: &[u8] = b"\x00launchkit-slashes\x00";
 
 fn restore_url_slashes(content: &[u8]) -> Vec<u8> {
     replace_all(&replace_all(content, SCHEME, b"://"), SLASHES, b"//")

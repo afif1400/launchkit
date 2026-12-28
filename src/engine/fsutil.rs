@@ -79,7 +79,7 @@ pub fn open_regular_file_in(root: &Path, rel: &[u8]) -> Result<File, ReadError> 
 }
 
 /// filepath.IsLocal.
-fn is_local(rel: &[u8]) -> bool {
+pub fn is_local(rel: &[u8]) -> bool {
     if cfg!(windows) && (rel.contains(&b':') || rel.split(|&b| is_sep(b)).any(is_device_name)) {
         return false;
     }

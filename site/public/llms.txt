@@ -1,0 +1,25 @@
+# Launchkit
+
+> Local launch-readiness reviews for web apps and coding agents. Single Rust binary, no account, no upload.
+
+## Install
+
+- macOS and Linux installer: `curl -fsSL https://raw.githubusercontent.com/afif1400/launchkit/master/install.sh | bash`
+- Source build (Rust 1.87+): `cargo build --release --locked`
+- Agent skill: `launchkit skill` or `npx skills add afif1400/launchkit --skill launch-review`
+
+## Core Commands
+
+- `launchkit review . --open`: Review the app with detected settings (no setup) and open the report.
+- `launchkit init --yes`: Save the detected stack and services to `launchkit.yml`.
+- `launchkit checks`: List all 26 core checks and 73 service integrations.
+- `launchkit review .`: Run enabled checks and save standalone `report.html` beside `scan.json`.
+- `launchkit review . --baseline PATH/scan.json --gate-changes`: Compare against an earlier scan and fail CI only on new findings, regressions, or lost coverage.
+- `launchkit scan --ci --format json`: Output schema-2 JSON for automation.
+- `launchkit runs`: List saved local reports for the current project, newest first.
+
+## Links
+
+- Site: https://launchkit.afifish.dev
+- Repository: https://github.com/afif1400/launchkit
+- Author: https://afifish.dev

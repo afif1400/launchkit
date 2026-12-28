@@ -59,7 +59,7 @@ pub fn render(
     w.push('\n');
     let _ = writeln!(
         w,
-        "{}{} ✈  Preflight Scan Results{}",
+        "{}{} ▸  Launchkit Scan Results{}",
         c.bold, c.cyan, c.reset
     );
     let _ = writeln!(w, "{}   Project: {}{}", c.gray, shown(project), c.reset);

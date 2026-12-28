@@ -134,7 +134,7 @@ fn kind_text(kind: Kind) -> &'static str {
 }
 
 const NEWER: &str =
-    ". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI";
+    ". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI";
 
 pub(super) fn decode(tree: &Tree) -> Result<PreflightConfig, String> {
     let mut d = Decoder {

@@ -116,7 +116,8 @@ fn known_differences(cases: &BTreeMap<String, (String, Case)>) -> HashMap<String
             "{} covers no case and no test",
             entry.id
         );
-        for test in &entry.tests {
+        // Some of these tests need Unix, so Windows does not list them.
+        for test in entry.tests.iter().filter(|_| cfg!(unix)) {
             assert!(tests.contains(test), "{}: no test named {test}", entry.id);
         }
         for case in entry.cases {
@@ -158,9 +159,14 @@ fn rust_output(name: &str, case: &Case) -> Expected {
         .collect()
 }
 
-/// Goldens captured on Unix whose globs hold a `\`, which Go on Windows
-/// reads as a separator (config.go:228).
-const SLASH_CASES: &[&str] = &["adv_allow_backslash_path"];
+/// Goldens captured on Unix that hold a `\`, which Windows reads as a
+/// separator. windows_paths_that_leave_the_project_are_refused covers the
+/// last two there.
+const SLASH_CASES: &[&str] = &[
+    "adv_allow_backslash_path",
+    "adv_path_backslash_abs",
+    "adv_path_drive",
+];
 
 #[test]
 fn matches_the_go_engine_on_parity_cases() {
@@ -251,21 +257,21 @@ fn run_case(name: &str, case: &Case, ci: bool) -> (i64, String) {
     let tmp = tempfile::tempdir().unwrap();
     let project = tmp.path().join(name);
     build(&project, case);
-    let (code, stderr) = match load_for_scan(&project, ci, &[]) {
+    let (code, stderr) = match load_for_scan(&project, None, ci, &[]) {
         Ok(cfg) => (0, render_notes(&cfg.notes)),
         Err(exit) => (i64::from(exit.code), exit.stderr),
     };
     let at = format!("{CASES}/{name}");
-    let file = project.join("preflight.yml").display().to_string();
+    let file = project.join("launchkit.yml").display().to_string();
     let stderr = stderr
-        .replace(&file, &format!("{at}/preflight.yml"))
+        .replace(&file, &format!("{at}/launchkit.yml"))
         .replace(&project.display().to_string(), &at);
     (code, stderr)
 }
 
 fn build(project: &Path, case: &Case) {
     fs::create_dir(project).unwrap();
-    let file = project.join("preflight.yml");
+    let file = project.join("launchkit.yml");
     if let Some(recipe) = &case.recipe {
         let mut yaml = String::new();
         expand(recipe, 0, &mut yaml);

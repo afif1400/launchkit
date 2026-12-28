@@ -34,7 +34,7 @@ pub fn run(ctx: &Context) -> CheckResult {
         ctx,
         ID,
         TITLE,
-        &["Check that the mainLayout path is correct in preflight.yml"],
+        &["Check that the mainLayout path is correct in launchkit.yml"],
     ) {
         Ok(layout) => layout,
         Err(r) => return *r,

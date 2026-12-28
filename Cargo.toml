@@ -2,8 +2,15 @@
 name = "launchkit"
 version = "0.1.0"
 edition = "2021"
+description = "Local launch-readiness checks and release diff reports for web apps and coding agents"
 license = "MIT"
+repository = "https://github.com/afif1400/launchkit"
+homepage = "https://launchkit.afifish.dev"
+readme = "README.md"
+keywords = ["cli", "launch", "security", "seo", "ci"]
+categories = ["command-line-utilities", "development-tools", "web-programming"]
 rust-version = "1.87"
+exclude = [".github/assets/", "site/", "design/", "benchmarks/", ".impeccable/", ".playwright-mcp/", "PRODUCT.md"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }

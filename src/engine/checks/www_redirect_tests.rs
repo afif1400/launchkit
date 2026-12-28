@@ -412,7 +412,8 @@ fn head_is_asked_again_with_get_when_it_gets_an_error() {
         .unwrap()
         .local_addr()
         .unwrap();
-    let client = Client::new(Duration::from_secs(2), &[closed.to_string()]);
+    // Windows retries a refused connection for about two seconds.
+    let client = Client::new(Duration::from_secs(10), &[closed.to_string()]);
     assert_eq!(
         final_answer(&client, &url(closed)),
         Err(Failure::Unreachable)

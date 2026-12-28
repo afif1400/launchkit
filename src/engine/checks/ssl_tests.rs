@@ -129,12 +129,12 @@ fn a_url_without_a_scheme_says_so() {
     );
     assert_eq!(
         suggestions(&r),
-        ["Write the production URL in preflight.yml with its scheme, e.g. https://example.com"]
+        ["Write the production URL in launchkit.yml with its scheme, e.g. https://example.com"]
     );
     let r = judge("//example.com", |_| None, no_network);
     assert_eq!(
         suggestions(&r),
-        ["Write the production URL in preflight.yml with its scheme, e.g. https://example.com"]
+        ["Write the production URL in launchkit.yml with its scheme, e.g. https://example.com"]
     );
     let r = judge("example.com:443", |_| None, no_network);
     assert_eq!(r.message, "Production URL has no scheme: example.com:443");
@@ -185,7 +185,7 @@ fn plain_http_that_redirects_to_https_grades_the_landing_host() {
     );
     assert_eq!(
         suggestions(&r),
-        ["Write the production URL in preflight.yml with https://"]
+        ["Write the production URL in launchkit.yml with https://"]
     );
 
     let bad = |_: &Url| expiry_result(window(300 * DAY, 3 * DAY), NOW);
@@ -204,7 +204,7 @@ fn plain_http_that_redirects_to_https_grades_the_landing_host() {
         [
             "Renew your SSL certificate soon",
             "Consider enabling auto-renewal",
-            "Write the production URL in preflight.yml with https://"
+            "Write the production URL in launchkit.yml with https://"
         ]
     );
 }

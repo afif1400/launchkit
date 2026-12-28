@@ -335,7 +335,7 @@ fn no_layout_skips_and_an_unreadable_one_says_which() {
         .run(seo_meta::run);
     assert_eq!(
         suggestions(&r),
-        ["Check that the mainLayout path is correct in preflight.yml"]
+        ["Check that the mainLayout path is correct in launchkit.yml"]
     );
 }
 
@@ -606,7 +606,7 @@ fn the_verbose_report_says_where_structured_data_was_found() {
     let partial = Project::new("craft", &[("templates/_partials/head.twig", ld)]);
     assert_eq!(
         verbose_report(partial.run(structured_data::run)),
-        "\n ✈  Preflight Scan Results\n   Project: fixture\n\n  🔍  SEO        Structured data (JSON-LD)                     ✓ OK\n                    │  Found in: templates/_partials/head.twig\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  1\n\n  ✓ Ready for launch!\n\n"
+        "\n ▸  Launchkit Scan Results\n   Project: fixture\n\n  🔍  SEO        Structured data (JSON-LD)                     ✓ OK\n                    │  Found in: templates/_partials/head.twig\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  1\n\n  ✓ Ready for launch!\n\n"
     );
     let layout = Project::new("static", &[("site/head.html", ld)]).main_layout("site/head.html");
     let source = Project::new(
@@ -755,7 +755,7 @@ fn local_social_images_stand_in_for_the_tags_and_are_measured() {
     );
     assert_eq!(
         verbose_report(r),
-        "\n ✈  Preflight Scan Results\n   Project: fixture\n\n  📱  SOCIAL     OG & Twitter cards configured                 ⚠ WARN\n                    └─ og:image too small (100x50, min 200x200)\n                       • Use 1200x630 for OG images, 1200x600 for Twitter\n                    │  og:image dimensions: 100x50\n                    │  twitter:image dimensions: 1200x600\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  0    ⚠ Warnings: 1\n\n  ⚠ Review warnings before launch\n\n"
+        "\n ▸  Launchkit Scan Results\n   Project: fixture\n\n  📱  SOCIAL     OG & Twitter cards configured                 ⚠ WARN\n                    └─ og:image too small (100x50, min 200x200)\n                       • Use 1200x630 for OG images, 1200x600 for Twitter\n                    │  og:image dimensions: 100x50\n                    │  twitter:image dimensions: 1200x600\n\n  ────────────────────────────────────────────────────────\n\n  ✓ Passed:  0    ⚠ Warnings: 1\n\n  ⚠ Review warnings before launch\n\n"
     );
 }
 

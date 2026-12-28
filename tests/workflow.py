@@ -1,9 +1,10 @@
-"""Exercise both shipped executables on a disposable application."""
+"""Exercise the shipped executable, alone in its directory, on a disposable application."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 import json
 import os
 from pathlib import Path
+import shutil
 from subprocess import run
 from tempfile import TemporaryDirectory
 
@@ -12,19 +13,42 @@ if os.name == "nt":
     binary = binary.with_suffix(".exe")
 
 with TemporaryDirectory() as temporary:
+    binary = Path(shutil.copy2(binary, temporary))
     root = Path(temporary) / "store"
     root.mkdir()
     history = Path(temporary) / "reports"
 
     def invoke(*args, expected):
-        result = run([binary, *args], cwd=root, text=True, capture_output=True,
-                     env={**os.environ, "PREFLIGHT_NO_UPDATE_CHECK": "1"})
+        result = run([binary, *args], cwd=root, text=True, capture_output=True)
         assert result.returncode in expected, (args, result.returncode, result.stdout, result.stderr)
         return result.stdout.strip()
 
     for _ in range(2):
         invoke("skill", expected={0})
-    assert (root / ".agents/skills/launch-review/SKILL.md").is_file()
+    for skills in (".agents", ".claude"):
+        assert (root / skills / "skills/launch-review/SKILL.md").is_file()
+    assert invoke("version", expected={0}) == invoke("--version", expected={0})
+    for command in ("init", "skill", "checks", "scan", "review", "runs", "ignore", "unignore", "completion", "version"):
+        usage = invoke("help", command, expected={0})
+        assert "Usage:" in usage and command in usage, (command, usage)
+    invoke("help", "unknown", expected={64})
+
+    # A folder that holds no app is not scanned; an app needs no setup.
+    invoke("review", ".", "--history-dir", history, expected={64})
+    assert not history.exists()
+    trial = Path(temporary) / "trial"
+    trial.mkdir()
+    (trial / "package.json").write_text('{"dependencies": {"next": "15.1.0", "openai": "^4"}}')
+    (trial / "page.js").write_text("console.log('</pre><script>1</script>');\n")
+    result = run([binary, "review", ".", "--only", "debug_statements,openai", "--history-dir", Path(temporary) / "trial-runs"],
+                 cwd=trial, text=True, capture_output=True, encoding="utf-8")
+    assert result.returncode == 1, result
+    assert "what was detected: Next.js 15.1.0, OpenAI" in result.stderr
+    assert "Review required" in result.stderr and "Debug statements" in result.stderr
+    page, = result.stdout.splitlines()
+    page = Path(page).read_text(encoding="utf-8")
+    assert "launchkit review . --only debug_statements" in page and "</pre><script>1" not in page
+    assert sorted(p.name for p in trial.iterdir()) == ["package.json", "page.js"]
     invoke("init", "--yes", expected={0})
     (root / ".env.example").write_text("STORE_REGION=\n")
     (root / ".env").write_text("OTHER=value\n")
@@ -69,7 +93,7 @@ with TemporaryDirectory() as temporary:
     scope = {entry["id"]: entry for entry in default["core_coverage"]}
     assert scope["ssl"]["reason"] == "No production URL configured"
     assert scope["seo_meta"]["reason"] == "No supported layout or site URL detected"
-    assert scope["email_auth"]["reason"] == "Optional check disabled in preflight.yml"
+    assert scope["email_auth"]["reason"] == "Optional check disabled in launchkit.yml"
 
     # Same check and severity, but a different variable now needs repair.
     (root / ".env.example").write_text("KEY_A=\nKEY_B=\n")
@@ -134,7 +158,7 @@ with TemporaryDirectory() as temporary:
         worker = Thread(target=site.serve_forever, daemon=True)
         worker.start()
         try:
-            (root / "preflight.yml").write_text(
+            (root / "launchkit.yml").write_text(
                 f"projectName: sample\nstack: static\nurls:\n  production: http://127.0.0.1:{site.server_port}\n"
                 "services:\n  cookiebot:\n    declared: true\nchecks:\n  indexNow:\n    enabled: true\n    key: fixture123\n")
             (root / ".env.example").write_text("COOKIEBOT_CBID=\n")
@@ -158,7 +182,7 @@ with TemporaryDirectory() as temporary:
         app.mkdir(parents=True)
     config = "projectName: fixture\nstack: static\nignore: [apps/shop/ignored.js]\n"
     for project in (root, api):
-        (project / "preflight.yml").write_text(config)
+        (project / "launchkit.yml").write_text(config)
     limit = 500 * 1024
     statement = b"\nconsole.log(1);\n"
     def source(size):
@@ -196,7 +220,7 @@ with TemporaryDirectory() as temporary:
     root = Path(temporary) / "layout-only"
     (root / "dist").mkdir(parents=True)
     (root / "dist/index.html").write_bytes(b"x" * ((2 << 20) + 1))
-    (root / "preflight.yml").write_text(
+    (root / "launchkit.yml").write_text(
         "projectName: layout\nstack: static\nservices:\n  sentry:\n    declared: true\n  posthog:\n    declared: true\n")
     report = Path(invoke("review", ".", "--only", "sentry,posthog", "--history-dir", history, expected={1}))
     results = {c["id"]: c for c in json.loads(report.with_name("scan.json").read_text())["checks"]}
@@ -205,7 +229,7 @@ with TemporaryDirectory() as temporary:
 
     # Neither source walking nor the secret scanner should hide an excluded file.
     root = shop
-    (root / "preflight.yml").write_text(
+    (root / "launchkit.yml").write_text(
         "projectName: shop\nstack: static\nchecks:\n  secrets:\n    enabled: true\n"
         "services:\n  posthog:\n    declared: true\n  mixpanel:\n    declared: true\n")
     (root / "large.js").write_bytes(source((2 << 20) + 1))
@@ -226,4 +250,17 @@ with TemporaryDirectory() as temporary:
     assert checks["secrets"]["inconclusive"]
     assert checks["secrets"]["file_coverage"]["excluded_lockfiles"] == 1
     assert "yarn.lock" in report.read_text()
-    print("Verified CLI installation, review, history, evidence and file coverage.")
+
+    root = Path(temporary) / "commands"
+    root.mkdir()
+    invoke("init", "--yes", expected={0})
+    assert "sitemap" in invoke("checks", expected={0})
+    invoke("ignore", "sitemap", expected={0})
+    assert "- sitemap" in (root / "launchkit.yml").read_text()
+    invoke("unignore", "sitemap", expected={0})
+    assert "- sitemap" not in (root / "launchkit.yml").read_text()
+    assert "__start_launchkit" in invoke("completion", "bash", expected={0})
+    assert invoke("__complete", "sc", expected={0}) == "scan\tScan your project for launch readiness\n:4"
+    for removed in ("auth", "history", "publish"):
+        invoke(removed, expected={64})
+    print("Verified CLI installation, review, history, evidence, file coverage and every command.")

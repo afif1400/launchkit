@@ -2,11 +2,11 @@ use super::*;
 use std::fs;
 
 const NEWER: &str =
-    ". Check the spelling; if this file was written by a newer Preflight, upgrade the CLI";
+    ". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI";
 
 fn project(body: &str) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
-    fs::write(dir.path().join("preflight.yml"), body).unwrap();
+    fs::write(dir.path().join("launchkit.yml"), body).unwrap();
     dir
 }
 
@@ -22,7 +22,7 @@ fn error(body: &str) -> String {
 fn points_at_a_bracket_left_open() {
     assert_eq!(
         error("ignore: [dist/**, build/**\nstack: node\n"),
-        "failed to parse preflight.yml: line 2 column 6: illegal placement of ':' indicator (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)"
+        "failed to parse launchkit.yml: line 2 column 6: illegal placement of ':' indicator (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)"
     );
 }
 
@@ -30,7 +30,7 @@ fn points_at_a_bracket_left_open() {
 fn points_at_a_bracket_left_open_before_a_comment() {
     assert_eq!(
         error("ignore: [  # build output\n  dist/**\nstack: node\n"),
-        "failed to parse preflight.yml: line 3 column 6: illegal placement of ':' indicator (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)"
+        "failed to parse launchkit.yml: line 3 column 6: illegal placement of ':' indicator (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)"
     );
 }
 
@@ -38,7 +38,7 @@ fn points_at_a_bracket_left_open_before_a_comment() {
 fn says_a_quoted_value_is_never_closed() {
     assert_eq!(
         error("projectName: \"shop\nstack: nextjs\n"),
-        "failed to parse preflight.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto"
+        "failed to parse launchkit.yml: line 1 column 14: this quoted value is never closed; add the closing quote, and indent any line it continues onto"
     );
 }
 
@@ -86,7 +86,7 @@ fn rejects_unknown_keys_in_config_terms() {
     for (body, want) in cases {
         assert_eq!(
             error(body),
-            format!("failed to parse preflight.yml: {want}{NEWER}"),
+            format!("failed to parse launchkit.yml: {want}{NEWER}"),
             "{body}"
         );
     }
@@ -116,23 +116,23 @@ fn normalizes_schemeless_urls() {
 #[test]
 fn validates_values() {
     let cases = [
-        ("services:\n  sentyr:\n    declared: true\n", Some(r#"invalid preflight.yml: unknown service ID "sentyr" under services: (did you mean "sentry"?); run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight"#)),
+        ("services:\n  sentyr:\n    declared: true\n", Some(r#"invalid launchkit.yml: unknown service ID "sentyr" under services: (did you mean "sentry"?); run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit"#)),
         ("services:\n  newthing:\n    declared: false\n", None),
         ("ignore: [security_headerz]\n", None),
-        ("ignore: ['web/[x']\n", Some(r#"invalid preflight.yml: invalid glob "web/[x" in ignore"#)),
-        ("ignore: [seoMeta]\n", Some(r#"invalid preflight.yml: unknown check ID "seoMeta" in ignore: renamed to "seo_meta" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list"#)),
+        ("ignore: ['web/[x']\n", Some(r#"invalid launchkit.yml: invalid glob "web/[x" in ignore"#)),
+        ("ignore: [seoMeta]\n", Some(r#"invalid launchkit.yml: unknown check ID "seoMeta" in ignore: renamed to "seo_meta" in v0.22.0; run 'launchkit ignore seo_meta' to update the ignore list"#)),
         ("ignore: [indexnow]\n", None),
         ("ignore: ['web/**/*.js']\n", None),
         ("checks:\n  emailAuth:\n    enabled: true\n", None),
-        ("checks:\n  emailAuth:\n    enabled: true\n    domain: -mail.example.com\n", Some("invalid preflight.yml: invalid emailAuth.domain")),
-        ("checks:\n  emailAuth:\n    enabled: true\n    domain: https://example.com\n", Some("invalid preflight.yml: emailAuth.domain must name the email sending domain, e.g. mail.example.com")),
+        ("checks:\n  emailAuth:\n    enabled: true\n    domain: -mail.example.com\n", Some("invalid launchkit.yml: invalid emailAuth.domain")),
+        ("checks:\n  emailAuth:\n    enabled: true\n    domain: https://example.com\n", Some("invalid launchkit.yml: emailAuth.domain must name the email sending domain, e.g. mail.example.com")),
         ("checks:\n  emailAuth:\n    enabled: true\n    domain: MAIL.example.com.\n", None),
         ("checks:\n  envParity:\n    envFile: config/.env\n", None),
-        ("checks:\n  envParity:\n    envFile: ../.env\n", Some(r#"invalid preflight.yml: checks.envParity.envFile must be a path inside the project, without a leading / or any .. (got "../.env")"#)),
-        ("checks:\n  envParity:\n    exampleFile: a/../../x\n", Some(r#"invalid preflight.yml: checks.envParity.exampleFile must be a path inside the project, without a leading / or any .. (got "a/../../x")"#)),
-        ("checks:\n  envParity:\n    envFile: /etc/passwd\n", Some(r#"invalid preflight.yml: checks.envParity.envFile must be a path inside the project, without a leading / or any .. (got "/etc/passwd")"#)),
-        ("checks:\n  seoMeta:\n    mainLayout: ../other/layout.html\n", Some(r#"invalid preflight.yml: checks.seoMeta.mainLayout must be a path inside the project, without a leading / or any .. (got "../other/layout.html")"#)),
-        ("checks:\n  seoMeta:\n    mainLayout: /tmp/layout.html\n", Some(r#"invalid preflight.yml: checks.seoMeta.mainLayout must be a path inside the project, without a leading / or any .. (got "/tmp/layout.html")"#)),
+        ("checks:\n  envParity:\n    envFile: ../.env\n", Some(r#"invalid launchkit.yml: checks.envParity.envFile must be a path inside the project, without a leading / or any .. (got "../.env")"#)),
+        ("checks:\n  envParity:\n    exampleFile: a/../../x\n", Some(r#"invalid launchkit.yml: checks.envParity.exampleFile must be a path inside the project, without a leading / or any .. (got "a/../../x")"#)),
+        ("checks:\n  envParity:\n    envFile: /etc/passwd\n", Some(r#"invalid launchkit.yml: checks.envParity.envFile must be a path inside the project, without a leading / or any .. (got "/etc/passwd")"#)),
+        ("checks:\n  seoMeta:\n    mainLayout: ../other/layout.html\n", Some(r#"invalid launchkit.yml: checks.seoMeta.mainLayout must be a path inside the project, without a leading / or any .. (got "../other/layout.html")"#)),
+        ("checks:\n  seoMeta:\n    mainLayout: /tmp/layout.html\n", Some(r#"invalid launchkit.yml: checks.seoMeta.mainLayout must be a path inside the project, without a leading / or any .. (got "/tmp/layout.html")"#)),
         ("checks:\n  seoMeta:\n    mainLayout: app/layout.tsx\n", None),
     ];
     for (body, want) in cases {
@@ -150,11 +150,11 @@ fn validates_globs_with_windows_separators() {
     let cases = [
         (
             "ignore: ['web/*\\']\n",
-            r#"invalid preflight.yml: invalid glob "web/*\\" in ignore"#,
+            r#"invalid launchkit.yml: invalid glob "web/*\\" in ignore"#,
         ),
         (
             "checks:\n  secrets:\n    allowlist:\n      - path: 'web/*\\'\n        fingerprint: x\n",
-            r#"invalid preflight.yml: invalid secrets allowlist path "web/*\\""#,
+            r#"invalid launchkit.yml: invalid secrets allowlist path "web/*\\""#,
         ),
     ];
     for (body, want) in cases {
@@ -193,7 +193,7 @@ fn reads_groq_as_grok() {
     );
     assert_eq!(
         cfg.notes,
-        [r#"service ID "groq" is now "grok"; rename it under services: in preflight.yml."#]
+        [r#"service ID "groq" is now "grok"; rename it under services: in launchkit.yml."#]
     );
 
     let cfg = load_body("services:\n  groq:\n    declared: false\n  grok:\n    declared: true\n")
@@ -223,13 +223,13 @@ fn notes_undeclared_unknown_services_and_rejects_declared_ones() {
     assert_eq!(
         cfg.notes,
         [
-            r#"skipping undeclared service IDs this version does not know: "newthing" (a newer Preflight may support them)."#
+            r#"skipping undeclared service IDs this version does not know: "newthing" (a newer Launchkit may support them)."#
         ]
     );
     assert!(cfg.services.is_empty());
     assert_eq!(
         error("services:\n  sentyr:\n    declared: true\n"),
-        r#"invalid preflight.yml: unknown service ID "sentyr" under services: (did you mean "sentry"?); run 'preflight checks' to list service IDs, or upgrade if this config came from a newer Preflight"#
+        r#"invalid launchkit.yml: unknown service ID "sentyr" under services: (did you mean "sentry"?); run 'launchkit checks' to list service IDs, or upgrade if this config came from a newer Launchkit"#
     );
 }
 
@@ -263,7 +263,7 @@ fn loads_the_fuzz_seed_configs() {
 #[test]
 fn refuses_a_fifo_config() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("preflight.yml");
+    let path = dir.path().join("launchkit.yml");
     let c_path = std::ffi::CString::new(path.to_str().unwrap()).unwrap();
     assert_eq!(unsafe { libc::mkfifo(c_path.as_ptr(), 0o600) }, 0);
     assert_eq!(
@@ -281,13 +281,13 @@ fn says_so_when_the_config_is_a_symlink() {
     let target = project("projectName: x\n");
     let dir = tempfile::tempdir().unwrap();
     std::os::unix::fs::symlink(
-        target.path().join("preflight.yml"),
-        dir.path().join("preflight.yml"),
+        target.path().join("launchkit.yml"),
+        dir.path().join("launchkit.yml"),
     )
     .unwrap();
     assert_eq!(
         load(dir.path()).unwrap_err().to_string(),
-        "preflight.yml is a symlink, which Preflight does not follow; replace it with a real file (copy the target into the project root)"
+        "launchkit.yml is a symlink, which Launchkit does not follow; replace it with a real file (copy the target into the project root)"
     );
 }
 
@@ -297,7 +297,7 @@ fn quotes_undeclared_service_ids_in_notes() {
     assert_eq!(
         cfg.notes,
         [
-            r#"skipping undeclared service IDs this version does not know: "\x1b]0;x\abogus" (a newer Preflight may support them)."#
+            r#"skipping undeclared service IDs this version does not know: "\x1b]0;x\abogus" (a newer Launchkit may support them)."#
         ]
     );
 }
@@ -559,7 +559,7 @@ fn quotes_binary_keys() {
     assert_eq!(
         error("!!binary YQr/: 1\n"),
         format!(
-            "failed to parse preflight.yml: line 1: unknown top-level key \"a\\n\\xff\"{NEWER}"
+            "failed to parse launchkit.yml: line 1: unknown top-level key \"a\\n\\xff\"{NEWER}"
         )
     );
 }
@@ -583,7 +583,7 @@ fn reads_bool_tags_and_merge_tags_as_yaml_v3_does() {
     assert!(matches!(named.env_parity, OptIn::Enabled(_)));
     assert_eq!(
         error("checks: {envParity: {enabled: !!str true}}\n"),
-        "failed to parse preflight.yml: line 1: checks.envParity.enabled must be true or false without quotes, got \"true\""
+        "failed to parse launchkit.yml: line 1: checks.envParity.enabled must be true or false without quotes, got \"true\""
     );
 }
 
@@ -604,7 +604,7 @@ fn keeps_binary_bytes() {
 fn reports_an_alias_type_error_once() {
     assert_eq!(
         error("projectName: &a !!map xyz\nservices: {s0: *a, s1: *a}\n"),
-        "failed to parse preflight.yml: line 1: services.s0 must be a mapping, got a single value"
+        "failed to parse launchkit.yml: line 1: services.s0 must be a mapping, got a single value"
     );
 }
 
@@ -613,13 +613,13 @@ fn reports_an_unknown_alias_key_once() {
     assert_eq!(
         error("projectName: &k zz\nservices:\n  s1: {*k : true}\n  s2: {*k : true}\n"),
         format!(
-            "failed to parse preflight.yml: line 1: unknown key \"zz\" under services.s1{NEWER}"
+            "failed to parse launchkit.yml: line 1: unknown key \"zz\" under services.s1{NEWER}"
         )
     );
     assert_eq!(
         error("projectName: &k \"a\\nb\"\nservices:\n  s1: {*k : true}\n  s2: {*k : true}\n"),
         format!(
-            "failed to parse preflight.yml: line 1: unknown key \"a\\nb\" under services.s1{NEWER}"
+            "failed to parse launchkit.yml: line 1: unknown key \"a\\nb\" under services.s1{NEWER}"
         )
     );
 }
@@ -628,11 +628,11 @@ fn reports_an_unknown_alias_key_once() {
 fn reports_an_alias_once_as_an_unknown_key_and_once_as_a_wrong_type() {
     assert_eq!(
         error("projectName: &k zz\nservices:\n  s1: {*k : true}\n  s2: *k\n"),
-        format!("failed to parse preflight.yml: line 1: unknown key \"zz\" under services.s1; line 1: services.s2 must be a mapping, got a single value{NEWER}")
+        format!("failed to parse launchkit.yml: line 1: unknown key \"zz\" under services.s1; line 1: services.s2 must be a mapping, got a single value{NEWER}")
     );
     assert_eq!(
         error("projectName: &k zz\nservices:\n  s1: *k\n  s2: {*k : true}\n"),
-        format!("failed to parse preflight.yml: line 1: services.s1 must be a mapping, got a single value; line 1: unknown key \"zz\" under services.s2{NEWER}")
+        format!("failed to parse launchkit.yml: line 1: services.s1 must be a mapping, got a single value; line 1: unknown key \"zz\" under services.s2{NEWER}")
     );
 }
 
@@ -662,3 +662,31 @@ fn keeps_each_set_entry_once() {
 
 mod limits;
 mod parity;
+
+#[cfg(windows)]
+#[test]
+fn windows_paths_that_leave_the_project_are_refused() {
+    for path in [
+        r"..\..\secret",
+        r"C:\x",
+        r"C:x",
+        r"\x",
+        r"\\host\share\x",
+        "NUL",
+        "conf/COM1",
+    ] {
+        for key in [
+            "envParity:\n    envFile",
+            "envParity:\n    exampleFile",
+            "seoMeta:\n    mainLayout",
+        ] {
+            let body = format!("checks:\n  {key}: '{path}'\n");
+            let error = format!("{:?}", load_body(&body).unwrap_err());
+            assert!(
+                error.contains("must be a path inside the project"),
+                "{body}{error}"
+            );
+        }
+    }
+    load_body("checks:\n  envParity:\n    envFile: 'config\\.env'\n").unwrap();
+}

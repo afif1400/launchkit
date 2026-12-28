@@ -36,7 +36,7 @@ LABELS = {
 
 def fixture(path, case, files=0):
     path.mkdir()
-    (path / "preflight.yml").write_text(CONFIG)
+    (path / "launchkit.yml").write_text(CONFIG)
     (path / ".env.example").write_text("REGION=\n")
     source = "export const region = 'east';\n"
     if case == "broken":
@@ -135,7 +135,7 @@ def main():
                     path.mkdir()
                     server.mode = case
                     ids = ["index_now"]
-                    (path / "preflight.yml").write_text(
+                    (path / "launchkit.yml").write_text(
                         f"projectName: fixture\nstack: static\nurls:\n  production: http://127.0.0.1:{server.server_port}\n"
                         "checks:\n  indexNow:\n    enabled: true\n    key: fixture123\n")
                 for name, engine in engines.items():

@@ -2,91 +2,91 @@
   "aud_blank": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_block_scalar": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: a byte order mark must not appear inside a document\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3 column 1: a byte order mark must not appear inside a document\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: a byte order mark must not appear inside a document\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3 column 1: a byte order mark must not appear inside a document\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_bom_line_start_ignore": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: a byte order mark must not appear inside a document\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3 column 1: a byte order mark must not appear inside a document\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 3 column 1: a byte order mark must not appear inside a document\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 3 column 1: a byte order mark must not appear inside a document\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_bom_mid": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_chk_18851414": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"\\u0378\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"\\u0378\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"\\u0378\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"\\u0378\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_chk_21601750": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"\\ud7ff\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"\\ud7ff\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"\\ud7ff\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"\\ud7ff\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_chk_43173006": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"\\ufdd0\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"\\ufdd0\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2: unknown key \"\\ufdd0\" under checks. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2: unknown key \"\\ufdd0\" under checks. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_colon_flow": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: each ignore entry must be a single value, got a mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: each ignore entry must be a single value, got a mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_colon_flow_adj2": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 13: ':' may not precede any of `[{` in flow mapping\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 13: ':' may not precede any of `[{` in flow mapping\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 13: ':' may not precede any of `[{` in flow mapping\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 13: ':' may not precede any of `[{` in flow mapping\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_comment_line": {
@@ -102,51 +102,51 @@
   "aud_cont0": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_depth_10000": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 259: recursion limit exceeded\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 259: recursion limit exceeded\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 259: recursion limit exceeded\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 259: recursion limit exceeded\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_depth_mixed": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 259: recursion limit exceeded\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 259: recursion limit exceeded\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 259: recursion limit exceeded\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 259: recursion limit exceeded\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_flow": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 2 column 1: a byte order mark must not appear inside a document (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 2 column 1: a byte order mark must not appear inside a document (the [ at line 1 column 9 is still open here; is a ] or a comma missing?)\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_long_val_wrongtype": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_q_flow": {
@@ -162,11 +162,11 @@
   "aud_q_flow_key": {
     "ci": {
       "exit": 0,
-      "stderr": "Note: skipping undeclared service IDs this version does not know: \"a?b\" (a newer Preflight may support them).\n"
+      "stderr": "Note: skipping undeclared service IDs this version does not know: \"a?b\" (a newer Launchkit may support them).\n"
     },
     "local": {
       "exit": 0,
-      "stderr": "Note: skipping undeclared service IDs this version does not know: \"a?b\" (a newer Preflight may support them).\n"
+      "stderr": "Note: skipping undeclared service IDs this version does not know: \"a?b\" (a newer Launchkit may support them).\n"
     }
   },
   "aud_string_escape_ok_all": {
@@ -182,11 +182,11 @@
   "aud_tag_shorthand_bad": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while scanning a tag, did not find expected whitespace or line break\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while scanning a tag, did not find expected whitespace or line break\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1 column 14: while scanning a tag, did not find expected whitespace or line break\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1 column 14: while scanning a tag, did not find expected whitespace or line break\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_tag_shorthand_comma": {
@@ -202,11 +202,11 @@
   "aud_utf16_checks_wrong": {
     "ci": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a single value\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a single value\n"
     },
     "local": {
       "exit": 64,
-      "stderr": "Error: failed to parse preflight.yml: line 1: checks must be a mapping, got a single value\nRun 'preflight init' to create a configuration file.\n"
+      "stderr": "Error: failed to parse launchkit.yml: line 1: checks must be a mapping, got a single value\nRun 'launchkit init' to create a configuration file.\n"
     }
   },
   "aud_v62_6": {

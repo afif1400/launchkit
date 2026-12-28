@@ -3,11 +3,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true, declared: false}\n  sentry: *s\n"
@@ -16,11 +16,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2; line 2: mapping key \"declared\" already defined at line 2\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declared: true, declared: false}\n  sentry: {<<: [*s, *s]}\n"
@@ -29,11 +29,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: cannot unmarshal !!seq into string; line 1: cannot unmarshal !!seq into string\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "urls: {staging: &a [x], production: *a}\n"
@@ -42,11 +42,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Preflight, upgrade the CLI\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2; unknown key \"declard\" under services.stripe: at line 2. Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "services:\n  stripe: &s {declard: true}\n  sentry: *s\n  slack: *s\n"
@@ -68,11 +68,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: field a\n not found in type config.PreflightConfig\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: field a\n not found in type config.PreflightConfig\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: field a\n not found in type config.PreflightConfig\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: field a\n not found in type config.PreflightConfig\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "!!binary YQr/: 1\n"
@@ -81,11 +81,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 3: mapping key \"x\" already defined at line 3\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 3: mapping key \"x\" already defined at line 3\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 3: mapping key \"x\" already defined at line 3\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 3: mapping key \"x\" already defined at line 3\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "checks:\n  security:\n    enabled: {x: 1, x: 2}\n"
@@ -94,11 +94,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"a\" already defined at line 1\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: mapping key \"a\" already defined at line 1\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"a\" already defined at line 1\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: mapping key \"a\" already defined at line 1\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "ignore: {a: 1, a: 2}\n"
@@ -107,11 +107,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"a\" already defined at line 1\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: mapping key \"a\" already defined at line 1\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: line 1: mapping key \"a\" already defined at line 1\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: line 1: mapping key \"a\" already defined at line 1\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: {a: 1, a: 2}\n"
@@ -133,11 +133,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `18446744073709551615` as a !!float\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!int `18446744073709551615` as a !!float\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `18446744073709551615` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!int `18446744073709551615` as a !!float\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: !!float 18446744073709551615\n"
@@ -146,11 +146,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0b1111111111111111111111111111111111111111111111111111111111111111` as a !!float\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!int `0b1111111111111111111111111111111111111111111111111111111111111111` as a !!float\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0b1111111111111111111111111111111111111111111111111111111111111111` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!int `0b1111111111111111111111111111111111111111111111111111111111111111` as a !!float\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: !!float 0b1111111111111111111111111111111111111111111111111111111111111111\n"
@@ -159,11 +159,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0o1777777777777777777777` as a !!float\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!int `0o1777777777777777777777` as a !!float\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: failed to parse preflight.yml: yaml: cannot decode !!int `0o1777777777777777777777` as a !!float\nRun 'preflight init' to create a configuration file.\n"
+    "stderr": "Error: failed to parse launchkit.yml: yaml: cannot decode !!int `0o1777777777777777777777` as a !!float\nRun 'launchkit init' to create a configuration file.\n"
    }
   },
   "yaml": "projectName: !!float 0o1777777777777777777777\n"
@@ -172,11 +172,11 @@
   "go": {
    "ci": {
     "exit": 64,
-    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'launchkit ignore seo_meta' to update the ignore list\n"
    },
    "local": {
     "exit": 64,
-    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'preflight ignore seo_meta' to update the ignore list\n"
+    "stderr": "Error: unknown check ID \"seoMeta\" in ignore: renamed to \"seo_meta\" in v0.22.0; run 'launchkit ignore seo_meta' to update the ignore list\n"
    }
   },
   "yaml": "ignore: [seoMeta, seoMeta]\n"
