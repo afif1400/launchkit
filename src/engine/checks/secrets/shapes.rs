@@ -254,18 +254,19 @@ pub fn find_secrets(rules: &Rules, content: &[u8], name: &[u8], path: &[u8]) -> 
             headers.push((hits.len(), line, e - start));
         }
         let label = RULES[i].label;
-        hits.push(Hit {
+        let hit = Hit {
             line: line + 1,
             label,
             fingerprint,
-            name: short_name(label, content, s, e),
+            name: String::new(),
             browser: label == GOOGLE_API_KEY && {
                 if browser_line.0 != line {
                     browser_line = (line, is_browser_key(path, lines.text(line)));
                 }
                 browser_line.1
             },
-        });
+        };
+        hits.push((hit, s, e));
     }
     let drop: Vec<usize> = headers
         .into_iter()
@@ -277,7 +278,10 @@ pub fn find_secrets(rules: &Rules, content: &[u8], name: &[u8], path: &[u8]) -> 
         i += 1;
         drop.binary_search(&(i - 1)).is_err()
     });
-    hits
+    for (hit, s, e) in &mut hits {
+        hit.name = short_name(hit, content, *s, *e);
+    }
+    hits.into_iter().map(|(hit, ..)| hit).collect()
 }
 
 struct Lines<'a> {
@@ -349,7 +353,8 @@ fn fingerprint(m: &[u8]) -> String {
 
 /// The type and a short hash of what makes this key itself: not the code
 /// around it, so a formatter does not make it a new finding.
-fn short_name(label: &str, content: &[u8], start: usize, end: usize) -> String {
+fn short_name(hit: &Hit, content: &[u8], start: usize, end: usize) -> String {
+    let label = hit.label;
     // Each search below ends at the next key, so the file is read once.
     let (m, rest) = (&content[start..end], &content[end..]);
     let hash = if label == URL_CREDENTIALS {
@@ -363,7 +368,7 @@ fn short_name(label: &str, content: &[u8], start: usize, end: usize) -> String {
         let body = body.iter().filter(|b| !b.is_ascii_whitespace());
         fingerprint(&m.iter().chain(body).copied().collect::<Vec<_>>())
     } else {
-        fingerprint(m)
+        hit.fingerprint.clone()
     };
     format!("{label} {}", &hash[.."sha256:".len() + 12])
 }
