@@ -1,5 +1,5 @@
 //! `init`: detect the project's stack and services, ask about the rest,
-//! and write preflight.yml.
+//! and write launchkit.yml.
 
 use super::checks_cmd::{service_name, SERVICE_INFO};
 use super::config::{normalize_mail_domain, normalize_url};
@@ -80,9 +80,9 @@ fn home_dir() -> Option<PathBuf> {
 
 struct Init<'a> {
     root: PathBuf,
-    /// Where preflight.yml is written; errors name it by this path.
+    /// Where launchkit.yml is written; errors name it by this path.
     config: PathBuf,
-    /// Holds `.preflight/init_done`, which shows the star message once.
+    /// Holds `.launchkit/init_done`, which shows the star message once.
     home: Option<PathBuf>,
     force: bool,
     /// Accept every default without reading input.
@@ -399,7 +399,7 @@ impl Init<'_> {
         }
     }
 
-    /// Offers to list preflight.yml in .gitignore, and reports whether it
+    /// Offers to list launchkit.yml in .gitignore, and reports whether it
     /// is listed there.
     fn offer_gitignore(&mut self) -> bool {
         let path = self.root.join(".gitignore");
@@ -481,7 +481,7 @@ fn random_key() -> String {
     format!("{:016x}{:016x}", state.hash_one(0u8), state.hash_one(1u8))
 }
 
-/// preflight.yml as init writes it: every field in a fixed order, with
+/// launchkit.yml as init writes it: every field in a fixed order, with
 /// two-space indents, the shape `ignore` then edits line by line.
 fn config_text(
     root: &Path,
@@ -555,7 +555,7 @@ fn needs_health_endpoint(stack: &str) -> bool {
     )
 }
 
-/// Whether a `.gitignore` has an effective rule for `preflight.yml` at
+/// Whether a `.gitignore` has an effective rule for `launchkit.yml` at
 /// the project root: comments, a leading `/`, `filepath.Match` globs and
 /// `!` negations count, later rules overriding earlier ones. `**` is not
 /// understood; a project that relies on it is just asked again.

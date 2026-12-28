@@ -6,7 +6,7 @@ use super::wellknown::{
     valid_sitemap, Answer, Live, LiveFile, ADS_TXT, LLMS_TXT, ROBOTS_TXT, SITEMAP,
 };
 use super::{llms_txt, robots_txt, sitemap, CheckResult, Context, Severity, Site};
-use crate::engine::config::{AdsTxtConfig, HumansTxtConfig, OptIn, PreflightConfig};
+use crate::engine::config::{AdsTxtConfig, HumansTxtConfig, LaunchkitConfig, OptIn};
 use crate::engine::http::tests::{reply, serve};
 use crate::engine::http::{Client, TIMEOUT};
 use crate::engine::page::{Homepages, Page, PageFetch, ProbeCache};
@@ -41,7 +41,7 @@ const ALL: [(&str, Run); 5] = [
 
 struct Project {
     dir: TempDir,
-    config: PreflightConfig,
+    config: LaunchkitConfig,
 }
 
 impl Project {
@@ -52,9 +52,9 @@ impl Project {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, body).unwrap();
         }
-        let mut config = PreflightConfig {
+        let mut config = LaunchkitConfig {
             stack: "unknown".into(),
-            ..PreflightConfig::default()
+            ..LaunchkitConfig::default()
         };
         config.checks.ads_txt = OptIn::Enabled(AdsTxtConfig);
         config.checks.humans_txt = OptIn::Enabled(HumansTxtConfig);

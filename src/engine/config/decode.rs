@@ -136,7 +136,7 @@ fn kind_text(kind: Kind) -> &'static str {
 const NEWER: &str =
     ". Check the spelling; if this file was written by a newer Launchkit, upgrade the CLI";
 
-pub(super) fn decode(tree: &Tree) -> Result<PreflightConfig, String> {
+pub(super) fn decode(tree: &Tree) -> Result<LaunchkitConfig, String> {
     let mut d = Decoder {
         tree,
         problems: Vec::new(),
@@ -437,8 +437,8 @@ impl<'t> Decoder<'t> {
         }
     }
 
-    fn config(&mut self) -> PreflightConfig {
-        let mut cfg = PreflightConfig::default();
+    fn config(&mut self) -> LaunchkitConfig {
+        let mut cfg = LaunchkitConfig::default();
         let root = self.tree.root();
         for &(key, value) in self
             .map(root, "", Schema::Top)
@@ -532,7 +532,7 @@ impl<'t> Decoder<'t> {
         }
     }
 
-    fn checks(&mut self, r: Ref, root: Ref, cfg: &mut PreflightConfig) {
+    fn checks(&mut self, r: Ref, root: Ref, cfg: &mut LaunchkitConfig) {
         let Some(entries) = self.map(r, "checks", Schema::Checks) else {
             return;
         };

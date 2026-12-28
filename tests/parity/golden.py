@@ -86,7 +86,7 @@ def build_id(binary, repos):
     root = DIR.parents[2]
     inputs = [p for p in DIR.parent.rglob("*")
               if p.is_file() and DIR not in p.parents and "__pycache__" not in p.parts]
-    inputs += [root / "src/engine/checks/mod.rs", root / "src/engine/catalog_services.rs", root / "benchmarks/parity.py"]
+    inputs += [root / "src/engine/checks/mod.rs", root / "src/engine/catalog_services.rs"]
     digest = hashlib.sha256(Path(binary).read_bytes())
     for path in sorted(inputs):
         digest.update(path.read_bytes())

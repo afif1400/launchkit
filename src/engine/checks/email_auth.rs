@@ -1,7 +1,7 @@
 //! SPF and DMARC records of the email sending domain, looked up in DNS.
 
 use super::{CheckResult, Context, Severity};
-use crate::engine::config::{OptIn, PreflightConfig};
+use crate::engine::config::{LaunchkitConfig, OptIn};
 use crate::engine::dns;
 use crate::engine::http::Url;
 use crate::engine::{go_to_lower, go_trim_space};
@@ -31,7 +31,7 @@ pub fn run(ctx: &Context) -> CheckResult {
 
 /// The check with `lookup` as its TXT lookup.
 pub fn judge(
-    config: &PreflightConfig,
+    config: &LaunchkitConfig,
     lookup: &(impl Fn(&str) -> Result<Vec<Vec<u8>>, dns::Error> + Sync),
 ) -> CheckResult {
     let OptIn::Enabled(cfg) = &config.checks.email_auth else {

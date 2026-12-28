@@ -4,7 +4,7 @@
 
 use super::catalog::{self, canonical};
 use super::checks::CheckResult;
-use super::config::{OptIn, PreflightConfig};
+use super::config::{LaunchkitConfig, OptIn};
 use super::report::go_string;
 use super::{go_quote, go_trim_space, GoString};
 use serde::Serialize;
@@ -52,7 +52,7 @@ const SEO_CHECKS: &[&str] = &["seo_meta", "canonical", "og_twitter", "viewport",
 /// the ignore list removes check IDs. `seo_default` is whether a layout was
 /// detected or a URL is configured.
 fn configured(
-    cfg: &PreflightConfig,
+    cfg: &LaunchkitConfig,
     seo_default: bool,
     ignored: &HashSet<&str>,
 ) -> Vec<&'static str> {
@@ -133,7 +133,7 @@ fn configured(
 /// `buildEnabledChecks` then `filterChecksByFlags`: the checks to run, in
 /// report order, or the message Go exits 64 with.
 pub fn enabled(
-    cfg: &PreflightConfig,
+    cfg: &LaunchkitConfig,
     seo_default: bool,
     flags: &Flags,
 ) -> Result<Vec<&'static str>, String> {
@@ -209,7 +209,7 @@ pub struct CoreCoverage {
 
 /// `coreCoverage`: every core check, and whether it ran or why not.
 pub fn core_coverage(
-    cfg: &PreflightConfig,
+    cfg: &LaunchkitConfig,
     flags: &Flags,
     results: &[CheckResult],
 ) -> Vec<CoreCoverage> {
@@ -234,7 +234,7 @@ pub fn core_coverage(
 }
 
 fn omitted_reason(
-    cfg: &PreflightConfig,
+    cfg: &LaunchkitConfig,
     flags: &Flags,
     check: &catalog::CoreCheck,
     ignored: bool,

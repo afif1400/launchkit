@@ -3,7 +3,7 @@
 
 use super::secrets::{gitignored, load_root_gitignore, run};
 use super::{CheckResult, Context, Severity};
-use crate::engine::config::{OptIn, PreflightConfig, SecretAllowlistEntry, SecretsConfig};
+use crate::engine::config::{LaunchkitConfig, OptIn, SecretAllowlistEntry, SecretsConfig};
 use crate::engine::git;
 use crate::engine::walk::Tracked;
 use std::path::{Path, PathBuf};
@@ -65,8 +65,8 @@ fn write(root: &Path, rel: &str, body: &str) {
     std::fs::write(path, body).unwrap();
 }
 
-fn config(allowlist: &[(&str, &str)]) -> PreflightConfig {
-    let mut cfg = PreflightConfig::default();
+fn config(allowlist: &[(&str, &str)]) -> LaunchkitConfig {
+    let mut cfg = LaunchkitConfig::default();
     cfg.checks.secrets = OptIn::Enabled(SecretsConfig {
         allowlist: allowlist
             .iter()
@@ -508,7 +508,7 @@ fn config_and_template_files_are_scanned_and_docs_are_not() {
     write(&root, "README.md", &format!("Set STRIPE_KEY={key}\n"));
     let r = run(&Context {
         root: &root,
-        config: &PreflightConfig::default(),
+        config: &LaunchkitConfig::default(),
         tracked: Tracked::default(),
     });
     assert_eq!(

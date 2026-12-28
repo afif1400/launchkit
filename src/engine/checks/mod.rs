@@ -59,7 +59,7 @@ pub mod www_redirect;
 #[cfg(test)]
 mod www_redirect_tests;
 
-use super::config::PreflightConfig;
+use super::config::LaunchkitConfig;
 use super::http::{is_local_url, Client, TIMEOUT};
 use super::page::{prefetch_homepages, scan_client, Homepages, PageFetch, ProbeCache};
 use super::report::{go_string, go_strings};
@@ -148,7 +148,7 @@ fn is_false(b: &bool) -> bool {
 
 pub struct Context<'a> {
     pub root: &'a Path,
-    pub config: &'a PreflightConfig,
+    pub config: &'a LaunchkitConfig,
     pub tracked: Tracked,
 }
 

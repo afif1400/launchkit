@@ -1403,16 +1403,48 @@ def build_services(root):
     return corpora
 
 
+PARITY_CONFIG = """projectName: fixture
+stack: static
+checks:
+  license:
+    enabled: true
+  envParity:
+    enabled: true
+services:
+  resend:
+    declared: true
+"""
+
+
+def parity_fixture(path, case, files=0):
+    path.mkdir()
+    (path / "launchkit.yml").write_text(PARITY_CONFIG)
+    (path / ".env.example").write_text("REGION=\n")
+    source = "export const region = 'east';\n"
+    if case == "broken":
+        (path / ".env").write_text("OTHER=east\n")
+        source = "console.log('debug');\n"
+    else:
+        keys = "REGION=east\nRESEND_API_KEY=local-fixture-value\n"
+        (path / ".env").write_text(keys)
+        (path / ".env.example").write_text("REGION=\nRESEND_API_KEY=\n")
+        (path / "LICENSE").write_text("MIT License\n")
+    if case == "literal":
+        source = "export const help = 'Example: console.log(1)';\n"
+    if case == "oversized":
+        source = ("// padding for file-size boundary\n" * 85000) + "console.log('debug');\n"
+    (path / "app.js").write_text(source)
+    for index in range(files):
+        (path / f"module{index}.js").write_text(source * 100)
+
+
 def build_parity(root):
-    spec = importlib.util.spec_from_file_location("parity", REPO / "benchmarks" / "parity.py")
-    parity = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(parity)
     root.mkdir(parents=True, exist_ok=True)
     corpora = {}
     for case in ("clean", "broken", "literal", "oversized"):
-        parity.fixture(root / f"parity-{case}", case)
+        parity_fixture(root / f"parity-{case}", case)
         corpora[f"parity-{case}"] = root / f"parity-{case}"
-    parity.fixture(root / "parity-perf-201", "clean", files=200)
+    parity_fixture(root / "parity-perf-201", "clean", files=200)
     corpora["parity-perf-201"] = root / "parity-perf-201"
     return corpora
 

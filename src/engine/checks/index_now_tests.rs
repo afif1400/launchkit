@@ -1,6 +1,6 @@
 use super::index_now::{key_in_source, probe, run, Probe};
 use super::{CheckResult, Context, Severity, Site};
-use crate::engine::config::{IndexNowConfig, OptIn, PreflightConfig};
+use crate::engine::config::{IndexNowConfig, LaunchkitConfig, OptIn};
 use crate::engine::http::tests::{reply, serve};
 use crate::engine::http::{Client, TIMEOUT};
 use crate::engine::page::{Homepages, ProbeCache};
@@ -11,7 +11,7 @@ const KEY: &str = "0123456789abcdef0123456789abcdef";
 
 struct Project {
     dir: TempDir,
-    config: PreflightConfig,
+    config: LaunchkitConfig,
 }
 
 impl Project {
@@ -22,9 +22,9 @@ impl Project {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, body).unwrap();
         }
-        let mut config = PreflightConfig {
+        let mut config = LaunchkitConfig {
             stack: "rails".into(),
-            ..PreflightConfig::default()
+            ..LaunchkitConfig::default()
         };
         config.checks.index_now = OptIn::Enabled(IndexNowConfig { key: KEY.into() });
         Project { dir, config }
@@ -415,7 +415,7 @@ fn a_key_that_leaves_the_project_reads_nothing_outside_it() {
     let outer = tempfile::tempdir().unwrap();
     std::fs::write(outer.path().join("secret.txt"), "../secret").unwrap();
     std::fs::create_dir(outer.path().join("project")).unwrap();
-    let mut config = PreflightConfig::default();
+    let mut config = LaunchkitConfig::default();
     config.checks.index_now = OptIn::Enabled(IndexNowConfig {
         key: "../secret".into(),
     });

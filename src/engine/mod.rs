@@ -605,7 +605,7 @@ fn scan(
     Ok(report::exit_code(&results))
 }
 
-/// Go's `preflight scan --help`.
+/// Text of `launchkit scan --help`.
 const SCAN_HELP: &str = "Run all enabled checks against your project and report results.
 If path is provided, scans that directory. Otherwise scans current directory.
 Exits 0 on success, 1 for warnings only (or when no check verified

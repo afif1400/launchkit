@@ -1,5 +1,5 @@
 use super::checks::{CheckResult, FileCoverage, Severity};
-use super::config::PreflightConfig;
+use super::config::LaunchkitConfig;
 use super::report::{exit_code, go_json_string, summary, Summary};
 use super::select::{self, Flags};
 use super::services::{Evidence, LiveProbe};
@@ -243,7 +243,7 @@ fn summarizes_and_exits_like_go() {
     assert_eq!(exit_code(&[]), 1);
 }
 
-fn config(yaml: &str) -> PreflightConfig {
+fn config(yaml: &str) -> LaunchkitConfig {
     let tmp = tempfile::tempdir().unwrap();
     fs::write(tmp.path().join("launchkit.yml"), yaml).unwrap();
     config::load(tmp.path()).unwrap()

@@ -126,7 +126,7 @@ INIT_CASES = {
     "init-gitignore-covered": init(files={".gitignore": "node_modules\n/launchkit.yml\n"}),
     "init-gitignore-negated": init([], {".gitignore": "*.yml\n!launchkit.yml\n"}, "\n\n\n\n\n\n\n\ny\n"),
     "init-gitignore-no-newline": init([], {".gitignore": "node_modules"}, "\n\n\n\n\n\n\n\ny\n"),
-    "init-gitignore-class": init([], {".gitignore": "preflight.[x-z]ml\n"}, "\n\n\n\n\n\n\n\ny\n"),
+    "init-gitignore-class": init([], {".gitignore": "launchkit.[x-z]ml\n"}, "\n\n\n\n\n\n\n\ny\n"),
     "init-gitignore-bad-glob": init([], {".gitignore": "launchkit.yml[\n# launchkit.yml\n"}, "\n\n\n\n\n\n\n\ny\n"),
     "init-gitignore-declined": init([], {".gitignore": "x\n"}, "\n\n\n\n\n\n\n\nn\n"),
     **{f"init-name-{i}": init([], {}, f"{name}\n\n\n\n\n\n\n\n\n") for i, name in enumerate(

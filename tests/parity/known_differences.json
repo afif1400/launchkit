@@ -1927,7 +1927,7 @@
   },
   {
     "id": "config-edit-syntax-errors-in-config-terms",
-    "reason": "A preflight.yml that does not parse is reported by ignore and unignore with the same line, column and hint the config loader gives scan (see syntax-errors-in-saphyr-words), after 'failed to parse preflight.yml: '. Exit 64 and the untouched file are the same.",
+    "reason": "A launchkit.yml that does not parse is reported by ignore and unignore with the same line, column and hint the config loader gives scan (see syntax-errors-in-saphyr-words), after 'failed to parse launchkit.yml: '. Exit 64 and the untouched file are the same.",
     "changes_exit": false,
     "cases": [],
     "tests": [

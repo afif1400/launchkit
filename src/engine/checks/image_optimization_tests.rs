@@ -1,6 +1,6 @@
 use super::image_optimization::{format_size, is_uploads_dir, large_images, run, THRESHOLD};
 use super::{Context, Severity};
-use crate::engine::config::PreflightConfig;
+use crate::engine::config::LaunchkitConfig;
 use crate::engine::walk::Tracked;
 use std::path::Path;
 use std::process::Command;
@@ -145,7 +145,7 @@ fn reports_the_first_five_and_counts_the_rest() {
     sized(root.path(), "public/i7.jpg", 1_310_720);
     let r = run(&Context {
         root: root.path(),
-        config: &PreflightConfig::default(),
+        config: &LaunchkitConfig::default(),
         tracked: Tracked::default(),
     });
     assert!(!r.passed);
@@ -171,7 +171,7 @@ fn passes_without_large_images() {
     sized(root.path(), "public/small.png", 10);
     let r = run(&Context {
         root: root.path(),
-        config: &PreflightConfig::default(),
+        config: &LaunchkitConfig::default(),
         tracked: Tracked::default(),
     });
     assert!(r.passed);

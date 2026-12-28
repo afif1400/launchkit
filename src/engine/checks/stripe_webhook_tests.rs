@@ -1,6 +1,6 @@
 use super::stripe_webhook::{probe_webhook, run, Webhook};
 use super::{CheckResult, Context, Severity};
-use crate::engine::config::{OptIn, PreflightConfig, ServiceConfig, StripeWebhookConfig};
+use crate::engine::config::{LaunchkitConfig, OptIn, ServiceConfig, StripeWebhookConfig};
 use crate::engine::http::tests::{reply, serve};
 use crate::engine::http::{Client, TIMEOUT};
 use crate::engine::services::{Evidence, LiveProbe};
@@ -34,7 +34,7 @@ const INIT: (&str, &str) = (
 
 struct Project {
     dir: TempDir,
-    config: PreflightConfig,
+    config: LaunchkitConfig,
 }
 
 impl Project {
@@ -45,9 +45,9 @@ impl Project {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, body).unwrap();
         }
-        let mut config = PreflightConfig {
+        let mut config = LaunchkitConfig {
             stack: "go".into(),
-            ..PreflightConfig::default()
+            ..LaunchkitConfig::default()
         };
         config
             .services

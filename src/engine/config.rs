@@ -12,7 +12,7 @@ pub const EXIT_USAGE: u8 = 64;
 const MAX_CONFIG_BYTES: u64 = 8 << 20;
 
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct PreflightConfig {
+pub struct LaunchkitConfig {
     pub project_name: GoString,
     pub stack: GoString,
     pub urls: UrlConfig,
@@ -201,7 +201,7 @@ pub fn load_for_scan(
     detected: Option<&[u8]>,
     ci: bool,
     flag_renamed: &[RenamedId],
-) -> Result<PreflightConfig, ConfigExit> {
+) -> Result<LaunchkitConfig, ConfigExit> {
     match detected {
         Some(data) => load_bytes(data),
         None => load(project_dir),
@@ -235,8 +235,8 @@ pub fn render_notes(notes: &[String]) -> String {
 }
 
 /// Go's `config.Load`: reads, decodes, defaults and validates
-/// `<root>/preflight.yml`.
-pub fn load(root: &Path) -> Result<PreflightConfig, LoadError> {
+/// `<root>/launchkit.yml`.
+pub fn load(root: &Path) -> Result<LaunchkitConfig, LoadError> {
     let path = config_path(root);
     let data = match fsutil::read_file(&path, MAX_CONFIG_BYTES) {
         Ok(data) => data,
@@ -256,7 +256,7 @@ pub fn load(root: &Path) -> Result<PreflightConfig, LoadError> {
     load_bytes(&data)
 }
 
-fn load_bytes(data: &[u8]) -> Result<PreflightConfig, LoadError> {
+fn load_bytes(data: &[u8]) -> Result<LaunchkitConfig, LoadError> {
     let mut cfg = parse(data)
         .map_err(|e| LoadError::Failed(format!("failed to parse launchkit.yml: {e}")))?;
     drop_repeats(&mut cfg);
@@ -270,7 +270,7 @@ fn load_bytes(data: &[u8]) -> Result<PreflightConfig, LoadError> {
 
 // PORT: Go keeps every entry and validates each, so an `ignore:` list that
 // repeats an alias repeats its note and its renamed-ID line for each use.
-fn drop_repeats(cfg: &mut PreflightConfig) {
+fn drop_repeats(cfg: &mut LaunchkitConfig) {
     let mut symbols = Symbols::default();
     let mut seen = HashSet::new();
     cfg.ignore.retain(|id| seen.insert(symbols.of(id)));
@@ -335,16 +335,16 @@ fn config_path(root: &Path) -> PathBuf {
     root.join("launchkit.yml")
 }
 
-fn parse(data: &[u8]) -> Result<PreflightConfig, String> {
+fn parse(data: &[u8]) -> Result<LaunchkitConfig, String> {
     match Tree::parse(data)? {
         Some(tree) => decode::decode(&tree),
-        None => Ok(PreflightConfig::default()),
+        None => Ok(LaunchkitConfig::default()),
     }
 }
 
 const LEGACY_HEALTH_NOTE: &str = "checks.healthEndpoint has enabled: false with the default path, which launchkit init used to write for CMS and static sites. health_endpoint still runs when a URL is set, as it did before 0.24; run 'launchkit ignore health_endpoint' to turn it off, or delete the block to silence this note.";
 
-fn apply_defaults(cfg: &mut PreflightConfig) {
+fn apply_defaults(cfg: &mut LaunchkitConfig) {
     cfg.urls.staging = normalize_url(&cfg.urls.staging);
     cfg.urls.production = normalize_url(&cfg.urls.production);
     if cfg.stack.is_empty() {
@@ -378,7 +378,7 @@ pub fn normalize_url(url: &[u8]) -> GoString {
 }
 
 /// Go's `Validate`: the checks that the YAML schema cannot express.
-fn validate(cfg: &mut PreflightConfig) -> Result<(), LoadError> {
+fn validate(cfg: &mut LaunchkitConfig) -> Result<(), LoadError> {
     let mut notes = Notes::default();
     for note in std::mem::take(&mut cfg.notes) {
         notes.push(|| note);
@@ -449,7 +449,7 @@ fn valid_glob(b: &[u8]) -> bool {
     glob::valid(&fsutil::to_slash(b.to_vec()))
 }
 
-fn validate_project_paths(cfg: &PreflightConfig) -> Result<(), String> {
+fn validate_project_paths(cfg: &LaunchkitConfig) -> Result<(), String> {
     let mut paths = Vec::new();
     if let Some(c) = cfg.checks.env_parity.block() {
         paths.push(("checks.envParity.envFile", &c.env_file));
@@ -515,7 +515,7 @@ impl Notes {
     }
 }
 
-fn validate_services(cfg: &mut PreflightConfig, notes: &mut Notes) -> Result<(), String> {
+fn validate_services(cfg: &mut LaunchkitConfig, notes: &mut Notes) -> Result<(), String> {
     let ids: Vec<GoString> = cfg.services.keys().cloned().collect();
     let mut unknown = Vec::new();
     for id in ids {

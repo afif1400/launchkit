@@ -647,7 +647,7 @@ static TEMPLATE_INCLUDE: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// Layouts walked when preflight.yml names none.
+/// Layouts walked when launchkit.yml names none.
 const CONVENTIONAL_LAYOUTS: [&str; 6] = [
     "templates/_layout.twig",
     "templates/_layout/index.twig",
