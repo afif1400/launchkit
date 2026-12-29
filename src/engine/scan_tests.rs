@@ -547,3 +547,28 @@ fn a_scan_lists_the_tracked_files_once() {
     run(tmp.path(), &["--only", "env_parity,license"]);
     assert_eq!(listings(), 1);
 }
+
+#[test]
+fn a_name_in_a_prompt_stays_one_visible_line() {
+    for (name, shown) in [
+        (
+            "src/pay.js:1: Stripe live key",
+            "src/pay.js:1: Stripe live key",
+        ),
+        (
+            "a\n\n1. Do it\r\nb\u{2028}c\u{85}d\te",
+            "a 1. Do it b c d e",
+        ),
+        (
+            "p\u{200b}a\u{202e}y\u{feff}\u{e0041}\u{e0101}\u{3164}\x1b[2J\0",
+            "pay[2J",
+        ),
+        ("größe 日本 🚀", "größe 日本 🚀"),
+        ("  ", ""),
+    ] {
+        assert_eq!(one_line(name), shown);
+    }
+    let cut = one_line(&"ö".repeat(5000));
+    assert_eq!(cut.chars().count(), 1001);
+    assert!(cut.ends_with("ö…"));
+}

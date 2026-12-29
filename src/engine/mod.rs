@@ -217,6 +217,23 @@ pub fn sanitize_lines(s: &str) -> String {
         .collect()
 }
 
+/// `s` as data in a prompt: on one line, without the characters nobody sees,
+/// and cut when it is very long. A name or a path in a project may hold all
+/// three, to pose as instructions.
+pub fn one_line(s: &str) -> String {
+    const LONGEST: usize = 1000;
+    static HIDDEN: OnceLock<regex::Regex> = OnceLock::new();
+    let hidden = HIDDEN.get_or_init(|| {
+        regex::Regex::new(r"[\p{C}\p{Default_Ignorable_Code_Point}&&\S]").expect("pattern compiles")
+    });
+    let seen = hidden.replace_all(s, "");
+    let line = seen.split_whitespace().collect::<Vec<_>>().join(" ");
+    match line.char_indices().nth(LONGEST) {
+        Some((end, _)) => format!("{}…", &line[..end]),
+        None => line,
+    }
+}
+
 fn is_terminal_control(c: char) -> bool {
     c != '\t' && (c < ' ' || ('\x7f'..='\u{9f}').contains(&c))
 }
@@ -491,10 +508,16 @@ pub fn scan_command(
     }
 }
 
-/// A JSON scan of the current directory's files with `config`. It never goes
-/// online: no site, no DNS, and no dependency audit.
-pub fn local_scan(config: &[u8], stdout: &mut dyn Write, stderr: &mut dyn Write) -> u8 {
+/// Keeps everything this program does from now on off the network. Call it
+/// before anything else: finding out what an app uses can go online too.
+pub fn go_offline() {
     http::OFFLINE.store(true, Ordering::Relaxed);
+}
+
+/// A JSON scan of the current directory's files with `config`. After
+/// `go_offline` it asks no site and no name server, and it never runs the
+/// dependency audit.
+pub fn local_scan(config: &[u8], stdout: &mut dyn Write, stderr: &mut dyn Write) -> u8 {
     let args = [
         "--ci",
         "--format",

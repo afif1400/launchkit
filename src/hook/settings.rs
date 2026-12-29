@@ -8,8 +8,19 @@ use std::ops::Range;
 type Members<'a> = BTreeMap<String, &'a RawValue>;
 
 /// `text` with `handler` run on `event`, or None when it is there already.
+/// One that Claude Code would not run each time, or not wait for, is not.
 pub fn add(text: &str, event: &str, handler: &Value) -> Result<Option<String>, Error> {
-    if find(text, handler)?.is_some() {
+    let there = find(text, |on, group, one| {
+        // Claude Code ignores a matcher on Stop.
+        let matcher = group.get("matcher").filter(|_| event != "Stop");
+        on == event
+            && matcher.is_none_or(|m| matches!(m.get(), r#""""# | r#""*""#))
+            && ["type", "command"].iter().all(|k| one[k] == handler[k])
+            && one
+                .as_object()
+                .is_some_and(|o| o.keys().all(|k| handler.get(k).is_some()))
+    })?;
+    if there.is_some() {
         return Ok(None);
     }
     let group = json!({ "hooks": [handler] });
@@ -32,7 +43,7 @@ pub fn add(text: &str, event: &str, handler: &Value) -> Result<Option<String>, E
 /// held nothing else.
 pub fn remove(text: &str, handler: &Value) -> Result<String, Error> {
     let mut text = text.to_string();
-    while let Some(path) = find(&text, handler)? {
+    while let Some(path) = find(&text, |_, _, one| one["command"] == handler["command"])? {
         // From the handler outwards, up to a container that holds more.
         let (within, items, at) = path
             .iter()
@@ -47,15 +58,18 @@ pub fn remove(text: &str, handler: &Value) -> Result<String, Error> {
 /// A container, its items, and which of them to follow.
 type Step = (Range<usize>, Vec<Range<usize>>, usize);
 
-/// The way to the first handler that runs `handler`'s command: through the
-/// settings, `hooks`, an event, a group and its handlers.
-fn find(text: &str, handler: &Value) -> Result<Option<Vec<Step>>, Error> {
+/// The way to the first handler that is `wanted`, given its event and group:
+/// through the settings, `hooks`, an event, a group and its handlers.
+fn find(
+    text: &str,
+    wanted: impl Fn(&str, &Members, &Value) -> bool,
+) -> Result<Option<Vec<Step>>, Error> {
     let top: Members = serde_json::from_str(text)?;
     let Some(hooks) = top.get("hooks") else {
         return Ok(None);
     };
     let events: Members = serde_json::from_str(hooks.get())?;
-    for groups in events.values() {
+    for (event, groups) in &events {
         let list: Vec<&RawValue> = serde_json::from_str(groups.get())?;
         for group in &list {
             let fields: Members = serde_json::from_str(group.get())?;
@@ -65,7 +79,7 @@ fn find(text: &str, handler: &Value) -> Result<Option<Vec<Step>>, Error> {
             let each: Vec<&RawValue> = serde_json::from_str(handlers.get())?;
             for one in &each {
                 let value: Value = serde_json::from_str(one.get())?;
-                if value["command"] == handler["command"] {
+                if wanted(event, &fields, &value) {
                     return Ok(Some(vec![
                         step(text, whole(text), top.values(), hooks, true),
                         step(text, span(text, hooks), events.values(), groups, true),
@@ -204,6 +218,68 @@ mod tests {
             remove(text, &handler("x")).unwrap(),
             r#"{"hooks": {"Stop": [{"hooks": [{"command": "mine"}]}]}}"#
         );
+    }
+
+    #[test]
+    fn a_handler_that_would_not_run_each_time_does_not_count() {
+        let ours = json!({ "type": "command", "command": "x", "timeout": 60 });
+        let groups = |event: &str, group: &str| format!(r#"{{"hooks": {{"{event}": [{group}]}}}}"#);
+        let plain = r#"{"hooks": [{"type": "command", "command": "x"}]}"#;
+        for (event, on, group, there) in [
+            ("Stop", "Stop", plain, true),
+            (
+                "Stop",
+                "Stop",
+                r#"{"hooks": [{"type": "command", "command": "x", "timeout": 120}]}"#,
+                true,
+            ),
+            (
+                "Stop",
+                "Stop",
+                r#"{"matcher": "a", "hooks": [{"type": "command", "command": "x"}]}"#,
+                true,
+            ),
+            (
+                "SessionStart",
+                "SessionStart",
+                r#"{"matcher": "", "hooks": [{"type": "command", "command": "x"}]}"#,
+                true,
+            ),
+            (
+                "SessionStart",
+                "SessionStart",
+                r#"{"matcher": "clear", "hooks": [{"type": "command", "command": "x"}]}"#,
+                false,
+            ),
+            ("Stop", "PreCompact", plain, false),
+            (
+                "Stop",
+                "Stop",
+                r#"{"hooks": [{"type": "command", "command": "x", "async": true}]}"#,
+                false,
+            ),
+            (
+                "Stop",
+                "Stop",
+                r#"{"hooks": [{"type": "command", "command": "x", "args": []}]}"#,
+                false,
+            ),
+            (
+                "Stop",
+                "Stop",
+                r#"{"hooks": [{"type": "prompt", "command": "x"}]}"#,
+                false,
+            ),
+        ] {
+            let text = groups(on, group);
+            let added = add(&text, event, &ours).unwrap();
+            assert_eq!(added.is_none(), there, "{event}: {text}");
+            if let Some(added) = added {
+                assert_eq!(add(&added, event, &ours).unwrap(), None, "{added}");
+                // Taking it out also takes out the one that did not run.
+                assert_eq!(remove(&added, &ours).unwrap(), "{}", "{added}");
+            }
+        }
     }
 
     #[test]
