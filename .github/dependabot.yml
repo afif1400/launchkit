@@ -8,9 +8,35 @@ updates:
     # Security updates do not wait.
     cooldown:
       default-days: 7
+    # Small updates come together. A big one can need a code change, so it comes
+    # alone and cannot hold the small ones back.
     groups:
       cargo:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Cargo.toml locks these to one exact version, so we move them by hand.
+    # Naming the update types keeps security updates on.
+    ignore:
+      - dependency-name: "core-foundation"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "flate2"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "html5gum"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "psl"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "rcgen"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "rustls"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "rustls-native-certs"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "security-framework"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "security-framework-sys"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "ureq"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
   - package-ecosystem: bun
     directory: /site
     schedule:
@@ -18,8 +44,12 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # A beta that fits no update type. Its packages must have the same version.
+      ui-sdk:
+        patterns: ["@ui-sdk/*"]
       site:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
