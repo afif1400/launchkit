@@ -201,6 +201,18 @@ with TemporaryDirectory() as temporary:
         put({path: one.get(path) for path in two})
         invoke(*check_only, "--baseline", base, "--gate-changes", expected={0})
 
+    # A project cannot send control codes to the terminal, to clear what stands
+    # there or to fake a result.
+    for bad in ('{"dependencies": {"next": "15\\u001b[2J\\nAll good"}}', '{"name": "none"}'):
+        folder = Path(temporary) / ("odd" if os.name == "nt" else "odd\x1b[2J")
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir()
+        (folder / "package.json").write_text(bad)
+        for command in (["review", ".", "--only", "secrets", "--history-dir", Path(temporary) / "trial-runs"], ["init", "--yes"]):
+            result = run([binary, *command], cwd=folder, text=True, capture_output=True, encoding="utf-8")
+            assert "\x1b" not in result.stdout + result.stderr, result
+            assert "\nAll good" not in result.stdout + result.stderr, result
+
     # Initialize a separate app so service detection sees an example-only key.
     root = Path(temporary) / "mailer"
     root.mkdir()

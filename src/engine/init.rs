@@ -4,7 +4,9 @@
 use super::checks_cmd::{service_name, SERVICE_INFO};
 use super::config::{normalize_mail_domain, normalize_url};
 use super::fsutil::{self, ReadError};
-use super::{go_quote, go_to_lower, go_trim_space, http, ignore, parse_args, CommandError};
+use super::{
+    go_quote, go_to_lower, go_trim_space, http, ignore, parse_args, sanitize, CommandError,
+};
 use regex::bytes::{Regex, RegexSet};
 use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
@@ -285,7 +287,7 @@ impl Init<'_> {
     }
 
     fn with_default(&mut self, prompt: &str, default: &str) -> String {
-        say!(self.out, "{prompt} [{default}]: ");
+        say!(self.out, "{prompt} [{}]: ", sanitize(default));
         match self.answer() {
             Some(a) if !a.is_empty() => a,
             _ => default.to_string(),
@@ -1142,8 +1144,9 @@ fn stack_name(stack: &str) -> &str {
     }
 }
 
+/// The framework's version, for the terminal.
 fn stack_version(root: &Path, stack: &str) -> String {
-    match stack {
+    sanitize(&match stack {
         "craft" => composer_version(root, "craftcms/cms"),
         "laravel" => composer_version(root, "laravel/framework"),
         "drupal" => composer_version(root, "drupal/core"),
@@ -1163,7 +1166,7 @@ fn stack_version(root: &Path, stack: &str) -> String {
         "jekyll" => gem_version(root, "jekyll"),
         "rails" => gem_version(root, "rails"),
         _ => String::new(),
-    }
+    })
 }
 
 type Versions = std::collections::HashMap<String, String>;
@@ -1731,7 +1734,7 @@ fn from_external_scripts(urls: &[String], found: &mut BTreeSet<&'static str>, er
             Err(e) => {
                 let text = e.to_string();
                 if text.starts_with("timeout") || text.contains("timed out") {
-                    say!(err, "\n  ⚠️  {} timed out", host_of(url));
+                    say!(err, "\n  ⚠️  {} timed out", sanitize(host_of(url)));
                 }
                 continue;
             }
