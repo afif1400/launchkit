@@ -14,7 +14,7 @@ exclude = [".github/assets/", "site/", "design/", "benchmarks/", ".impeccable/",
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-dirs = "6"
+dirs = "7"
 flate2 = "=1.1.11"
 html5gum = "=0.9.2"
 psl = "=2.1.256"
