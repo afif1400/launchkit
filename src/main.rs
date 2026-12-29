@@ -13,6 +13,7 @@ use std::{
 };
 
 mod engine;
+mod explain;
 mod hook;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -125,6 +126,33 @@ fn escape(value: &str) -> String {
         .replace('<', "&lt;")
         .replace('>', "&gt;")
         .replace('"', "&quot;")
+}
+/// The lines that explain a security finding, or nothing for another check.
+fn explanation(c: &Check) -> String {
+    // A scan that missed some files can still have found something.
+    if c.level() == 0 || (c.inconclusive && c.finding_ids.is_empty()) {
+        return String::new();
+    }
+    let Some(e) = explain::explain(&c.id, c.severity == "error", &c.message) else {
+        return String::new();
+    };
+    let abuse: String = e
+        .abuse
+        .iter()
+        .map(|a| format!("<dd>{}</dd>", escape(a)))
+        .collect();
+    let owasp = match e.owasp {
+        Some(page) => format!(
+            "<a href=\"https://top10.owasp.org/2025/{page}/\">OWASP {}</a>",
+            page.replacen("_2025-", ":2025 ", 1).replace('_', " ")
+        ),
+        None => "Outside the OWASP Top 10, which covers web apps".into(),
+    };
+    format!(
+        "<dl class=\"why\"><dt>What it is</dt><dd>{}</dd><dt>How it can be abused</dt>{abuse}<dt>How to fix it</dt><dd>{}</dd></dl><p class=\"owasp\">{owasp}</p>",
+        escape(e.what),
+        escape(e.fix)
+    )
 }
 fn decode(bytes: &[u8]) -> Result<Scan> {
     let scan: Scan = serde_json::from_slice(bytes)?;
@@ -263,10 +291,11 @@ fn render(scan: &Scan, baseline: Option<&Scan>, scan_code: i32, gate: Option<i32
                 format!("<ul>{additions}{items}</ul>")
             };
             body.push_str(&format!(
-                "<details class=\"check {t}\" id=\"{id}\"{open}><summary><i class=\"dot {t}\"></i><span class=\"name\">{} <small>{}</small><span class=\"peek\">{msg}</span></span><code>{id}</code></summary><div class=\"more\"><p class=\"msg\">{msg}</p><div class=\"facts\">{evidence}{probe}</div>{list}</div></details>",
+                "<details class=\"check {t}\" id=\"{id}\"{open}><summary><i class=\"dot {t}\"></i><span class=\"name\">{} <small>{}</small><span class=\"peek\">{msg}</span></span><code>{id}</code></summary><div class=\"more\"><p class=\"msg\">{msg}</p><div class=\"facts\">{evidence}{probe}</div>{why}{list}</div></details>",
                 escape(&c.title),
                 change,
                 msg = escape(&c.message),
+                why = explanation(c),
                 id = escape(&c.id),
                 open = if matches!(status, "Failed") { " open" } else { "" },
             ));
