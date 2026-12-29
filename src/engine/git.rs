@@ -343,6 +343,11 @@ impl Paths {
         paths
     }
 
+    /// The list as git printed it.
+    pub fn listing(&self) -> &[u8] {
+        &self.buf
+    }
+
     fn path(&self, &(start, len): &(u32, u32)) -> &[u8] {
         &self.buf[start as usize..(start + len) as usize]
     }

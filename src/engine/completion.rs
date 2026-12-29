@@ -136,6 +136,25 @@ const ROOT: Command = Command {
             ]),
         },
         Command {
+            name: "hook",
+            short: "Check a coding agent's changes before it can finish",
+            flags: &[],
+            args: Args::Commands(&[
+                Command {
+                    name: "install",
+                    short: "Add the check to .claude/settings.json",
+                    flags: &[],
+                    args: Args::Nothing,
+                },
+                Command {
+                    name: "remove",
+                    short: "Take the check out of .claude/settings.json",
+                    flags: &[],
+                    args: Args::Nothing,
+                },
+            ]),
+        },
+        Command {
             name: "ignore",
             short: "Add a check to the ignore list",
             flags: &[help("help for ignore")],
@@ -1622,6 +1641,7 @@ mod tests {
             out,
             "checks\tList all available check and service IDs that can be ignored
 completion\tGenerate the autocompletion script for the specified shell
+hook\tCheck a coding agent's changes before it can finish
 ignore\tAdd a check to the ignore list
 init\tInitialize launchkit configuration for your project
 review\tSave a local HTML and JSON report
@@ -1640,6 +1660,8 @@ unignore\tRemove a check from the ignore list
 
     #[test]
     fn a_subcommand_offers_its_own_subcommands_or_files() {
+        let (_, out, _) = run(&["__completeNoDesc", "hook", ""]);
+        assert_eq!(out, "install\nremove\n:4\n");
         let (_, out, _) = run(&["__complete", "completion", "f"]);
         assert_eq!(
             out,

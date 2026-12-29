@@ -2,7 +2,9 @@ use super::catalog::{self, RenamedId};
 use super::fsutil::{self, ReadError};
 use super::glob;
 use super::yaml::Tree;
-use super::{go_quote, go_to_lower, go_trim_space, sanitize, sanitize_lines, GoString, TextCap};
+use super::{
+    go_quote, go_to_lower, go_trim_space, sanitize, sanitize_lines, valid_text, GoString, TextCap,
+};
 
 mod decode;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -237,23 +239,25 @@ pub fn render_notes(notes: &[String]) -> String {
 /// Go's `config.Load`: reads, decodes, defaults and validates
 /// `<root>/launchkit.yml`.
 pub fn load(root: &Path) -> Result<LaunchkitConfig, LoadError> {
+    load_bytes(&read(root)?)
+}
+
+/// The bytes of `<root>/launchkit.yml`.
+pub fn read(root: &Path) -> Result<Vec<u8>, LoadError> {
     let path = config_path(root);
-    let data = match fsutil::read_file(&path, MAX_CONFIG_BYTES) {
-        Ok(data) => data,
-        Err(ReadError::NotFound) => {
-            return Err(LoadError::Failed(format!(
-                "launchkit.yml not found in {}",
-                root.display()
-            )))
-        }
+    match fsutil::read_file(&path, MAX_CONFIG_BYTES) {
+        Ok(data) => Ok(data),
+        Err(ReadError::NotFound) => Err(LoadError::Failed(format!(
+            "launchkit.yml not found in {}",
+            root.display()
+        ))),
         Err(ReadError::Failed(msg)) => {
             if std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {
                 return Err(LoadError::Failed("launchkit.yml is a symlink, which Launchkit does not follow; replace it with a real file (copy the target into the project root)".into()));
             }
-            return Err(LoadError::Failed(format!("failed to read config: {msg}")));
+            Err(LoadError::Failed(format!("failed to read config: {msg}")))
         }
-    };
-    load_bytes(&data)
+    }
 }
 
 fn load_bytes(data: &[u8]) -> Result<LaunchkitConfig, LoadError> {
@@ -266,6 +270,35 @@ fn load_bytes(data: &[u8]) -> Result<LaunchkitConfig, LoadError> {
         renamed => renamed,
     })?;
     Ok(cfg)
+}
+
+/// What `data`, a launchkit.yml, keeps out of a scan: checks it switches off,
+/// files it allows any key in, and its ignore list. Keys come first.
+pub fn left_out(data: &[u8]) -> Result<Vec<String>, LoadError> {
+    let cfg = load_bytes(data)?;
+    let checks = &cfg.checks;
+    let ignored = |id: &str| cfg.ignore.iter().any(|i| i.as_str() == Some(id));
+    let mut out = match &checks.secrets {
+        OptIn::Enabled(c) if !ignored("secrets") => {
+            let any_key = c.allowlist.iter().filter(|e| e.fingerprint.is_empty());
+            any_key
+                .map(|e| format!("keys in {}", valid_text(&e.path)))
+                .collect()
+        }
+        _ => vec!["secrets".to_string()],
+    };
+    if matches!(checks.env_parity, OptIn::Disabled(_)) && !ignored("env_parity") {
+        out.push("env_parity".into());
+    }
+    if matches!(checks.seo_meta, DefaultOn::Disabled(_)) && !ignored("seo_meta") {
+        out.push("seo_meta".into());
+    }
+    let others = cfg
+        .ignore
+        .iter()
+        .filter(|id| id.as_str() != Some("secrets"));
+    out.extend(others.map(|id| valid_text(id)));
+    Ok(out)
 }
 
 // PORT: Go keeps every entry and validates each, so an `ignore:` list that

@@ -9,6 +9,7 @@ use std::collections::HashSet;
 use std::fmt;
 use std::io::{self, Read};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -106,6 +107,9 @@ pub fn public_ips(ips: &[IpAddr]) -> Result<Vec<IpAddr>, IpAddr> {
         _ => Ok(public),
     }
 }
+
+/// Set for a scan that must not go online. Every request then fails.
+pub static OFFLINE: AtomicBool = AtomicBool::new(false);
 
 #[derive(Debug)]
 pub enum Error {
@@ -589,6 +593,9 @@ impl Client {
     }
 
     fn request(&self, head: bool, url: &str) -> Result<Response, Error> {
+        if OFFLINE.load(Ordering::Relaxed) {
+            return Err(Error::Request("this scan stays offline".into()));
+        }
         let deadline = self
             .deadline
             .unwrap_or_else(|| Instant::now() + self.timeout);

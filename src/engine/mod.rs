@@ -6,6 +6,7 @@ mod checks_cmd;
 mod completion;
 pub mod config;
 mod dns;
+mod fingerprint;
 pub mod fsutil;
 mod git;
 mod glob;
@@ -30,6 +31,9 @@ mod services_tests;
 mod text;
 mod walk;
 pub mod yaml;
+
+pub use fingerprint::fingerprint;
+pub use ignore::write_file;
 
 use std::ffi::OsString;
 use std::io::Write;
@@ -211,6 +215,23 @@ pub fn sanitize_lines(s: &str) -> String {
     s.chars()
         .filter(|&c| c == '\n' || !is_terminal_control(c))
         .collect()
+}
+
+/// `s` as data in a prompt: on one line, without the characters nobody sees,
+/// and cut when it is very long. A name or a path in a project may hold all
+/// three, to pose as instructions.
+pub fn one_line(s: &str) -> String {
+    const LONGEST: usize = 1000;
+    static HIDDEN: OnceLock<regex::Regex> = OnceLock::new();
+    let hidden = HIDDEN.get_or_init(|| {
+        regex::Regex::new(r"[\p{C}\p{Default_Ignorable_Code_Point}&&\S]").expect("pattern compiles")
+    });
+    let seen = hidden.replace_all(s, "");
+    let line = seen.split_whitespace().collect::<Vec<_>>().join(" ");
+    match line.char_indices().nth(LONGEST) {
+        Some((end, _)) => format!("{}…", &line[..end]),
+        None => line,
+    }
 }
 
 fn is_terminal_control(c: char) -> bool {
@@ -487,6 +508,27 @@ pub fn scan_command(
     }
 }
 
+/// Keeps everything this program does from now on off the network. Call it
+/// before anything else: finding out what an app uses can go online too.
+pub fn go_offline() {
+    http::OFFLINE.store(true, Ordering::Relaxed);
+}
+
+/// A JSON scan of the current directory's files with `config`. After
+/// `go_offline` it asks no site and no name server, and it never runs the
+/// dependency audit.
+pub fn local_scan(config: &[u8], stdout: &mut dyn Write, stderr: &mut dyn Write) -> u8 {
+    let args = [
+        "--ci",
+        "--format",
+        "json",
+        "--skip",
+        "vulnerability,email_auth",
+    ]
+    .map(OsString::from);
+    scan_command(&args, Some(config), stdout, stderr, false)
+}
+
 fn scan(
     args: &[OsString],
     detected: Option<&[u8]>,
@@ -530,7 +572,7 @@ fn scan(
     ]
     .concat();
     cancel::watch();
-    let cfg = match config::load_for_scan(&root, detected, args.ci, &flag_renamed) {
+    let mut cfg = match config::load_for_scan(&root, detected, args.ci, &flag_renamed) {
         Ok(cfg) => cfg,
         Err(exit) => {
             let _ = stderr.write_all(exit.stderr.as_bytes());
@@ -544,6 +586,9 @@ fn scan(
         ));
     }
     let _ = stderr.write_all(config::render_notes(&cfg.notes).as_bytes());
+    if http::OFFLINE.load(Ordering::Relaxed) {
+        cfg.urls = Default::default();
+    }
 
     let seo_default = !cfg.urls.production.is_empty()
         || !cfg.urls.staging.is_empty()
