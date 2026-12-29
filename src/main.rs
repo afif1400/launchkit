@@ -108,7 +108,8 @@ impl Check {
     fn status(&self) -> &'static str {
         if self.skipped {
             "Skipped"
-        } else if self.inconclusive {
+        } else if self.inconclusive && self.finding_ids.is_empty() {
+            // A check that missed some files can still have found something.
             "Unverified"
         } else if self.passed {
             "Passed"
