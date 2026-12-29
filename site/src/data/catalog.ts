@@ -22,7 +22,7 @@ export const CORE_CHECKS: CoreCheckItem[] = [
   { id: "og_twitter", title: "OG & Twitter cards", group: "SEO & Social", optIn: false, summary: "Validates og:image, twitter:card, and social image dimensions." },
   { id: "viewport", title: "Viewport meta tag", group: "SEO & Social", optIn: false, summary: "Checks that responsive viewport metadata is declared." },
   { id: "lang", title: "HTML lang attribute", group: "SEO & Social", optIn: false, summary: "Checks that the root HTML document sets a valid lang attribute." },
-  { id: "security_headers", title: "Security headers", group: "Security & Infrastructure", optIn: true, summary: "Inspects CSP, HSTS, X-Frame-Options, Referrer-Policy, and nosniff on live URLs." },
+  { id: "security_headers", title: "Security headers", group: "Security & Infrastructure", optIn: false, summary: "Inspects CSP, HSTS, X-Frame-Options, Referrer-Policy, and nosniff on live URLs." },
   { id: "ssl", title: "TLS certificate", group: "Security & Infrastructure", optIn: false, summary: "Verifies HTTPS reachability, certificate chain validity, and expiry window." },
   { id: "www_redirect", title: "www redirect", group: "Security & Infrastructure", optIn: false, summary: "Checks that apex and www hostnames redirect cleanly to one canonical host." },
   { id: "email_auth", title: "Email authentication", group: "Security & Infrastructure", optIn: true, summary: "Queries DNS TXT records for valid SPF and DMARC policies on your sending domain." },

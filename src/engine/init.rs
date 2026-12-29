@@ -529,11 +529,13 @@ fn config_text(
             s(&layout)
         );
     }
+    // Left out without a URL, so the check turns on when one is added.
+    if !a.production_url.is_empty() {
+        t.push_str("  security:\n    enabled: true\n");
+    }
     t += &format!(
-        "  security:\n    enabled: {}\n  secrets:\n    enabled: true\n  adsTxt:\n    enabled: {}\n  license:\n    enabled: {}\n",
-        !a.production_url.is_empty(),
-        a.ads,
-        a.license
+        "  secrets:\n    enabled: true\n  adsTxt:\n    enabled: {}\n  license:\n    enabled: {}\n",
+        a.ads, a.license
     );
     t += &format!(
         "  indexNow:\n    enabled: {}\n    key: {}\n  emailAuth:\n    enabled: {}\n",

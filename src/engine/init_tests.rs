@@ -98,7 +98,6 @@ fn yes_writes_every_field_in_order() {
         "  envParity:\n    enabled: true\n    envFile: .env\n    exampleFile: .env.example\n",
         "  healthEndpoint:\n    enabled: true\n    path: /health\n",
         "  stripeWebhook:\n    enabled: true\n    url: \"\"\n",
-        "  security:\n    enabled: false\n",
         "  secrets:\n    enabled: true\n",
         "  adsTxt:\n    enabled: false\n",
         "  license:\n    enabled: false\n",

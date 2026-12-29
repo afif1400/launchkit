@@ -69,7 +69,11 @@ fn configured(
         "index_now",
     ));
     ids.extend(enabled(
-        matches!(checks.security, OptIn::Enabled(_)),
+        match checks.security {
+            OptIn::Absent => !cfg.urls.production.is_empty(),
+            OptIn::Enabled(_) => true,
+            OptIn::Disabled(_) => false,
+        },
         "security_headers",
     ));
     if !cfg.urls.production.is_empty() {
@@ -246,7 +250,7 @@ fn omitted_reason(
         "Outside --only selection"
     } else if ignored {
         "Ignored in launchkit.yml"
-    } else if check.opt_in {
+    } else if check.opt_in || id == "security_headers" {
         "Optional check disabled in launchkit.yml"
     } else if id == "ssl" || id == "www_redirect" {
         "No production URL configured"

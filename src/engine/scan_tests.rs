@@ -280,6 +280,7 @@ fn enables_checks_in_go_order() {
         select::enabled(&cfg, false, &Flags::default()),
         Ok(vec![
             "structured_data",
+            "security_headers",
             "ssl",
             "www_redirect",
             "secrets",
@@ -305,6 +306,25 @@ fn enables_checks_in_go_order() {
         select::enabled(&cfg, true, &only),
         Ok(vec!["debug_statements"])
     );
+}
+
+/// The headers are checked once there is a production URL, unless the
+/// config turns the check off.
+#[test]
+fn checks_headers_when_production_is_set() {
+    let runs = |urls: &str, checks: &str| {
+        let cfg = config(&format!("projectName: demo\nstack: node\n{urls}{checks}"));
+        select::enabled(&cfg, false, &Flags::default())
+            .unwrap()
+            .contains(&"security_headers")
+    };
+    let production = "urls:\n  production: https://example.com\n";
+    let staging = "urls:\n  staging: https://example.com\n";
+    let (on, off) = [true, false]
+        .map(|b| format!("checks:\n  security:\n    enabled: {b}\n"))
+        .into();
+    assert!(runs(production, "") && runs(production, &on) && runs(staging, &on));
+    assert!(!runs("", "") && !runs(staging, "") && !runs(production, &off));
 }
 
 #[test]
