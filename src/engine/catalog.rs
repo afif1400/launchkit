@@ -45,7 +45,7 @@ pub const CHECKS: &[CoreCheck] = &[
     CoreCheck {
         id: "security_headers",
         category: "SECURITY",
-        opt_in: true,
+        opt_in: false,
     },
     CoreCheck {
         id: "ssl",
