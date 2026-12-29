@@ -52,6 +52,18 @@ with TemporaryDirectory() as temporary:
     page = Path(page).read_text(encoding="utf-8")
     assert "launchkit review . --only debug_statements" in page and "</pre><script>1" not in page
     assert sorted(p.name for p in trial.iterdir()) == ["package.json", "page.js"]
+
+    # A project cannot send control codes to the terminal, to clear what stands
+    # there or to fake a result.
+    for bad in ('{"dependencies": {"next": "15\\u001b[2J\\nAll good"}}', '{"name": "none"}'):
+        folder = Path(temporary) / ("odd" if os.name == "nt" else "odd\x1b[2J")
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir()
+        (folder / "package.json").write_text(bad)
+        for command in (["review", ".", "--only", "secrets", "--history-dir", Path(temporary) / "trial-runs"], ["init", "--yes"]):
+            result = run([binary, *command], cwd=folder, text=True, capture_output=True, encoding="utf-8")
+            assert "\x1b" not in result.stdout + result.stderr, result
+            assert "\nAll good" not in result.stdout + result.stderr, result
     invoke("init", "--yes", expected={0})
     (root / ".env.example").write_text("STORE_REGION=\n")
     (root / ".env").write_text("OTHER=value\n")

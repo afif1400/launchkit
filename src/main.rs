@@ -688,7 +688,7 @@ fn main() -> ExitCode {
     match run(env::args_os().skip(1).collect()) {
         Ok(c) => ExitCode::from(c as u8),
         Err(e) => {
-            eprintln!("launchkit: {e}");
+            eprintln!("launchkit: {}", engine::sanitize_lines(&e.to_string()));
             ExitCode::from(64)
         }
     }
