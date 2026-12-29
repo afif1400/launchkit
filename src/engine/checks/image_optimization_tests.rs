@@ -17,7 +17,6 @@ fn big_image(root: &Path, rel: &str) {
 
 fn paths(root: &Path) -> Vec<String> {
     large_images(root, THRESHOLD)
-        .1
         .into_iter()
         .map(|i| String::from_utf8(i.rel).unwrap())
         .collect()
@@ -163,6 +162,9 @@ fn reports_the_first_five_and_counts_the_rest() {
             "... and 3 more"
         ]
     );
+    let ids: Vec<&str> = r.finding_ids.iter().filter_map(|s| s.as_str()).collect();
+    let all: Vec<String> = (0..8).map(|i| format!("public/i{i}.jpg")).collect();
+    assert_eq!(ids, all);
 }
 
 #[test]
@@ -213,28 +215,4 @@ fn a_linked_source_root_counts_as_present_but_is_not_walked() {
     std::os::unix::fs::symlink(outside.path(), root.path().join("public")).unwrap();
     big_image(root.path(), "dist/hero.png");
     assert!(paths(root.path()).is_empty());
-}
-
-#[test]
-fn counts_every_large_image_but_keeps_only_the_shown_ones() {
-    let root = tempfile::tempdir().unwrap();
-    for i in 0..7 {
-        big_image(root.path(), &format!("public/{i}.png"));
-    }
-    let (count, shown) = large_images(root.path(), THRESHOLD);
-    let shown: Vec<_> = shown
-        .into_iter()
-        .map(|i| String::from_utf8(i.rel).unwrap())
-        .collect();
-    assert_eq!(count, 7);
-    assert_eq!(
-        shown,
-        [
-            "public/0.png",
-            "public/1.png",
-            "public/2.png",
-            "public/3.png",
-            "public/4.png"
-        ]
-    );
 }

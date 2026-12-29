@@ -13,7 +13,7 @@ use regex::bytes::Regex;
 use super::error_pages::words;
 use super::favicon::{main_layout, read_project_file};
 use super::wellknown::{project_rel, walk_tree};
-use super::{trim_slash, CheckResult, Context, Severity};
+use super::{missing_ids, trim_slash, CheckResult, Context, Severity};
 use crate::engine::cancel;
 use crate::engine::http::{Client, Url, TIMEOUT};
 use crate::engine::page::{fetch_on_site, CatchAll, ProbeAnswer};
@@ -262,6 +262,7 @@ pub fn run(ctx: &Context) -> CheckResult {
         .filter(|(_, f)| f.is_none())
         .map(|(page, _)| page.name)
         .collect();
+    let finding_ids = missing_ids(&missing);
     let missing = missing.join(", ");
     if !unverified.is_empty() {
         let mut r = result(
@@ -272,14 +273,17 @@ pub fn run(ctx: &Context) -> CheckResult {
         r.inconclusive = true;
         return r;
     }
-    result(
-        false,
-        format!("Missing: {missing}"),
-        &[
-            "Add a privacy policy page (e.g., /privacy)",
-            "Add terms of service page (e.g., /terms)",
-        ],
-    )
+    CheckResult {
+        finding_ids,
+        ..result(
+            false,
+            format!("Missing: {missing}"),
+            &[
+                "Add a privacy policy page (e.g., /privacy)",
+                "Add terms of service page (e.g., /terms)",
+            ],
+        )
+    }
 }
 
 fn result(passed: bool, message: String, suggestions: &[&str]) -> CheckResult {

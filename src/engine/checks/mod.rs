@@ -326,6 +326,14 @@ pub fn fetch_failure(status: u16) -> String {
     }
 }
 
+/// One finding per missing item, so a later run can tell which are new.
+fn missing_ids(items: &[&str]) -> Vec<GoString> {
+    items
+        .iter()
+        .map(|item| format!("missing:{item}").into())
+        .collect()
+}
+
 /// The result for a check that had a site to ask and got no usable
 /// answer: a warning, never a miss.
 pub fn inconclusive_result(
@@ -510,9 +518,13 @@ pub fn ported(id: &str) -> Option<&'static Check> {
 }
 
 /// Go's `runOneCheck`: a panicking check reports itself as failed instead
-/// of taking the scan down.
+/// of taking the scan down. A check that passes has no findings.
 pub fn run_one(check: &Check, ctx: &Context) -> CheckResult {
-    guarded(check.id, check.title, || (check.run)(ctx))
+    let mut r = guarded(check.id, check.title, || (check.run)(ctx));
+    if r.passed {
+        r.finding_ids.clear();
+    }
+    r
 }
 
 thread_local! {

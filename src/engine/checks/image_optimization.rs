@@ -23,7 +23,8 @@ pub struct Image {
 }
 
 pub fn run(ctx: &Context) -> CheckResult {
-    let (count, images) = large_images(ctx.root, THRESHOLD);
+    let images = large_images(ctx.root, THRESHOLD);
+    let count = images.len();
     let mut result = CheckResult {
         details: Vec::new(),
         id: "image_optimization",
@@ -47,6 +48,7 @@ pub fn run(ctx: &Context) -> CheckResult {
     result.message = format!("Found {count} large image(s) over 500KB");
     result.suggestions = images
         .iter()
+        .take(SHOWN)
         .map(|i| {
             [&i.rel[..], b" (", format_size(i.size).as_bytes(), b")"]
                 .concat()
@@ -57,11 +59,12 @@ pub fn run(ctx: &Context) -> CheckResult {
         let more = format!("... and {} more", count - SHOWN);
         result.suggestions.push(more.into_bytes().into());
     }
+    result.finding_ids = images.into_iter().map(|i| i.rel.into()).collect();
     result
 }
 
-/// The number of images over `threshold` and the first `SHOWN` of them in walk order.
-pub fn large_images(root: &Path, threshold: u64) -> (usize, Vec<Image>) {
+/// The images over `threshold`, in walk order.
+pub fn large_images(root: &Path, threshold: u64) -> Vec<Image> {
     let top = without_leading_dot_that_eats_path_length(root);
     let is_dir = |r: &&str| fs::metadata(top.join(r)).is_ok_and(|m| m.is_dir());
     let sources: Vec<&str> = SOURCE_ROOTS.iter().copied().filter(is_dir).collect();
@@ -76,24 +79,22 @@ pub fn large_images(root: &Path, threshold: u64) -> (usize, Vec<Image>) {
         .filter(|r| fs::symlink_metadata(top.join(r)).is_ok_and(|m| m.is_dir()))
         .collect();
     if walked.is_empty() {
-        return (0, Vec::new());
+        return Vec::new();
     }
     let mut w = Walk {
         git: git::status(root),
         threshold,
-        count: 0,
         images: Vec::new(),
     };
     for r in walked {
         w.dir(&top.join(r), r.as_bytes().to_vec());
     }
-    (w.count, w.images)
+    w.images
 }
 
 struct Walk {
     git: Status,
     threshold: u64,
-    count: usize,
     images: Vec<Image>,
 }
 
@@ -140,10 +141,7 @@ impl Walk {
             return;
         };
         if m.len() > self.threshold {
-            self.count += 1;
-            if self.images.len() < SHOWN {
-                self.images.push(Image { rel, size: m.len() });
-            }
+            self.images.push(Image { rel, size: m.len() });
         }
     }
 }

@@ -60,8 +60,23 @@ fn run(project: &Path, args: &[&str]) -> Run {
     }
 }
 
+/// The report without `finding_ids`.
+fn without_finding_ids(report: &str) -> String {
+    let mut inside = false;
+    report
+        .split_inclusive('\n')
+        .filter(|line| {
+            inside |= *line == "      \"finding_ids\": [\n";
+            let keep = !inside;
+            inside &= *line != "      ],\n";
+            keep
+        })
+        .collect()
+}
+
 /// The cases in tests/parity/scan, against the Go output
-/// tests/parity/capture_scan.py recorded.
+/// tests/parity/capture_scan.py recorded. Go named findings in fewer checks,
+/// so names it did not report are left out of the comparison.
 #[test]
 fn matches_go_on_scan_cases() {
     let mut failures = Vec::new();
@@ -76,7 +91,10 @@ fn matches_go_on_scan_cases() {
             let args: Vec<&str> = case.args.iter().map(String::as_str).collect();
             let json_args = [&["--ci", "--format", "json"], args.as_slice()].concat();
             for (mode, args) in [("json", json_args.as_slice()), ("human", args.as_slice())] {
-                let rust = run(&project, args);
+                let mut rust = run(&project, args);
+                if !case.go[mode].stdout.contains("\"finding_ids\"") {
+                    rust.stdout = without_finding_ids(&rust.stdout);
+                }
                 if rust != case.go[mode] {
                     failures.push(format!(
                         "{name} {mode}\n  go:   {:?}\n  rust: {rust:?}",

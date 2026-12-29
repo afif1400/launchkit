@@ -1,12 +1,15 @@
 """Exercise the shipped executable, alone in its directory, on a disposable application."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
+import hashlib
+import html
 import json
 import os
 from pathlib import Path
 import shutil
 from subprocess import run
 from tempfile import TemporaryDirectory
+from zlib import crc32
 
 binary = Path(__file__).resolve().parents[1] / "target/release/launchkit"
 if os.name == "nt":
@@ -128,6 +131,67 @@ with TemporaryDirectory() as temporary:
     (root / ".env").write_text("KEY_A=two\n")
     invoke(*options, "--baseline", legacy, "--gate-changes", expected={0})
 
+    # A second problem in a check that already failed is still a new problem.
+    def key(seed):
+        return "sk_" + "live_" + hashlib.sha256(seed).hexdigest()[:40]
+
+    def pem(seed):
+        body = "".join(hashlib.sha256(seed + n).hexdigest() + "\n" for n in (b"1", b"2"))
+        return "-----" + "BEGIN PRIVATE KEY-----\n" + body + "-----" + "END PRIVATE KEY-----\n"
+
+    def database(password):
+        return "postgres" + "://admin:" + password + "@db.acme.io/app\n"
+
+    def page(*tags):
+        return "<html><head><title>Store front</title>" + "".join(tags) + "</head></html>\n"
+
+    og = [f'<meta property="og:{name}" content="{value}">'
+          for name, value in [("title", "Store"), ("description", "Shoes"), ("type", "website"), ("url", "https://example.com")]]
+    big = b"x" * 600_000
+    # (check, one problem, a harmless edit, a second problem, how the report names it)
+    for number, (rule, one, same, two, name) in enumerate([
+        ("secrets", {"a.js": f'const a = "{key(b"one")}"\n'}, {"a.js": f'\n\nconst a = "{key(b"one")}"\n'},
+         {"b.js": f'const b = "{key(b"two")}"\n'}, "b.js: Stripe live key sha256:"),
+        # A new key in place of the known one, on the same line of the same file.
+        ("secrets", {"a.js": f'const a = "{key(b"one")}"\n'}, {}, {"a.js": f'const a = "{key(b"two")}"\n'}, "a.js: Stripe live key sha256:"),
+        ("secrets", {"a.pem": pem(b"one")}, {}, {"a.pem": pem(b"one") + pem(b"two")}, "a.pem: Private key sha256:"),
+        ("secrets", {"a.pem": pem(b"one")}, {}, {"a.pem": pem(b"two")}, "a.pem: Private key sha256:"),
+        # Only the password differs, then two passwords at once.
+        ("secrets", {"a.conf": database("Hq7mZt2w")}, {"a.conf": database("Vx4kPd9r")},
+         {"a.conf": database("Hq7mZt2w") + database("Vx4kPd9r")}, "a.conf: Credentials in a URL sha256:"),
+        ("debug_statements", {"a.js": "console.log(1)\n"}, {"a.js": "\n\nconsole.log(1)\n"}, {"b.js": "console.log(2)\n"}, "b.js: console.log"),
+        ("debug_statements", {"a.js": "console.log(1)\n"}, {}, {"a.js": "console.log(1)\nconsole.log(2)\n"}, "a.js: console.log #2"),
+        ("image_optimization", {"public/a.png": big}, {"public/a.png": big + b"x"}, {"public/b.png": big}, "public/b.png"),
+        ("seo_meta", {"index.html": page(*og)}, {"index.html": page(*og[::-1])}, {"index.html": page(*og[1:])}, "missing:og:title"),
+        ("og_twitter", {"index.html": page(*og)}, {"index.html": page(*og[::-1])}, {"index.html": page(*og[:3])}, "missing:og:url"),
+        ("favicon", {"index.html": page(), "favicon.ico": "x", "site.webmanifest": "{}"}, {}, {"site.webmanifest": None}, "missing:web manifest"),
+        ("legal_pages", {"index.html": page(), "privacy.html": "<h1>Privacy policy</h1>"}, {}, {"privacy.html": None}, "missing:privacy policy"),
+    ]):
+        root = Path(temporary) / f"second-{number}"
+
+        def put(files):
+            for path, body in files.items():
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if body is None:
+                    target.unlink()
+                else:
+                    target.write_bytes(body if isinstance(body, bytes) else body.encode())
+
+        put({"package.json": '{"name": "store", "version": "1.0.0"}\n', **one})
+        check_only = ["review", ".", "--only", rule, "--history-dir", history]
+        base = Path(invoke(*check_only, expected={1, 2})).with_name("scan.json")
+        put(same)
+        invoke(*check_only, "--baseline", base, "--gate-changes", expected={0})
+        put(two)
+        caught = Path(invoke(*check_only, "--baseline", base, "--gate-changes", expected={1, 2}))
+        shown = caught.read_text(encoding="utf-8") + caught.with_name("scan.json").read_text(encoding="utf-8")
+        assert "New finding: <code>" + html.escape(name) in shown, (rule, name)
+        assert key(b"one") not in shown and key(b"two") not in shown, rule
+        # With the second problem repaired, the first one is known again.
+        put({path: one.get(path) for path in two})
+        invoke(*check_only, "--baseline", base, "--gate-changes", expected={0})
+
     # Initialize a separate app so service detection sees an example-only key.
     root = Path(temporary) / "mailer"
     root.mkdir()
@@ -142,6 +206,7 @@ with TemporaryDirectory() as temporary:
 
     class Site(BaseHTTPRequestHandler):
         key_status = 404
+        pages = {}
 
         def do_GET(self):
             key_request = self.path.endswith(".txt")
@@ -149,7 +214,7 @@ with TemporaryDirectory() as temporary:
             if key_request and self.key_status == 200:
                 self.send_header("Cf-Mitigated", "challenge")
             self.end_headers()
-            self.wfile.write(b"<html><title>Fixture</title></html>")
+            self.wfile.write(self.pages.get(self.path.rstrip("/"), b"<html><title>Fixture</title></html>"))
 
         def log_message(self, *args):
             pass
@@ -170,6 +235,31 @@ with TemporaryDirectory() as temporary:
                 assert checks["cookiebot"]["evidence_level"] == "documented"
                 assert "key documented in .env.example" in checks["cookiebot"]["message"]
                 assert ("Evidence: live response" if status == 404 else "bot challenge") in report.read_text()
+
+            # Production has a small image. A tag staging loses is new; a larger
+            # image that is still too small is not.
+            url = f"http://127.0.0.1:{site.server_port}"
+            card = ['<meta name="twitter:card" content="summary">', f'<meta property="og:image" content="{url}/og.png">']
+            (root / "launchkit.yml").write_text(f"projectName: sample\nstack: static\nurls:\n  production: {url}\n  staging: {url}/staging\n")
+
+            def serve(*staging, image=(150, 150)):
+                header = b"IHDR" + b"".join(n.to_bytes(4, "big") for n in image) + b"\x08\x02\0\0\0"
+                Site.pages = {
+                    "/og.png": b"\x89PNG\r\n\x1a\n\0\0\0\r" + header + crc32(header).to_bytes(4, "big"),
+                    "": page(*og, *card).encode(),
+                    "/staging": page(*staging, *card).encode(),
+                }
+
+            live = ["review", ".", "--only", "og_twitter", "--history-dir", history]
+            serve(*og)
+            base = Path(invoke(*live, expected={1})).with_name("scan.json")
+            known = json.loads(base.read_text())["checks"][0]
+            assert known.get("finding_ids") == ["small:og:image"], known
+            serve(*og, image=(1000, 600))
+            invoke(*live, "--baseline", base, "--gate-changes", expected={0})
+            serve(*og[:3])
+            caught = invoke(*live, "--baseline", base, "--gate-changes", expected={1})
+            assert "New finding: <code>staging missing:og:url" in Path(caught).read_text(encoding="utf-8")
         finally:
             site.shutdown()
             worker.join()

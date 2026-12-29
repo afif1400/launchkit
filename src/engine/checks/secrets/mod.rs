@@ -7,6 +7,7 @@ use crate::engine::git::{self, Status};
 use crate::engine::text::{contains, go_lower};
 use crate::engine::walk::{read_source_file, TOOLCHAIN_DIRS};
 use crate::engine::{cancel, fsutil, glob, go_trim_space, GoString};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::path::{Component, Path};
 
@@ -203,6 +204,7 @@ struct Found {
     browser: usize,
     example: usize,
     shown: Vec<Vec<u8>>,
+    ids: BTreeSet<Vec<u8>>,
 }
 
 struct Walk<'a> {
@@ -358,6 +360,7 @@ impl Walk<'_> {
         self.coverage.scanned += 1;
         let hits = find_secrets(&self.rules, &content, name, &[b"/", rel].concat());
         let example = is_example_file(name);
+        let mut names: HashMap<String, HashSet<String>> = HashMap::new();
         for hit in hits {
             if allowlisted(self.allowlist, rel, &hit.fingerprint) {
                 continue;
@@ -368,6 +371,15 @@ impl Walk<'_> {
                 found.browser += 1;
             } else if example {
                 found.example += 1;
+            }
+            // Two passwords for one database share a name, so they are counted.
+            let keys = names.entry(hit.name.clone()).or_default();
+            if keys.insert(hit.fingerprint) {
+                let id = match keys.len() {
+                    1 => format!(": {}", hit.name),
+                    n => format!(": {} #{n}", hit.name),
+                };
+                found.ids.insert([rel, id.as_bytes()].concat());
             }
             if found.shown.len() < SHOWN {
                 let place = format!(":{} ({}){}", hit.line, hit.label, state.tag());
@@ -501,6 +513,7 @@ fn result(w: Walk, git: &Status) -> CheckResult {
         ];
     }
     r.message = format!("{message} ({summary})");
+    r.finding_ids = found.ids.into_iter().map(GoString::from).collect();
     r.suggestions = shown.into_iter().map(GoString::from).collect();
     r.suggestions.extend(advice.into_iter().map(GoString::from));
     r

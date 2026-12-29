@@ -6,6 +6,7 @@ use super::{CheckResult, Context, Severity};
 use crate::engine::config::{LaunchkitConfig, OptIn, SecretAllowlistEntry, SecretsConfig};
 use crate::engine::git;
 use crate::engine::walk::Tracked;
+use crate::engine::GoString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -1147,6 +1148,79 @@ fn credentials_in_urls() {
     }
 }
 
+fn names(body: &str) -> Vec<String> {
+    let r = one_file("settings.conf", body);
+    let name = |id: &GoString| id.as_str().unwrap().to_string();
+    r.finding_ids.iter().map(name).collect()
+}
+
+#[test]
+fn a_url_is_named_without_its_password() {
+    let url = |user: &str, password: &str, site: &str| {
+        cat(&["postgres://", user, ":", password, "@", site, "?a=b\n"])
+    };
+    let known = names(&url("admin", "Hq7mZt2w", "db.acme.io:5432/app"));
+    let hash = sha256("postgres://admin@db.acme.io:5432/app");
+    let name = format!("settings.conf: Credentials in a URL {}", &hash[..19]);
+    assert_eq!(known, [name.as_str()]);
+    // Also a password that should have been escaped.
+    for password in [
+        "Vx4kPd9r",
+        "Hq7m:Zt2w",
+        "Hq7mZt2w@Kp4.vR",
+        "Hq7mZt@Xw2.vR:c@Kp4",
+    ] {
+        assert_eq!(names(&url("admin", password, "db.acme.io:5432/app")), known);
+    }
+    assert_ne!(
+        names(&url("owner", "Hq7mZt2w", "db.acme.io:5432/app")),
+        known
+    );
+    assert_ne!(
+        names(&url("admin", "Hq7mZt2w", "db.acme.io:5432/bills")),
+        known
+    );
+    let one = url("admin", "Hq7mZt2w", "db.acme.io:5432/app");
+    let two = url("admin", "Vx4kPd9r", "db.acme.io:5432/app");
+    assert_eq!(names(&cat(&[&one, &one])), known);
+    assert_eq!(names(&cat(&[&one, &two])), [name.clone(), name + " #2"]);
+}
+
+#[test]
+fn a_key_is_named_by_itself_and_not_the_code_around_it() {
+    let aws = |quote: &str, space: &str, key: &str| {
+        let end = "x7Kq2mVb9TzRw4Lp8Nc3Yd6Hs";
+        cat(&[
+            "AWS_SECRET_KEY",
+            space,
+            "=",
+            space,
+            quote,
+            key,
+            end,
+            quote,
+            "\n",
+        ])
+    };
+    let known = names(&aws("'", "", "Fj5Gt1Wq8Zr3Xn6"));
+    assert_eq!(known.len(), 1);
+    assert_eq!(names(&aws("\"", " ", "Fj5Gt1Wq8Zr3Xn6")), known);
+    assert_ne!(names(&aws("'", "", "Pj5Gt1Wq8Zr3Xn6")), known);
+
+    let block = |indent: &str, seed: &str| {
+        let lines = [sha256(seed), sha256(&cat(&[seed, "2"]))].map(|h| h[7..].to_string());
+        let body = lines.map(|l| cat(&[indent, &l, "\n"])).concat();
+        cat(&[&begin("RSA "), "\n", &body, indent, &end("RSA "), "\n"])
+    };
+    let known = names(&block("", "a"));
+    assert_eq!(known.len(), 1);
+    assert_eq!(names(&block("  ", "a")), known);
+    assert_ne!(names(&block("", "b")), known);
+    let both = names(&cat(&[&block("", "a"), &block("", "b")]));
+    assert_eq!(both.len(), 2);
+    assert!(both.contains(&known[0]));
+}
+
 #[test]
 fn drupal_and_infra_files_are_scanned() {
     for name in [
@@ -1509,6 +1583,19 @@ fn many_keys_on_one_line_scan_in_linear_time() {
         r.message,
         "Potential secrets found in 45000 place(s) (Scanned 1 files)"
     );
+    assert!(elapsed < std::time::Duration::from_secs(5), "{elapsed:?}");
+}
+
+#[test]
+fn many_urls_on_one_line_scan_in_linear_time() {
+    let url = |n: usize| cat(&["redis://u:", &format!("q{n:06}Z"), "@db.acme.io,"]);
+    let root = temp_dir();
+    write(&root, "a.env", &(0..10_000).map(url).collect::<String>());
+    let start = std::time::Instant::now();
+    let r = scan(&root);
+    let elapsed = start.elapsed();
+    // A few look like placeholders.
+    assert!(r.finding_ids.len() > 9_900, "{}", r.message);
     assert!(elapsed < std::time::Duration::from_secs(5), "{elapsed:?}");
 }
 

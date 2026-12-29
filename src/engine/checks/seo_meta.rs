@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 use regex::bytes::Regex;
 
 use super::favicon::{main_layout, read_project_file};
-use super::{fetch_failure, CheckResult, Context, Severity};
+use super::{fetch_failure, missing_ids, CheckResult, Context, Severity};
 use crate::engine::go_trim_space;
 use crate::engine::html::{parse_rendered_html, RenderedDoc};
 use crate::engine::text::{go_re, mask_code_strings, CommentRes};
@@ -54,16 +54,19 @@ pub fn run(ctx: &Context) -> CheckResult {
     if missing.is_empty() {
         return verdict(ID, TITLE, true, "All required SEO metadata present", &[]);
     }
-    verdict(
-        ID,
-        TITLE,
-        false,
-        &format!("Missing SEO metadata: {}", missing.join(", ")),
-        &[
-            "Add missing meta tags to your layout",
-            "Consider using a SEO component or helper",
-        ],
-    )
+    CheckResult {
+        finding_ids: missing_ids(&missing),
+        ..verdict(
+            ID,
+            TITLE,
+            false,
+            &format!("Missing SEO metadata: {}", missing.join(", ")),
+            &[
+                "Add missing meta tags to your layout",
+                "Consider using a SEO component or helper",
+            ],
+        )
+    }
 }
 
 fn rendered_has_tag(doc: &RenderedDoc, name: &str) -> bool {
@@ -139,6 +142,7 @@ pub(super) fn rendered_result(
         ("staging", &urls.staging, &site.homepages.staging),
     ];
     let mut parts = Vec::new();
+    let mut ids = Vec::new();
     let mut passed = false;
     let configured = envs.iter().filter(|(_, url, _)| !url.is_empty());
     for (i, (name, _, page)) in configured.enumerate() {
@@ -152,6 +156,15 @@ pub(super) fn rendered_result(
             passed |= i == 0;
         } else {
             parts.push(format!("{name} missing: {}", missing.join(", ")));
+            ids.extend(missing.iter().map(|item| {
+                // Canonical adds what is wrong with its one tag.
+                let item = if item.starts_with("canonical") {
+                    "canonical"
+                } else {
+                    item
+                };
+                format!("{name} missing:{item}").into()
+            }));
         }
     }
     let shown = if urls.production.is_empty() {
@@ -161,6 +174,7 @@ pub(super) fn rendered_result(
     };
     let mut r = verdict(id, title, passed, &parts.join("; "), &[]);
     r.inconclusive = go_trim_space(&shown.html).is_empty();
+    r.finding_ids = ids;
     Some(r)
 }
 

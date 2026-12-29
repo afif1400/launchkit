@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use regex::bytes::Regex;
 
 use super::wellknown::{find_in_tree, monorepo_paths, project_rel};
-use super::{inconclusive_result, CheckResult, Context, Severity};
+use super::{inconclusive_result, missing_ids, CheckResult, Context, Severity};
 use crate::engine::config::DefaultOn;
 use crate::engine::fsutil::open_regular_file_in;
 use crate::engine::go_trim_space;
@@ -68,6 +68,7 @@ pub fn run(ctx: &Context) -> CheckResult {
         return result(true, "All icons and manifest present".into(), Vec::new());
     }
     let names: Vec<&str> = missing.iter().map(|i| i.name).collect();
+    let finding_ids = missing_ids(&names);
     let names = names.join(", ");
     if let Some(site) = &site {
         let reason = ctx.site_unverified(site);
@@ -81,7 +82,10 @@ pub fn run(ctx: &Context) -> CheckResult {
         }
     }
     let suggestions = missing.iter().flat_map(|i| i.suggestions).copied();
-    result(false, format!("Missing: {names}"), suggestions.collect())
+    CheckResult {
+        finding_ids,
+        ..result(false, format!("Missing: {names}"), suggestions.collect())
+    }
 }
 
 fn result(passed: bool, message: String, suggestions: Vec<&str>) -> CheckResult {
