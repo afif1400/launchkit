@@ -124,6 +124,13 @@ summary code{color:var(--ink3);font-size:11.5px;padding:2px 7px;border-radius:6p
 .more{padding:4px 18px 16px 38px}
 .msg{margin:0;white-space:pre-wrap;font-size:14px;color:var(--ink)}
 .facts p{margin:8px 0 0;color:var(--mute);font-size:13px}
+.why{margin:14px 0 0;font-size:14px}
+.why dt{font-weight:600}
+.why dd{margin:2px 0 0;color:var(--mute)}
+.why dd+dt{margin-top:10px}
+.why dd+dd{margin-top:6px}
+.owasp{margin:12px 0 0;color:var(--ink3);font-size:12.5px}
+.owasp a{text-underline-offset:3px}
 .more ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
 .more li{position:relative;padding:8px 12px 8px 30px;border-radius:10px;background:var(--page);border:1px solid var(--line);font-size:13.5px;color:var(--mute)}
 .more li::before{content:"→";position:absolute;left:11px;color:var(--ink3)}
