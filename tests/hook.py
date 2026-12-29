@@ -355,7 +355,7 @@ with TemporaryDirectory() as folder:
     # Nor the scripts that a page loads, which tell which services an app uses
     # when it has no launchkit.yml. This stands in for name lookup and notes
     # each name that is asked for.
-    if shutil.which("cc"):
+    if os.name != "nt" and shutil.which("cc"):
         source, stand_in, asked = (Path(folder) / n for n in ("names.c", "names.lib", "names.txt"))
         source.write_text("""
             #include <netdb.h>
