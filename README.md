@@ -81,7 +81,7 @@ launchkit review . --baseline path/to/base/scan.json --gate-changes --history-di
 ```
 
 - Existing findings still appear in the HTML report, but `--gate-changes` fails CI only on **newly failing or worsening checks, new findings, and lost coverage**.
-- A second leaked key fails the gate even if you already knew about the first. `secrets`, `env_parity`, `debug_statements`, `image_optimization`, `seo_meta`, `og_twitter`, `favicon` and `legal_pages` compare every finding. On a live site, so do `canonical`, `lang`, `viewport` and `structured_data`; there, production decides whether the check passes. Other checks compare their overall result.
+- A second leaked key fails the gate even if you already knew about the first. `secrets`, `env_parity`, `debug_statements`, `image_optimization`, `seo_meta`, `og_twitter`, `favicon` and `legal_pages` compare every finding. On a live site, so do `canonical`, `lang`, `viewport` and `structured_data`; there, production decides whether the check passes. `vulnerability` compares by folder: a newly risky folder fails the gate, one more risky package in a folder you already knew about does not. Other checks compare their overall result.
 - `finding_ids` in `scan.json` names each finding. A leaked key is named by its file, type and a short hash, never the key itself. A password in a URL is left out of the hash, so changing only that password is not a new finding.
 - Baselines from v0.1.0 name findings for `env_parity` only. Save a new baseline after you update Launchkit or add a site URL.
 - For pure JSON output without saving HTML history, use `launchkit scan --ci --format json`.
