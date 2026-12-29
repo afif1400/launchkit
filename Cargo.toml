@@ -24,7 +24,7 @@ rustls = { version = "=0.23.46", default-features = false, features = ["ring", "
 saphyr-parser = { path = "vendor/saphyr-parser" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
-sha2 = "0.10"
+sha2 = "0.11"
 tempfile = "3"
 ureq = { version = "=3.5.2", default-features = false, features = ["rustls", "gzip"] }
 
