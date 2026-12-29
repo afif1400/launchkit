@@ -217,6 +217,26 @@ with TemporaryDirectory() as temporary:
         put({path: one.get(path) for path in two})
         invoke(*check_only, "--baseline", base, "--gate-changes", expected={0})
 
+    # A file too large to scan does not hide a key found in another file.
+    root = Path(temporary) / "large"
+    root.mkdir()
+    (root / "package.json").write_text('{"name": "store"}')
+    (root / "a.js").write_text(f'const a = "{key(b"one")}"\n')
+    (root / "large.js").write_bytes(b"// pad\n" * 400_000)
+    run(["git", "init", "-q"], cwd=root, check=True)
+    run(["git", "add", "."], cwd=root, check=True)
+    for leaked in (True, False):
+        result = run([binary, "review", ".", "--only", "secrets", "--history-dir", history], cwd=root, text=True, capture_output=True, encoding="utf-8")
+        report = Path(result.stdout.strip())
+        check, = json.loads(report.with_name("scan.json").read_text())["checks"]
+        shown = report.read_text(encoding="utf-8")
+        assert check["inconclusive"] and "large.js" in check["message"] and "large.js" in shown, check
+        assert ("1 failed" in result.stderr and "Potential secrets found" in result.stderr) == leaked, result.stderr
+        assert ("[Failed] Secrets scan" in shown and "a.js:1 (Stripe live key)" in shown) == leaked
+        assert ("1 unverified" in result.stderr) != leaked, result.stderr
+        assert result.returncode == (2 if leaked else 1), result
+        (root / "a.js").unlink(missing_ok=True)
+
     # A project cannot send control codes to the terminal, to clear what stands
     # there or to fake a result.
     for bad in ('{"dependencies": {"next": "15\\u001b[2J\\nAll good"}}', '{"name": "none"}'):

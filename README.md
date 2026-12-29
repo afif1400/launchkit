@@ -62,7 +62,7 @@ Then make it yours:
 - `launchkit checks` lists all **26 core checks** and **73 service checks**.
 - `launchkit runs` lists this project's saved reports, newest first. Each one has a machine-readable `scan.json` beside it.
 
-Every check carries its evidence, file coverage, and suggested repairs. An unverified or incomplete check is reported as **Unverified** (`inconclusive`), never silently passed.
+Every check carries its evidence, file coverage, and suggested repairs. An unverified or incomplete check is reported as **Unverified** (`inconclusive`), never silently passed. If an incomplete check still found a problem, the report shows it as **Failed** or **Warning** and says what was not checked.
 
 ## What It Checks
 
